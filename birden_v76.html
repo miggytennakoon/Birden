@@ -2819,11 +2819,24 @@ async function tryGPS(){
       closeLoc();
     },
     err=>{
-      const msg=err.code===1?"Location access denied — please allow location in your browser settings."
-        :err.code===2?"GPS signal unavailable — try typing your location."
-        :"GPS timed out — try typing your location.";
+      // If we already have a usable location (e.g. from IP fallback), GPS denial
+      // isn't a failure — keep what we have and reassure instead of alarming.
+      const haveLoc=loc&&loc.label;
+      let msg;
+      if(err.code===1){
+        msg=haveLoc
+          ? `Keeping ${loc.label}. To use GPS, allow location for this site in your browser.`
+          : "Location access is off — type your location below, or allow it in your browser.";
+      }else if(err.code===2){
+        msg=haveLoc?`Couldn't get GPS — keeping ${loc.label}.`:"GPS signal unavailable — try typing your location.";
+      }else{
+        msg=haveLoc?`GPS timed out — keeping ${loc.label}.`:"GPS timed out — try typing your location.";
+      }
       toast(msg);
-      closeLoc();
+      // Only close the picker if we already have a location; otherwise leave it
+      // open so the user can type one.
+      if(haveLoc)closeLoc();
+      if(btn){btn.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg> Use my GPS location`;btn.disabled=false;}
     },
     {enableHighAccuracy:true,timeout:12000,maximumAge:30000}
   );
