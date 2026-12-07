@@ -1201,10 +1201,13 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div id="ll-empty" class="empty"><div class="empty-t">No birds logged yet</div><div class="empty-b">Head to Discover and tap a bird you've spotted — it'll appear here with a pin on your map.</div><button class="ghost-btn" style="margin-top:12px;width:auto;padding:8px 20px" onclick="go('discover')">Find your first bird →</button></div>
   </div>
 
-  <!-- ACHIEVEMENTS -->
+  <!-- REFLECTIONS -->
   <div id="p-achievements" class="pane">
     <div class="sec-hd"><div class="sec-title">Reflections</div><div id="ach-sub" class="sec-sub"></div></div>
-    <div id="ach-list"></div>
+    <div id="reflect-onthisday"></div>
+    <div id="reflect-milestones"></div>
+    <div id="reflect-timeline"></div>
+    <div id="ach-list" style="display:none"></div>
   </div>
 
   <!-- PROFILE -->
@@ -4778,6 +4781,99 @@ function getSightingsForBird(birdOrSci){
   return entry?(entry.count||1):0;
 }
 
+// ── REFLECTIONS (2d) + ON THIS DAY (2g) ──
+function _friendlyDay(iso){
+  // iso = YYYY-MM-DD
+  const d=new Date(iso+"T00:00:00");
+  if(isNaN(d))return iso||"";
+  const today=new Date();today.setHours(0,0,0,0);
+  const diff=Math.round((today-d)/86400000);
+  if(diff===0)return "Today";
+  if(diff===1)return "Yesterday";
+  return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:d.getFullYear()!==today.getFullYear()?"numeric":undefined});
+}
+// Find sightings from a previous year that share today's month + day (offline, from LL).
+function _onThisDay(){
+  const now=new Date();const mmdd=`${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  const curYr=now.getFullYear();
+  const hits=LL.filter(b=>{if(!b.date)return false;const d=b.date.slice(0,10);return d.slice(5)===mmdd&&parseInt(d.slice(0,4),10)<curYr;});
+  if(!hits.length)return null;
+  // Oldest first — "a year ago…" should surface the earliest
+  hits.sort((a,b)=>a.date.localeCompare(b.date));
+  const b=hits[0];const yrs=curYr-parseInt(b.date.slice(0,4),10);
+  return {bird:b,years:yrs,count:hits.length};
+}
+function editReflectNote(key){
+  const b=LL.find(x=>(x.sci||x.name)===key);if(!b)return;
+  const cur=b.note||"";
+  const v=window.prompt("A note for this sighting (optional):",cur);
+  if(v===null)return; // cancelled
+  b.note=v.trim().slice(0,140);
+  if(!b.note)delete b.note;
+  save();buildReflections();
+}
+window.editReflectNote=editReflectNote;
+function buildReflections(){
+  const sub=document.getElementById("ach-sub");
+  const earned=ACH.filter(a=>a.chk(LL,FL));
+  if(sub)sub.textContent=earned.length?`${earned.length} milestone${earned.length===1?"":"s"}`:"";
+  // On this day (2g)
+  const od=document.getElementById("reflect-onthisday");
+  if(od){
+    const o=_onThisDay();
+    od.innerHTML = o
+      ? `<div style="margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--green-lt);">
+           <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.3px;text-transform:uppercase;margin-bottom:3px;">On this day</div>
+           <div style="font-size:13px;color:var(--text);line-height:1.45;">${o.years===1?"A year":`${o.years} years`} ago you noticed ${o.count>1?`${o.count} birds, including the`:"the"} <strong>${o.bird.name}</strong>.</div>
+         </div>`
+      : "";
+  }
+  // Earned milestones only (2d)
+  const ms=document.getElementById("reflect-milestones");
+  if(ms){
+    if(!earned.length){ms.innerHTML="";}
+    else{
+      ms.innerHTML=`<div style="padding:0 16px;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text2);">Milestones</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 14px;">`
+        + earned.map(a=>`<div class="milestone-chip" title="${a.desc}" style="display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:12px;color:var(--text);">
+            <span style="color:var(--green);display:flex;">${getAchSVG(a.id)}</span>${a.name}</div>`).join("")
+        + `</div>`;
+    }
+  }
+  // Quiet timeline of sightings (2d)
+  const tl=document.getElementById("reflect-timeline");
+  if(tl){
+    if(!LL.length){tl.innerHTML=`<div style="padding:24px 16px;text-align:center;color:var(--text3);font-size:13px;line-height:1.5;">Your noticing lives here.<br>Log a bird and it'll begin a quiet timeline.</div>`;}
+    else{
+      const sorted=[...LL].filter(b=>b.date).sort((a,b)=>b.date.localeCompare(a.date));
+      const undated=LL.filter(b=>!b.date);
+      const groups={};const order=[];
+      sorted.forEach(b=>{const k=b.date.slice(0,10);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(b);});
+      let html=`<div style="padding:0 16px;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text2);">Your timeline</div>`;
+      order.forEach(k=>{
+        html+=`<div style="padding:10px 16px 2px;font-size:11px;font-weight:600;color:var(--text3);">${_friendlyDay(k)}</div>`;
+        groups[k].forEach(b=>{html+=_reflectRow(b);});
+      });
+      if(undated.length){
+        html+=`<div style="padding:10px 16px 2px;font-size:11px;font-weight:600;color:var(--text3);">Earlier</div>`;
+        undated.forEach(b=>{html+=_reflectRow(b);});
+      }
+      tl.innerHTML=html;
+    }
+  }
+}
+function _reflectRow(b){
+  const key=(b.sci||b.name).replace(/"/g,"&quot;");
+  const place=b.city?` · ${b.city}`:"";
+  const note=b.note
+    ? `<div style="font-size:12px;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.4;">“${b.note}”</div>`
+    : `<div style="font-size:11px;color:var(--text3);margin-top:3px;">Add a note</div>`;
+  return `<div onclick="editReflectNote('${key}')" style="margin:3px 16px 7px;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;">
+    <div style="font-size:13px;font-weight:600;color:var(--text);">${b.name}${b.count>1?` <span style="font-weight:500;color:var(--text3);font-size:11px;">· seen ${b.count}×</span>`:""}</div>
+    <div style="font-size:11px;color:var(--text3);">${b.rarity||"common"}${place}</div>
+    ${note}
+  </div>`;
+}
 function updateUI(){const _el=id=>{const e=document.getElementById(id);return e||{textContent:null,innerHTML:null,style:{},classList:{add:()=>{},remove:()=>{},toggle:()=>{}}};};
   const xp=LL.reduce((s,b)=>s+(b.xp||20),0);
   const lv=Math.floor(xp/100)+1,xi=xp%100;
@@ -4796,29 +4892,10 @@ function updateUI(){const _el=id=>{const e=document.getElementById(id);return e|
   _el("s-xp").textContent=fxp;
   _el("s-reg").textContent=new Set(fLL.map(b=>b.isoSubdivision).filter(v=>v!=null&&v!==undefined&&v!=="")).size;
   updateLL();
-  // Reflections
-  const al=document.getElementById("ach-list");al.innerHTML="";
-  const unlocked=ACH.filter(a=>a.chk(LL,FL)).length;
+  // Reflections (2d) — quiet timeline + earned milestones only
   // Show swipe hint on first visit
 if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElementById("p-lifelist")?.classList.contains("active")){setTimeout(()=>{toast("← Swipe a bird left to remove it");localStorage.setItem("birden_swipe_hint","1");},800);}
-_el("ach-sub").textContent=`${unlocked} of ${ACH.length}`;
-  ACH.forEach(a=>{
-    const on=a.chk(LL,FL);
-    const row=document.createElement("div");
-    row.className="ach-row"+(on?" ach-unlocked":"");
-    const lockSVG=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>`;
-    const iconEl=on
-      ? `<div class="ach-row-icon ach-row-icon-on">${getAchSVG(a.id)}</div>`
-      : `<div class="ach-row-icon ach-row-icon-off">${lockSVG}</div>`;
-    row.innerHTML=`
-      ${iconEl}
-      <div class="ach-row-body">
-        <div class="ach-row-name">${a.name}</div>
-        <div class="ach-row-desc">${a.desc}</div>
-      </div>
-      ${on?`<div class="ach-row-badge">✓</div>`:""}`;
-    al.appendChild(row);
-  });
+  buildReflections();
     // Profile — LL stores one entry per unique species; LL.length = species count.
   // Total sightings = sum of each entry's count field.
   const totalSightings=LL.reduce((s,b)=>s+(b.count||1),0);
