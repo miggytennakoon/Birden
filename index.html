@@ -1205,6 +1205,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <div id="p-achievements" class="pane">
     <div class="sec-hd"><div class="sec-title">Reflections</div><div id="ach-sub" class="sec-sub"></div></div>
     <div id="reflect-onthisday"></div>
+    <div id="reflect-regulars"></div>
     <div id="reflect-milestones"></div>
     <div id="reflect-timeline"></div>
     <div id="ach-list" style="display:none"></div>
@@ -3944,9 +3945,13 @@ function addSighting(){
   const today=_dp?.value||new Date().toISOString().split("T")[0];
   const city=(window._editingLocation&&window._editingLocation.length>0)?window._editingLocation:(loc?.label||null);
   if(!entry.history)entry.history=[{date:entry.date,city:entry.city}];
-  entry.history.push({date:today,city});
+  entry.history.push({date:today,city,lat:loc?.lat||null,lng:loc?.lng||null});
   save();renderCTA(entry,curBird);renderBirds();
   toast(`${curBird.name} spotted again! (${entry.count}×)`);
+  // 2f — repeat sightings must reach the account too, or they never sync
+  // across devices. syncSightingsToCloud dedups per species+day and updates
+  // the profile counters, so the new history entry propagates cleanly.
+  if(sbUser&&supa)syncSightingsToCloud();
 }
 
 function deleteBird(key, immediate){
@@ -4828,6 +4833,8 @@ function buildReflections(){
          </div>`
       : "";
   }
+  // Your regulars (2f) — birds noticed repeatedly
+  buildRegulars();
   // Earned milestones only (2d)
   const ms=document.getElementById("reflect-milestones");
   if(ms){
@@ -4861,6 +4868,25 @@ function buildReflections(){
       tl.innerHTML=html;
     }
   }
+}
+function buildRegulars(){
+  const el=document.getElementById("reflect-regulars");if(!el)return;
+  // A "regular" = a bird noticed on 3+ occasions. Count distinct sighting
+  // days so it stays consistent across devices (cloud dedups per day).
+  const withTimes=LL.map(b=>{
+    const days=new Set([(b.date||""),...((b.history||[]).map(h=>h.date||""))].filter(Boolean).map(d=>d.slice(0,10)));
+    return {b,times:Math.max(days.size,b.count||1),firstDay:[...days].sort()[0]||b.date||null};
+  }).filter(x=>x.times>=3).sort((a,b)=>b.times-a.times).slice(0,6);
+  if(!withTimes.length){el.innerHTML="";return;}
+  el.innerHTML=`<div style="padding:0 16px;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text2);">Your regulars</div>`
+    + withTimes.map(({b,times,firstDay})=>{
+        const since=firstDay?new Date(firstDay+"T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"}):null;
+        const sinceStr=since?` since ${since}`:"";
+        return `<div style="margin:3px 16px 7px;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);">
+          <div style="font-size:13px;font-weight:600;color:var(--text);">${b.name}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">Seen ${times} times${sinceStr}</div>
+        </div>`;
+      }).join("");
 }
 function _reflectRow(b){
   const key=(b.sci||b.name).replace(/"/g,"&quot;");
