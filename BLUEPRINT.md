@@ -50,6 +50,9 @@ Goal: a trustworthy baseline before building on it.
 - [x] Sync hardening (counters can't lie; errors surface as toasts)
 - [x] Two-way sync on sign-in (pull then push)
 - [x] Gentler GPS-denied UX
+- [x] **Photo performance overhaul** (user priority): persistent localStorage URL
+      cache (used online, not just offline), single-request thumbnail resolver,
+      and lazy-load via IntersectionObserver — fixes slow loads + ~40% blank cards
 - [ ] **Verify end-to-end:** sign up on 2 devices, import CSV, confirm counts converge
 - [ ] **Turn off "Confirm email"** in Supabase (manual dashboard step — user)
 - [ ] Add a tiny automated smoke check (see Phase 3) so regressions get caught

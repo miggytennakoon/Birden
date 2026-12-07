@@ -2324,6 +2324,83 @@ function _releasePhotoSlot(){
   else _photoActive--;        // no one waiting — free the slot
 }
 
+// ── PERSISTENT THUMBNAIL URL CACHE (localStorage) ──
+// Previously resolved photo URLs were only kept in memory (lost every reload)
+// and the IndexedDB cache was consulted ONLY when offline — so online, every
+// page load re-fetched all ~70 photos from scratch. Here we persist the primary
+// URL (a tiny string) so repeat loads are instant and hit the network zero times.
+function _thumbCacheGet(sci){ try{ return sci?localStorage.getItem('bth:'+sci):null; }catch{ return null; } }
+function _thumbCacheSet(sci,url){ try{ if(sci&&url) localStorage.setItem('bth:'+sci,url); }catch{} }
+
+// ── FAST SINGLE-REQUEST THUMBNAIL RESOLVER ──
+// For the life-list/grid we only need ONE photo per bird, fast. This does a
+// single iNaturalist search (default_photo), falling back to one Wikipedia call —
+// no multi-photo gallery expansion, no Macaulay round-trip. Used for thumbnails;
+// the detail sheet still loads the full gallery via _loadPhoto/getPhotosAllAsync.
+async function _fetchOneThumb(b){
+  const sci=(b.sci||'').trim(), name=(b.name||'').trim();
+  // 1 — iNaturalist taxa search (one request, use the taxon's default photo)
+  try{
+    const q=sci||name;
+    const r=await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(q)}&rank=species&per_page=5`,{signal:AbortSignal.timeout(6000)});
+    const d=await r.json();
+    const sciLc=sci.toLowerCase(), nameLc=name.toLowerCase();
+    let tx=null;
+    for(const t of (d.results||[])){
+      const tSci=(t.name||'').toLowerCase(), tComm=(t.preferred_common_name||'').toLowerCase();
+      if(sciLc&&tSci===sciLc){tx=t;break;}
+      if(nameLc&&tComm===nameLc){tx=t;break;}
+    }
+    if(!tx&&sciLc) tx=(d.results||[]).find(t=>(t.name||'').toLowerCase().startsWith(sciLc))||null;
+    if(!tx) tx=(d.results||[])[0]||null; // last resort so common birds don't come back blank
+    const u=tx?.default_photo?.medium_url||tx?.default_photo?.square_url;
+    if(u&&_isGoodPhoto(u)) return u;
+  }catch{}
+  // 2 — Wikipedia pageimages (one request) as fallback
+  try{
+    for(const title of [sci,name].filter(Boolean)){
+      const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=400&format=json&origin=*`,{signal:AbortSignal.timeout(5000)});
+      const d=await r.json();
+      const pg=Object.values(d?.query?.pages||{})[0];
+      const u=pg?.thumbnail?.source;
+      if(u&&_isGoodPhoto(u)) return u;
+    }
+  }catch{}
+  return null;
+}
+
+// Resolve one thumbnail URL for a bird: memory cache → localStorage → one network
+// request (concurrency-gated). Always resolves (null on total miss).
+async function _resolveThumb(b){
+  if(!b?.sci) return null;
+  if(_photoCache.has(b.sci)){ const v=_photoCache.get(b.sci); if(v) return v; }
+  const persisted=_thumbCacheGet(b.sci);
+  if(persisted){ if(!_photoCache.has(b.sci))_photoCache.set(b.sci,persisted); return persisted; }
+  await _acquirePhotoSlot();
+  try{
+    const url=await _fetchOneThumb(b);
+    if(url){ _photoCache.set(b.sci,url); _thumbCacheSet(b.sci,url); }
+    return url;
+  } finally{ _releasePhotoSlot(); }
+}
+
+// Lazy-load thumbnails only when a card nears the viewport, so a 70-bird list
+// fetches ~a screenful at a time instead of all at once (the real cause of the
+// rate-limiting that left ~40% of cards blank).
+const _thumbObserver = ('IntersectionObserver' in window)
+  ? new IntersectionObserver((entries,obs)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting) return;
+        const img=e.target; obs.unobserve(img);
+        const b=img._bird; if(!b) return;
+        _resolveThumb(b).then(url=>{
+          if(url){ b._photoUrl=url; img.src=url; }
+          // null → leave the placeholder background showing (no blank flash)
+        });
+      });
+    },{rootMargin:'300px'})
+  : null;
+
 // ── MACAULAY LIBRARY (eBird) PHOTO SOURCE ──
 // Taxonomy index: sciName.toLowerCase() → eBird speciesCode
 // Loaded once at startup, cached 2 weeks in localStorage.
@@ -2399,6 +2476,7 @@ async function _loadPhotoRaw(b) {
     const primary = arr[0] || null;
     _photoCache.set(b.sci, primary);
     _photoCacheAll.set(b.sci, arr);
+    if (primary) _thumbCacheSet(b.sci, primary); // persist so the list thumbnail is instant next time
     return primary;
   };
 
@@ -3247,12 +3325,13 @@ function makeThumb(b){
   if (b._photoUrl) {
     img.src = b._photoUrl;
     if (img.complete) img.classList.add("loaded");
+  } else if (_thumbObserver && b.sci) {
+    // Lazy: fetch only when the card nears the viewport (see _thumbObserver).
+    img._bird = b;
+    _thumbObserver.observe(img);
   } else {
-    getPhotosAsync(b).then(urls => {
-      const url = (urls && urls.length) ? urls[0] : FALLBACK_BIRD_SVG;
-      b._photoUrl = url;
-      img.src = url;
-    });
+    // No IntersectionObserver (or no sci) — resolve immediately via the fast path.
+    _resolveThumb(b).then(url => { if (url) { b._photoUrl = url; img.src = url; } });
   }
 
   th.appendChild(img);
@@ -3284,8 +3363,8 @@ function renderBirds(){
   if(rns)rns.style.display="none";
   if(!birds.length){nb.style.display="block";return;}
   nb.style.display="none";
-  // Warm the photo cache for all visible birds before rendering
-  birds.forEach(b=>{ if(b.sci) preloadPhoto(b); });
+  // (Thumbnails now lazy-load per card via _thumbObserver — no eager bulk
+  // prefetch, which was the thundering herd that got us rate-limited.)
   const seenSci=new Set();
   birds.forEach(b=>{
     b=getBirdSafe(b);
