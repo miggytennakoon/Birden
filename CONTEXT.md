@@ -212,6 +212,10 @@ Recently fixed/shipped:
 - Removed streak-guilt notifications; kept dawn/dusk encouragement nudges.
 - Removed dead Claude photo-fallback code.
 - Gentler GPS-denied UX (keeps IP location instead of alarming).
+- **Curated attributed quotes** (Emerson, Oliver, Dickinson, Carson, Muir, etc.) now
+  drive "Today's Thought" (daily rotation, shown with attribution) and are appended to
+  the dawn/dusk nudges. Array: `CURATED_QUOTES`; helpers `_curatedQuoteOfDay` /
+  `_shortNudgeQuote`.
 
 Open / pending:
 - Turn OFF "Confirm email" in Supabase (manual dashboard step).

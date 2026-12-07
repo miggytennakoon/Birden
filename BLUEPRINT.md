@@ -108,9 +108,37 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
 - **Done when:** opening the app rewards *having gone outside*, not *having accumulated points*.
 
 ### 2c. A light "nudge to go out" system  *(small–medium)*
-- [ ] One kind, well-timed nudge (e.g. good-weather + daylight window) — opt-in, never guilt-based.
-      "It's a bright morning — 10 minutes outside?" Tie to the nature-prescription evidence (20 min/day).
+- [x] Curated attributed quotes drive "Today's Thought" + are appended to dawn/dusk nudges
+      ("A good time to step outside. Adopt the pace of nature…").
+- [ ] Consolidate toward ONE kind, well-timed nudge (good-weather + daylight window), opt-in,
+      never guilt-based. Tie to the nature-prescription evidence (20 min/day).
 - **Done when:** there is exactly one encouraging nudge, and it never scolds.
+
+### 2d. Make Reflections genuinely reflective  *(medium)*
+- [ ] Replace locked "X of 80" achievements with a **quiet timeline of your sightings**;
+      only earned milestones show; each sighting can carry an optional one-line note.
+- **Done when:** Reflections reads as a calm journal, not a trophy cabinet.
+
+### 2e. Missions become invitations  *(small–medium; includes a bug fix)*
+- [ ] Drop XP and the "0/3" counter from missions; phrase them as gentle invitations.
+- [ ] **Bug:** missions currently check the *whole life list* instead of *today*, so some
+      stay permanently ticked. Fix to evaluate against today's sightings.
+- **Done when:** missions feel like a nudge for today, and reset correctly each day.
+
+### 2f. "Your regulars"  *(medium; includes a sync gap)*
+- [ ] Surface birds seen repeatedly ("seen 14 times since March") — celebrates familiarity,
+      on-ethos.
+- [ ] **Verify/fix:** repeat sightings (history rows) sync across devices (our species+date
+      sync should cover this now — confirm counts/history reconstruct on pull).
+- **Done when:** regulars show correctly and match across devices.
+
+### 2g. "On this day"  *(small)*
+- [ ] "A year ago you noticed your first Kingfisher." Works offline (uses local history).
+- **Done when:** a gentle memory surfaces from past sightings, offline-capable.
+
+### 2h. Calmer celebrations  *(small)*
+- [ ] Confetti only for a *first* bird (not every log); respect `prefers-reduced-motion`.
+- **Done when:** celebrations are rare, meaningful, and accessibility-safe.
 
 ---
 

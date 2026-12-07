@@ -105,6 +105,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .duo-txt{font-family:'Lora',serif;font-style:italic;font-size:12px;line-height:1.6;flex:1;color:var(--text);}
 .duo-card.challenge .duo-txt{color:#fff;}
 .duo-card.mindful .duo-txt{color:var(--text);}
+.duo-author{font-family:'Lora',serif;font-size:10px;font-style:normal;color:var(--text3);margin-top:6px;}
+.duo-author:empty{display:none;}
 .duo-xp{font-size:9px;font-weight:700;color:rgba(255,255,255,.6);}
 /* Force grid rows to equal height — both cells stretch to tallest sibling */
 .duo-row > .duo-card{height:100%;}
@@ -1067,6 +1069,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="duo-card mindful">
         <div class="duo-lbl">Today's thought</div>
         <div id="mq" class="duo-txt">Take a moment to notice the birds around you — even the quiet ones.</div>
+        <div id="mq-author" class="duo-author"></div>
       </div>
       <div class="duo-card challenge">
         <div class="duo-lbl" style="color:rgba(255,255,255,.75)">Today's invitation</div>
@@ -1716,6 +1719,52 @@ function getSil(b){return "";} // silhouettes removed — real photos or placeho
 // ── CONSTANTS ──
 const EBIRD_KEY="ig3pq229kj2s";
 const QUOTES=["Slow down. Birds reveal themselves to those who are still.","You don't need a rare bird to have a good day outside.","The act of looking is itself the reward.","Every walk is a bird list entry waiting to happen.","Nature doesn't hurry, yet everything is accomplished.","Birding is a practice in being present.","The rarest bird is the one you haven't noticed yet.","Birds reward patience more than speed.","The pigeon has navigated by stars for centuries.","In autumn, watch for unfamiliar shapes in flocks.","The hour before dawn is the noisiest.","Every city has a peregrine if you look up.","Return to the same place — you'll notice something new each time.","Listen before you look.","You don't need to know the name to connect.","What birds do while you're not watching is just as interesting.","Feeling small under a big sky is part of the point.","Slow observation beats fast lists.","Birding is meditation without trying.","Weather changes what you'll see.","Children notice what adults miss.","The unexpected bird is the best surprise.","A window counts as a good spot.","Gardens are for birds too — you're just visiting.","Migration is happening above you right now.","That boring bird has travelled farther than most people.","Suburban birds are wild birds in the suburbs.","Silence helps you hear.","The same species looks different in different light.","Arriving early rewards you.","A puddle is enough habitat.","Notice the small movements first.","Your local birds are someone else's rare find.","The greatest discovery is seeing the familiar freshly.","Most of a bird's life is invisible to you.","You're part of their ecosystem just by watching.","One bird, carefully observed, is a good day.","Parks in cities are refuges for birds.","The birds you almost miss teach you the most.","Returning home, you bring them with you.","Spring brings the return of familiar voices.","Summer birds are often too busy to notice you noticing.","Autumn is all about movement and change.","Winter birds are concentrated around food sources.","Flock dynamics are easier to understand if you watch quietly.","Territory, courtship, feeding — you're seeing behaviour.","Some birds are easier to hear than see.","Silhouettes are enough to tell the story.","Feather patterns evolved for reasons.","Beaks tell you what birds eat.","Eyes tell you what birds hunt.","Feet are adapted to their lifestyle.","Size is relative — compare, don't just guess.","Shape is more important than colour.","Movement is the quickest identifier.","Your binoculars are just tools — your eyes do the noticing.","No gear is needed to start.","A simple notebook is enough for notes.","Photos help memory later.","You don't need to contribute data to enjoy it.","Your list is personal — not a competition.","Counting sightings satisfies without pressure.","The best days are unplanned.","Rain changes where birds are.","Wind affects migration timing.","Fog makes close birds sound closer.","Dusk is a second dawn for some birds.","Early morning, before your day starts, is their rush hour.","Midday is rest time for most birds.","Late afternoon brings another burst.","Owls are there after the sun sets.","Habitats overlap in cities more than you'd think.","Gardens attract more species than lawns.","Water — even a bird bath — brings species nearby.","Trees are apartments for birds.","Shrubs are nurseries.","Open ground is for running birds.","Edges are where species change.","Seasons are defined by bird arrivals and departures.","Your location has been a migration route for millennia.","The birds passing through aren't the same ones all year.","Rarity is context — that common bird elsewhere is special here.","Regional bird books matter.","eBird maps show you what others found.","Checklists help you remember.","Comparison photos help you identify.","Field guide sketches teach you to see.","Calls are as important as faces.","Learning flight calls opens a new world.","A simple field mark can unlock recognition.","Age and sex change appearance.","Plumage varies with season.","Molt times are predictable.","Wear changes feather colour.","Light changes what you see.","Distance changes apparent size.","Angle changes apparent markings.","You'll come back to the same view differently.","Species you skipped become favourites later.","The bird you've seen a hundred times reveals something new.","Repetition teaches you, not frustrates you.","Your local common birds show all the principles.","Mastery of common birds leads to rare discoveries.","Every bird list is a story of a place.","Your list becomes a journal without effort.","Years accumulate into pattern.","Patterns become understanding.","Understanding brings peace.","Peace is why you're noticing.","Noticing heals something.","The outside is always there — you just have to look.","That five minutes changed something.","The bird doesn't know you saw it, but you know.","Seeing them matters because you cared to look.","You don't have to go far.","Your street has birds.","Your garden has birds.","Your balcony has birds.","Your window has birds.","Your walk to the shops has birds.","Every moment outside has birds.","They're already noticing you.","You're just catching up.","This is what the world offers.","Worry less — notice more.","They're not worried.","You don't have to know everything.","You don't have to see everything.","You just have to look.","The rest happens naturally.","Stay still and quiet.","Birds will appear.","This is the practice.","This is the reward."];
+
+// ── CURATED ATTRIBUTED QUOTES (Today's Thought rotation) ──
+// Literary, attributed lines in the app's reflective voice. Shown with attribution.
+// "(attrib.)" kept where authorship is traditional/disputed — honesty over polish.
+const CURATED_QUOTES=[
+  {t:"Adopt the pace of nature: her secret is patience.",a:"Ralph Waldo Emerson"},
+  {t:"Nature does not hurry, yet everything is accomplished.",a:"Lao Tzu (attrib.)"},
+  {t:"Instructions for living a life: Pay attention. Be astonished. Tell about it.",a:"Mary Oliver"},
+  {t:"In order to see birds it is necessary to become a part of the silence.",a:"Robert Lynd"},
+  {t:"Paying attention is a form of reciprocity with the living world.",a:"Robin Wall Kimmerer"},
+  {t:"Look deep into nature, and then you will understand everything better.",a:"Albert Einstein (attrib.)"},
+  {t:"I go to nature to be soothed and healed, and to have my senses put in order.",a:"John Burroughs"},
+  {t:"Those who contemplate the beauty of the earth find reserves of strength that will endure as long as life lasts.",a:"Rachel Carson"},
+  {t:"Rest is not idleness, and to watch the clouds float across the sky is by no means a waste of time.",a:"John Lubbock"},
+  {t:"To sit in the shade on a fine day and look upon verdure is the most perfect refreshment.",a:"Jane Austen"},
+  {t:"In every walk with nature one receives far more than he seeks.",a:"John Muir"},
+  {t:"Study nature, love nature, stay close to nature. It will never fail you.",a:"Frank Lloyd Wright"},
+  {t:"Hope is the thing with feathers that perches in the soul.",a:"Emily Dickinson"},
+  {t:"I hope you love birds too. It is economical. It saves going to heaven.",a:"Emily Dickinson"},
+  {t:"A bird does not sing because it has an answer. It sings because it has a song.",a:"Chinese proverb"},
+  {t:"Use the talents you possess, for the woods would be very silent if no birds sang except the best.",a:"Henry van Dyke"},
+  {t:"Come forth into the light of things, let Nature be your teacher.",a:"William Wordsworth"},
+  {t:"There is pleasure in the pathless woods.",a:"Lord Byron"},
+  {t:"If you truly love nature, you will find beauty everywhere.",a:"Vincent van Gogh"},
+  {t:"Earth laughs in flowers.",a:"Ralph Waldo Emerson"},
+  {t:"Look at the birds of the air; they do not sow or reap, yet they are fed.",a:"Matthew 6:26"},
+  {t:"The sun, with all those planets revolving around it, can still ripen a bunch of grapes as if it had nothing else to do.",a:"Galileo (attrib.)"},
+  {t:"Teach your children what we have taught ours, that the earth is our mother.",a:"attributed to Chief Seattle"},
+  {t:"Keep close to Nature's heart, and break clear away, once in a while.",a:"John Muir"},
+  {t:"The clearest way into the Universe is through a forest wilderness.",a:"John Muir"},
+  {t:"Silence is the sleep that nourishes wisdom.",a:"Francis Bacon"}
+];
+// Returns {t,a} for the day — true daily rotation (day-of-year), changes at midnight,
+// cycling through every quote rather than repeating by weekday.
+function _curatedQuoteOfDay(){
+  const now=new Date();
+  const doy=Math.floor((now-new Date(now.getFullYear(),0,0))/86400000); // 1..366
+  return CURATED_QUOTES[doy%CURATED_QUOTES.length];
+}
+// A short quote line for notifications (<=64 chars, truncated on a word boundary).
+function _shortNudgeQuote(){
+  const q=_curatedQuoteOfDay();
+  let t=q.t;
+  if(t.length>64){ t=t.slice(0,63); t=t.slice(0,t.lastIndexOf(" "))+"…"; }
+  return t;
+}
 const CHALLENGES=[
   {text:"Notice a bird you haven't seen before",xp:20,type:"new_species"},
   {text:"See if you can spot three different birds today",xp:25,type:"log_count",target:3},
@@ -5928,7 +5977,7 @@ async function scheduleBirdingTimeNotifs(){
     if(dawnAlert>now){
       setTimeout(()=>{
         new Notification("🌅 Dawn chorus starting",{
-          body:"The best birding of the day begins now. Birds are most active and vocal at sunrise.",
+          body:`The best birding of the day begins now. ${_shortNudgeQuote()}`,
           tag:"birden-dawn",
           icon:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌅</text></svg>"
         });
@@ -5940,7 +5989,7 @@ async function scheduleBirdingTimeNotifs(){
     if(duskAlert>now){
       setTimeout(()=>{
         new Notification("🌇 Evening birding window",{
-          body:"Birds feed actively before dark. Good time to spot something new.",
+          body:`A good time to step outside. ${_shortNudgeQuote()}`,
           tag:"birden-dusk",
           icon:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌇</text></svg>"
         });
@@ -5987,10 +6036,14 @@ const _FALLBACK_CHALLENGE="Spot 3 different birds today";
 function _initDuoCards(){
   try{
     const mqEl=document.getElementById("mq");
+    const authEl=document.getElementById("mq-author");
     const dailyEl=document.getElementById("daily-txt");
-    const thought=(QUOTES&&QUOTES.length)?QUOTES[day%QUOTES.length]:_FALLBACK_THOUGHT;
+    // Today's Thought now rotates through the curated, attributed quotes.
+    const cq=(typeof CURATED_QUOTES!=="undefined"&&CURATED_QUOTES.length)?_curatedQuoteOfDay():null;
+    const thought=cq?cq.t:((QUOTES&&QUOTES.length)?QUOTES[day%QUOTES.length]:_FALLBACK_THOUGHT);
     const challenge=(_todayC&&_todayC.text)?_todayC.text:_FALLBACK_CHALLENGE;
     if(mqEl) mqEl.textContent=thought||_FALLBACK_THOUGHT;
+    if(authEl) authEl.textContent=cq?("— "+cq.a):"";
     if(dailyEl) dailyEl.textContent=challenge||_FALLBACK_CHALLENGE;
   }catch(e){
     const mqEl=document.getElementById("mq");
