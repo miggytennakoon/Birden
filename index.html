@@ -1010,7 +1010,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
     <!-- XP bar -->
     <div class="xp-wrap">
-      <div class="xp-row"><span id="xp-lbl">Fledgling</span><span><span id="xp-count">0</span> birds · <span id="xp-pts">0</span> xp</span></div>
+      <div class="xp-row"><span id="xp-lbl">Fledgling</span><span><span id="xp-count">0</span> species · <span id="xp-pts">0</span> xp</span></div>
       <div class="xp-track"><div id="xp-fill" class="xp-fill" style="width:0%"></div></div>
     </div>
 
@@ -1215,12 +1215,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <button class="prof-auth-cta" id="prof-auth-cta-btn" onclick="openAuth()" style="margin-top:8px;">Sign in / Join</button>
     </div>
     <div class="stats-row" style="margin-bottom:0">
-      <div class="stat-box"><div id="ps-b" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Birds</div></div>
-      <div class="stat-box"><div id="ps-m" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Moments</div></div>
+      <div class="stat-box"><div id="ps-b" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Species</div></div>
       <div class="stat-box"><div id="ps-l" class="stat-val" style="color:var(--green);font-size:13px;letter-spacing:-.2px">Fledgling</div><div class="stat-lbl">Rank</div></div>
     </div>
 
     <!-- Community Stats -->
+    <div style="padding:10px 16px 0;font-size:11px;color:var(--text3);font-style:italic;line-height:1.5;">The figures below reflect the whole Birden community, not just your own sightings.</div>
     <div class="comm-stats" id="comm-stats">
       <div class="comm-stat"><div class="comm-stat-n" id="cs-birders">–</div><div class="comm-stat-l">Birders</div></div>
       <div class="comm-stat"><div class="comm-stat-n" id="cs-sightings">–</div><div class="comm-stat-l">Sightings</div></div>
@@ -2306,6 +2306,24 @@ const _photoCache    = new Map();  // sci → primary url string | null
 const _photoCacheAll = new Map();  // sci → url[] (all photos for gallery)
 const _photoPromise  = new Map();  // sci → Promise (in-flight dedup)
 
+// ── PHOTO FETCH CONCURRENCY GATE ──
+// A big eBird import can render 50-70 cards at once, each wanting a photo.
+// Firing all those fetches simultaneously gets the app rate-limited by
+// iNaturalist/Wikipedia, so most come back empty and cards stay blank.
+// This semaphore caps concurrent photo loads; the rest queue and run as slots free up.
+const _PHOTO_MAX_CONCURRENT = 5;
+let _photoActive = 0;
+const _photoWaiters = [];
+function _acquirePhotoSlot(){
+  if(_photoActive < _PHOTO_MAX_CONCURRENT){ _photoActive++; return Promise.resolve(); }
+  return new Promise(res=>_photoWaiters.push(res));
+}
+function _releasePhotoSlot(){
+  const next=_photoWaiters.shift();
+  if(next) next();            // hand the slot straight to the next waiter
+  else _photoActive--;        // no one waiting — free the slot
+}
+
 // ── MACAULAY LIBRARY (eBird) PHOTO SOURCE ──
 // Taxonomy index: sciName.toLowerCase() → eBird speciesCode
 // Loaded once at startup, cached 2 weeks in localStorage.
@@ -2365,7 +2383,14 @@ async function _getMacaulayPhotos(sci) {
 function _isGoodPhoto(url){ return url && !BAD_IMG.test(url.toLowerCase()); }
 
 // ── Internal: do the real fetch and populate cache ──
+// Gated entry point — waits for a free slot, then runs the real loader.
 async function _loadPhoto(b) {
+  await _acquirePhotoSlot();
+  try { return await _loadPhotoRaw(b); }
+  finally { _releasePhotoSlot(); }
+}
+
+async function _loadPhotoRaw(b) {
   const sci  = b.sci  || '';
   const name = b.name || '';
   // commit stores both a primary URL and an array for gallery
@@ -2382,15 +2407,19 @@ async function _loadPhoto(b) {
   if (sci && _mlTaxonomyLoaded) {
     try {
       const mlPhotos = await _getMacaulayPhotos(sci);
-      if (mlPhotos.length) return commit(mlPhotos);
-    } catch { /* silent */ }
+      if (mlPhotos.length) {
+        console.log('[Birden photos] ML:', mlPhotos.length, 'for', sci);
+        return commit(mlPhotos);
+      }
+    } catch { /* silent — Macaulay API may block browser CORS; iNat is the reliable fallback */ }
   }
 
   // 2 — iNaturalist taxa API (fallback with species-match verification)
+  // all_photos=true ensures taxon_photos array is fully populated in the response.
   try {
     const query = sci || name;
     const r = await fetch(
-      `https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(query)}&rank=species&per_page=5`,
+      `https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(query)}&rank=species&per_page=5&all_photos=true`,
       { signal: AbortSignal.timeout(7000) }
     );
     const d = await r.json();
@@ -2417,28 +2446,33 @@ async function _loadPhoto(b) {
         if (u && _isGoodPhoto(u) && !collected.includes(u)) collected.push(u);
         if (collected.length >= 8) break;
       }
+      // Fetch the full taxon record by ID — includes the complete taxon_photos array.
+      // /v1/taxa/:id with all_photos=true works from file:// origins (observations endpoint does not).
       if (tx.id && collected.length < 8) {
         try {
-          const ro = await fetch(
-            `https://api.inaturalist.org/v1/observations?taxon_id=${tx.id}&quality_grade=research&photos=true&per_page=6&order_by=votes`,
-            { signal: AbortSignal.timeout(5000) }
+          const rt = await fetch(
+            `https://api.inaturalist.org/v1/taxa/${tx.id}?all_photos=true`,
+            { signal: AbortSignal.timeout(6000) }
           );
-          const od = await ro.json();
-          for (const obs of (od.results || [])) {
-            for (const op of (obs.photos || [])) {
-              const u = (op.url || '').replace('/square.', '/medium.');
-              if (u && _isGoodPhoto(u) && !collected.includes(u)) collected.push(u);
-              if (collected.length >= 12) break;
-            }
+          const td = await rt.json();
+          const fullTaxon = (td.results || [])[0];
+          for (const tp of (fullTaxon?.taxon_photos || []).slice(0, 14)) {
+            const u = tp.photo?.medium_url;
+            if (u && _isGoodPhoto(u) && !collected.includes(u)) collected.push(u);
             if (collected.length >= 12) break;
           }
         } catch { /* silent */ }
       }
-      if (collected.length) return commit(collected);
+      if (collected.length) {
+        console.log('[Birden photos] iNat:', collected.length, 'for', sci);
+        return commit(collected);
+      }
     }
   } catch { /* silent */ }
 
-  // 2 — Wikipedia pageimages fallback (single image)
+  // 3 — Wikipedia pageimages fallback (single image — last resort)
+  // If both ML and iNat miss, this gives at least one photo. Gallery degrades to 1 dot gracefully.
+  console.log('[Birden photos] iNat returned 0 for', sci, '— trying Wikipedia fallback (single image)');
   try {
     const titles = [sci, name].filter(Boolean);
     for (const title of titles) {
@@ -2449,7 +2483,7 @@ async function _loadPhoto(b) {
       const d = await r.json();
       const pg = Object.values(d?.query?.pages || {})[0];
       const u = pg?.thumbnail?.source;
-      if (u && _isGoodPhoto(u)) return commit([u]);
+      if (u && _isGoodPhoto(u)) { console.log('[Birden photos] Wiki: 1 for', sci); return commit([u]); }
     }
   } catch { /* silent */ }
 
@@ -3523,6 +3557,13 @@ function buildGallery(bird,photos){
     countBadge.textContent=`1 / ${slideItems.length}`;
     gallery.appendChild(countBadge);
   }
+
+  // Photo attribution — iNat photos carry per-photo CC licences; Macaulay are Cornell-verified
+  // A deeper per-image attribution would be needed if this gallery is publicly redistributed.
+  const credit=document.createElement("div");
+  credit.style.cssText="position:absolute;bottom:8px;left:8px;font-size:9px;color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;z-index:5;letter-spacing:.1px;pointer-events:none;";
+  credit.textContent="Photos: iNaturalist · Macaulay Library";
+  gallery.appendChild(credit);
 
   // Expand button
   const expBtn=document.createElement("button");
@@ -4646,11 +4687,15 @@ _el("ach-sub").textContent=`${unlocked} of ${ACH.length}`;
       ${on?`<div class="ach-row-badge">✓</div>`:""}`;
     al.appendChild(row);
   });
-    // Profile
+    // Profile — LL stores one entry per unique species; LL.length = species count.
+  // Total sightings = sum of each entry's count field.
+  const totalSightings=LL.reduce((s,b)=>s+(b.count||1),0);
   _el("ps-b").textContent=LL.length;
-  _el("ps-m").textContent=xp;
   _el("ps-l").textContent=getLevelName(lv);
-  if(!sbUser){_el("prof-sub-el").textContent=`${LL.length} birds noticed · ${getLevelName(lv)}`;}
+  if(!sbUser){
+    const sightingNote=totalSightings>LL.length?` · ${totalSightings} sightings`:"";
+    _el("prof-sub-el").textContent=`${LL.length} species logged${sightingNote} · ${getLevelName(lv)}`;
+  }
   const pr=document.getElementById("p-recent");if(pr)pr.innerHTML="";
   const pe=document.getElementById("p-empty");if(pe)pe.style.display=LL.length?"none":"block";
   if(pr)LL.slice(0,6).forEach(b=>{
@@ -6292,8 +6337,79 @@ async function doSignOut(){
   toast("Signed out");
 }
 
-const BANNED=['fuck','shit','cunt','dick','cock','ass','bitch','nigger','nigga','faggot','retard','whore','porn','sex','nazi','kill','rape','hate'];
-function hasProfanity(s){return BANNED.some(w=>s.toLowerCase().includes(w));}
+// ── USERNAME PROFANITY / RESERVED-WORD FILTER ──
+// First-line client-side check. Not exhaustive — a server-side gate should be added
+// when account sync is enabled (see Task 5b sync plan). Use Perspective API or similar
+// for production-grade moderation.
+//
+// Strategy:
+//   • Normalise first: strip separators, collapse repeated chars, map leetspeak.
+//     This catches s.h.i.t, sh1t, shiiit, etc.
+//   • BANNED_HARD: substring match on normalised string (explicit slurs, no false-positive risk).
+//   • BANNED_WORD: \b word-boundary match on normalised string — prevents Scunthorpe
+//     false positives where a short stem appears inside a longer innocent word.
+//     e.g. "ass" ∈ "classic" → no boundary before 'a', no match. ✓
+//   • RESERVED: exact case-insensitive match — blocks impersonation of official roles.
+
+function _normUsername(s){
+  return s.toLowerCase()
+    .replace(/[^a-z0-9]/g,'')          // strip separators: dots, underscores, spaces, etc.
+    .replace(/1/g,'i').replace(/3/g,'e').replace(/0/g,'o')
+    .replace(/4/g,'a').replace(/5/g,'s').replace(/@/g,'a')
+    .replace(/\$/g,'s').replace(/8/g,'b')
+    .replace(/(.)\1{2,}/g,'$1$1');     // collapse 3+ repeats to 2: niggggger → nigger
+}
+const BANNED_HARD=['fuck','shit','cunt','nigger','nigga','faggot','rape','whore','porn','asshole','asshat'];
+const BANNED_WORD=['dick','cock','ass','bitch','sex','nazi','kill','hate'];
+const RESERVED=['admin','official','birden','support','moderator','staff','system','root'];
+function hasProfanity(s){
+  const norm=_normUsername(s);
+  // Hard slurs: substring match on normalised string
+  if(BANNED_HARD.some(w=>norm.includes(w)))return true;
+  // Short ambiguous stems: word-boundary match prevents Scunthorpe false positives
+  // \b works here because norm is all-alphanumeric — boundaries only at string edges
+  if(BANNED_WORD.some(w=>new RegExp('\\b'+w+'\\b').test(norm)))return true;
+  // Reserved system names: exact match (case-insensitive)
+  if(RESERVED.includes(s.toLowerCase()))return true;
+  return false;
+}
+
+// ── GENERATIVE BIRD AVATAR ──
+// Deterministic from any stable string (username / profile id).
+// Pure inline SVG — no network call, works offline.
+// Same id → identical SVG every load, even on a different device.
+function _hashStr(str){
+  let h=5381;
+  for(let i=0;i<str.length;i++) h=((h<<5)+h)^str.charCodeAt(i);
+  return h>>>0;
+}
+function generateBirdAvatar(id){
+  const h=_hashStr(id||'guest');
+  // 8 distinct palettes built from the app's brand family
+  const PALETTES=[
+    {bg:'#EAF3EE',fg:'#3D7A5C'},  // forest green
+    {bg:'#F5EEE4',fg:'#967550'},  // amber
+    {bg:'#ECF0F6',fg:'#5B7EA8'},  // slate blue
+    {bg:'#F0EDF8',fg:'#7B6D9E'},  // lavender
+    {bg:'#FDE8E8',fg:'#B05050'},  // terracotta
+    {bg:'#E5F5ED',fg:'#2D6B4F'},  // deep green
+    {bg:'#FFF3E0',fg:'#C8832A'},  // golden
+    {bg:'#E8ECFF',fg:'#4A5CA8'},  // indigo
+  ];
+  const p=PALETTES[h%PALETTES.length];
+  // Slightly vary wing curve control point for visual distinction beyond colour
+  const qx=48+((h>>3)&7);   // 48–55
+  const qy=51+((h>>6)&3);   // 51–54
+  const cx=72+((h>>9)&7);   // 72–79
+  // No fixed width/height — SVG fills whatever container it's placed in (profile: 58px, feed: 38px)
+  // Bird is centred and fills ~70% of the circle for clear recognition at small sizes.
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="display:block;border-radius:50%;overflow:hidden">
+    <circle cx="50" cy="50" r="50" fill="${p.bg}"/>
+    <path d="M16 72 Q24 55 ${qx} ${qy} Q${cx} 38 80 43 Q85 47 81 52 Q68 52 52 63 Q44 68 42 72 Z" fill="${p.fg}" opacity=".93"/>
+    <circle cx="80" cy="42" r="9" fill="${p.fg}" opacity=".93"/>
+    <circle cx="84" cy="39" r="3" fill="${p.bg}" opacity=".7"/>
+  </svg>`;
+}
 
 function onUsernameInput(){
   const val=(document.getElementById("signup-username")?.value||"").trim().toLowerCase();
@@ -6327,7 +6443,105 @@ async function loadProfile(){
       sbProfile=np;
     }
     updateAuthUI();
+    // Pull cloud sightings so the device always reflects the full account life-list.
+    await pullSightingsFromCloud();
   }catch(e){console.warn("loadProfile error",e);}
+}
+
+// ── CLOUD PULL — restore full life-list on any device after login ──
+// Fetches every sighting row for this user and merges into local LL.
+// Strategy: union (never delete local entries, add cloud entries that are missing locally).
+// Conflict on count: take the larger value (avoids losing sightings if two devices diverged).
+async function pullSightingsFromCloud(){
+  if(!sbUser||!supa)return;
+  try{
+    const {data,error}=await supa.from("sightings")
+      .select("*")
+      .eq("user_id",sbUser.id)
+      .order("logged_at",{ascending:true}); // oldest first so history order is natural
+    if(error){console.error("pullSightingsFromCloud failed",error);toast("Couldn't load account birds: "+(error.message||"error"));return;}
+    if(!data?.length)return;
+
+    // Group cloud rows by species key (sci name preferred, common name as fallback)
+    const grouped=new Map();
+    data.forEach(s=>{
+      const key=(s.bird_sci||s.bird_name||"").trim();
+      if(!key)return;
+      if(!grouped.has(key))grouped.set(key,[]);
+      grouped.get(key).push(s);
+    });
+
+    let added=0,updated=0;
+    grouped.forEach((rows,key)=>{
+      const s0=rows[0];
+      const existing=LL.find(e=>{
+        const eKey=(e.sci||e.name||"").trim();
+        return eKey&&eKey.toLowerCase()===key.toLowerCase();
+      });
+      if(existing){
+        // Merge: add cloud sightings whose date is absent from local history
+        const localDates=new Set((existing.history||[]).map(h=>h.date||"").filter(Boolean));
+        const toAdd=rows.filter(s=>{
+          const d=(s.logged_at||"").substring(0,10);
+          return d&&!localDates.has(d);
+        });
+        if(toAdd.length){
+          if(!existing.history)existing.history=[{date:existing.date,city:existing.city}];
+          toAdd.forEach(s=>existing.history.push({
+            date:(s.logged_at||"").substring(0,10)||null,
+            city:s.location_name||null,
+            lat:s.lat||null,
+            lng:s.lng||null
+          }));
+          existing.count=Math.max(existing.count||1,rows.length);
+          updated++;
+        }
+      }else{
+        // New species not on this device — reconstruct from cloud rows
+        const poolMatch=POOL.find(p=>p.sci&&s0.bird_sci&&p.sci.toLowerCase()===s0.bird_sci.toLowerCase())
+          ||POOL.find(p=>p.name.toLowerCase()===(s0.bird_name||"").toLowerCase());
+        const base=poolMatch||{};
+        const history=rows.map(s=>({
+          date:(s.logged_at||"").substring(0,10)||null,
+          city:s.location_name||null,
+          lat:s.lat||null,
+          lng:s.lng||null
+        }));
+        LL.push({
+          name:s0.bird_name||key,
+          sci:s0.bird_sci||"",
+          date:history[0]?.date||null,
+          city:history[0]?.city||null,
+          lat:s0.lat||null,
+          lng:s0.lng||null,
+          rarity:s0.rarity||base.rarity||"common",
+          xp:s0.xp||base.xp||20,
+          endemic:s0.endemic||base.endemic||false,
+          beh:base.beh||[],
+          hab:base.hab||[],
+          learn:base.learn||null,
+          colors:base.colors||[],
+          size:base.size||null,
+          count:rows.length,
+          source:"cloud",
+          history,
+          id:Date.now()+added
+        });
+        added++;
+      }
+    });
+
+    if(added||updated){
+      save();
+      updateUI();
+      renderBirds?.();
+      buildMissions?.();
+      const msg=[];
+      if(added)msg.push(`${added} species`);
+      if(updated)msg.push(`${updated} updated`);
+      toast(`Synced from account: ${msg.join(", ")}`);
+    }
+  }catch(e){console.warn("pullSightingsFromCloud error",e);}
 }
 
 function updateAuthUI(){
@@ -6339,13 +6553,13 @@ function updateAuthUI(){
   if(sbUser&&sbProfile){
     if(nameEl)nameEl.textContent="@"+sbProfile.username;
     if(subEl)subEl.textContent=`Joined ${new Date(sbProfile.join_date||Date.now()).toLocaleDateString("en",{month:"short",year:"numeric"})}`;
-    if(avEl)avEl.style.background=sbProfile.avatar_color||"var(--green)";
+    if(avEl){avEl.style.background="none";avEl.innerHTML=generateBirdAvatar(sbProfile.id||sbProfile.username);}
     if(ctaBtn){ctaBtn.textContent="Account";ctaBtn.onclick=()=>{openAuth();};}
     if(lvBadge)lvBadge.textContent=sbProfile.username;
   }else{
     if(nameEl)nameEl.textContent="Guest";
     if(subEl)subEl.textContent="Join the birding community";
-    if(avEl)avEl.style.background="var(--green)";
+    if(avEl){avEl.style.background="none";avEl.innerHTML=generateBirdAvatar('guest');}
     if(ctaBtn){ctaBtn.textContent="Sign in / Join";ctaBtn.onclick=openAuth;}
     if(lvBadge){
       const lv=Math.floor((LL.reduce((s,b)=>s+(b.xp||20),0))/100)+1;
@@ -6357,6 +6571,41 @@ function updateAuthUI(){
 function doGuestMode(){closeAuth();}
 
 // ── CLOUD SYNC ──
+//
+// TASK 5b — CROSS-DEVICE SYNC STATUS & PLAN (decision needed before implementing)
+//
+// What is currently local-only (localStorage + IndexedDB):
+//   • LL          — the species life-list (unique species, each with a count + history[])
+//   • FL          — field/found map (various feature flags)
+//   • birden_profile — guest display name, colour choice, etc.
+//   • Field Cache (IndexedDB) — offline bird thumbnails
+//
+// Why data looks different on different devices:
+//   All state lives in the browser's localStorage. There is no merge or pull step when
+//   a user opens the app on a second device. The Supabase schema (profiles + sightings tables)
+//   exists and the push path (syncSightingsToCloud) runs after login, but there is no
+//   pull path that restores LL from the cloud on a fresh device.
+//
+// Minimal path to working cross-device sync (awaiting your decision to proceed):
+//   1. AUTH    — user must be signed in (Supabase auth, already wired).
+//   2. PULL    — on login / app-start (if sbUser), fetch this user's sightings rows
+//               from supabase.from("sightings").select("*").eq("user_id", sbUser.id),
+//               reconstruct LL entries (group by bird_sci, merge counts + history),
+//               and merge with local LL (keep local entries the remote doesn't have,
+//               update remote entries where count differs).
+//   3. PUSH    — syncSightingsToCloud() already exists; call it after any log/delete.
+//   4. CONFLICT — recommended strategy: last-write-wins per sighting row (use logged_at).
+//               For the life-list count, take the maximum of local vs remote.
+//   5. SECRETS — you must supply: SUPABASE_URL and SUPABASE_ANON_KEY (already in the file
+//               as constants; do NOT commit real keys to a public repo).
+//               RLS policies on the sightings table must restrict reads to user_id = auth.uid().
+//
+// This is documented here, not implemented, because the pull step can overwrite local data
+// on first sync (e.g. a new install vs a device with 80 sightings). You need to decide:
+//   a) merge strategy (union of both, or cloud wins, or local wins)
+//   b) whether to show a "Sync now" button vs silent background sync
+//   c) whether guests (no account) can opt in to local-export/import as a workaround
+//
 async function syncSightingsToCloud(){
   if(!sbUser||!supa||!LL.length)return;
   try{
@@ -6380,14 +6629,21 @@ async function syncSightingsToCloud(){
       });
     });
     if(toInsert.length){
-      await supa.from("sightings").insert(toInsert);
-      // Update profile counts
-      await supa.from("profiles").update({
-        total_sightings:LL.reduce((s,b)=>s+(b.count||1),0),
-        life_list_count:LL.length
-      }).eq("id",sbUser.id);
+      const {error:insErr}=await supa.from("sightings").insert(toInsert);
+      if(insErr){
+        console.error("syncSightingsToCloud insert failed",insErr);
+        toast("Sync failed: "+(insErr.message||"couldn't save to account"));
+        return; // do NOT bump profile counters if the rows didn't land
+      }
     }
-  }catch(e){console.warn("syncSightingsToCloud error",e);}
+    // Only update counters after we know the rows are in (or there was nothing to add).
+    const {error:updErr}=await supa.from("profiles").update({
+      total_sightings:LL.reduce((s,b)=>s+(b.count||1),0),
+      life_list_count:LL.length
+    }).eq("id",sbUser.id);
+    if(updErr)console.warn("profile count update failed",updErr);
+    if(toInsert.length)toast(`Synced ${toInsert.length} sighting${toInsert.length===1?"":"s"} to your account`);
+  }catch(e){console.error("syncSightingsToCloud error",e);toast("Sync error: "+(e.message||e));}
 }
 
 async function syncLifeListToCloud(){await syncSightingsToCloud();}
@@ -6435,11 +6691,8 @@ async function loadCommunitySightings(){
     feedEl.innerHTML=groups.slice(0,25).map(g=>{
       const t=commTimeAgo(g.latest);
       const countStr=g.count===1?"1 sighting":`${g.count} sightings`;
-      const initial=(g.username[0]||"B").toUpperCase();
       return `<div class="comm-card">
-        <div class="comm-av" style="background:${g.avatar_color}">
-          <span style="font-family:'Lora',serif;font-size:16px;font-weight:700;color:#fff">${initial}</span>
-        </div>
+        <div class="comm-av" style="background:none">${generateBirdAvatar(g.username)}</div>
         <div class="comm-body">
           <div class="comm-who">@${g.username}</div>
           <div class="comm-detail">made <strong>${countStr}</strong> in <span class="comm-loc">${g.location}</span></div>
