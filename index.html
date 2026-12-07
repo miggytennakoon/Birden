@@ -6459,8 +6459,13 @@ async function loadProfile(){
       sbProfile=np;
     }
     updateAuthUI();
-    // Pull cloud sightings so the device always reflects the full account life-list.
+    // Two-way convergence on sign-in:
+    // 1) pull cloud → local, so this device gains birds logged on other devices
+    // 2) push local → cloud, so birds only on this device reach the account
+    // Dedup on both sides (by species+date) makes this safe and idempotent, so
+    // every device ends up with the union of all sightings.
     await pullSightingsFromCloud();
+    await syncSightingsToCloud();
   }catch(e){console.warn("loadProfile error",e);}
 }
 
