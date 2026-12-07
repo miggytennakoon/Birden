@@ -4289,14 +4289,16 @@ const MISSION_ICONS={
   color:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 6.36 15.36"/><path d="M8 4.27A9 9 0 0 0 12 21"/></svg>`,
   rare:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
 };
+// check(today, prev, all): `today` = sightings logged today only; `all` = full life list.
+// Invitations are about *today's* noticing, so all habitat/behaviour/colour checks read `today`.
 const MISSION_DEFS=[
-  {id:"water",title:"Find a bird near water",desc:"Head to a lake, river or pond",xp:25,bg:"var(--green-lt)",check:ll=>ll.some(b=>["wetland","river","coastal"].some(h=>b.hab?.includes(h)))},
-  {id:"new",title:"Log a bird you've never seen",desc:"Any new species counts",xp:30,bg:"var(--green-lt)",check:(ll,prev)=>ll.length>prev},
-  {id:"flight",title:"Notice a bird in flight",desc:"Look up — they're always moving",xp:20,bg:"var(--green-lt)",check:ll=>ll.some(b=>b.beh?.includes("flying")||b.beh?.includes("soaring"))},
-  {id:"garden",title:"Find a bird in a park or garden",desc:"You don't need to go far",xp:15,bg:"var(--green-lt)",check:ll=>ll.some(b=>b.hab?.includes("garden"))},
-  {id:"two",title:"Log two different species today",desc:"Explore a little further",xp:25,bg:"var(--green-lt)",check:ll=>{const t=new Date().toISOString().split("T")[0];return ll.filter(b=>b.date===t).length>=2;}},
-  {id:"color",title:"Notice a bird with bright colour",desc:"Reds, blues, greens — any will do",xp:20,bg:"var(--green-lt)",check:ll=>ll.some(b=>["red","blue","green","orange","yellow","purple"].some(col=>b.colors?.includes(col)))},
-  {id:"rare",title:"Explore something uncommon",desc:"Find a bird rated Uncommon or rarer",xp:35,bg:"var(--green-lt)",check:ll=>ll.some(b=>["uncommon","rare","epic"].includes(b.rarity))},
+  {id:"water",title:"Find a bird near water",desc:"Head to a lake, river or pond",bg:"var(--green-lt)",check:today=>today.some(b=>["wetland","river","coastal"].some(h=>b.hab?.includes(h)))},
+  {id:"new",title:"Log a bird you've never seen",desc:"Any new species counts",bg:"var(--green-lt)",check:(today,prev,all)=>all.length>prev},
+  {id:"flight",title:"Notice a bird in flight",desc:"Look up — they're always moving",bg:"var(--green-lt)",check:today=>today.some(b=>b.beh?.includes("flying")||b.beh?.includes("soaring"))},
+  {id:"garden",title:"Find a bird in a park or garden",desc:"You don't need to go far",bg:"var(--green-lt)",check:today=>today.some(b=>b.hab?.includes("garden"))},
+  {id:"two",title:"Log two different species today",desc:"Explore a little further",bg:"var(--green-lt)",check:today=>today.length>=2},
+  {id:"color",title:"Notice a bird with bright colour",desc:"Reds, blues, greens — any will do",bg:"var(--green-lt)",check:today=>today.some(b=>["red","blue","green","orange","yellow","purple"].some(col=>b.colors?.includes(col)))},
+  {id:"rare",title:"Explore something uncommon",desc:"Find a bird rated Uncommon or rarer",bg:"var(--green-lt)",check:today=>today.some(b=>["uncommon","rare","epic"].includes(b.rarity))},
 ];
 let _missionPrev=0;
 window._sortRareFirst=true;// default: rare first
@@ -4320,20 +4322,22 @@ function buildMissions(){
   const picks=[MISSION_DEFS[day%MISSION_DEFS.length],MISSION_DEFS[(day+2)%MISSION_DEFS.length],MISSION_DEFS[(day+4)%MISSION_DEFS.length]];
   const wrap=document.getElementById("missions-list");if(!wrap)return;
   wrap.innerHTML="";let done=0;
+  const t=new Date().toISOString().split("T")[0];
+  const today=LL.filter(b=>b.date===t);
   picks.forEach(m=>{
-    const complete=m.check(LL,_missionPrev);if(complete)done++;
+    const complete=m.check(today,_missionPrev,LL);if(complete)done++;
     const card=document.createElement("div");card.className="mission-card"+(complete?" mission-done":"");
     card.innerHTML=`
       <div class="mission-ico" style="background:${complete?"var(--green-lt)":m.bg}">${complete?CHECK_ICO:(MISSION_ICONS[m.id]||MISSION_ICONS.garden)}</div>
       <div class="mission-body">
         <div class="mission-title">${m.title}</div>
-        <div class="mission-desc">${complete?"Complete — great work!":m.desc}</div>
+        <div class="mission-desc">${complete?"Noticed today — lovely.":m.desc}</div>
       </div>
-      <div class="mission-xp" style="color:${complete?"var(--green)":"var(--text3)"}">${complete?"✓":"+"+m.xp+" xp"}</div>`;
+      ${complete?`<div class="mission-xp" style="color:var(--green)">✓</div>`:``}`;
     wrap.appendChild(card);
   });
   const sub=document.getElementById("missions-sub");
-  if(sub)sub.textContent=`${done} / ${picks.length} done`;
+  if(sub)sub.textContent=done>0?`${done} noticed today`:`A few gentle invitations`;
 }
 
 // ── WALKING NUDGE ──
