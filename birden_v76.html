@@ -2130,10 +2130,10 @@ const ACH=[
   {id:108,name:"Old Favourite",desc:"Spotted the same species on 5 different trips",icon:"×5",chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=5;})},
   {id:109,name:"Far and Wide",desc:"Spotted the same species in 3 different regions",icon:"3R",chk:(b)=>b.some(x=>{const regions=new Set([(x.isoSubdivision||''),(x.history||[]).map(h=>h.isoSubdivision||'')].flat().filter(Boolean));return regions.size>=3;})},
   {id:110,name:"eBird Lifer",desc:"Imported your first birds from eBird",icon:"eb",chk:(b)=>b.some(x=>x.source==='ebird')},
-  // ── REGIONAL COVERAGE (mindful) ──
-  {id:111,name:"Half the Birds",desc:"Seen 50% of species in one region",icon:"◑",chk:(b)=>{if(!_ebirdRegionCache.size)return false;for(const[code,total]of _ebirdRegionCache){if(!total)continue;const seen=b.filter(x=>x.isoSubdivision===code).length;if(seen/total>=0.5)return true;}return false;}},
-  {id:112,name:"Two Halves",desc:"Seen 50% of species in two different regions",icon:"◑◑",chk:(b)=>{if(!_ebirdRegionCache.size)return false;let n=0;for(const[code,total]of _ebirdRegionCache){if(!total)continue;const seen=b.filter(x=>x.isoSubdivision===code).length;if(seen/total>=0.5)n++;}return n>=2;}},
-  {id:113,name:"Full Picture",desc:"Seen almost every species in one region",icon:"●",chk:(b)=>{if(!_ebirdRegionCache.size)return false;for(const[code,total]of _ebirdRegionCache){if(!total)continue;const seen=b.filter(x=>x.isoSubdivision===code).length;if(seen/total>=0.95)return true;}return false;}},
+  // ── REGIONAL COVERAGE ──
+  // ids 111/112/113 (region-% completion) removed — "seen X% of a region"
+  // turns noticing into a checklist to grind. We keep exploration-count
+  // milestones below, which just celebrate getting out to new places. (BLUEPRINT 2a)
   {id:114,name:"Three Regions",desc:"Birded in 3 or more distinct areas",icon:"3·",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=3},
   {id:115,name:"Five Regions",desc:"Birded in 5 or more distinct areas",icon:"5·",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=5},
   {id:116,name:"Across the Map",desc:"Birded in 3 or more different countries",icon:"3c",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=3},
@@ -3919,7 +3919,7 @@ function logBird(){
       lat:loc?.lat||null,lng:loc?.lng||null,location_name:city,
       logged_at:new Date().toISOString()
     }).then(()=>{
-      checkLoggedTogether(bird.sci,bird.name);
+      // checkLoggedTogether(bird.sci,bird.name); // social parked for v1 (BLUEPRINT 2a)
       // Update profile counts
       supa.from("profiles").update({
         total_sightings:LL.reduce((s,b)=>s+(b.count||1),0),
