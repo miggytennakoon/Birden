@@ -4394,8 +4394,11 @@ function initLLMap(){
 
   window._llMap = L.map(el).setView([7.8731, 80.7718], 7);
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd', maxZoom: 19
+  // OpenStreetMap standard tiles — free, no API key required.
+  // (CARTO basemaps now require an API key, which is why the map was blank.)
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    subdomains: 'abc', maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
   }).addTo(window._llMap);
 
   setTimeout(()=>{
