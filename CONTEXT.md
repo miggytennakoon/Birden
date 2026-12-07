@@ -1,0 +1,281 @@
+# Birden — Project Context
+
+> **Purpose of this file:** Complete context for a Claude project about Birden, so
+> conversations about ideas, features, strategy, and code can start fully informed.
+> Companion files: `BLUEPRINT.md` (the phased roadmap) and `birden_v76.html` (the app).
+> If this file and the code ever disagree, the code wins — but tell the human.
+
+---
+
+## 1. What Birden is (in one breath)
+
+Birden is a **calm, beginner-friendly bird-noticing app** — a single-page web app
+(packaged toward an iOS App Store release) whose real purpose is **mental wellbeing
+through getting people outside and noticing nature**, using birds as the gentle hook.
+
+Tagline: **"Notice more. Worry less."**
+Voice samples: *"You don't need a rare bird to have a good day outside." · "Even a
+pigeon counts." · "The birds don't care about your email address."*
+
+It is **not** trying to be a better Merlin or eBird. It is a *wellbeing companion*
+that happens to involve birds, aimed at nervous beginners — not serious birders.
+
+---
+
+## 2. The ethos (the thing to protect in every decision)
+
+Birden exists because **nature engagement measurably improves mental health**
+(green-prescribing evidence: ~£500/course vs ~£1,000 for 10 CBT sessions; "20 minutes
+a day" guidance; nature-prescription trials showing benefits worth several times cost).
+Birden is the digital, in-pocket version of the RSPB's paper "Nature Prescription."
+
+**Design principles that follow from the ethos:**
+- **No pressure.** No streak-guilt, no leaderboards, no social comparison, no FOMO.
+  (Streak-reminder notifications were deliberately removed — see BLUEPRINT Phase 2a.)
+- **Reward presence, not accumulation.** Celebrate *having gone outside* and *places
+  explored*, not points piling up.
+- **Beginner-first.** Welcoming, unintimidating, "every bird is a start."
+- **Gentle encouragement is good; nagging is not.** Dawn-chorus / evening-window
+  nudges = yes. "Don't break your streak!" = no.
+- **Privacy as a feature.** Username-only accounts, no email, no personal data.
+  *"We don't want your data. We want you to go outside."*
+
+**The tension to keep resolving:** the app still has XP, levels, and achievements
+inherited from a gamier earlier vision. These are being softened/reframed so they
+don't contradict the ethos. Keep: **regions & per-region species counts** (framed as
+*exploration/discovery*, a map of where you've noticed birds — the human likes these).
+Cut/soften: streaks-as-pressure, grind achievements, any leaderboard/friends social layer.
+
+---
+
+## 3. Who it's for
+
+- **Primary:** anxious / stressed / burnt-out adults who would benefit from more time
+  outdoors but find "birding" intimidating or nerdy.
+- **Secondary:** curious beginners, families, people wanting a low-stakes daily reason
+  to step outside.
+- **Explicitly NOT the core audience:** hardcore listers / twitchers (they have eBird
+  and Merlin; Birden shouldn't chase them).
+
+---
+
+## 4. Strategic positioning (vs Merlin & eBird)
+
+- **Merlin (Cornell):** best-in-class ID — on-device neural models, offline species
+  packs, instant Sound ID, 10,000+ species. Recently added "Observation Deck" (daily
+  feed) and "Habitat Galleries" — i.e. moving toward discovery/engagement.
+- **eBird (Cornell):** the global standard for listing & citizen-science data.
+- **Birden's wedge:** neither of those is a *wellbeing product*; both are tools *for
+  birders*. Birden is a *companion for humans* who happen to be near birds.
+
+**Strategic stance:** Do **not** compete on identification accuracy (unwinnable arms
+race). Compete on *calm, beginner-friendliness, and the "go outside and feel better"
+experience*. Treat Merlin/eBird as infrastructure to point power-users toward, not
+rivals to beat. Birden should be a **category of one**.
+
+---
+
+## 5. Feature set (by tab)
+
+Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
+**Identify** button (FAB).
+
+### Discover
+- **Bird of the Day** — stable daily rotation from local species, 2× XP if unlogged.
+- **Spotted Nearby ("radar")** — live eBird sightings near you (Today / This week /
+  Rare), with distance, freshness, and rare-bird alerts.
+- **Today's Thought / Today's Invitation** — a mindful quote + a gentle challenge
+  ("Spot 3 different birds today").
+- **"How big was it?" / describe filters** — size/colour/behaviour chips to narrow
+  birds without needing a name (a manual, no-AI identification aid).
+- **All Birds Near You** — browsable local species list (eBird + built-in POOL).
+
+### My Birds (the life list)
+- Life list with **Overall / This Year** toggle, species count, **map** of sightings
+  (Leaflet + OpenStreetMap tiles), **List/Grid** views, sort options.
+- **Regions** — species-per-region counts ("how many birds around Nuwara Eliya"),
+  endemic count. (Kept and valued — framed as exploration.)
+- **Import / Export** — eBird CSV import (`MyEBirdData.csv` format) and export.
+- Per-bird detail sheet: photo gallery, Wikipedia-sourced info (About / Habitat /
+  Range / Behaviour / Conservation), sighting history, log/edit.
+
+### Reflections
+- Achievements + mindful reflections. (Grind-tier achievements being pruned; the
+  reflective, low-pressure framing is the keeper.)
+
+### Profile
+- Username, join date, avatar (generated bird SVG), stats.
+- **Community** — stats (Birders / Sightings / Species / This Week) and a community
+  sightings feed (grouped by user + location + day).
+- Sign in / Join / Sign out.
+
+### Identify (central FAB)
+- **Photo ID** — camera or upload → iNaturalist Computer Vision (location-biased).
+- **Sound ID** — record → BirdNET (currently on a HuggingFace Space; see Known Issues).
+- Spectrogram UI, Xeno-canto links for comparison.
+
+---
+
+## 6. Identification systems (state & plan)
+
+- **Photo ID — iNaturalist Computer Vision** (`/v1/computervision/score_image`,
+  location-biased). Free, no key, good for common species. **Needs connectivity.**
+  (A Claude/Netlify low-confidence fallback was scaffolded but never deployed and has
+  been removed as dead code.)
+- **Sound ID — BirdNET** (`app.py`, a FastAPI + birdnetlib service on a HuggingFace
+  Space). **Problem:** the free Space *sleeps*, so first use has a 20–60s cold start
+  or times out. Weakest feature. BLUEPRINT recommends **cut for v1, fast-follow with a
+  persistent host** (BirdNET 2.4.0 / evaluate Google Perch 2.0).
+- **"Describe" filters** — manual size/colour/behaviour narrowing; no network, on-ethos.
+
+**Relevant external tech (as of late 2026):** BirdNET 2.4.0 (Nov 2025) + BirdNET+ V3.0
+dev preview; **Google DeepMind Perch 2.0** (Aug 2025) — open SOTA bioacoustics model on
+Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID against.
+
+---
+
+## 7. Tech stack & architecture
+
+- **Frontend:** ONE self-contained file — `birden_v76.html` (~8,100 lines: CSS + HTML +
+  ~250 JS functions + a 219-species built-in `POOL`). Also copied to `index.html` for
+  the Netlify root. **Buildless** (no bundler, no framework). Leaflet loaded via CDN.
+- **Backend:** Supabase (Postgres + Auth + RLS).
+- **Auth:** username-only. Supabase needs an email internally, so sign-up uses a
+  synthetic `username@birden.app`; UI shows only username + password. **Requires
+  "Confirm email" to be OFF** in Supabase, or sign-up fails silently.
+- **Biggest structural liability:** the 8k-line monolith — every change risks a
+  regression (planned incremental split in BLUEPRINT Phase 3c).
+
+---
+
+## 8. Data model (Supabase)
+
+Project ref **`lkbwrphnwanvwgcjkmjd`** (Mumbai / ap-south-1). All tables have RLS.
+- **profiles** — `id` (uuid, = auth user), `username` (unique), `avatar_color`,
+  `join_date`, `total_sightings`, `life_list_count`.
+- **sightings** — `id`, `user_id`, `bird_name`, `bird_sci`, `rarity`, `xp`, `endemic`,
+  `lat`, `lng`, `location_name`, `notes`, `with_friend_id`, `logged_at`.
+- **bird_info_cache** — Wikipedia-sourced bird info cached by `bird_sci`.
+- **friendships** — schema exists for a future social layer, but social/leaderboard
+  UI is **parked** (anti-ethos). Table can stay unused.
+
+**Sync model:** local life list lives in `localStorage` (`birden_ll`); on sign-in the
+app **pulls** cloud→local then **pushes** local→cloud (dedup by species+date), so every
+device converges to the union of all sightings. Sync writes surface errors as toasts
+(counters can no longer silently lie).
+
+---
+
+## 9. External services (fragility map)
+
+Each can break independently (CARTO already did — it started requiring an API key).
+- **eBird API** — nearby sightings / radar / region species counts.
+- **iNaturalist** — photos (taxa API) AND photo ID (computer vision).
+- **Wikipedia** — bird info + photo fallback.
+- **Xeno-canto** — reference audio.
+- **Nominatim (OSM)** — reverse geocoding / place names.
+- **IP geolocation** — ipwho.is / ipapi.co / ip-api.com (fast first-fix fallback chain).
+- **sunrise-sunset.org** — dawn/dusk nudge timing.
+- **OpenStreetMap tiles** — map base layer (replaced CARTO).
+- **HuggingFace Space** — BirdNET sound ID (sleeps; see Known Issues).
+- **Supabase** — accounts, sightings, caches.
+
+Resilience work (graceful per-service fallbacks + a single endpoint config block) is
+BLUEPRINT Phase 3a.
+
+---
+
+## 10. Hosting & deployment pipeline
+
+- **Repo:** GitHub `miggytennakoon/Birden` (branch `main`).
+- **Host:** Netlify, auto-deploys on every push to `main` → **birden-app.netlify.app**.
+- **Workflow:** edit `birden_v76.html` → copy to `index.html` → commit → push →
+  Netlify deploys (~30–60s). Always hard-refresh to bypass cache when testing.
+- **App Store goal:** wrap the existing HTML with **Capacitor** (native shell + native
+  plugins for geolocation/camera/push/haptics), add offline support, privacy policy,
+  icons/screenshots, enrol in Apple Developer Program ($99/yr), TestFlight → review.
+  Birden's use of camera/mic/location/notifications helps clear Apple's 4.2
+  "minimum functionality" bar; offline support is the other key to not being seen as a
+  thin web wrapper.
+
+---
+
+## 11. Current state (as of this context file)
+
+Recently fixed/shipped:
+- New Supabase project + schema + RLS, wired in and deployed (old project was dead/gone).
+- Map tiles: CARTO → OpenStreetMap (CARTO now needs a key).
+- **Photo performance overhaul:** persistent localStorage URL cache used *online*,
+  single-request thumbnail resolver, lazy-load via IntersectionObserver (was: ~40%
+  blank cards + slow, from re-fetching everything every load and a 70-request herd).
+- Two-way sync on sign-in; sync errors surface as toasts (no more lying counters).
+- Removed streak-guilt notifications; kept dawn/dusk encouragement nudges.
+- Removed dead Claude photo-fallback code.
+- Gentler GPS-denied UX (keeps IP location instead of alarming).
+
+Open / pending:
+- Turn OFF "Confirm email" in Supabase (manual dashboard step).
+- Verify 2-device sync convergence end-to-end.
+- Decide the Sound ID question (cut for v1 vs persistent host).
+- Finish Phase 2 (park social UI, prune grind achievements, reframe stats to presence).
+
+---
+
+## 12. Known issues / tech debt
+
+- **8k-line single file** — maintainability risk; incremental split planned.
+- **No tests / no build step** — every change is manual browser verification.
+- **Sound ID cold starts** (sleeping HF free Space).
+- **Many free-tier external deps** — any one changing terms/rate-limits can break a
+  feature (CARTO was the warning shot).
+- **Gamification ↔ ethos tension** — mid-reframe.
+- **219-species hand-maintained `POOL`** — maintenance burden; could lean more on
+  live eBird/iNat data.
+
+---
+
+## 13. Design language (visual identity)
+
+- **Mood:** warm, calm, natural, editorial. Cream paper + forest green, generous
+  whitespace, soft shadows, rounded cards.
+- **Palette (CSS tokens):** bg `#F7F4EF` (warm cream), surface `#FFFFFF`, text `#1C1A17`,
+  secondary text `#6B6355` / `#9C9286`, **green `#3D7A5C`** (primary), green-light
+  `#EAF3EE`, amber `#967550` (endemic/secondary accent), blue `#5B7EA8`, red `#C04040`
+  (rare/alert). Shadows are soft and low-opacity.
+- **Typography:** **Lora** (serif) for display/headings & quotes — gives the reflective,
+  literary feel; **DM Sans** for UI/body.
+- **Rarity language:** Common / Uncommon / Rare / Special (never harsh), with gentle
+  colour pips.
+- **Iconography:** clean line SVGs; generated per-user bird-silhouette avatars.
+- **Tone of copy:** second person, warm, unhurried, reassuring. Never competitive or
+  urgent. Quotes lean mindful ("Listen before you look." / "A puddle is enough habitat.").
+
+Any new UI must feel like it belongs in this world: calm, warm, literary, uncluttered.
+
+---
+
+## 14. Glossary (internal shorthand)
+
+- **POOL** — the 219-species built-in fallback dataset (shown before eBird loads).
+- **LL** — the life list (array in `localStorage` key `birden_ll`).
+- **FTB** — the Sound ID / "find the bird" recording+spectrogram UI (`_ftb*` functions).
+- **BOTD** — Bird of the Day.
+- **radar** — the "Spotted Nearby" live eBird feed on Discover.
+- **describe filters** — size/colour/behaviour chips for name-free narrowing.
+- **region / isoSubdivision** — ISO 3166-2 area codes used for per-region counts.
+- **`_resolveThumb` / `_fetchOneThumb`** — the fast single-request thumbnail path.
+- **`_thumbObserver`** — IntersectionObserver that lazy-loads list thumbnails.
+- **`syncSightingsToCloud` / `pullSightingsFromCloud`** — the two-way sync pair.
+
+---
+
+## 15. How to be most useful when discussing Birden
+
+- **Protect the ethos first.** If an idea adds pressure, comparison, or dark patterns,
+  flag it even if it would boost "engagement."
+- **Default to calm & simple.** Fewer, warmer features beat more features.
+- **Don't recommend out-ID-ing Merlin.** Steer toward the wellbeing wedge.
+- **Mind the monolith.** Code suggestions should fit a buildless single-file app
+  (or argue for the incremental split) and match the design language.
+- **Everything ships through GitHub → Netlify**, and the destination is the App Store.
+- **When unsure, check `birden_v76.html` and `BLUEPRINT.md`** — they're the source of truth.
