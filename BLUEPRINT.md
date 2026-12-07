@@ -65,21 +65,15 @@ Goal: a trustworthy baseline before building on it.
 
 Goal: no half-wired or embarrassing-in-review features.
 
-### 1a. Remove the dead Claude photo-fallback  *(small)*
-- [ ] Delete unreachable `else if (birds.length>0 && …<0.40)` branch (~line 3995) and the
-      `/.netlify/functions/identify-bird` call that was never deployed.
-- [ ] *Either* fully remove it, *or* (better) deploy a real low-confidence fallback later (1c).
-- **Done when:** the photo-ID path has no dead code and no reference to an undeployed endpoint.
+### 1a. Remove the dead Claude photo-fallback  *(small)*  ✅ DONE
+- [x] Deleted unreachable `else if` branch + the undeployed `identify-bird` call + unused `b64`.
 
-### 1b. Decide the Sound ID question  *(decision + medium)*
-This is the weakest feature. Pick ONE:
-- **Option A — Fix it:** host BirdNET on a persistent instance (~$7/mo) so it's instant;
-  upgrade to BirdNET 2.4.0 / evaluate Google Perch 2.0. Keep the feature as a differentiator.
-- **Option B — Cut it:** remove the sound pipeline; for sound, point users to Merlin.
-  Ship faster, smaller review surface.
-- [ ] Make the call (recommendation: **B for v1 launch, A as a fast-follow** if sound proves wanted)
-- [ ] Execute chosen option
-- **Done when:** sound ID is either instant & reliable, or cleanly gone (no sleeping-Space UX).
+### 1b. Decide the Sound ID question  ✅ DONE — **cut for v1**
+- [x] Decision: **cut for v1** (sleeping free HF Space made it slow/unreliable + bad in review).
+- [x] Removed the mic-button entry point (so no mic permission is requested) and the two
+      now-unachievable Sound ID achievements. `_ftb*`/`openFTB` code left dormant for an easy,
+      properly-hosted revival in **Phase 5** (persistent BirdNET 2.4 / Perch 2.0).
+- A Merlin Sound ID link already exists in-app as the recommended alternative.
 
 ### 1c. (Optional) Deploy a real photo fallback  *(medium)*
 - [ ] Stand up a server-side vision fallback (Claude or similar) for low-confidence iNat results.

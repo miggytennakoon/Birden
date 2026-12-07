@@ -1084,10 +1084,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <!-- SIZE CHIPS: always visible -->
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 10px 0;">
         <div class="sec-title" style="font-size:15px;margin:0">How big was it?</div>
-        <button id="ftb-mic-btn" onclick="openFTB()" title="Listen for birds around you" style="width:38px;height:38px;border-radius:50%;border:none;background:var(--green-lt);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .18s,transform .15s;position:relative;" aria-label="Find the Bird">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
-          <div id="ftb-entry-dot" class="ftb-listen-dot" style="position:absolute;top:5px;right:5px;"></div>
-        </button>
+        <!-- Sound ID (BirdNET mic button) cut for v1 — see BLUEPRINT Phase 1b.
+             The sleeping free HuggingFace Space made it slow/unreliable in the field.
+             Entry point removed so no mic permission is requested; _ftb*/openFTB code
+             remains dormant for an easy, properly-hosted revival in Phase 5. -->
       </div>
       <div class="chips-row" style="margin-bottom:8px">
         <button class="chip" data-cat="size" data-val="tiny" onclick="tog(this)">Tiny <span style="font-size:10px;opacity:.55">sparrow</span></button>
@@ -2058,8 +2058,7 @@ const ACH=[
   {id:48,name:"Day Tripper",desc:"Log the Bird of the Day 5 times",icon:"5★",chk:(b)=>b.filter(x=>x.botd).length>=5},
   // ── AI / TECH ──
   {id:49,name:"Observer",desc:"Use AI photo identification",icon:"AI",chk:(_,f)=>f&&f.usedAI},
-  {id:50,name:"Shazam Bird",desc:"Use Sound ID to find a bird",icon:"♪",chk:(_,f)=>f&&f.usedSound},
-  {id:51,name:"Tech Birder",desc:"Use both AI photo and sound ID",icon:"AI+",chk:(_,f)=>f&&f.usedAI&&f.usedSound},
+  // ids 50/51 (Sound ID achievements) removed — Sound ID cut for v1 (BLUEPRINT Phase 1b)
   // ── RESIGHTS ──
   {id:52,name:"Regular Spot",desc:"See the same bird 3 times",icon:"×3",chk:(b)=>b.some(x=>(x.count||1)>=3)},
   {id:53,name:"Old Friend",desc:"See the same bird 10 times",icon:"×10",chk:(b)=>b.some(x=>(x.count||1)>=10)},

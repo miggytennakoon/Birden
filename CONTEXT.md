@@ -111,8 +111,9 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 
 ### Identify (central FAB)
 - **Photo ID** — camera or upload → iNaturalist Computer Vision (location-biased).
-- **Sound ID** — record → BirdNET (currently on a HuggingFace Space; see Known Issues).
-- Spectrogram UI, Xeno-canto links for comparison.
+- **Sound ID — CUT for v1** (BLUEPRINT 1b). The mic entry point is removed (no mic
+  permission requested); `_ftb*`/`openFTB` code is dormant for a properly-hosted revival
+  in Phase 5. In-app we point users to Merlin Sound ID instead.
 
 ---
 
@@ -122,10 +123,9 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   location-biased). Free, no key, good for common species. **Needs connectivity.**
   (A Claude/Netlify low-confidence fallback was scaffolded but never deployed and has
   been removed as dead code.)
-- **Sound ID — BirdNET** (`app.py`, a FastAPI + birdnetlib service on a HuggingFace
-  Space). **Problem:** the free Space *sleeps*, so first use has a 20–60s cold start
-  or times out. Weakest feature. BLUEPRINT recommends **cut for v1, fast-follow with a
-  persistent host** (BirdNET 2.4.0 / evaluate Google Perch 2.0).
+- **Sound ID — CUT for v1** (was BirdNET via `app.py` on a HuggingFace Space that slept →
+  20–60s cold starts). Entry point removed; code dormant. Revival in Phase 5 would use a
+  persistent host (BirdNET 2.4.0 / evaluate Google Perch 2.0). `app.py` stays in the repo.
 - **"Describe" filters** — manual size/colour/behaviour narrowing; no network, on-ethos.
 
 **Relevant external tech (as of late 2026):** BirdNET 2.4.0 (Nov 2025) + BirdNET+ V3.0
@@ -229,7 +229,7 @@ Open / pending:
 
 - **8k-line single file** — maintainability risk; incremental split planned.
 - **No tests / no build step** — every change is manual browser verification.
-- **Sound ID cold starts** (sleeping HF free Space).
+- ~~Sound ID cold starts~~ — resolved by cutting Sound ID for v1.
 - **Many free-tier external deps** — any one changing terms/rate-limits can break a
   feature (CARTO was the warning shot).
 - **Gamification ↔ ethos tension** — mid-reframe.
