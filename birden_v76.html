@@ -3121,7 +3121,7 @@ function buildRadarFromCache(){
       const poolM=POOL.find(b=>b.sci===rareNearby.sciName);
       const distStr=rareNearby._km<1?`${Math.round(rareNearby._km*1000)}m`:`${rareNearby._km.toFixed(1)}km`;
       document.getElementById("rare-alert-title").textContent=`Rare: ${rareNearby.comName} spotted ${distStr} away`;
-      document.getElementById("rare-alert-sub").textContent=`Worth going to see · +${poolM?.xp||50} XP`;
+      document.getElementById("rare-alert-sub").textContent=`A lovely one to go and see`;
       rareEl.classList.add("show");
       maybeNotifyRareBird(rareNearby.comName, distStr);
       window._rareAlertBird=poolM||{name:rareNearby.comName,sci:rareNearby.sciName,rarity:"rare",xp:50,endemic:false,size:"medium",colors:[],beh:[],hab:[],learn:`Rare sighting ${distStr} away.`,lat:rareNearby.lat,lng:rareNearby.lng,fromEbird:true};
