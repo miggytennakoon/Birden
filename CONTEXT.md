@@ -84,8 +84,9 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 - **Bird of the Day** — stable daily rotation from local species, 2× XP if unlogged.
 - **Spotted Nearby ("radar")** — live eBird sightings near you (Today / This week /
   Rare), with distance, freshness, and rare-bird alerts.
-- **Today's Thought / Today's Invitation** — a mindful quote + a gentle challenge
-  ("Spot 3 different birds today").
+- **Today's Thought** — a curated, attributed mindful quote (daily rotation).
+- Missions (where surfaced) are phrased as gentle **invitations**, not scored tasks:
+  no XP labels, no "N/3" counter, and they evaluate against *today's* sightings.
 - **"How big was it?" / describe filters** — size/colour/behaviour chips to narrow
   birds without needing a name (a manual, no-AI identification aid).
 - **All Birds Near You** — browsable local species list (eBird + built-in POOL).
@@ -99,12 +100,19 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 - Per-bird detail sheet: photo gallery, Wikipedia-sourced info (About / Habitat /
   Range / Behaviour / Conservation), sighting history, log/edit.
 
-### Reflections
-- Achievements + mindful reflections. (Grind-tier achievements being pruned; the
-  reflective, low-pressure framing is the keeper.)
+### Reflections  *(rebuilt in Phase 2d/2f/2g)*
+- A calm journal, not a trophy cabinet. Top to bottom:
+  - **On this day** — a gentle past-year memory ("A year ago you noticed the Kingfisher"), offline.
+  - **Your regulars** — birds noticed on 3+ distinct days ("Seen N times since <month>").
+  - **Milestones** — only *earned* achievements (the locked "X of 80" wall is gone).
+  - **Timeline** — date-grouped list of sightings, each with an optional one-line note.
+- Grind-tier achievements (region-% completion) pruned from the `ACH` array.
 
-### Profile
-- Username, join date, avatar (generated bird SVG), stats.
+### Profile  *(reframed in Phase 2b)*
+- Username, join date, avatar (generated bird SVG).
+- Stats lead with **Days outside / Species / Places** (not XP/rank). The global header
+  readout shows *days outside* rather than raw XP. XP/level machinery still exists under
+  the hood but is de-emphasised in the UI.
 - **Community** — stats (Birders / Sightings / Species / This Week) and a community
   sightings feed (grouped by user + location + day).
 - Sign in / Join / Sign out.
@@ -216,12 +224,26 @@ Recently fixed/shipped:
   drive "Today's Thought" (daily rotation, shown with attribution) and are appended to
   the dawn/dusk nudges. Array: `CURATED_QUOTES`; helpers `_curatedQuoteOfDay` /
   `_shortNudgeQuote`.
+- **Phase 1 complete:** dead ID code removed; Sound ID cut for v1.
+- **Phase 2 complete (ethos alignment):**
+  - 2a — grind achievements pruned (region-% ids 111/112/113); social fully parked.
+  - 2b — profile reframed to Days outside / Species / Places; header shows days outside.
+  - 2c — one gentle nudge system; rare-alert no longer dangles +XP.
+  - 2d — Reflections rebuilt as a quiet timeline + earned milestones + optional notes.
+  - 2e — missions are invitations; fixed the today-vs-lifelist check bug.
+  - 2f — "Your regulars" added; **fixed repeat-sighting cloud sync** (`addSighting` now
+    calls `syncSightingsToCloud`).
+  - 2g — "On this day" memory in Reflections (offline).
+  - 2h — confetti only for a first bird, `prefers-reduced-motion` respected; level-ups calm.
+  - Helpers added: `buildReflections`, `buildRegulars`, `_onThisDay`, `editReflectNote`,
+    `_reducedMotion`, `_friendlyDay`.
 
 Open / pending:
-- Turn OFF "Confirm email" in Supabase (manual dashboard step).
-- Verify 2-device sync convergence end-to-end.
-- Decide the Sound ID question (cut for v1 vs persistent host).
-- Finish Phase 2 (park social UI, prune grind achievements, reframe stats to presence).
+- Turn OFF "Confirm email" in Supabase (manual dashboard step — user).
+- Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
+- **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
+  test in this environment).
+- Next: Phase 3 (technical health / offline), then Phase 4 (App Store / Capacitor).
 
 ---
 

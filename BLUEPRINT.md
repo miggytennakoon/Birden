@@ -81,57 +81,65 @@ Goal: no half-wired or embarrassing-in-review features.
 
 ---
 
-## Phase 2 — Align mechanics with the ethos
+## Phase 2 — Align mechanics with the ethos  ✅ DONE
 
 Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry less.").
 
-### 2a. Neutralise the pressure loops  *(medium)*
-- [ ] Remove streak-*reminder notifications* (`scheduleStreakReminder`) — keep streak *display*
-      optional if you like it, but never nag.
-- [ ] Remove/park the friends & leaderboard schema and UI hooks (`addFriend`, `searchFriends`,
-      `startFriendPresence`, `friendships` table stays in DB but no social-comparison UI).
-- [ ] Prune grind achievements (region-% and multi-country listers) from the `ACH` array.
+### 2a. Neutralise the pressure loops  *(medium)*  ✅ DONE
+- [x] Removed streak-*reminder notifications* (`scheduleStreakReminder`) — kept gentle
+      nature-timed dawn/dusk nudges (`scheduleBirdingTimeNotifs`) only.
+- [x] Parked the friends & leaderboard UI — `openFriendModal` has no entry point,
+      `loadFriendFeed`/`startFriendPresence` disabled, and the last live social hook
+      (`checkLoggedTogether`) is commented out. `friendships` table stays in DB.
+- [x] Pruned grind achievements: removed region-% completion ids 111/112/113; kept
+      exploration-count milestones (just "got out to new places").
 - **Done when:** nothing in the app creates FOMO, guilt, or comparison-to-others.
 
-### 2b. Reframe stats around presence & exploration  *(medium)*
-- [ ] Make XP/level secondary: lead the profile with *"days outside this week"* / *"places you've
-      noticed birds"* rather than "Level 7 · 340 XP".
-- [ ] **Keep & celebrate regions** — reframe per-region counts as a *map of where you've been*
-      and *discovery* ("You've noticed 12 birds around Nuwara Eliya"), not a completion bar.
-- [ ] Keep the gentle "go outside" encouragements (quotes, today's invitation) — these are on-ethos.
+### 2b. Reframe stats around presence & exploration  *(medium)*  ✅ DONE
+- [x] Profile hero now leads with **Days outside / Species / Places** (dropped Rank/level).
+      Global header readout shows *days outside* instead of raw XP.
+- [x] Kept & celebrate regions — "Places" tile + existing Regions modal/per-region counts.
+- [x] Kept the gentle "go outside" encouragements (quotes, today's invitation).
+- Note: XP/level machinery still exists under the hood (level-up modal, achievement XP
+      maths); it's just de-emphasised in the UI. Full removal is optional future work.
 - **Done when:** opening the app rewards *having gone outside*, not *having accumulated points*.
 
-### 2c. A light "nudge to go out" system  *(small–medium)*
-- [x] Curated attributed quotes drive "Today's Thought" + are appended to dawn/dusk nudges
-      ("A good time to step outside. Adopt the pace of nature…").
-- [ ] Consolidate toward ONE kind, well-timed nudge (good-weather + daylight window), opt-in,
-      never guilt-based. Tie to the nature-prescription evidence (20 min/day).
+### 2c. A light "nudge to go out" system  *(small–medium)*  ✅ DONE
+- [x] Curated attributed quotes drive "Today's Thought" + are appended to dawn/dusk nudges.
+- [x] Consolidated: one gentle outdoor nudge (walking-nudge) + Today's Thought + nature-timed
+      dawn/dusk prompts. The rare-bird alert no longer dangles +XP/FOMO ("A lovely one to go
+      and see"). Nothing scolds.
 - **Done when:** there is exactly one encouraging nudge, and it never scolds.
 
-### 2d. Make Reflections genuinely reflective  *(medium)*
-- [ ] Replace locked "X of 80" achievements with a **quiet timeline of your sightings**;
-      only earned milestones show; each sighting can carry an optional one-line note.
+### 2d. Make Reflections genuinely reflective  *(medium)*  ✅ DONE
+- [x] Reflections rebuilt: optional "On this day" → "Your regulars" → **earned milestones only**
+      → a calm date-grouped **timeline of sightings**, each with an optional one-line note
+      (`editReflectNote`, stored on the life-list entry). Locked-achievement wall removed.
 - **Done when:** Reflections reads as a calm journal, not a trophy cabinet.
 
-### 2e. Missions become invitations  *(small–medium; includes a bug fix)*
-- [ ] Drop XP and the "0/3" counter from missions; phrase them as gentle invitations.
-- [ ] **Bug:** missions currently check the *whole life list* instead of *today*, so some
-      stay permanently ticked. Fix to evaluate against today's sightings.
+### 2e. Missions become invitations  *(small–medium; includes a bug fix)*  ✅ DONE
+- [x] Dropped XP labels and the "N/3" counter; missions phrased as gentle invitations.
+- [x] **Bug fixed:** mission checks now read *today's* sightings, not the whole life list,
+      so they no longer stay permanently ticked. (Note: mission markup isn't currently mounted
+      in the Discover DOM, so this is a correctness fix ready for when it's surfaced.)
 - **Done when:** missions feel like a nudge for today, and reset correctly each day.
 
-### 2f. "Your regulars"  *(medium; includes a sync gap)*
-- [ ] Surface birds seen repeatedly ("seen 14 times since March") — celebrates familiarity,
-      on-ethos.
-- [ ] **Verify/fix:** repeat sightings (history rows) sync across devices (our species+date
-      sync should cover this now — confirm counts/history reconstruct on pull).
+### 2f. "Your regulars"  *(medium; includes a sync gap)*  ✅ DONE
+- [x] "Your regulars" section in Reflections — birds noticed on 3+ distinct days, shown as
+      "Seen N times since <month>", counted by distinct days for cross-device consistency.
+- [x] **Sync gap fixed:** `addSighting()` (repeat sighting) now calls `syncSightingsToCloud()`
+      when signed in — previously it only updated local count/history and never reached the
+      account, so repeats never synced. Pull reconstructs count from per-day cloud rows.
 - **Done when:** regulars show correctly and match across devices.
 
-### 2g. "On this day"  *(small)*
-- [ ] "A year ago you noticed your first Kingfisher." Works offline (uses local history).
+### 2g. "On this day"  *(small)*  ✅ DONE
+- [x] `_onThisDay()` surfaces the earliest past-year sighting sharing today's month+day
+      ("A year ago you noticed the Kingfisher"), shown at the top of Reflections. Offline (LL).
 - **Done when:** a gentle memory surfaces from past sightings, offline-capable.
 
-### 2h. Calmer celebrations  *(small)*
-- [ ] Confetti only for a *first* bird (not every log); respect `prefers-reduced-motion`.
+### 2h. Calmer celebrations  *(small)*  ✅ DONE
+- [x] Confetti only for a *first-ever* bird, gated by `prefers-reduced-motion` (`_reducedMotion()`).
+      Routine logs get a quiet card; level-ups get a calm modal with no confetti.
 - **Done when:** celebrations are rare, meaningful, and accessibility-safe.
 
 ---
