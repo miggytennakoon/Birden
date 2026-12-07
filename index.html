@@ -3974,10 +3974,10 @@ function showLogged(bird,isBotd,awardedXp){
   // Check for level up
   const _curXp=LL.reduce((s,b)=>s+(b.xp||20),0);
   checkLevelUp(_curXp-awardedXp, _curXp);
-  // First bird ever? Show special celebration
+  // First bird ever? Show a gentle celebration (confetti only here, and
+  // only when the device hasn't asked for reduced motion — 2h).
   if(LL.length===1){
-    playLogConfetti();
-    showLogConfetti();
+    if(!_reducedMotion()){playLogConfetti();showLogConfetti();}
     setTimeout(()=>showFirstModal(bird,awardedXp),500);
     return;
   }
@@ -3993,14 +3993,16 @@ function showLogged(bird,isBotd,awardedXp){
   const checkEl=document.getElementById("lm-check");
   photoEl.style.display="none";phEl.style.display="none";checkEl.style.display="flex";
   getPhotosAsync(bird).then(urls=>{if(urls&&urls.length){photoEl.src=urls[0];photoEl.onload=()=>{photoEl.style.display="block";checkEl.style.display="none";phEl.style.display="none";};}else{phEl.style.display="block";checkEl.style.display="none";}});
-  playLogConfetti();
-  showLogConfetti();
+  // No confetti for routine logs — a calm card is enough (2h).
   document.getElementById("logged-modal").classList.add("open");
   // streak toast removed (Feature 8 — no streak pressure)
   // Auto-close after 6 seconds
   setTimeout(()=>{const m=document.getElementById("logged-modal");if(m&&m.classList.contains("open"))m.classList.remove("open");},6000);
 }
 
+function _reducedMotion(){
+  try{return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}
+}
 function playLogConfetti(){
   const wrap=document.getElementById("log-confetti");
   if(!wrap)return;
@@ -5891,14 +5893,18 @@ function showFirstModal(bird, xp){
     ? "Your first sighting 🕊️"
     : "Your first bird!";
   document.querySelector(".first-emoji").textContent = isPigeon ? "🐦‍⬛" : "🐦";
-  // Spawn confetti
+  // Spawn confetti — the one place we celebrate, and only if motion is welcome (2h).
   const wrap=document.getElementById("confetti-wrap");
-  wrap.innerHTML="";
-  const cols=["#3D7A5C","#7DAF96","#C2DDD0","#967550","#F5EEE4","#EAF3EE"];
-  for(let i=0;i<28;i++){
-    const p=document.createElement("div");p.className="confetti-piece";
-    p.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()*1.2}s;animation-duration:${1.8+Math.random()*1.2}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;`;
-    wrap.appendChild(p);
+  if(wrap){
+    wrap.innerHTML="";
+    if(!_reducedMotion()){
+      const cols=["#3D7A5C","#7DAF96","#C2DDD0","#967550","#F5EEE4","#EAF3EE"];
+      for(let i=0;i<28;i++){
+        const p=document.createElement("div");p.className="confetti-piece";
+        p.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()*1.2}s;animation-duration:${1.8+Math.random()*1.2}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;`;
+        wrap.appendChild(p);
+      }
+    }
   }
   m.classList.add("open");
 }
@@ -7317,15 +7323,9 @@ function checkLevelUp(oldXp, newXp){
   const modal=document.getElementById("levelup-modal");
   document.getElementById("lu-level").textContent=getLevelName(newLv);
   document.getElementById("lu-msg").textContent=LU_MESSAGES[newLv%LU_MESSAGES.length]||"Level up!";
-  // Confetti
+  // No confetti here — level-ups are marked with a calm modal only (2h).
   const wrap=document.getElementById("lu-confetti");
-  wrap.innerHTML="";
-  const cols=["#3D7A5C","#7DAF96","#C2DDD0","#967550","#F5EEE4"];
-  for(let i=0;i<20;i++){
-    const p=document.createElement("div");p.className="confetti-piece";
-    p.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${Math.random()*.8}s;animation-duration:${1.2+Math.random()*.8}s;width:${5+Math.random()*5}px;height:${5+Math.random()*5}px;`;
-    wrap.appendChild(p);
-  }
+  if(wrap)wrap.innerHTML="";
   modal.style.display="flex";
   setTimeout(()=>{if(modal.style.display==="flex")modal.style.display="none";},4000);
 }
