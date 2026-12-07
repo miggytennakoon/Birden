@@ -3955,7 +3955,6 @@ async function handleImg(inp){
   reader.onload=async ev=>{
     const prev=document.getElementById("id-preview");
     prev.src=ev.target.result;
-    const b64=ev.target.result.split(",")[1];
     let parsed=null;
     try{
       // Step 1: iNaturalist Computer Vision — free, no API key, great for birds
@@ -3992,23 +3991,6 @@ async function handleImg(inp){
           endemic_sl:poolMatch?.endemic||false,
           size:poolMatch?.size||"medium"
         };
-      } else if(birds.length>0&&birds[0].combined_score<0.40){
-        // Low confidence — try Claude via Netlify for a better answer
-        try{
-          const clResp=await fetch("/.netlify/functions/identify-bird",{
-            method:"POST",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({image:b64,mediaType:file.type,location:loc?.label,region:locRegion})
-          });
-          if(clResp.ok)parsed=await clResp.json();
-          else parsed={identified:false,reason:"No bird detected. Try a clearer photo.",alternatives:[]};
-        }catch(_){
-          // Netlify not set up yet — use best iNat result anyway
-          const top=birds[0];
-          const topName=top.taxon?.preferred_common_name||top.taxon?.name||"Unknown bird";
-          const pct=Math.round((top.combined_score||0)*100);
-          parsed={identified:pct>5,name:topName,sci:top.taxon?.name||"",confidence:"low",pct,
-            alternatives:[],facts:[],tip:"Low confidence — try a closer photo",rarity:"common"};
-        }
       } else {
         parsed={identified:false,reason:"No bird detected in this photo. Try a clearer, closer shot.",alternatives:[]};
       }
@@ -4838,7 +4820,8 @@ async function requestNotifPermission(){
   const result=await Notification.requestPermission();
   if(result==="granted"){
     toast("Notifications on — we'll nudge you outside");
-    scheduleStreakReminder();
+    // Only gentle, nature-timed encouragements (dawn chorus / evening window).
+    // No streak-guilt reminders — see BLUEPRINT.md Phase 2a.
     scheduleBirdingTimeNotifs();
   }
 }
@@ -4849,26 +4832,9 @@ function dismissNotifPrompt(){
   localStorage.setItem(NOTIF_KEY,"dismissed");
 }
 
-function scheduleStreakReminder(){
-  // Fire a reminder at ~8am next day if streak is at risk
-  if(Notification.permission!=="granted")return;
-  const now=new Date();
-  const tomorrow=new Date(now);
-  tomorrow.setDate(tomorrow.getDate()+1);
-  tomorrow.setHours(8,0,0,0);
-  const msUntil=tomorrow.getTime()-now.getTime();
-  setTimeout(()=>{
-    const streak=calcStreak(LL);
-    if(streak>0){
-      new Notification("Notice a bird today 🐦",{
-        body:`You're on a roll. Head outside and see what's around.`,
-        icon:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐦</text></svg>",
-        tag:"birden-streak"
-      });
-    }
-    scheduleStreakReminder(); // reschedule for next day
-  }, msUntil);
-}
+// Streak-reminder notifications removed (BLUEPRINT.md Phase 2a):
+// "don't break your streak" is the exact pressure loop a wellbeing app should
+// avoid. Gentle, nature-timed encouragement lives in scheduleBirdingTimeNotifs.
 
 function maybeNotifyRareBird(birdName, distStr){
   if(Notification.permission!=="granted")return;
