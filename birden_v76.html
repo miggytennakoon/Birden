@@ -1010,9 +1010,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <!-- DISCOVER -->
   <div id="p-discover" class="pane active">
 
-    <!-- XP bar -->
+    <!-- Presence bar (2b): leads with noticing, not XP -->
     <div class="xp-wrap">
-      <div class="xp-row"><span id="xp-lbl">Fledgling</span><span><span id="xp-count">0</span> species · <span id="xp-pts">0</span> xp</span></div>
+      <div class="xp-row"><span id="xp-lbl">Fledgling</span><span><span id="xp-count">0</span> species · <span id="xp-pts">0</span> days outside</span></div>
       <div class="xp-track"><div id="xp-fill" class="xp-fill" style="width:0%"></div></div>
     </div>
 
@@ -1218,8 +1218,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <button class="prof-auth-cta" id="prof-auth-cta-btn" onclick="openAuth()" style="margin-top:8px;">Sign in / Join</button>
     </div>
     <div class="stats-row" style="margin-bottom:0">
+      <div class="stat-box"><div id="ps-days" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Days outside</div></div>
       <div class="stat-box"><div id="ps-b" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Species</div></div>
-      <div class="stat-box"><div id="ps-l" class="stat-val" style="color:var(--green);font-size:13px;letter-spacing:-.2px">Fledgling</div><div class="stat-lbl">Rank</div></div>
+      <div class="stat-box"><div id="ps-reg" class="stat-val" style="color:var(--blue)">0</div><div class="stat-lbl">Places</div></div>
     </div>
 
     <!-- Community Stats -->
@@ -4782,7 +4783,7 @@ function updateUI(){const _el=id=>{const e=document.getElementById(id);return e|
   const lv=Math.floor(xp/100)+1,xi=xp%100;
   _el("xp-lbl").textContent=getLevelName(lv);
   _el("xp-count").textContent=LL.length;
-  _el("xp-pts").textContent=xp;
+  _el("xp-pts").textContent=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
   _el("xp-fill").style.width=`${xi}%`;
   _el("lv-badge").textContent=getLevelName(lv);
   // Stats filtered by year if pill is set
@@ -4821,11 +4822,16 @@ _el("ach-sub").textContent=`${unlocked} of ${ACH.length}`;
     // Profile — LL stores one entry per unique species; LL.length = species count.
   // Total sightings = sum of each entry's count field.
   const totalSightings=LL.reduce((s,b)=>s+(b.count||1),0);
+  // 2b — profile leads with presence (days outside) and exploration (places),
+  // not XP or rank. Days outside = distinct calendar days with a sighting.
+  const daysOutside=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
+  const placesCount=new Set(LL.map(b=>b.isoSubdivision).filter(v=>v!=null&&v!=="")).size;
+  _el("ps-days").textContent=daysOutside;
   _el("ps-b").textContent=LL.length;
-  _el("ps-l").textContent=getLevelName(lv);
+  _el("ps-reg").textContent=placesCount;
   if(!sbUser){
-    const sightingNote=totalSightings>LL.length?` · ${totalSightings} sightings`:"";
-    _el("prof-sub-el").textContent=`${LL.length} species logged${sightingNote} · ${getLevelName(lv)}`;
+    const dayNote=daysOutside?`${daysOutside} day${daysOutside===1?"":"s"} outside · `:"";
+    _el("prof-sub-el").textContent=`${dayNote}${LL.length} species noticed`;
   }
   const pr=document.getElementById("p-recent");if(pr)pr.innerHTML="";
   const pe=document.getElementById("p-empty");if(pe)pe.style.display=LL.length?"none":"block";
