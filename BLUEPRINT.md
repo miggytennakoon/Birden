@@ -315,6 +315,32 @@ alter table profiles
 ```
 Apply only after confirming all existing usernames already satisfy it.
 
+## Phase 4 polish — Identify icon, search rows, region backfill (v78, branch `phase4-polish2`)
+- **Identify FAB** (`#id-fab`): new hand-written icon — a songbird silhouette inside a
+  magnifying glass (white on the green FAB), with a small "Identify" label beneath and
+  `aria-label="Identify a bird from a photo"`. Same mark added to the Identify sheet header.
+- **Search overlay** (`soSearch`): fixed blank thumbnails (the `.so-thumb-ph` absolute
+  overlay was covering loaded images — removed it and reused the Discover lazy path,
+  `_thumbObserver` + `_resolveThumb`, so rows fetch a screenful at a time). Rows now show a
+  plain trait line (`_birdTraitDesc`: size · up-to-2 colours · habitat; falls back to the
+  first `learn` sentence) instead of the Latin name (still searchable). Dropped the
+  "Common" label; only a soft "less common" for uncommon/rare; "nearby" kept.
+- **Regions = 0 after cloud sync**: generalised `_migrateGbRegions()` →
+  **`_backfillRegions()`** — reverse-geocodes (Nominatim, `_regionFromAddr`, throttled
+  ~1 req/sec, coord-cached) any entry/history item with lat/lng but no region, for all
+  countries. Runs after boot and after each cloud pull; retries offline items later.
+  `syncSightingsToCloud`/`pullSightingsFromCloud` now write/read `iso_subdivision` +
+  `subdivision_label`, with a graceful fallback if those columns don't exist yet.
+- Tests: `tests/polish2.spec.mjs`.
+
+### Suggested Supabase migration (NOT yet applied — review first)
+Persist region fields so a fresh device keeps its regions straight from the cloud (the
+local backfill is the fallback until this runs):
+```sql
+alter table sightings add column if not exists iso_subdivision text;
+alter table sightings add column if not exists subdivision_label text;
+```
+
 ## Reference — current stack (so future-me remembers)
 - **Single file:** `birden_v78.html` (also copied to `index.html` for Netlify root; Phase 4 = v78).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).

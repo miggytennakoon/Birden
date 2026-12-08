@@ -122,7 +122,6 @@ const run = async () => {
         norfolk: by('Eurasian Siskin')?.isoSubdivision === 'GB-Norfolk',
         noCoordsBucket: by('Carrion Crow')?.isoSubdivision === 'GB-Somewhere in England',
         historyUpdated: by('Great Tit')?.history?.[0]?.subdivisionLabel === 'Greater Manchester',
-        flagSet: localStorage.getItem('birden_gb_migrated') === '1',
       };
     });
     results.errorsC = errors;
@@ -135,7 +134,7 @@ const run = async () => {
   const pass =
     A.gbAllCountyKeyed && A.noNationCodes && A.usKept &&
     M.showsCounties && M.noNations && M.noBars &&
-    C.manchester && C.norfolk && C.noCoordsBucket && C.historyUpdated && C.flagSet &&
+    C.manchester && C.norfolk && C.noCoordsBucket && C.historyUpdated &&
     results.errorsAB.length === 0 && results.errorsC.length === 0;
 
   console.log(JSON.stringify(results, null, 2));

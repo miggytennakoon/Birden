@@ -110,7 +110,12 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   import. A one-time boot migration (`_migrateGbRegions`) re-resolves old nation-level GB
   entries to county via throttled Nominatim reverse.
 - **Import / Export** — eBird CSV import (`MyEBirdData.csv` format, incl. the `County`
-  column for GB) and export.
+  column for GB) and export. Regions missing from any entry/history that has coords (e.g.
+  birds pulled from the cloud before the `sightings` table had region columns) are filled in
+  the background by `_backfillRegions()` via Nominatim; cloud sync reads/writes
+  `iso_subdivision` + `subdivision_label` when those columns exist (graceful fallback if not).
+- **Search** (header 🔍): rows show a photo (lazy-loaded via the Discover `_thumbObserver`
+  path) and a plain trait line (`_birdTraitDesc`), not the Latin name.
 - Per-bird detail sheet: photo gallery, Wikipedia-sourced info (About / Habitat /
   Range / Behaviour / Conservation), sighting history, log/edit.
 
