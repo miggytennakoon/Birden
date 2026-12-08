@@ -1724,6 +1724,47 @@ function getSil(b){return "";} // silhouettes removed — real photos or placeho
 
 // ── CONSTANTS ──
 const EBIRD_KEY="ig3pq229kj2s";
+
+// ── 3a: EXTERNAL SERVICE CONFIG — one place to see/swap every data endpoint ──
+// Supabase (SUPA_URL/SUPA_KEY, in its own init block) and the Leaflet / Google
+// Fonts CDNs are declared elsewhere; the eBird key is EBIRD_KEY above.
+const API={
+  inat:"https://api.inaturalist.org/v1",
+  ebird:"https://api.ebird.org/v2",
+  wikiAction:"https://en.wikipedia.org/w/api.php",
+  wikiRest:"https://en.wikipedia.org/api/rest_v1",
+  nominatim:"https://nominatim.openstreetmap.org",
+  openMeteoGeo:"https://geocoding-api.open-meteo.com/v1",
+  macaulaySearch:"https://search.macaulaylibrary.org/api/v1/search",
+  macaulayAsset:"https://cdn.download.ams.birds.cornell.edu/api/v1/asset",
+  xenoCanto:"https://xeno-canto.org/api/2",
+  sunrise:"https://api.sunrise-sunset.org/json",
+  ipGeo:["https://ip-api.com/json/?fields=status,lat,lon,city,regionName,countryCode","https://ipwho.is/","https://ipapi.co/json/"],
+  birdnet:"https://miggytennakoon-birdnet-api.hf.space", // Sound ID host (cut from UI; BLUEPRINT 1b)
+};
+// Calm, one-time-per-service failure notice — no error spam, no white-screens.
+const _serviceDownNotified=new Set();
+function _serviceDownOnce(label){
+  if(!label||_serviceDownNotified.has(label))return;
+  _serviceDownNotified.add(label);
+  try{if(typeof toast==="function")toast(`${label} is taking a break — the rest of Birden still works.`);}catch(e){}
+}
+// Resilient JSON GET: always times out, never throws to the caller (returns null
+// on any failure), and shows one calm notice per service. Pass {label} to name
+// the service in that notice; {timeout} overrides the 8s default; {fetchOpts}
+// passes through headers/cache/etc.
+async function fetchJSON(url,{timeout=8000,label=null,fetchOpts={}}={}){
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(timeout),...fetchOpts});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return await r.json();
+  }catch(e){
+    console.warn("[Birden] fetch failed:",label||url,e&&(e.message||e));
+    _serviceDownOnce(label);
+    return null;
+  }
+}
+window.API=API;window.fetchJSON=fetchJSON;
 const QUOTES=["Slow down. Birds reveal themselves to those who are still.","You don't need a rare bird to have a good day outside.","The act of looking is itself the reward.","Every walk is a bird list entry waiting to happen.","Nature doesn't hurry, yet everything is accomplished.","Birding is a practice in being present.","The rarest bird is the one you haven't noticed yet.","Birds reward patience more than speed.","The pigeon has navigated by stars for centuries.","In autumn, watch for unfamiliar shapes in flocks.","The hour before dawn is the noisiest.","Every city has a peregrine if you look up.","Return to the same place — you'll notice something new each time.","Listen before you look.","You don't need to know the name to connect.","What birds do while you're not watching is just as interesting.","Feeling small under a big sky is part of the point.","Slow observation beats fast lists.","Birding is meditation without trying.","Weather changes what you'll see.","Children notice what adults miss.","The unexpected bird is the best surprise.","A window counts as a good spot.","Gardens are for birds too — you're just visiting.","Migration is happening above you right now.","That boring bird has travelled farther than most people.","Suburban birds are wild birds in the suburbs.","Silence helps you hear.","The same species looks different in different light.","Arriving early rewards you.","A puddle is enough habitat.","Notice the small movements first.","Your local birds are someone else's rare find.","The greatest discovery is seeing the familiar freshly.","Most of a bird's life is invisible to you.","You're part of their ecosystem just by watching.","One bird, carefully observed, is a good day.","Parks in cities are refuges for birds.","The birds you almost miss teach you the most.","Returning home, you bring them with you.","Spring brings the return of familiar voices.","Summer birds are often too busy to notice you noticing.","Autumn is all about movement and change.","Winter birds are concentrated around food sources.","Flock dynamics are easier to understand if you watch quietly.","Territory, courtship, feeding — you're seeing behaviour.","Some birds are easier to hear than see.","Silhouettes are enough to tell the story.","Feather patterns evolved for reasons.","Beaks tell you what birds eat.","Eyes tell you what birds hunt.","Feet are adapted to their lifestyle.","Size is relative — compare, don't just guess.","Shape is more important than colour.","Movement is the quickest identifier.","Your binoculars are just tools — your eyes do the noticing.","No gear is needed to start.","A simple notebook is enough for notes.","Photos help memory later.","You don't need to contribute data to enjoy it.","Your list is personal — not a competition.","Counting sightings satisfies without pressure.","The best days are unplanned.","Rain changes where birds are.","Wind affects migration timing.","Fog makes close birds sound closer.","Dusk is a second dawn for some birds.","Early morning, before your day starts, is their rush hour.","Midday is rest time for most birds.","Late afternoon brings another burst.","Owls are there after the sun sets.","Habitats overlap in cities more than you'd think.","Gardens attract more species than lawns.","Water — even a bird bath — brings species nearby.","Trees are apartments for birds.","Shrubs are nurseries.","Open ground is for running birds.","Edges are where species change.","Seasons are defined by bird arrivals and departures.","Your location has been a migration route for millennia.","The birds passing through aren't the same ones all year.","Rarity is context — that common bird elsewhere is special here.","Regional bird books matter.","eBird maps show you what others found.","Checklists help you remember.","Comparison photos help you identify.","Field guide sketches teach you to see.","Calls are as important as faces.","Learning flight calls opens a new world.","A simple field mark can unlock recognition.","Age and sex change appearance.","Plumage varies with season.","Molt times are predictable.","Wear changes feather colour.","Light changes what you see.","Distance changes apparent size.","Angle changes apparent markings.","You'll come back to the same view differently.","Species you skipped become favourites later.","The bird you've seen a hundred times reveals something new.","Repetition teaches you, not frustrates you.","Your local common birds show all the principles.","Mastery of common birds leads to rare discoveries.","Every bird list is a story of a place.","Your list becomes a journal without effort.","Years accumulate into pattern.","Patterns become understanding.","Understanding brings peace.","Peace is why you're noticing.","Noticing heals something.","The outside is always there — you just have to look.","That five minutes changed something.","The bird doesn't know you saw it, but you know.","Seeing them matters because you cared to look.","You don't have to go far.","Your street has birds.","Your garden has birds.","Your balcony has birds.","Your window has birds.","Your walk to the shops has birds.","Every moment outside has birds.","They're already noticing you.","You're just catching up.","This is what the world offers.","Worry less — notice more.","They're not worried.","You don't have to know everything.","You don't have to see everything.","You just have to look.","The rest happens naturally.","Stay still and quiet.","Birds will appear.","This is the practice.","This is the reward."];
 
 // ── CURATED ATTRIBUTED QUOTES (Today's Thought rotation) ──
