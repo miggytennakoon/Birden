@@ -103,8 +103,14 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 - Life list with **Overall / This Year** toggle, species count, **map** of sightings
   (Leaflet + OpenStreetMap tiles), **List/Grid** views, sort options.
 - **Regions** — species-per-region counts ("how many birds around Nuwara Eliya"),
-  endemic count. (Kept and valued — framed as exploration.)
-- **Import / Export** — eBird CSV import (`MyEBirdData.csv` format) and export.
+  endemic count. (Kept and valued — framed as exploration.) The modal shows just
+  "N species" per region (no totals/bars as of Phase 4). **GB is county-level**: a shared
+  `_regionFromAddr()` buckets UK sightings by county (`GB-<County>` keys with readable
+  labels) instead of England/Scotland/Wales/NI, across live GPS, manual search, and CSV
+  import. A one-time boot migration (`_migrateGbRegions`) re-resolves old nation-level GB
+  entries to county via throttled Nominatim reverse.
+- **Import / Export** — eBird CSV import (`MyEBirdData.csv` format, incl. the `County`
+  column for GB) and export.
 - Per-bird detail sheet: photo gallery, Wikipedia-sourced info (About / Habitat /
   Range / Behaviour / Conservation), sighting history, log/edit.
 

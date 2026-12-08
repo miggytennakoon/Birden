@@ -2919,6 +2919,7 @@ async function geocodeSearch(q){
       const city=cityLevel&&cityLevel.toLowerCase()!==specific.toLowerCase()?cityLevel:"";
       const country=a.country||"";
       const county=a.county||a.state_district||a.city_district||"";
+      const _r=_regionFromAddr(a);
       return{
         name:specific,
         city,
@@ -2928,8 +2929,8 @@ async function geocodeSearch(q){
         latitude:parseFloat(p.lat),
         longitude:parseFloat(p.lon),
         display:p.display_name,
-        isoSub:(()=>{const v4=a['ISO3166-2-lvl4'];return(v4&&/^GB-(ENG|SCT|WLS|NIR)$/.test(v4))?(a['ISO3166-2-lvl6']||v4):(v4||a['ISO3166-2-lvl3']||null);})(),
-        subdivisionLabel:county||(a.state||""),
+        isoSub:_r.code,
+        subdivisionLabel:_r.label||county||(a.state||""),
       };
     });
     if(!locSugs.length){
@@ -3154,6 +3155,9 @@ if(_hadSavedLoc&&loc&&loc.label){setLocUI(loc.label);if(navigator.onLine&&loc.la
 // Fire both in parallel — IP is fast, GPS is accurate.
 // Offline: both no-op gracefully and the restored location stands.
 if(navigator.onLine){if(!_hadSavedLoc)ipLocate();gpsLocate();}
+// One-time GB county migration (England/Scotland/… → county level). Deferred so it
+// never blocks boot and so later-declared functions (fetchJSON, save) are ready.
+if(navigator.onLine)setTimeout(()=>{try{_migrateGbRegions();}catch(_){}},1800);
 // initSupabase + updateAuthUI deferred to DOMContentLoaded (after all const/let are initialized)
 
 
@@ -4058,7 +4062,7 @@ function logBird(){
   const isBotd=window._botdKey&&window._botdKey===key;
   const awardedXp=isBotd?(bird.xp||20)*2:(bird.xp||20);
   const subLocation=document.getElementById('log-subloc')?.value?.trim()||null;
-  const entry={...bird,xp:awardedXp,date:today,city,lat:loc?.lat,lng:loc?.lng,id:Date.now(),count:1,history:[{date:today,city,subLocation}],botd:isBotd||undefined,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,subLocation};
+  const entry={...bird,xp:awardedXp,date:today,city,lat:loc?.lat,lng:loc?.lng,id:Date.now(),count:1,history:[{date:today,city,subLocation,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,lat:loc?.lat,lng:loc?.lng}],botd:isBotd||undefined,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,subLocation};
   LL.unshift(entry);
   // MICRO: haptic on log (native Haptics on iOS, web vibrate elsewhere)
   if(window.BirdenNative?.on)window.BirdenNative.haptic("light");
@@ -7445,13 +7449,88 @@ async function detectRegionFromCoords(lat,lng){
     const d=await fetchJSON(`${API.nominatim}/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`,{timeout:6000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
     if(!d)return "global";
     const cc=d.address?.country_code?.toUpperCase()||"";
-    // Best-effort ISO 3166-2 subdivision code extraction
+    // Subdivision: GB gets county-level readable keys (never England/Scotland/…);
+    // everywhere else keeps the ISO 3166-2 code.
     try{
-      const _v4=d.address?.['ISO3166-2-lvl4'];const sub=(_v4&&/^GB-(ENG|SCT|WLS|NIR)$/.test(_v4))?(d.address?.['ISO3166-2-lvl6']||_v4):(_v4||d.address?.['ISO3166-2-lvl3']||null);
-      if(sub&&loc)loc.subdivisionCode=sub;
+      const _r=_regionFromAddr(d.address||{});
+      if(_r.code&&loc){loc.subdivisionCode=_r.code;loc.subdivisionLabel=_r.label||null;}
     }catch(_){}
     return detectRegion({country_code:cc});
   }catch(_){return "global";}
+}
+
+// Derive a {code,label} region identity from a Nominatim address object.
+// GB is bucketed by COUNTY (readable name baked into the key as "GB-<County>") so
+// "Regions Birded" shows counties/areas, not England/Scotland/Wales/NI. Country
+// milestones still read the first segment (everything before the first "-" = "GB").
+function _regionFromAddr(a){
+  a=a||{};
+  const cc=(a.country_code||"").toUpperCase()||((a['ISO3166-2-lvl4']||"").split('-')[0]||"");
+  if(cc==='GB'){
+    const label=a.county||a.state_district||a.city||a.town||a.suburb||a.village||null;
+    if(label)return{code:'GB-'+label,label};
+    const nation=a.state||a['ISO3166-2-lvl4']||"";
+    const nn=/scotl/i.test(nation)?'Scotland':/wales|cymru/i.test(nation)?'Wales':/northern|ireland/i.test(nation)?'Northern Ireland':/engl/i.test(nation)?'England':null;
+    return nn?{code:'GB-Somewhere in '+nn,label:'Somewhere in '+nn}:{code:'GB-Somewhere in the UK',label:'Somewhere in the UK'};
+  }
+  const code=a['ISO3166-2-lvl4']||a['ISO3166-2-lvl3']||null;
+  const label=a.state||a.county||a.region||null;
+  return{code,label};
+}
+// Map a legacy GB nation code (no coords to re-geocode) to a readable bucket.
+function _gbNationBucket(iso){
+  const n=/GB-SCT/.test(iso)?'Scotland':/GB-WLS/.test(iso)?'Wales':/GB-NIR/.test(iso)?'Northern Ireland':/GB-ENG/.test(iso)?'England':null;
+  return n?{code:'GB-Somewhere in '+n,label:'Somewhere in '+n}:{code:'GB-Somewhere in the UK',label:'Somewhere in the UK'};
+}
+// One-time background migration: upgrade legacy GB entries (England/Scotland/… or
+// old lvl6 codes, i.e. no county label) to county-level readable regions.
+// Throttled ~1 req/sec, coord-cached. Entries without coords fall back to a
+// "Somewhere in <nation>" bucket. Runs once (localStorage flag); if a coord-bearing
+// entry can't be resolved online, the flag is NOT set so a later launch retries.
+let _gbMigrating=false;
+async function _migrateGbRegions(){
+  if(_gbMigrating)return;
+  if(localStorage.getItem("birden_gb_migrated")==="1")return;
+  const needs=LL.filter(e=>((e.isoSubdivision||"").split('-')[0]==='GB')&&!e.subdivisionLabel);
+  if(!needs.length){localStorage.setItem("birden_gb_migrated","1");return;}
+  _gbMigrating=true;
+  const cache=new Map();let changed=false,deferred=false;
+  const _round=v=>Math.round(v*100)/100;
+  const _sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const e of needs){
+    let lat=e.lat,lng=e.lng;
+    if(lat==null||lng==null){const h=(e.history||[]).find(x=>x.lat!=null&&x.lng!=null);if(h){lat=h.lat;lng=h.lng;}}
+    const hasCoords=(lat!=null&&lng!=null);
+    let res=null;
+    if(hasCoords){
+      const key=_round(lat)+","+_round(lng);
+      if(cache.has(key)){res=cache.get(key);}
+      else if(navigator.onLine){
+        try{
+          const d=await fetchJSON(`${API.nominatim}/reverse?lat=${lat}&lon=${lng}&format=json&zoom=10&addressdetails=1`,{timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
+          res=(d&&d.address)?_regionFromAddr(d.address):null;
+        }catch(_){res=null;}
+        cache.set(key,res);
+        await _sleep(1100);
+      }
+    }
+    if(res&&res.code){
+      e.isoSubdivision=res.code;e.subdivisionLabel=res.label||null;
+      (e.history||[]).forEach(h=>{if(((h.isoSubdivision||e.isoSubdivision||"").split('-')[0])==='GB'&&!h.subdivisionLabel){h.isoSubdivision=res.code;h.subdivisionLabel=res.label||null;}});
+      changed=true;
+    }else if(!hasCoords){
+      // No coords to resolve, ever → best-effort nation bucket (permanent).
+      const b=_gbNationBucket(e.isoSubdivision||"");
+      e.isoSubdivision=b.code;e.subdivisionLabel=b.label;changed=true;
+    }else{
+      // Had coords but couldn't resolve now → leave untouched and retry next launch.
+      deferred=true;
+    }
+  }
+  if(changed){save();try{updateUI();}catch(_){}}
+  if(!deferred)localStorage.setItem("birden_gb_migrated","1");
+  _gbMigrating=false;
+  if(changed&&typeof sbUser!=='undefined'&&sbUser){try{syncSightingsToCloud();}catch(_){}}
 }
 
 
@@ -7811,6 +7890,7 @@ function _parseEbirdCSV(text){
     sci:cols.findIndex(c=>/^scientific.?name$/i.test(c)),
     date:cols.findIndex(c=>/^date$/i.test(c)),
     state:cols.findIndex(c=>/^state.?province$/i.test(c)||/^state\/province$/i.test(c)),
+    county:cols.findIndex(c=>/^county$/i.test(c)),
     location:cols.findIndex(c=>/^location$/i.test(c)),
     lat:cols.findIndex(c=>/^latitude$/i.test(c)),
     lng:cols.findIndex(c=>/^longitude$/i.test(c)),
@@ -7840,13 +7920,19 @@ function _parseEbirdCSV(text){
     if(!name)continue;
     const sci=get(idx.sci);
     const date=get(idx.date);
-    const isoSubdivision=get(idx.state)||null;
+    const stateCode=get(idx.state)||null;
+    const county=get(idx.county)||'';
+    // GB: use the County column so "Regions Birded" is county-level, not England/Scotland.
+    let isoSubdivision=stateCode,subdivisionLabel=null;
+    if((stateCode||'').split('-')[0]==='GB'&&county){
+      isoSubdivision='GB-'+county;subdivisionLabel=county;
+    }
     const city=get(idx.location)||null;
     const lat=idx.lat>=0&&get(idx.lat)?parseFloat(get(idx.lat)):null;
     const lng=idx.lng>=0&&get(idx.lng)?parseFloat(get(idx.lng)):null;
     const rawCount=get(idx.count);
     const count=(rawCount==='X'||rawCount==='')?1:(parseInt(rawCount)||1);
-    rows.push({name,sci,date,isoSubdivision,city,lat:isNaN(lat)?null:lat,lng:isNaN(lng)?null:lng,count});
+    rows.push({name,sci,date,isoSubdivision,subdivisionLabel,city,lat:isNaN(lat)?null:lat,lng:isNaN(lng)?null:lng,count});
   }
   return rows;
 }
@@ -7926,6 +8012,7 @@ function importEbirdSightings(){
       lat:r.lat||null,
       lng:r.lng||null,
       isoSubdivision:r.isoSubdivision||null,
+      subdivisionLabel:r.subdivisionLabel||null,
     }));
     if(existing){
       // Merge sightings not already in history (deduplicate by date)
@@ -7935,6 +8022,7 @@ function importEbirdSightings(){
         existing.history=[...(existing.history||[]),...toAdd];
         existing.count=(existing.count||1)+toAdd.length;
         if(!existing.isoSubdivision&&toAdd[0].isoSubdivision)existing.isoSubdivision=toAdd[0].isoSubdivision;
+        if(!existing.subdivisionLabel&&toAdd[0].subdivisionLabel)existing.subdivisionLabel=toAdd[0].subdivisionLabel;
         merged++;
       }
     }else{
@@ -7960,6 +8048,7 @@ function importEbirdSightings(){
         count:rows.length,
         source:'ebird',
         isoSubdivision:sorted[0].isoSubdivision||null,
+        subdivisionLabel:sorted[0].subdivisionLabel||null,
         history:newSightings,
         id:Date.now()+added,
       });
@@ -8314,12 +8403,14 @@ function _renderRegionsModal(){
 
   // Group by country, then region
   const countryMap=new Map(); // cc -> Map<isoCode, count>
+  const _regionLabels={};     // isoCode -> readable label (for GB counties etc.)
   filtLL.forEach(b=>{
     if(!b.isoSubdivision)return;
     const cc=b.isoSubdivision.split('-')[0];
     if(!countryMap.has(cc))countryMap.set(cc,new Map());
     const rm=countryMap.get(cc);
     rm.set(b.isoSubdivision,(rm.get(b.isoSubdivision)||0)+1);
+    if(b.subdivisionLabel&&!_regionLabels[b.isoSubdivision])_regionLabels[b.isoSubdivision]=b.subdivisionLabel;
   });
 
   if(countryMap.size===0){
@@ -8360,7 +8451,7 @@ function _renderRegionsModal(){
     const sortedRegions=[...regionMap.entries()].sort((a,b)=>b[1]-a[1]);
     sortedRegions.forEach(([code,count])=>{
       // Use static lookup first; API names will update asynchronously
-      const humanName=_REGION_NAMES[code]||code.split('-').slice(1).join('-')||code;
+      const humanName=_regionLabels[code]||_REGION_NAMES[code]||code.split('-').slice(1).join('-')||code;
       const rBarId=`rbar-${code.replace(/[^a-z0-9]/gi,'_')}`;
       const rTxtId=`rtxt-${code.replace(/[^a-z0-9]/gi,'_')}`;
       const rNameId=`rname-${code.replace(/[^a-z0-9]/gi,'_')}`;
