@@ -235,6 +235,12 @@ Recently fixed/shipped:
   the dawn/dusk nudges. Array: `CURATED_QUOTES`; helpers `_curatedQuoteOfDay` /
   `_shortNudgeQuote`.
 - **Phase 1 complete:** dead ID code removed; Sound ID cut for v1.
+- **Phase 3 in progress (source now `birden_v77.html`):**
+  - 3a — all external data calls go through an `API` config block + `fetchJSON()` (timeout,
+    graceful null/[], one calm per-service notice). No white-screens / error spam.
+  - 3d — `tests/smoke.spec.mjs` + `tests/reflections.spec.mjs` (Playwright).
+  - Remaining: 3b offline-first (cache life list / location / photos for airplane-mode),
+    3c split the monolith (large, optional before launch).
 - **Phase 2 complete (ethos alignment):**
   - 2a — grind achievements pruned (region-% ids 111/112/113); social fully parked.
   - 2b — profile reframed to Days outside / Species / Places; header shows days outside.

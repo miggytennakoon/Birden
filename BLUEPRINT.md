@@ -165,10 +165,14 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
 
 Goal: survivable code and resilient runtime before wrapping it as a native app.
 
-### 3a. Resilience against third-party breakage  *(medium)*
-- [ ] Wrap every external API call with graceful fallback + a user-visible-but-calm failure state
-      (CARTO taught us this). Candidates: iNat, eBird, Nominatim, Wikipedia, Xeno-canto, geolocators.
-- [ ] Add a tiny config block at top of file for all endpoints/keys (one place to swap).
+### 3a. Resilience against third-party breakage  *(medium)*  ✅ DONE
+- [x] Added an `API` config block (one place to see/swap every data endpoint) and a
+      `fetchJSON()` helper: 8s default timeout, returns null/[] instead of throwing, and a
+      calm one-time-per-service "taking a break" notice (`_serviceDownOnce`) — no error spam.
+- [x] Routed every external data call through it: eBird (radar + region/spplist), iNat (taxa,
+      vision, photos), Macaulay, Wikipedia (action + REST), Nominatim (search + reverse),
+      Open-Meteo, sunrise, Xeno-canto, and the three IP-geolocation providers. Per-bird
+      Wikipedia/iNat 404s stay silent (no false "service down").
 - **Done when:** any single external service failing never white-screens or spams errors.
 
 ### 3b. Offline-first basics  *(medium — also required for App Store 4.2)*
@@ -181,9 +185,12 @@ Goal: survivable code and resilient runtime before wrapping it as a native app.
 - [ ] Keep it buildless (plain `<script type="module">`) to avoid toolchain overhead.
 - **Done when:** no single file >~2k lines; a change touches one concern at a time.
 
-### 3d. Minimal smoke test  *(small)*
-- [ ] A single script that loads the page headless and asserts "no console errors, key functions defined."
+### 3d. Minimal smoke test  *(small)*  ✅ DONE
+- [x] `tests/smoke.spec.mjs` loads the page headless (Playwright) and asserts the key functions
+      are defined, the `API` config is present, and there are no uncaught JS errors (network/CORS
+      noise ignored). `tests/reflections.spec.mjs` covers the 2i Reflections behaviour.
 - **Done when:** one command tells you the app at least boots cleanly.
+      Run: `npm i -D playwright && npx playwright install chromium && node tests/smoke.spec.mjs`.
 
 ---
 
