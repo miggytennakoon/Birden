@@ -291,7 +291,19 @@ GB "Regions Birded" is now county-level instead of England/Scotland/Wales/NI:
   coord-cached. Coord-less entries bucket to "Somewhere in &lt;nation&gt;". If a coord-bearing
   entry can't be resolved online it's left for a later launch (flag not set).
 - Test: `tests/uk-regions.spec.mjs`.
-- **Still to do (own PR):** monthly recap in Reflections.
+
+## Phase 4 polish — monthly recap (v78, branch `phase4-recap`, stacked on `phase4-uk-regions`)
+A gentle month-in-review card at the top of Reflections:
+- `_monthRecap(year,mi)` → `{days,newBirds,companion}`, computed offline from the life
+  list (days outside = distinct calendar days across `date` + every `history[].date`;
+  new birds = species whose first-ever sighting falls in that month; companion = bird
+  noticed the most distinct days). `_recapText()` phrases it kindly ("a day" for 1,
+  drops the clause at 0 new birds, nothing for an empty month — never scolds or ranks).
+- Card uses `--green-lt`, uppercase "Your &lt;Month&gt;", shows the **previous** month only
+  during the first 7 days of a new month, then hides; "×" dismisses (localStorage
+  `birden_recap_dismissed` = "YYYY-MM"). Bird names escaped.
+- Profile shows a quiet "This month: N days outside".
+- Test: `tests/recap.spec.mjs`.
 
 ### Suggested Supabase migration (NOT yet applied — review first)
 Harden usernames at the DB so the feed can only ever carry safe values:

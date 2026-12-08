@@ -116,6 +116,11 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 
 ### Reflections  *(rebuilt in Phase 2d/2f/2g; condensed in 2i)*
 - A calm journal, not a trophy cabinet. Top to bottom:
+  - **Monthly recap** *(Phase 4)* — a gentle month-in-review ("In November you spent 9 days
+    outside and met 3 new birds."), offline from the life list. Shows the previous month
+    only during the first 7 days of a new month, then hides; "×" dismisses it
+    (`birden_recap_dismissed`). `_monthRecap()` / `_recapText()`. Profile also shows a quiet
+    "This month: N days outside".
   - **On this day** — a gentle past-year memory ("A year ago you noticed the Kingfisher"), offline.
   - **Your regulars** — birds noticed on 3+ distinct days ("Seen N times since <month>").
   - **Milestones** — one chip per *ladder family* (species, days, places, regions, countries,
