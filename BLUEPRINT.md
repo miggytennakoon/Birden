@@ -277,7 +277,21 @@ Done in one pass (web + native share the same file):
 - **XP fully off the surface** — removed "+N xp" pills from radar/discover/life-list cards, "Double XP · +N xp" from the log confirmation (now "Today's bird · added to your list"), "+N XP" from the share card, and the header rank pill ("Master Birder") is now presence-based (username when signed in, else "N days out"). XP/level machinery still runs internally.
 - **Security / stored-XSS** — added `escapeHTML()` and escaped every user/remote string put into innerHTML: community feed username + location, eBird common/location names (radar + rare strip), and CSV-imported bird names/cities. (Notes were already escaped via `_escNote`.)
 - Test: `tests/fixes.spec.mjs`.
-- **Still to do (own PRs):** UK county-level "Regions Birded" + one-time Nominatim migration; monthly recap in Reflections.
+
+## Phase 4 polish — UK county regions (v78, branch `phase4-uk-regions`, stacked on `phase4-fixes`)
+GB "Regions Birded" is now county-level instead of England/Scotland/Wales/NI:
+- A shared `_regionFromAddr(address)` derives a `{code,label}` identity. GB buckets by
+  **county** with the readable name baked into the key (`GB-<County>`), so the regions
+  modal shows counties and country milestones still read the first segment (`GB`).
+- Wired into all three region-assignment paths: live GPS (`detectRegionFromCoords`),
+  manual location search (`pickLoc`), and **CSV import** (new `County` column → `GB-<County>`).
+- Entries/history carry `subdivisionLabel`; the modal prefers it for display.
+- **One-time migration** (`_migrateGbRegions`, runs once at boot when online): re-resolves
+  legacy `GB-ENG/SCT/WLS/NIR` entries to county via Nominatim reverse, throttled ~1 req/sec,
+  coord-cached. Coord-less entries bucket to "Somewhere in &lt;nation&gt;". If a coord-bearing
+  entry can't be resolved online it's left for a later launch (flag not set).
+- Test: `tests/uk-regions.spec.mjs`.
+- **Still to do (own PR):** monthly recap in Reflections.
 
 ### Suggested Supabase migration (NOT yet applied — review first)
 Harden usernames at the DB so the feed can only ever carry safe values:
