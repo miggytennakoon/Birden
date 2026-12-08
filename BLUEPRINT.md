@@ -79,6 +79,21 @@ Goal: no half-wired or embarrassing-in-review features.
 - [ ] Stand up a server-side vision fallback (Claude or similar) for low-confidence iNat results.
 - **Done when:** photos iNat scores <40% get a second opinion instead of "no bird detected."
 
+### 1d. Describe filters rank, not exclude  *(medium)*  ✅ DONE
+- [x] The "How big was it?" chips were hard ANDs — one slightly-off answer gave "0 matches"
+      (Tiny + black + flying hid the Siskin). Replaced boolean `getFiltered()` with a `scoreBird()`
+      ranking (size exact +3 / one-step +1 / unknown neutral; +2 per colour, −1 only if known
+      colours all miss; behaviour/habitat +1, never excluding; big boost for birds reported nearby,
+      scaled by count; commons edge rarities). Always shows a ranked "Closest matches" top-10 with a
+      calm one-line "why", rest under "Show more". No percentages/confidence shown.
+- [x] "Flying overhead" → "Only saw it flying", weighted low. eBird birds no longer default to
+      size "medium" (left undefined = neutral); added an offline `TRAIT_HINTS` table (common UK/EU +
+      Sri Lanka garden birds, incl. "flying" as a typical view) + a family-size fallback by name.
+- [x] Also fixed a latent TDZ bug from 3b (restore-location called `fetchEB()` before `let _ebRaw`
+      was initialised — now deferred).
+- **Done when:** every chip combination returns a sensible ranked list, never "0 matches".
+      Covered by `tests/discover.spec.mjs` (mocked December Manchester list; Siskin/Great Tit rank top).
+
 ---
 
 ## Phase 2 — Align mechanics with the ethos  ✅ DONE
@@ -142,47 +157,90 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
       Routine logs get a quiet card; level-ups get a calm modal with no confetti.
 - **Done when:** celebrations are rare, meaningful, and accessibility-safe.
 
+### 2i. Condensed milestones  *(medium)*  ✅ DONE
+- [x] For an active user, Reflections' "Milestones" was a wall of 60–80 near-duplicate chips.
+      Pruned `ACH` (XP/level, streaks, duplicate species rungs 80–89, social, merged
+      region/country/resight dups) and grouped the rest into ladder **families** via a `fam`
+      field (+ `n` rung). Reflections now shows ONE chip per family (highest earned rung,
+      "200 species · Master Birder"), ~6–9 chips, ordered species→days→places→regions→
+      countries→rest, plus a collapsible **"Little discoveries · N"** row for one-off badges
+      (open/closed remembered in localStorage). Tapping a chip toasts its description; no
+      locked badges, no "X of N"; subtitle is "A few things you've noticed".
+- [x] Removed the "Your timeline" section (it duplicated My Birds). **Notes moved to My Birds**:
+      editable from the bird's detail sheet (`editBirdNote`) and shown as a one-line snippet on
+      the list row. Existing notes preserved.
+- [ ] **Cloud sync of notes is missing** — `b.note` is device-local (no Supabase column). It
+      survives pull/merge (entries mutate in place) but doesn't propagate across devices. Add a
+      `note` column + push/pull in a later change if cross-device notes are wanted.
+- **Done when:** Reflections stays calm and compact at 200+ species; notes live with the bird.
+
 ---
 
 ## Phase 3 — Technical health (make it app-ready)
 
 Goal: survivable code and resilient runtime before wrapping it as a native app.
 
-### 3a. Resilience against third-party breakage  *(medium)*
-- [ ] Wrap every external API call with graceful fallback + a user-visible-but-calm failure state
-      (CARTO taught us this). Candidates: iNat, eBird, Nominatim, Wikipedia, Xeno-canto, geolocators.
-- [ ] Add a tiny config block at top of file for all endpoints/keys (one place to swap).
+### 3a. Resilience against third-party breakage  *(medium)*  ✅ DONE
+- [x] Added an `API` config block (one place to see/swap every data endpoint) and a
+      `fetchJSON()` helper: 8s default timeout, returns null/[] instead of throwing, and a
+      calm one-time-per-service "taking a break" notice (`_serviceDownOnce`) — no error spam.
+- [x] Routed every external data call through it: eBird (radar + region/spplist), iNat (taxa,
+      vision, photos), Macaulay, Wikipedia (action + REST), Nominatim (search + reverse),
+      Open-Meteo, sunrise, Xeno-canto, and the three IP-geolocation providers. Per-bird
+      Wikipedia/iNat 404s stay silent (no false "service down").
 - **Done when:** any single external service failing never white-screens or spams errors.
 
-### 3b. Offline-first basics  *(medium — also required for App Store 4.2)*
-- [ ] Cache the life list, last location, and recently-seen bird photos for offline viewing.
-- [ ] App opens and is useful with no connection (life list, profile, cached photos).
-- **Done when:** airplane-mode launch still shows your birds.
+### 3b. Offline-first basics  *(medium — also required for App Store 4.2)*  ✅ DONE
+- [x] Added a service worker (`sw.js`, cache `birden-shell-v77`): network-first for the HTML
+      page (fresh when online, cached shell offline), stale-while-revalidate for Leaflet/fonts/
+      Supabase/scripts, cache-first for images (bird photos + map tiles). Registered only over
+      http/https so dev-from-disk (`file://`) is unaffected.
+- [x] Last location now persists (`birden_loc` in localStorage via `saveLoc`/`setLocUI`) and is
+      restored on boot (`restoreLoc`) before IP/GPS — offline launch shows your last place, and
+      geo lookups are skipped entirely when `navigator.onLine` is false.
+- [x] Life list + places already live in localStorage; recently-seen photos already cache to
+      IndexedDB (`fieldCache`). Added a boot-time background cache of your own life-list photos
+      (`proactivelyCacheBirds(LL)`) so My Birds shows images offline, not just radar birds.
+- **Done when:** airplane-mode launch still shows your birds. ✅ Verified by
+      `tests/offline.spec.mjs` (Playwright `setOffline` reload: shell + 3 birds + "Bristol" label,
+      no JS errors).
 
-### 3c. Split the monolith *(large — do incrementally, optional before launch)*
-- [ ] Extract CSS → `styles.css`, JS → a few modules (`data.js`, `id.js`, `sync.js`, `ui.js`).
-- [ ] Keep it buildless (plain `<script type="module">`) to avoid toolchain overhead.
-- **Done when:** no single file >~2k lines; a change touches one concern at a time.
+### 3c. Split the monolith *(SKIPPED — conflicts with single-file-per-phase convention)*
+- Decided against: the project ships one self-contained `birden_vNN.html` per phase (and a
+      byte-identical `index.html`). Extracting CSS/JS into modules would break that and the
+      Capacitor "bundle one web asset" plan. Resilience (3a) + offline (3b) already covered the
+      technical-health goals that mattered for launch. (`sw.js` is the one unavoidable separate
+      file — a service worker cannot be inline per the browser spec.)
 
-### 3d. Minimal smoke test  *(small)*
-- [ ] A single script that loads the page headless and asserts "no console errors, key functions defined."
+### 3d. Minimal smoke test  *(small)*  ✅ DONE
+- [x] `tests/smoke.spec.mjs` loads the page headless (Playwright) and asserts the key functions
+      are defined, the `API` config is present, and there are no uncaught JS errors (network/CORS
+      noise ignored). `tests/reflections.spec.mjs` covers the 2i Reflections behaviour.
 - **Done when:** one command tells you the app at least boots cleanly.
+      Run: `npm i -D playwright && npx playwright install chromium && node tests/smoke.spec.mjs`.
 
 ---
 
 ## Phase 4 — Ship to the App Store 🎯
 
 Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing features),
-3b (offline) done to clear Apple's 4.2 "minimum functionality" bar.
+3b (offline) done ✅ to clear Apple's 4.2 "minimum functionality" bar.
 
-### 4a. Native shell with Capacitor  *(medium)*
-- [ ] Add Capacitor; point it at the existing HTML as the web asset (bundled, offline).
-- [ ] Swap web APIs for native plugins: Geolocation, Camera, Local/Push Notifications, Haptics.
-- [ ] Confirm it runs in the iOS Simulator (we can drive this from here).
+### 4a. Native shell with Capacitor  *(medium)*  🔶 IN PROGRESS (v78)
+- [x] Scaffolding committed: `package.json` (Capacitor 6 + plugins), `capacitor.config.json`
+      (appId `app.birden.mobile`, `webDir: www`), `scripts/build-web.mjs` (buildless copy of
+      `index.html`+`sw.js` → `www/`). See `docs/CAPACITOR_SETUP.md`.
+- [x] Web-side native integration in `birden_v78.html`: a dormant-on-web `BirdenNative` layer
+      + a `navigator.geolocation` shim (routes all GPS call sites through native CoreLocation),
+      light-tap Haptics on log, splash-hide + status-bar on launch. Verified web/PWA path is
+      unchanged (`BirdenNative.on === false`, geolocation un-shimmed on web).
+- [ ] **Needs a Mac with full Xcode** (not available in the build env): `npm install` →
+      `npx cap add ios` → run in Simulator. Runbook in `docs/CAPACITOR_SETUP.md`.
+- [ ] Next increment (verify on device first): Camera for photo ID, Local Notifications for nudges.
 - **Done when:** the app runs as a native build in the Simulator with native location/camera.
 
 ### 4b. Store assets & compliance  *(medium)*
-- [ ] App icon set + splash screen (you have `birden_logo_*` already).
+- [x] App icon set + splash screen — generated from `birden_logo_cream.png` (wordmark on cream) via `@capacitor/assets` into `ios/App/App/Assets.xcassets/` (source `assets/icon.png`).
 - [ ] **Privacy policy** (hosted page) — mandatory: covers accounts (username only), location, camera, mic.
 - [ ] **App Privacy "nutrition label"** answers in App Store Connect.
 - [ ] Info.plist usage strings for location / camera / microphone / notifications.
@@ -212,8 +270,79 @@ Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing feat
 
 ---
 
+## Phase 4 polish — fixes (v78, branch `phase4-fixes`)
+Done in one pass (web + native share the same file):
+- **Sign-in copy** — login tagline is now a plain sentence ("Sign in to keep your sightings safe on any device."), no quote/joke.
+- **Regions modal** — dropped the "N of 980 species" totals and the progress bars; each row just shows "N species", countries sorted by species count. (eBird region-total fetches removed from the modal.)
+- **XP fully off the surface** — removed "+N xp" pills from radar/discover/life-list cards, "Double XP · +N xp" from the log confirmation (now "Today's bird · added to your list"), "+N XP" from the share card, and the header rank pill ("Master Birder") is now presence-based (username when signed in, else "N days out"). XP/level machinery still runs internally.
+- **Security / stored-XSS** — added `escapeHTML()` and escaped every user/remote string put into innerHTML: community feed username + location, eBird common/location names (radar + rare strip), and CSV-imported bird names/cities. (Notes were already escaped via `_escNote`.)
+- Test: `tests/fixes.spec.mjs`.
+
+## Phase 4 polish — UK county regions (v78, branch `phase4-uk-regions`, stacked on `phase4-fixes`)
+GB "Regions Birded" is now county-level instead of England/Scotland/Wales/NI:
+- A shared `_regionFromAddr(address)` derives a `{code,label}` identity. GB buckets by
+  **county** with the readable name baked into the key (`GB-<County>`), so the regions
+  modal shows counties and country milestones still read the first segment (`GB`).
+- Wired into all three region-assignment paths: live GPS (`detectRegionFromCoords`),
+  manual location search (`pickLoc`), and **CSV import** (new `County` column → `GB-<County>`).
+- Entries/history carry `subdivisionLabel`; the modal prefers it for display.
+- **One-time migration** (`_migrateGbRegions`, runs once at boot when online): re-resolves
+  legacy `GB-ENG/SCT/WLS/NIR` entries to county via Nominatim reverse, throttled ~1 req/sec,
+  coord-cached. Coord-less entries bucket to "Somewhere in &lt;nation&gt;". If a coord-bearing
+  entry can't be resolved online it's left for a later launch (flag not set).
+- Test: `tests/uk-regions.spec.mjs`.
+
+## Phase 4 polish — monthly recap (v78, branch `phase4-recap`, stacked on `phase4-uk-regions`)
+A gentle month-in-review card at the top of Reflections:
+- `_monthRecap(year,mi)` → `{days,newBirds,companion}`, computed offline from the life
+  list (days outside = distinct calendar days across `date` + every `history[].date`;
+  new birds = species whose first-ever sighting falls in that month; companion = bird
+  noticed the most distinct days). `_recapText()` phrases it kindly ("a day" for 1,
+  drops the clause at 0 new birds, nothing for an empty month — never scolds or ranks).
+- Card uses `--green-lt`, uppercase "Your &lt;Month&gt;", shows the **previous** month only
+  during the first 7 days of a new month, then hides; "×" dismisses (localStorage
+  `birden_recap_dismissed` = "YYYY-MM"). Bird names escaped.
+- Profile shows a quiet "This month: N days outside".
+- Test: `tests/recap.spec.mjs`.
+
+### Suggested Supabase migration (NOT yet applied — review first)
+Harden usernames at the DB so the feed can only ever carry safe values:
+```sql
+-- profiles.username: lowercase letters/digits/underscore, 3–20 chars
+alter table profiles
+  add constraint profiles_username_format
+  check (username ~ '^[a-z0-9_]{3,20}$');
+```
+Apply only after confirming all existing usernames already satisfy it.
+
+## Phase 4 polish — Identify icon, search rows, region backfill (v78, branch `phase4-polish2`)
+- **Identify FAB** (`#id-fab`): binoculars glyph (white on the Birden-green FAB), no text
+  label, `aria-label="Identify a bird from a photo"`. Same mark (in green) in the Identify
+  sheet header.
+- **Search overlay** (`soSearch`): fixed blank thumbnails (the `.so-thumb-ph` absolute
+  overlay was covering loaded images — removed it and reused the Discover lazy path,
+  `_thumbObserver` + `_resolveThumb`, so rows fetch a screenful at a time). Rows now show a
+  plain trait line (`_birdTraitDesc`: size · up-to-2 colours · habitat; falls back to the
+  first `learn` sentence) instead of the Latin name (still searchable). Dropped the
+  "Common" label; only a soft "less common" for uncommon/rare; "nearby" kept.
+- **Regions = 0 after cloud sync**: generalised `_migrateGbRegions()` →
+  **`_backfillRegions()`** — reverse-geocodes (Nominatim, `_regionFromAddr`, throttled
+  ~1 req/sec, coord-cached) any entry/history item with lat/lng but no region, for all
+  countries. Runs after boot and after each cloud pull; retries offline items later.
+  `syncSightingsToCloud`/`pullSightingsFromCloud` now write/read `iso_subdivision` +
+  `subdivision_label`, with a graceful fallback if those columns don't exist yet.
+- Tests: `tests/polish2.spec.mjs`.
+
+### Suggested Supabase migration (NOT yet applied — review first)
+Persist region fields so a fresh device keeps its regions straight from the cloud (the
+local backfill is the fallback until this runs):
+```sql
+alter table sightings add column if not exists iso_subdivision text;
+alter table sightings add column if not exists subdivision_label text;
+```
+
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v76.html` (also copied to `index.html` for Netlify root).
+- **Single file:** `birden_v78.html` (also copied to `index.html` for Netlify root; Phase 4 = v78).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
 - **Photo ID:** iNaturalist Computer Vision (location-biased). **Sound ID:** BirdNET on HF Space (to fix/cut).

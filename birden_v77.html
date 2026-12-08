@@ -211,6 +211,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .bcard-thumb{width:80px;min-height:80px;flex-shrink:0;background:var(--bg2);position:relative;overflow:hidden;}
 .bcard-body{flex:1;padding:9px 10px;min-width:0;}
 .bcard-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.2;}
+.bcard-why{font-size:11px;color:var(--text3);margin:0 0 4px;line-height:1.3;}
+.show-more-link{text-align:center;font-size:12px;font-weight:600;color:var(--green);padding:12px;cursor:pointer;user-select:none;}
 .bcard-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;}
 .btag{font-size:10px;padding:2px 7px;border-radius:99px;background:var(--bg2);color:var(--text3);white-space:nowrap;font-family:'DM Sans',sans-serif;}
 .btag.green{background:var(--green-lt);color:var(--green);}
@@ -1108,7 +1110,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         <!-- Behaviour -->
         <div class="step-q" style="margin-bottom:6px">What was it doing?</div>
         <div class="chips-row" style="margin-bottom:10px">
-          <button class="chip" data-cat="beh" data-val="flying" onclick="tog(this)">Flying overhead</button>
+          <button class="chip" data-cat="beh" data-val="flying" onclick="tog(this)">Only saw it flying</button>
           <button class="chip" data-cat="beh" data-val="soaring" onclick="tog(this)">Gliding high up</button>
           <button class="chip" data-cat="beh" data-val="tree" onclick="tog(this)">Sitting on a branch</button>
           <button class="chip" data-cat="beh" data-val="perched" onclick="tog(this)">Perched on a post</button>
@@ -1136,13 +1138,13 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
     <!-- 7. BIRDS NEAR YOU -->
     <div class="sec-hd" style="align-items:center">
-        <div class="sec-title">All Birds Near You</div>
+        <div class="sec-title" id="blist-title">All Birds Near You</div>
         <div style="display:flex;align-items:center;gap:6px">
           <div id="bcount" class="sec-sub"></div>
           <button id="sort-btn" onclick="window._sortRareFirst=!window._sortRareFirst;renderBirds();" style="font-size:10px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;white-space:nowrap;flex-shrink:0">Rare first ✓</button>
         </div>
       </div>
-    <div class="sec-desc">Ordered by common → rare · based on your region</div>
+    <div class="sec-desc" id="blist-desc">Ordered by common → rare · based on your region</div>
     <div id="blist"></div>
     <!-- RARE NEAR YOU strip -->
     <div id="rare-near-sec" style="display:none;margin:8px 0 0;">
@@ -1204,10 +1206,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <!-- REFLECTIONS -->
   <div id="p-achievements" class="pane">
     <div class="sec-hd"><div class="sec-title">Reflections</div><div id="ach-sub" class="sec-sub"></div></div>
+    <div id="reflect-empty"></div>
     <div id="reflect-onthisday"></div>
     <div id="reflect-regulars"></div>
     <div id="reflect-milestones"></div>
-    <div id="reflect-timeline"></div>
     <div id="ach-list" style="display:none"></div>
   </div>
 
@@ -1278,6 +1280,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div id="dp-rar" class="dp-rar"></div>
       <div id="dp-name" class="dp-name"></div>
       <div id="dp-sci" class="dp-sci"></div>
+      <div id="dp-note" style="margin:0 0 10px"></div>
       <div id="dp-tags" class="dp-tags"></div>
       <div id="dp-range" class="dp-range-text"></div>
       <div id="dp-acts" class="dp-acts"></div>
@@ -1709,7 +1712,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const APP_VER="76";
+const APP_VER="77";
 // ── SILHOUETTES ──
 const SIL={
 raptor:`<svg viewBox="0 0 120 80" fill="none"><path d="M60 30 Q50 18 30 12 Q10 6 5 10 Q15 18 25 22 Q35 26 42 32 L60 40 L78 32 Q85 26 95 22 Q105 18 115 10 Q110 6 90 12 Q70 18 60 30Z" fill="#C8BFB0"/><ellipse cx="60" cy="42" rx="12" ry="8" fill="#BDB4A5"/><ellipse cx="55" cy="35" rx="6" ry="7" fill="#C8BFB0"/><circle cx="52" cy="32" r="2" fill="#3D3530"/><path d="M54 37L50 44 M66 37L70 44" stroke="#B8773A" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -1723,6 +1726,47 @@ function getSil(b){return "";} // silhouettes removed — real photos or placeho
 
 // ── CONSTANTS ──
 const EBIRD_KEY="ig3pq229kj2s";
+
+// ── 3a: EXTERNAL SERVICE CONFIG — one place to see/swap every data endpoint ──
+// Supabase (SUPA_URL/SUPA_KEY, in its own init block) and the Leaflet / Google
+// Fonts CDNs are declared elsewhere; the eBird key is EBIRD_KEY above.
+const API={
+  inat:"https://api.inaturalist.org/v1",
+  ebird:"https://api.ebird.org/v2",
+  wikiAction:"https://en.wikipedia.org/w/api.php",
+  wikiRest:"https://en.wikipedia.org/api/rest_v1",
+  nominatim:"https://nominatim.openstreetmap.org",
+  openMeteoGeo:"https://geocoding-api.open-meteo.com/v1",
+  macaulaySearch:"https://search.macaulaylibrary.org/api/v1/search",
+  macaulayAsset:"https://cdn.download.ams.birds.cornell.edu/api/v1/asset",
+  xenoCanto:"https://xeno-canto.org/api/2",
+  sunrise:"https://api.sunrise-sunset.org/json",
+  ipGeo:["https://ip-api.com/json/?fields=status,lat,lon,city,regionName,countryCode","https://ipwho.is/","https://ipapi.co/json/"],
+  birdnet:"https://miggytennakoon-birdnet-api.hf.space", // Sound ID host (cut from UI; BLUEPRINT 1b)
+};
+// Calm, one-time-per-service failure notice — no error spam, no white-screens.
+const _serviceDownNotified=new Set();
+function _serviceDownOnce(label){
+  if(!label||_serviceDownNotified.has(label))return;
+  _serviceDownNotified.add(label);
+  try{if(typeof toast==="function")toast(`${label} is taking a break — the rest of Birden still works.`);}catch(e){}
+}
+// Resilient JSON GET: always times out, never throws to the caller (returns null
+// on any failure), and shows one calm notice per service. Pass {label} to name
+// the service in that notice; {timeout} overrides the 8s default; {fetchOpts}
+// passes through headers/cache/etc.
+async function fetchJSON(url,{timeout=8000,label=null,fetchOpts={}}={}){
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(timeout),...fetchOpts});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return await r.json();
+  }catch(e){
+    console.warn("[Birden] fetch failed:",label||url,e&&(e.message||e));
+    _serviceDownOnce(label);
+    return null;
+  }
+}
+window.API=API;window.fetchJSON=fetchJSON;
 const QUOTES=["Slow down. Birds reveal themselves to those who are still.","You don't need a rare bird to have a good day outside.","The act of looking is itself the reward.","Every walk is a bird list entry waiting to happen.","Nature doesn't hurry, yet everything is accomplished.","Birding is a practice in being present.","The rarest bird is the one you haven't noticed yet.","Birds reward patience more than speed.","The pigeon has navigated by stars for centuries.","In autumn, watch for unfamiliar shapes in flocks.","The hour before dawn is the noisiest.","Every city has a peregrine if you look up.","Return to the same place — you'll notice something new each time.","Listen before you look.","You don't need to know the name to connect.","What birds do while you're not watching is just as interesting.","Feeling small under a big sky is part of the point.","Slow observation beats fast lists.","Birding is meditation without trying.","Weather changes what you'll see.","Children notice what adults miss.","The unexpected bird is the best surprise.","A window counts as a good spot.","Gardens are for birds too — you're just visiting.","Migration is happening above you right now.","That boring bird has travelled farther than most people.","Suburban birds are wild birds in the suburbs.","Silence helps you hear.","The same species looks different in different light.","Arriving early rewards you.","A puddle is enough habitat.","Notice the small movements first.","Your local birds are someone else's rare find.","The greatest discovery is seeing the familiar freshly.","Most of a bird's life is invisible to you.","You're part of their ecosystem just by watching.","One bird, carefully observed, is a good day.","Parks in cities are refuges for birds.","The birds you almost miss teach you the most.","Returning home, you bring them with you.","Spring brings the return of familiar voices.","Summer birds are often too busy to notice you noticing.","Autumn is all about movement and change.","Winter birds are concentrated around food sources.","Flock dynamics are easier to understand if you watch quietly.","Territory, courtship, feeding — you're seeing behaviour.","Some birds are easier to hear than see.","Silhouettes are enough to tell the story.","Feather patterns evolved for reasons.","Beaks tell you what birds eat.","Eyes tell you what birds hunt.","Feet are adapted to their lifestyle.","Size is relative — compare, don't just guess.","Shape is more important than colour.","Movement is the quickest identifier.","Your binoculars are just tools — your eyes do the noticing.","No gear is needed to start.","A simple notebook is enough for notes.","Photos help memory later.","You don't need to contribute data to enjoy it.","Your list is personal — not a competition.","Counting sightings satisfies without pressure.","The best days are unplanned.","Rain changes where birds are.","Wind affects migration timing.","Fog makes close birds sound closer.","Dusk is a second dawn for some birds.","Early morning, before your day starts, is their rush hour.","Midday is rest time for most birds.","Late afternoon brings another burst.","Owls are there after the sun sets.","Habitats overlap in cities more than you'd think.","Gardens attract more species than lawns.","Water — even a bird bath — brings species nearby.","Trees are apartments for birds.","Shrubs are nurseries.","Open ground is for running birds.","Edges are where species change.","Seasons are defined by bird arrivals and departures.","Your location has been a migration route for millennia.","The birds passing through aren't the same ones all year.","Rarity is context — that common bird elsewhere is special here.","Regional bird books matter.","eBird maps show you what others found.","Checklists help you remember.","Comparison photos help you identify.","Field guide sketches teach you to see.","Calls are as important as faces.","Learning flight calls opens a new world.","A simple field mark can unlock recognition.","Age and sex change appearance.","Plumage varies with season.","Molt times are predictable.","Wear changes feather colour.","Light changes what you see.","Distance changes apparent size.","Angle changes apparent markings.","You'll come back to the same view differently.","Species you skipped become favourites later.","The bird you've seen a hundred times reveals something new.","Repetition teaches you, not frustrates you.","Your local common birds show all the principles.","Mastery of common birds leads to rare discoveries.","Every bird list is a story of a place.","Your list becomes a journal without effort.","Years accumulate into pattern.","Patterns become understanding.","Understanding brings peace.","Peace is why you're noticing.","Noticing heals something.","The outside is always there — you just have to look.","That five minutes changed something.","The bird doesn't know you saw it, but you know.","Seeing them matters because you cared to look.","You don't have to go far.","Your street has birds.","Your garden has birds.","Your balcony has birds.","Your window has birds.","Your walk to the shops has birds.","Every moment outside has birds.","They're already noticing you.","You're just catching up.","This is what the world offers.","Worry less — notice more.","They're not worried.","You don't have to know everything.","You don't have to see everything.","You just have to look.","The rest happens naturally.","Stay still and quiet.","Birds will appear.","This is the practice.","This is the reward."];
 
 // ── CURATED ATTRIBUTED QUOTES (Today's Thought rotation) ──
@@ -2004,147 +2048,165 @@ let _regYrFilter='all';
 let _regCountryFilter='all';
 let _llYrFilter='all'; // 'all' | 'year' — filters My Birds list and stats
 let _llSort='recent';  // 'recent' | 'rarity' | 'frequency' | 'name'
+// Each entry has a `fam` (family) so buildReflections() can collapse ladder
+// families to a single "highest earned rung" chip. Ladder entries also carry
+// `n` (the rung threshold) for picking the highest and labelling the chip.
+// Everything one-off is fam:"discoveries" (shown in a collapsible row).
+// Removed in BLUEPRINT 2i (condense milestones): streaks 13–17 (no streak guilt),
+// XP/levels 41–46, duplicate species rungs 80–89, resights 52/53 (→ returning
+// 107/108), region dups 114/115 (→ 101–103), country dup 116 (→ 104–106),
+// "Morning Mind" 75 (covered by 2/4), social 92/93, and "Complete" 100.
+// (Sound ID 50/51 and region-% 111–113 were removed earlier.)
 const ACH=[
-  // ── FIRST STEPS ──
-  {id:1,name:"First Sighting",desc:"Log your very first bird",icon:"1st",chk:(b,f)=>b.length>=1},
-  {id:2,name:"Early Bird",desc:"Log a bird before 8am",icon:"◑",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=4&&h<8;})},
-  {id:3,name:"Night Owl",desc:"Log a bird after 8pm",icon:"◐",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=20;})},
-  {id:4,name:"Dawn Chorus",desc:"Log 3 birds before 9am",icon:"♩",chk:(b)=>b.filter(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h<9;}).length>=3},
-  {id:5,name:"Weekend Birder",desc:"Log birds on a Saturday or Sunday",icon:"☀",chk:(b)=>b.some(x=>{if(!x.date)return false;const d=new Date(x.date).getDay();return d===0||d===6;})},
-  // ── COLLECTION ──
-  {id:6,name:"First Steps",desc:"Log 5 species",icon:"5",chk:(b)=>b.length>=5},
-  {id:7,name:"Building a Picture",desc:"Log 10 species",icon:"10",chk:(b)=>b.length>=10},
-  {id:8,name:"Quiet Hours Outside",desc:"Log 25 species",icon:"25",chk:(b)=>b.length>=25},
-  {id:9,name:"Regular Observer",desc:"Log 50 species",icon:"50",chk:(b)=>b.length>=50},
-  {id:10,name:"A Hundred Encounters",desc:"Log 100 species",icon:"100",chk:(b)=>b.length>=100},
-  {id:11,name:"Master Birder",desc:"Log 200 species",icon:"200",chk:(b)=>b.length>=200},
-  {id:12,name:"Legend",desc:"Log 500 species",icon:"500",chk:(b)=>b.length>=500},
-  // ── STREAKS ──
-  {id:13,name:"Two Days Outside",desc:"Log birds 2 days in a row",icon:"2d",chk:(b)=>calcStreak(b)>=2},
-  {id:14,name:"A Week of Noticing",desc:"7-day logging streak",icon:"7d",chk:(b)=>calcStreak(b)>=7},
-  {id:15,name:"Two Weeks Outside",desc:"14-day logging streak",icon:"14d",chk:(b)=>calcStreak(b)>=14},
-  {id:16,name:"A Month of Looking",desc:"30-day logging streak",icon:"30d",chk:(b)=>calcStreak(b)>=30},
-  {id:17,name:"Centurion",desc:"100-day logging streak",icon:"100d",chk:(b)=>calcStreak(b)>=100},
-  // ── RARITY ──
-  {id:18,name:"Lucky Find",desc:"Spot an uncommon species",icon:"◆",chk:(b)=>b.some(x=>x.rarity==="uncommon")},
-  {id:19,name:"Rare Sighting",desc:"Log a rare bird",icon:"★",chk:(b)=>b.some(x=>x.rarity==="rare")},
-  {id:20,name:"Legendary",desc:"Log a rare endemic species",icon:"✦",chk:(b)=>b.some(x=>x.rarity==="rare"&&x.endemic)},
-  {id:21,name:"Special Find",desc:"Log an epic rarity",icon:"✧",chk:(b)=>b.some(x=>x.rarity==="epic")},
-  {id:22,name:"Patient Eyes",desc:"Log 5 rare or uncommon birds",icon:"5★",chk:(b)=>b.filter(x=>x.rarity==="rare"||x.rarity==="uncommon").length>=5},
-  // ── ENDEMICS ──
-  {id:23,name:"Endemic Hunter",desc:"Log 3 endemic species",icon:"▲",chk:(b)=>b.filter(x=>x.endemic).length>=3},
-  {id:24,name:"Island Specialist",desc:"Log 10 endemic species",icon:"▲▲",chk:(b)=>b.filter(x=>x.endemic).length>=10},
-  {id:25,name:"Endemic Expert",desc:"Log 20 endemic species",icon:"▲▲▲",chk:(b)=>b.filter(x=>x.endemic).length>=20},
-  // ── TYPES / SIZE ──
-  {id:26,name:"Tiny Watcher",desc:"Log 5 tiny birds",icon:"·5",chk:(b)=>b.filter(x=>x.size==="tiny").length>=5},
-  {id:27,name:"Big Bird",desc:"Log a large bird",icon:"XL",chk:(b)=>b.some(x=>x.size==="large")},
-  {id:28,name:"Giant Spotter",desc:"Log 3 large birds",icon:"3XL",chk:(b)=>b.filter(x=>x.size==="large").length>=3},
-  {id:29,name:"Eyes to the Sky",desc:"Log a bird of prey",icon:"↑",chk:(b)=>b.some(x=>/eagle|falcon|hawk|kite|harrier|buzzard|osprey|kestrel|serpent|sparrowhawk/i.test(x.name))},
-  {id:30,name:"Raptor Expert",desc:"Log 5 birds of prey",icon:"↑5",chk:(b)=>b.filter(x=>/eagle|falcon|hawk|kite|harrier|buzzard|osprey|kestrel|sparrowhawk/i.test(x.name)).length>=5},
-  {id:31,name:"Water Lover",desc:"Log a waterbird",icon:"~",chk:(b)=>b.some(x=>x.hab&&x.hab.includes("wetland")||/heron|egret|kingfisher|cormorant|duck|moorhen|coot|stork|ibis/i.test(x.name))},
-  {id:32,name:"Shore Walker",desc:"Log a coastal bird",icon:"≈",chk:(b)=>b.some(x=>x.hab&&x.hab.includes("coastal")||/plover|sandpiper|tern|gull|frigatebird/i.test(x.name))},
-  {id:33,name:"Forest Finder",desc:"Log a forest bird",icon:"||",chk:(b)=>b.some(x=>x.hab&&x.hab.includes("forest")||/woodpecker|hornbill|junglefowl|babbler|minivet/i.test(x.name))},
-  {id:34,name:"Garden Regular",desc:"Log a garden bird",icon:"◌",chk:(b)=>b.some(x=>x.hab&&x.hab.includes("garden")||/sparrow|robin|blackbird|bulbul|myna/i.test(x.name))},
-  {id:35,name:"Kingfisher Club",desc:"Log any kingfisher species",icon:"◈",chk:(b)=>b.some(x=>/kingfisher/i.test(x.name))},
-  {id:36,name:"Parrot Fancier",desc:"Log any parrot or parakeet",icon:"»",chk:(b)=>b.some(x=>/parrot|parakeet|lorikeet|hanging/i.test(x.name))},
-  {id:37,name:"Owl Spotter",desc:"Log an owl",icon:"◉",chk:(b)=>b.some(x=>/owl/i.test(x.name))},
-  {id:38,name:"Pigeon Appreciator",desc:"Log a pigeon or dove",icon:"○",chk:(b)=>b.some(x=>/pigeon|dove/i.test(x.name))},
-  {id:39,name:"Cuckoo Club",desc:"Log a cuckoo species",icon:")",chk:(b)=>b.some(x=>/cuckoo/i.test(x.name))},
-  {id:40,name:"Heron Watch",desc:"Log a heron or egret",icon:"↕",chk:(b)=>b.some(x=>/heron|egret|stork/i.test(x.name))},
-  // ── XP / LEVELS ──
-  {id:41,name:"First Moment",desc:"Earn your first XP",icon:"xp",chk:(b)=>b.length>=1},
-  {id:42,name:"Level 2",desc:"Reach Level 2",icon:"L2",chk:(b)=>b.reduce((s,x)=>s+(x.xp||20),0)>=100},
-  {id:43,name:"Level 5",desc:"Reach Level 5",icon:"L5",chk:(b)=>b.reduce((s,x)=>s+(x.xp||20),0)>=500},
-  {id:44,name:"Level 10",desc:"Reach Level 10",icon:"L10",chk:(b)=>b.reduce((s,x)=>s+(x.xp||20),0)>=1500},
-  {id:45,name:"Quiet Accumulator",desc:"Earn 500 total XP",icon:"500",chk:(b)=>b.reduce((s,x)=>s+(x.xp||20),0)>=500},
-  {id:46,name:"Devoted Observer",desc:"Earn 2000 total XP",icon:"2k",chk:(b)=>b.reduce((s,x)=>s+(x.xp||20),0)>=2000},
-  // ── BIRD OF THE DAY ──
-  {id:47,name:"Daily Special",desc:"Log the Bird of the Day",icon:"★",chk:(b)=>b.some(x=>x.botd)},
-  {id:48,name:"Day Tripper",desc:"Log the Bird of the Day 5 times",icon:"5★",chk:(b)=>b.filter(x=>x.botd).length>=5},
-  // ── AI / TECH ──
-  {id:49,name:"Observer",desc:"Use AI photo identification",icon:"AI",chk:(_,f)=>f&&f.usedAI},
-  // ids 50/51 (Sound ID achievements) removed — Sound ID cut for v1 (BLUEPRINT Phase 1b)
-  // ── RESIGHTS ──
-  {id:52,name:"Regular Spot",desc:"See the same bird 3 times",icon:"×3",chk:(b)=>b.some(x=>(x.count||1)>=3)},
-  {id:53,name:"Old Friend",desc:"See the same bird 10 times",icon:"×10",chk:(b)=>b.some(x=>(x.count||1)>=10)},
-  // ── LOCATION DIVERSITY ──
-  {id:54,name:"Local Explorer",desc:"Log birds at 3 different locations",icon:"3·",chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=3},
-  {id:55,name:"Wanderer",desc:"Log birds at 10 different locations",icon:"10·",chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=10},
-  {id:56,name:"Birding Far from Home",desc:"Log birds at 20 different locations",icon:"20·",chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=20},
-  // ── FLOCK ──
-  {id:57,name:"Flock Member",desc:"Log 3 birds in one day",icon:"3/d",chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=3);}},
-  {id:58,name:"An Attentive Day",desc:"Log 10 birds in one day",icon:"10/d",chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=10);}},
-  {id:59,name:"Deeply Present",desc:"Log 20 birds in one day",icon:"20/d",chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=20);}},
-  // ── SRI LANKA SPECIAL ──
-  {id:60,name:"Jungle Royalty",desc:"Log Sri Lanka Junglefowl",icon:"LK",chk:(b)=>b.some(x=>x.sci==="Gallus lafayettii")},
-  {id:61,name:"Blue Jewel",desc:"Log a Sri Lanka Blue Magpie",icon:"◈",chk:(b)=>b.some(x=>x.sci==="Urocissa ornata")},
-  {id:62,name:"Green Giant",desc:"Log a Sri Lanka Green Pigeon",icon:"◆",chk:(b)=>b.some(x=>/green pigeon/i.test(x.name))},
-  {id:63,name:"Ceylon Six",desc:"Log 6 Sri Lanka endemics",icon:"6e",chk:(b)=>b.filter(x=>x.endemic).length>=6},
-  // ── GENERAL MILESTONES ──
-  {id:64,name:"Back Again",desc:"Log on 3 different days",icon:"3d",chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=3},
-  {id:65,name:"Regular",desc:"Log on 7 different days",icon:"7d",chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=7},
-  {id:66,name:"Devoted",desc:"Log birds on 30 different days",icon:"30d",chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=30},
-  // ── COLOUR SPECIFIC ──
-  {id:67,name:"Red Alert",desc:"Log a bird with red plumage",icon:"●",chk:(b)=>b.some(x=>/red|scarlet|crimson|ruby|minivet/i.test(x.name))},
-  {id:68,name:"Going Green",desc:"Log 3 green-coloured birds",icon:"○",chk:(b)=>b.filter(x=>x.colors&&x.colors.includes("green")||/green|parakeet|parrot/i.test(x.name)).length>=3},
-  {id:69,name:"True Blue",desc:"Log a blue bird",icon:"◆",chk:(b)=>b.some(x=>x.colors&&x.colors.includes("blue")||/kingfisher|magpie|roller|blue/i.test(x.name))},
-  {id:70,name:"Golden Hour",desc:"Log a yellow bird",icon:"◇",chk:(b)=>b.some(x=>x.colors&&x.colors.includes("yellow")||/golden|yellow|oriole|weaver/i.test(x.name))},
-  // ── BEHAVIOUR ──
-  {id:71,name:"Sky Gazer",desc:"Log a soaring bird",icon:"^",chk:(b)=>b.some(x=>x.beh&&x.beh.includes("soaring")||/eagle|stork|vulture|frigatebird/i.test(x.name))},
-  {id:72,name:"Dive Bomber",desc:"Log a diving bird",icon:"v",chk:(b)=>b.some(x=>/kingfisher|cormorant|gannet|tern/i.test(x.name))},
-  {id:73,name:"Ground Crew",desc:"Log 3 ground-dwelling birds",icon:"_3",chk:(b)=>b.filter(x=>x.beh&&x.beh.includes("ground")).length>=3},
-  {id:74,name:"Treecreeper",desc:"Log a bird seen in a tree",icon:"|",chk:(b)=>b.some(x=>x.beh&&(x.beh.includes("tree")||x.beh.includes("bush")))},
-  // ── MISC FUN ──
-  {id:75,name:"Morning Mind",desc:"Log a bird before 9am",icon:"am",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=5&&h<9;})},
-  {id:76,name:"Lunch Break",desc:"Log a bird between 12–2pm",icon:"pm",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=12&&h<14;})},
-  {id:77,name:"Golden Hour",desc:"Log a bird during golden hour (5–7pm)",icon:"dusk",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=17&&h<19;})},
-  {id:78,name:"Persistent",desc:"Log birds in 3 different months",icon:"3mo",chk:(b)=>{const months=new Set(b.map(x=>x.date?x.date.slice(0,7):"").filter(Boolean));return months.size>=3;}},
-  {id:79,name:"Through the Seasons",desc:"Log birds in all 4 seasons",icon:"4s",chk:(b)=>{const seasons=new Set(b.map(x=>{if(!x.date)return null;const m=new Date(x.date).getMonth();return m<3?"winter":m<6?"spring":m<9?"summer":"autumn";}).filter(Boolean));return seasons.size>=4;}},
-  {id:80,name:"Baker's Dozen",desc:"Log 13 species",icon:"13",chk:(b)=>b.length>=13},
-  {id:81,name:"The Magnificent Seven",desc:"Log 7 species",icon:"7",chk:(b)=>b.length>=7},
-  {id:82,name:"Dozen",desc:"Log 12 species",icon:"12",chk:(b)=>b.length>=12},
-  {id:83,name:"Score",desc:"Log 20 species",icon:"20",chk:(b)=>b.length>=20},
-  {id:84,name:"Thirty",desc:"Log 30 species",icon:"30",chk:(b)=>b.length>=30},
-  {id:85,name:"Forty",desc:"Log 40 species",icon:"40",chk:(b)=>b.length>=40},
-  {id:86,name:"Fifty",desc:"Log 50 species",icon:"50",chk:(b)=>b.length>=50},
-  {id:87,name:"Seventy Five",desc:"Log 75 species",icon:"75",chk:(b)=>b.length>=75},
-  {id:88,name:"One Fifty",desc:"Log 150 species",icon:"150",chk:(b)=>b.length>=150},
-  {id:89,name:"Three Hundred",desc:"Log 300 species",icon:"300",chk:(b)=>b.length>=300},
-  // ── PHOTO / ID ──
-  {id:90,name:"Shutterbug",desc:"Use AI photo ID 5 times",icon:"×5",chk:(_,f)=>f&&(f.aiCount||0)>=5},
-  {id:91,name:"Careful Observer",desc:"Use AI photo ID 20 times",icon:"×20",chk:(_,f)=>f&&(f.aiCount||0)>=20},
-  // ── SOCIAL (future) ──
-  {id:92,name:"Social Birder",desc:"Log a bird with a friend",icon:"2+",chk:(_,f)=>f&&f.loggedWithFriend},
-  {id:93,name:"Flock Together",desc:"Log birds with 3 different friends",icon:"3+",chk:(_,f)=>f&&(f.friendCount||0)>=3},
-  // ── MORE BIRDS ──
-  {id:94,name:"Flamingo Dreamer",desc:"Log any flamingo",icon:"fl",chk:(b)=>b.some(x=>/flamingo/i.test(x.name))},
-  {id:95,name:"Pelican Brief",desc:"Log a pelican",icon:"pe",chk:(b)=>b.some(x=>/pelican/i.test(x.name))},
-  {id:96,name:"Eagle Eye",desc:"Log 3 eagle species",icon:"3e",chk:(b)=>b.filter(x=>/eagle/i.test(x.name)).length>=3},
-  {id:97,name:"Bee-eater",desc:"Log a bee-eater",icon:"be",chk:(b)=>b.some(x=>/bee-eater/i.test(x.name))},
-  {id:98,name:"Hornbill Hunter",desc:"Log any hornbill",icon:"hb",chk:(b)=>b.some(x=>/hornbill/i.test(x.name))},
-  {id:99,name:"Peacock Club",desc:"Log a peacock or peafowl",icon:"pk",chk:(b)=>b.some(x=>/peacock|peafowl/i.test(x.name))},
-  // ── REGIONS & TRAVEL ──
-  {id:101,name:"Region Hopper",desc:"Birded in 3 different regions",icon:"3r",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=3},
-  {id:102,name:"Province Explorer",desc:"Birded in 5 different regions",icon:"5r",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=5},
-  {id:103,name:"Districts Done",desc:"Birded in 10 different regions",icon:"10r",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=10},
-  {id:104,name:"Two Countries",desc:"Birded in 2 different countries",icon:"2c",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=2},
-  {id:105,name:"World Birder",desc:"Birded in 5 different countries",icon:"5c",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=5},
-  {id:106,name:"Global Lister",desc:"Birded in 10 different countries",icon:"10c",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=10},
-  // ── RETURN VISITS ──
-  {id:107,name:"Return Visit",desc:"Spotted the same species on 3 different trips",icon:"×3",chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=3;})},
-  {id:108,name:"Old Favourite",desc:"Spotted the same species on 5 different trips",icon:"×5",chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=5;})},
-  {id:109,name:"Far and Wide",desc:"Spotted the same species in 3 different regions",icon:"3R",chk:(b)=>b.some(x=>{const regions=new Set([(x.isoSubdivision||''),(x.history||[]).map(h=>h.isoSubdivision||'')].flat().filter(Boolean));return regions.size>=3;})},
-  {id:110,name:"eBird Lifer",desc:"Imported your first birds from eBird",icon:"eb",chk:(b)=>b.some(x=>x.source==='ebird')},
-  // ── REGIONAL COVERAGE ──
-  // ids 111/112/113 (region-% completion) removed — "seen X% of a region"
-  // turns noticing into a checklist to grind. We keep exploration-count
-  // milestones below, which just celebrate getting out to new places. (BLUEPRINT 2a)
-  {id:114,name:"Three Regions",desc:"Birded in 3 or more distinct areas",icon:"3·",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=3},
-  {id:115,name:"Five Regions",desc:"Birded in 5 or more distinct areas",icon:"5·",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=5},
-  {id:116,name:"Across the Map",desc:"Birded in 3 or more different countries",icon:"3c",chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=3},
-  {id:100,name:"Complete",desc:"Reached 50 milestones",icon:"50+",chk:(b,f)=>ACH.slice(0,99).filter(a=>a.chk(b,f)).length>=50},
+  // ── SPECIES LADDER (fam:species) ──
+  {id:1,name:"First Sighting",desc:"Log your very first bird",icon:"1st",fam:"species",n:1,chk:(b,f)=>b.length>=1},
+  {id:6,name:"First Steps",desc:"Log 5 species",icon:"5",fam:"species",n:5,chk:(b)=>b.length>=5},
+  {id:7,name:"Building a Picture",desc:"Log 10 species",icon:"10",fam:"species",n:10,chk:(b)=>b.length>=10},
+  {id:8,name:"Quiet Hours Outside",desc:"Log 25 species",icon:"25",fam:"species",n:25,chk:(b)=>b.length>=25},
+  {id:9,name:"Regular Observer",desc:"Log 50 species",icon:"50",fam:"species",n:50,chk:(b)=>b.length>=50},
+  {id:10,name:"A Hundred Encounters",desc:"Log 100 species",icon:"100",fam:"species",n:100,chk:(b)=>b.length>=100},
+  {id:11,name:"Master Birder",desc:"Log 200 species",icon:"200",fam:"species",n:200,chk:(b)=>b.length>=200},
+  {id:12,name:"Legend",desc:"Log 500 species",icon:"500",fam:"species",n:500,chk:(b)=>b.length>=500},
+  // ── RARITY (fam:rarity; n = rank, best shown) ──
+  {id:18,name:"Lucky Find",desc:"Spot an uncommon species",icon:"◆",fam:"rarity",n:1,chk:(b)=>b.some(x=>x.rarity==="uncommon")},
+  {id:22,name:"Patient Eyes",desc:"Log 5 rare or uncommon birds",icon:"5★",fam:"rarity",n:2,chk:(b)=>b.filter(x=>x.rarity==="rare"||x.rarity==="uncommon").length>=5},
+  {id:19,name:"Rare Sighting",desc:"Log a rare bird",icon:"★",fam:"rarity",n:3,chk:(b)=>b.some(x=>x.rarity==="rare")},
+  {id:20,name:"Legendary",desc:"Log a rare endemic species",icon:"✦",fam:"rarity",n:4,chk:(b)=>b.some(x=>x.rarity==="rare"&&x.endemic)},
+  {id:21,name:"Special Find",desc:"Log an epic rarity",icon:"✧",fam:"rarity",n:5,chk:(b)=>b.some(x=>x.rarity==="epic")},
+  // ── ENDEMICS LADDER (fam:endemics) ──
+  {id:23,name:"Endemic Hunter",desc:"Log 3 endemic species",icon:"▲",fam:"endemics",n:3,chk:(b)=>b.filter(x=>x.endemic).length>=3},
+  {id:63,name:"Ceylon Six",desc:"Log 6 Sri Lanka endemics",icon:"6e",fam:"endemics",n:6,chk:(b)=>b.filter(x=>x.endemic).length>=6},
+  {id:24,name:"Island Specialist",desc:"Log 10 endemic species",icon:"▲▲",fam:"endemics",n:10,chk:(b)=>b.filter(x=>x.endemic).length>=10},
+  {id:25,name:"Endemic Expert",desc:"Log 20 endemic species",icon:"▲▲▲",fam:"endemics",n:20,chk:(b)=>b.filter(x=>x.endemic).length>=20},
+  // ── DAYS OUTSIDE LADDER (fam:days) ──
+  {id:64,name:"Back Again",desc:"Log on 3 different days",icon:"3d",fam:"days",n:3,chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=3},
+  {id:65,name:"Regular",desc:"Log on 7 different days",icon:"7d",fam:"days",n:7,chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=7},
+  {id:66,name:"Devoted",desc:"Log birds on 30 different days",icon:"30d",fam:"days",n:30,chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=30},
+  // ── PLACES LADDER (fam:places) ──
+  {id:54,name:"Local Explorer",desc:"Log birds at 3 different locations",icon:"3·",fam:"places",n:3,chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=3},
+  {id:55,name:"Wanderer",desc:"Log birds at 10 different locations",icon:"10·",fam:"places",n:10,chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=10},
+  {id:56,name:"Birding Far from Home",desc:"Log birds at 20 different locations",icon:"20·",fam:"places",n:20,chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=20},
+  // ── REGIONS LADDER (fam:regions) ──
+  {id:101,name:"Region Hopper",desc:"Birded in 3 different regions",icon:"3r",fam:"regions",n:3,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=3},
+  {id:102,name:"Province Explorer",desc:"Birded in 5 different regions",icon:"5r",fam:"regions",n:5,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=5},
+  {id:103,name:"Districts Done",desc:"Birded in 10 different regions",icon:"10r",fam:"regions",n:10,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=10},
+  // ── COUNTRIES LADDER (fam:countries) ──
+  {id:104,name:"Two Countries",desc:"Birded in 2 different countries",icon:"2c",fam:"countries",n:2,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=2},
+  {id:105,name:"World Birder",desc:"Birded in 5 different countries",icon:"5c",fam:"countries",n:5,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=5},
+  {id:106,name:"Global Lister",desc:"Birded in 10 different countries",icon:"10c",fam:"countries",n:10,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=10},
+  // ── BIRDS IN ONE DAY LADDER (fam:oneDay) ──
+  {id:57,name:"Flock Member",desc:"Log 3 birds in one day",icon:"3/d",fam:"oneDay",n:3,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=3);}},
+  {id:58,name:"An Attentive Day",desc:"Log 10 birds in one day",icon:"10/d",fam:"oneDay",n:10,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=10);}},
+  {id:59,name:"Deeply Present",desc:"Log 20 birds in one day",icon:"20/d",fam:"oneDay",n:20,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=20);}},
+  // ── RETURNING (fam:returning) ──
+  {id:107,name:"Return Visit",desc:"Spotted the same species on 3 different trips",icon:"×3",fam:"returning",n:3,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=3;})},
+  {id:108,name:"Old Favourite",desc:"Spotted the same species on 5 different trips",icon:"×5",fam:"returning",n:5,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=5;})},
+  {id:109,name:"Far and Wide",desc:"Spotted the same species in 3 different regions",icon:"3R",fam:"returning",n:3,chk:(b)=>b.some(x=>{const regions=new Set([(x.isoSubdivision||''),(x.history||[]).map(h=>h.isoSubdivision||'')].flat().filter(Boolean));return regions.size>=3;})},
+  // ── DISCOVERIES — one-off badges, shown in a collapsible row (fam:discoveries) ──
+  {id:2,name:"Early Bird",desc:"Log a bird before 8am",icon:"◑",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=4&&h<8;})},
+  {id:3,name:"Night Owl",desc:"Log a bird after 8pm",icon:"◐",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=20;})},
+  {id:4,name:"Dawn Chorus",desc:"Log 3 birds before 9am",icon:"♩",fam:"discoveries",chk:(b)=>b.filter(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h<9;}).length>=3},
+  {id:5,name:"Weekend Birder",desc:"Log birds on a Saturday or Sunday",icon:"☀",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const d=new Date(x.date).getDay();return d===0||d===6;})},
+  {id:26,name:"Tiny Watcher",desc:"Log 5 tiny birds",icon:"·5",fam:"discoveries",chk:(b)=>b.filter(x=>x.size==="tiny").length>=5},
+  {id:27,name:"Big Bird",desc:"Log a large bird",icon:"XL",fam:"discoveries",chk:(b)=>b.some(x=>x.size==="large")},
+  {id:28,name:"Giant Spotter",desc:"Log 3 large birds",icon:"3XL",fam:"discoveries",chk:(b)=>b.filter(x=>x.size==="large").length>=3},
+  {id:29,name:"Eyes to the Sky",desc:"Log a bird of prey",icon:"↑",fam:"discoveries",chk:(b)=>b.some(x=>/eagle|falcon|hawk|kite|harrier|buzzard|osprey|kestrel|serpent|sparrowhawk/i.test(x.name))},
+  {id:30,name:"Raptor Expert",desc:"Log 5 birds of prey",icon:"↑5",fam:"discoveries",chk:(b)=>b.filter(x=>/eagle|falcon|hawk|kite|harrier|buzzard|osprey|kestrel|sparrowhawk/i.test(x.name)).length>=5},
+  {id:31,name:"Water Lover",desc:"Log a waterbird",icon:"~",fam:"discoveries",chk:(b)=>b.some(x=>x.hab&&x.hab.includes("wetland")||/heron|egret|kingfisher|cormorant|duck|moorhen|coot|stork|ibis/i.test(x.name))},
+  {id:32,name:"Shore Walker",desc:"Log a coastal bird",icon:"≈",fam:"discoveries",chk:(b)=>b.some(x=>x.hab&&x.hab.includes("coastal")||/plover|sandpiper|tern|gull|frigatebird/i.test(x.name))},
+  {id:33,name:"Forest Finder",desc:"Log a forest bird",icon:"||",fam:"discoveries",chk:(b)=>b.some(x=>x.hab&&x.hab.includes("forest")||/woodpecker|hornbill|junglefowl|babbler|minivet/i.test(x.name))},
+  {id:34,name:"Garden Regular",desc:"Log a garden bird",icon:"◌",fam:"discoveries",chk:(b)=>b.some(x=>x.hab&&x.hab.includes("garden")||/sparrow|robin|blackbird|bulbul|myna/i.test(x.name))},
+  {id:35,name:"Kingfisher Club",desc:"Log any kingfisher species",icon:"◈",fam:"discoveries",chk:(b)=>b.some(x=>/kingfisher/i.test(x.name))},
+  {id:36,name:"Parrot Fancier",desc:"Log any parrot or parakeet",icon:"»",fam:"discoveries",chk:(b)=>b.some(x=>/parrot|parakeet|lorikeet|hanging/i.test(x.name))},
+  {id:37,name:"Owl Spotter",desc:"Log an owl",icon:"◉",fam:"discoveries",chk:(b)=>b.some(x=>/owl/i.test(x.name))},
+  {id:38,name:"Pigeon Appreciator",desc:"Log a pigeon or dove",icon:"○",fam:"discoveries",chk:(b)=>b.some(x=>/pigeon|dove/i.test(x.name))},
+  {id:39,name:"Cuckoo Club",desc:"Log a cuckoo species",icon:")",fam:"discoveries",chk:(b)=>b.some(x=>/cuckoo/i.test(x.name))},
+  {id:40,name:"Heron Watch",desc:"Log a heron or egret",icon:"↕",fam:"discoveries",chk:(b)=>b.some(x=>/heron|egret|stork/i.test(x.name))},
+  {id:47,name:"Daily Special",desc:"Log the Bird of the Day",icon:"★",fam:"discoveries",chk:(b)=>b.some(x=>x.botd)},
+  {id:48,name:"Day Tripper",desc:"Log the Bird of the Day 5 times",icon:"5★",fam:"discoveries",chk:(b)=>b.filter(x=>x.botd).length>=5},
+  {id:49,name:"Observer",desc:"Use AI photo identification",icon:"AI",fam:"discoveries",chk:(_,f)=>f&&f.usedAI},
+  {id:60,name:"Jungle Royalty",desc:"Log Sri Lanka Junglefowl",icon:"LK",fam:"discoveries",chk:(b)=>b.some(x=>x.sci==="Gallus lafayettii")},
+  {id:61,name:"Blue Jewel",desc:"Log a Sri Lanka Blue Magpie",icon:"◈",fam:"discoveries",chk:(b)=>b.some(x=>x.sci==="Urocissa ornata")},
+  {id:62,name:"Green Giant",desc:"Log a Sri Lanka Green Pigeon",icon:"◆",fam:"discoveries",chk:(b)=>b.some(x=>/green pigeon/i.test(x.name))},
+  {id:67,name:"Red Alert",desc:"Log a bird with red plumage",icon:"●",fam:"discoveries",chk:(b)=>b.some(x=>/red|scarlet|crimson|ruby|minivet/i.test(x.name))},
+  {id:68,name:"Going Green",desc:"Log 3 green-coloured birds",icon:"○",fam:"discoveries",chk:(b)=>b.filter(x=>x.colors&&x.colors.includes("green")||/green|parakeet|parrot/i.test(x.name)).length>=3},
+  {id:69,name:"True Blue",desc:"Log a blue bird",icon:"◆",fam:"discoveries",chk:(b)=>b.some(x=>x.colors&&x.colors.includes("blue")||/kingfisher|magpie|roller|blue/i.test(x.name))},
+  {id:70,name:"A Touch of Gold",desc:"Log a yellow bird",icon:"◇",fam:"discoveries",chk:(b)=>b.some(x=>x.colors&&x.colors.includes("yellow")||/golden|yellow|oriole|weaver/i.test(x.name))},
+  {id:71,name:"Sky Gazer",desc:"Log a soaring bird",icon:"^",fam:"discoveries",chk:(b)=>b.some(x=>x.beh&&x.beh.includes("soaring")||/eagle|stork|vulture|frigatebird/i.test(x.name))},
+  {id:72,name:"Dive Bomber",desc:"Log a diving bird",icon:"v",fam:"discoveries",chk:(b)=>b.some(x=>/kingfisher|cormorant|gannet|tern/i.test(x.name))},
+  {id:73,name:"Ground Crew",desc:"Log 3 ground-dwelling birds",icon:"_3",fam:"discoveries",chk:(b)=>b.filter(x=>x.beh&&x.beh.includes("ground")).length>=3},
+  {id:74,name:"Treecreeper",desc:"Log a bird seen in a tree",icon:"|",fam:"discoveries",chk:(b)=>b.some(x=>x.beh&&(x.beh.includes("tree")||x.beh.includes("bush")))},
+  {id:76,name:"Lunch Break",desc:"Log a bird between 12–2pm",icon:"pm",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=12&&h<14;})},
+  {id:77,name:"Golden Hour",desc:"Log a bird during golden hour (5–7pm)",icon:"dusk",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=17&&h<19;})},
+  {id:78,name:"Persistent",desc:"Log birds in 3 different months",icon:"3mo",fam:"discoveries",chk:(b)=>{const months=new Set(b.map(x=>x.date?x.date.slice(0,7):"").filter(Boolean));return months.size>=3;}},
+  {id:79,name:"Through the Seasons",desc:"Log birds in all 4 seasons",icon:"4s",fam:"discoveries",chk:(b)=>{const seasons=new Set(b.map(x=>{if(!x.date)return null;const m=new Date(x.date).getMonth();return m<3?"winter":m<6?"spring":m<9?"summer":"autumn";}).filter(Boolean));return seasons.size>=4;}},
+  {id:90,name:"Shutterbug",desc:"Use AI photo ID 5 times",icon:"×5",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=5},
+  {id:91,name:"Careful Observer",desc:"Use AI photo ID 20 times",icon:"×20",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=20},
+  {id:94,name:"Flamingo Dreamer",desc:"Log any flamingo",icon:"fl",fam:"discoveries",chk:(b)=>b.some(x=>/flamingo/i.test(x.name))},
+  {id:95,name:"Pelican Brief",desc:"Log a pelican",icon:"pe",fam:"discoveries",chk:(b)=>b.some(x=>/pelican/i.test(x.name))},
+  {id:96,name:"Eagle Eye",desc:"Log 3 eagle species",icon:"3e",fam:"discoveries",chk:(b)=>b.filter(x=>/eagle/i.test(x.name)).length>=3},
+  {id:97,name:"Bee-eater",desc:"Log a bee-eater",icon:"be",fam:"discoveries",chk:(b)=>b.some(x=>/bee-eater/i.test(x.name))},
+  {id:98,name:"Hornbill Hunter",desc:"Log any hornbill",icon:"hb",fam:"discoveries",chk:(b)=>b.some(x=>/hornbill/i.test(x.name))},
+  {id:99,name:"Peacock Club",desc:"Log a peacock or peafowl",icon:"pk",fam:"discoveries",chk:(b)=>b.some(x=>/peacock|peafowl/i.test(x.name))},
+  {id:110,name:"eBird Lifer",desc:"Imported your first birds from eBird",icon:"eb",fam:"discoveries",chk:(b)=>b.some(x=>x.source==='ebird')},
 ];
+// Ladder families (one chip = highest earned rung). Order sets chip order.
+const _FAM_ORDER=["species","days","places","regions","countries","oneDay","returning","endemics","rarity"];
+const _FAM_UNIT={species:"species",days:"days outside",places:"places",regions:"regions",countries:"countries",oneDay:"in a day",returning:"return trips",endemics:"endemics",rarity:""};
 const COLORS={red:"#EF4444",orange:"#F97316",yellow:"#EAB308",green:"#22C55E",blue:"#3B82F6",purple:"#A855F7",brown:"#92400E",black:"#374151",white:"#D1D5DB",grey:"#9CA3AF"};
+
+// ── OFFLINE TRAIT HINTS ──
+// Keyed by scientific name. Used ONLY to RANK birds in Discover's "describe"
+// scoring (never to exclude). Covers the commonest UK/Europe + Sri Lanka garden
+// birds — some overlap POOL deliberately, to augment thin tags (e.g. add "flying"
+// as a typical view) so a "only saw it flying" answer still ranks them well.
+const TRAIT_HINTS={
+  // UK / Europe
+  "Spinus spinus":{size:"tiny",colors:["yellow","green","black"],beh:["tree","flying"],hab:["garden","forest"]},        // Siskin
+  "Carduelis carduelis":{size:"tiny",colors:["red","yellow","black","white"],beh:["tree","flying"],hab:["garden","open"]}, // Goldfinch
+  "Chloris chloris":{size:"tiny",colors:["green","yellow"],beh:["tree","flying"],hab:["garden"]},                       // Greenfinch
+  "Fringilla coelebs":{size:"tiny",colors:["orange","brown","grey","white"],beh:["tree","ground","flying"],hab:["garden","forest"]}, // Chaffinch
+  "Cyanistes caeruleus":{size:"tiny",colors:["blue","yellow","white"],beh:["tree","bush","flying"],hab:["garden","forest"]}, // Blue Tit
+  "Parus major":{size:"tiny",colors:["black","white","yellow","green"],beh:["tree","bush","flying"],hab:["garden","forest"]}, // Great Tit
+  "Periparus ater":{size:"tiny",colors:["black","white","brown"],beh:["tree","bush","flying"],hab:["forest","garden"]},  // Coal Tit
+  "Erithacus rubecula":{size:"tiny",colors:["red","orange","brown"],beh:["perched","ground","bush"],hab:["garden","forest"]}, // Robin
+  "Turdus merula":{size:"small",colors:["black","yellow","brown"],beh:["ground","tree","flying"],hab:["garden","forest"]}, // Blackbird
+  "Sturnus vulgaris":{size:"small",colors:["black","purple","green"],beh:["ground","flying","tree"],hab:["garden","open"]}, // Starling
+  "Troglodytes troglodytes":{size:"tiny",colors:["brown"],beh:["bush","ground"],hab:["garden","forest"]},               // Wren
+  "Prunella modularis":{size:"tiny",colors:["brown","grey"],beh:["ground","bush"],hab:["garden"]},                      // Dunnock
+  "Passer domesticus":{size:"tiny",colors:["brown","grey","black"],beh:["ground","bush","flying"],hab:["garden","open"]}, // House Sparrow
+  "Pica pica":{size:"medium",colors:["black","white"],beh:["ground","tree","flying"],hab:["garden","open"]},            // Magpie
+  "Columba palumbus":{size:"medium",colors:["grey","white","purple"],beh:["ground","tree","flying"],hab:["garden","open"]}, // Woodpigeon
+  // Sri Lanka garden birds commonly missing from POOL
+  "Corvus splendens":{size:"medium",colors:["black","grey"],beh:["ground","flying","perched"],hab:["garden","open"]},   // House Crow
+  "Acridotheres tristis":{size:"small",colors:["brown","black","yellow"],beh:["ground","flying"],hab:["garden","open"]}, // Common Myna
+  "Pycnonotus cafer":{size:"small",colors:["black","brown","white"],beh:["tree","bush","flying"],hab:["garden"]},       // Red-vented Bulbul
+  "Copsychus saularis":{size:"tiny",colors:["black","white"],beh:["ground","perched","bush"],hab:["garden"]},           // Oriental Magpie-Robin
+  "Psittacula krameri":{size:"small",colors:["green"],beh:["tree","flying"],hab:["garden","open"]},                     // Rose-ringed Parakeet
+};
+// Rough size by common-name family — last-resort hint when no traits exist.
+function _familySize(name){
+  const n=(name||"").toLowerCase();
+  if(/\b(finch|tit|sparrow|wren|warbler|wagtail|siskin|redpoll|goldcrest|tailorbird|sunbird|silverbill|munia)\b/.test(n))return "tiny";
+  if(/\b(thrush|blackbird|starling|robin|bulbul|myna|mynah|dove|lark|pipit|flycatcher|bee-eater)\b/.test(n))return "small";
+  if(/\b(crow|magpie|jay|jackdaw|pigeon|gull|duck|parakeet|parrot|kingfisher|woodpecker|kestrel|falcon|hoopoe|koel)\b/.test(n))return "medium";
+  if(/\b(heron|egret|goose|swan|buzzard|eagle|stork|cormorant|crane|peacock|pelican|ibis)\b/.test(n))return "large";
+  return undefined;
+}
+// Fill missing size/colours and AUGMENT behaviour/habitat from the hint table
+// (and a family size fallback). Never removes existing POOL data.
+function enrichTraits(b){
+  const hint=TRAIT_HINTS[b.sci];
+  const out={...b};
+  if(hint){
+    if(!out.size)out.size=hint.size;
+    if(!out.colors||!out.colors.length)out.colors=(hint.colors||[]).slice();
+    out.beh=Array.from(new Set([...(out.beh||[]),...(hint.beh||[])]));
+    out.hab=Array.from(new Set([...(out.hab||[]),...(hint.hab||[])]));
+  }
+  if(!out.size)out.size=_familySize(out.name); // may remain undefined (neutral)
+  return out;
+}
 
 // ── STATE ──
 let LL=(()=>{try{const v=JSON.parse(localStorage.getItem("birden_ll")||"[]");return Array.isArray(v)?v:[];}catch{return [];}})();
@@ -2168,6 +2230,10 @@ function detectRegion(p){
   return"global";
 }
 const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(LL));localStorage.setItem("birden_fl",JSON.stringify(FL));};
+
+// ── LAST LOCATION (persist so an offline launch still has a place) ──
+function saveLoc(){try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}}
+function restoreLoc(){try{const raw=localStorage.getItem("birden_loc");if(!raw)return false;const d=JSON.parse(raw);if(d&&d.loc){loc=d.loc;if(d.locRegion)locRegion=d.locRegion;return true;}}catch(e){}return false;}
 
 // ── ONBOARDING ──
 let obIdx=0;
@@ -2395,7 +2461,7 @@ async function _fetchOneThumb(b){
   // 1 — iNaturalist taxa search (one request, use the taxon's default photo)
   try{
     const q=sci||name;
-    const r=await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(q)}&rank=species&per_page=5`,{signal:AbortSignal.timeout(6000)});
+    const r=await fetch(`${API.inat}/taxa?q=${encodeURIComponent(q)}&rank=species&per_page=5`,{signal:AbortSignal.timeout(6000)});
     const d=await r.json();
     const sciLc=sci.toLowerCase(), nameLc=name.toLowerCase();
     let tx=null;
@@ -2412,7 +2478,7 @@ async function _fetchOneThumb(b){
   // 2 — Wikipedia pageimages (one request) as fallback
   try{
     for(const title of [sci,name].filter(Boolean)){
-      const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=400&format=json&origin=*`,{signal:AbortSignal.timeout(5000)});
+      const r=await fetch(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=400&format=json&origin=*`,{signal:AbortSignal.timeout(5000)});
       const d=await r.json();
       const pg=Object.values(d?.query?.pages||{})[0];
       const u=pg?.thumbnail?.source;
@@ -2478,7 +2544,7 @@ function _prefetchMacaulayTaxonomy() {
     }
   } catch {}
   _mlTaxonomyPromise = fetch(
-    'https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json',
+    `${API.ebird}/ref/taxonomy/ebird?fmt=json`,
     { headers: { 'X-eBirdApiToken': EBIRD_KEY } }
   ).then(r => r.json()).then(d => {
     const idx = {};
@@ -2498,13 +2564,13 @@ async function _getMacaulayPhotos(sci) {
   if (!code) return [];
   try {
     const r = await fetch(
-      `https://search.macaulaylibrary.org/api/v1/search?taxonCode=${code}&mediaType=p&sort=rating_rank_desc&count=12`,
+      `${API.macaulaySearch}?taxonCode=${code}&mediaType=p&sort=rating_rank_desc&count=12`,
       { signal: AbortSignal.timeout(7000) }
     );
     const d = await r.json();
     return (d?.results?.content || [])
       .filter(p => String(p.valid) === 'true')
-      .map(p => `https://cdn.download.ams.birds.cornell.edu/api/v1/asset/${p.assetId}/900`)
+      .map(p => `${API.macaulayAsset}/${p.assetId}/900`)
       .filter(Boolean);
   } catch { return []; }
 }
@@ -2550,7 +2616,7 @@ async function _loadPhotoRaw(b) {
   try {
     const query = sci || name;
     const r = await fetch(
-      `https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(query)}&rank=species&per_page=5&all_photos=true`,
+      `${API.inat}/taxa?q=${encodeURIComponent(query)}&rank=species&per_page=5&all_photos=true`,
       { signal: AbortSignal.timeout(7000) }
     );
     const d = await r.json();
@@ -2582,7 +2648,7 @@ async function _loadPhotoRaw(b) {
       if (tx.id && collected.length < 8) {
         try {
           const rt = await fetch(
-            `https://api.inaturalist.org/v1/taxa/${tx.id}?all_photos=true`,
+            `${API.inat}/taxa/${tx.id}?all_photos=true`,
             { signal: AbortSignal.timeout(6000) }
           );
           const td = await rt.json();
@@ -2608,7 +2674,7 @@ async function _loadPhotoRaw(b) {
     const titles = [sci, name].filter(Boolean);
     for (const title of titles) {
       const r = await fetch(
-        `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=600&format=json&origin=*`,
+        `${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=600&format=json&origin=*`,
         { signal: AbortSignal.timeout(5000) }
       );
       const d = await r.json();
@@ -2807,6 +2873,7 @@ function setLocUI(label){
   const txt=document.getElementById("loc-txt");
   if(chip)chip.classList.remove("unset");
   if(txt)txt.textContent=label;
+  saveLoc();
 }
 
 let acT;
@@ -2825,16 +2892,17 @@ async function geocodeSearch(q){
   const sg=document.getElementById("loc-sug");
   try{
     // Primary search
-    let raw=await (await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=8&addressdetails=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}})).json();
-    
+    const _nomHdr={timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}};
+    let raw=(await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(q)}&format=json&limit=8&addressdetails=1`,_nomHdr))||[];
+
     // Fuzzy fallback: if no results and query has multiple words, try without last word
     if(!raw.length&&q.includes(" ")){
       const broader=q.split(" ").slice(0,-1).join(" ");
-      raw=await (await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(broader)}&format=json&limit=8&addressdetails=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}})).json();
+      raw=(await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(broader)}&format=json&limit=8&addressdetails=1`,_nomHdr))||[];
     }
     // Second fallback: try as free text with country appended if looks like place name
     if(!raw.length&&q.length>3){
-      raw=await (await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=8&addressdetails=1&accept-language=en`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}})).json();
+      raw=(await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(q)}&format=json&limit=8&addressdetails=1&accept-language=en`,_nomHdr))||[];
     }
     
     locSugs=raw.map(p=>{
@@ -2908,8 +2976,7 @@ async function doLocSearch(){
   const btn=document.getElementById("loc-go-btn");
   btn.textContent="Searching…";btn.disabled=true;
   try{
-    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(v)}&format=json&limit=1&addressdetails=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}});
-    const raw=await r.json();
+    const raw=(await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(v)}&format=json&limit=1&addressdetails=1`,{timeout:8000,label:"Location search",fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}}))||[];
     const p=raw[0]?{name:raw[0].address?.city||raw[0].address?.town||raw[0].name,country:raw[0].address?.country,latitude:parseFloat(raw[0].lat),longitude:parseFloat(raw[0].lon),isoSub:(()=>{const v4=raw[0].address?.['ISO3166-2-lvl4'];return(v4&&/^GB-(ENG|SCT|WLS|NIR)$/.test(v4))?(raw[0].address?.['ISO3166-2-lvl6']||v4):(v4||raw[0].address?.['ISO3166-2-lvl3']||null);})()}:null;
     if(p){
       const label=[p.name,p.country].filter(Boolean).join(", ");
@@ -2979,8 +3046,7 @@ function useGPSLocation(){tryGPS();}
 async function reverseGeocode(lat,lng){
   try{
     // Try Nominatim first for rich place names (park, canal, neighbourhood)
-    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=18&addressdetails=1&namedetails=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}});
-    const d=await r.json();
+    const d=await fetchJSON(`${API.nominatim}/reverse?lat=${lat}&lon=${lng}&format=json&zoom=18&addressdetails=1&namedetails=1`,{timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
     if(d&&d.address){
       const a=d.address;
       // Priority: leisure/amenity/natural > suburb > town > city
@@ -3000,9 +3066,8 @@ async function reverseGeocode(lat,lng){
   }catch(_){}
   try{
     // Fallback: Open-Meteo
-    const r2=await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lng}&language=en&format=json`);
-    const d2=await r2.json();
-    return d2.name||null;
+    const d2=await fetchJSON(`${API.openMeteoGeo}/reverse?latitude=${lat}&longitude=${lng}&language=en&format=json`,{timeout:6000});
+    return d2?.name||null;
   }catch(_){}
   return null;
 }
@@ -3019,23 +3084,20 @@ async function ipLocate(){
   const providers=[
     // 1. ip-api.com — no key, 1000 req/min free, HTTPS on paid but HTTP works cross-origin
     async()=>{
-      const r=await fetch("https://ip-api.com/json/?fields=status,lat,lon,city,regionName,countryCode",{cache:"no-store"});
-      const d=await r.json();
-      if(d.status==="success"&&d.lat&&d.lon)
+      const d=await fetchJSON(API.ipGeo[0],{timeout:5000,fetchOpts:{cache:"no-store"}});
+      if(d&&d.status==="success"&&d.lat&&d.lon)
         return{lat:d.lat,lng:d.lon,label:d.city||d.regionName||"Nearby",cc:d.countryCode};
     },
     // 2. ipwho.is — no key required, generous free tier
     async()=>{
-      const r=await fetch("https://ipwho.is/",{cache:"no-store"});
-      const d=await r.json();
-      if(d.success&&d.latitude&&d.longitude)
+      const d=await fetchJSON(API.ipGeo[1],{timeout:5000,fetchOpts:{cache:"no-store"}});
+      if(d&&d.success&&d.latitude&&d.longitude)
         return{lat:d.latitude,lng:d.longitude,label:d.city||d.region||"Nearby",cc:d.country_code};
     },
     // 3. ipapi.co — original fallback (rate-limited but fine as last resort)
     async()=>{
-      const r=await fetch("https://ipapi.co/json/",{cache:"no-store"});
-      const d=await r.json();
-      if(d.latitude&&d.longitude)
+      const d=await fetchJSON(API.ipGeo[2],{timeout:5000,fetchOpts:{cache:"no-store"}});
+      if(d&&d.latitude&&d.longitude)
         return{lat:d.latitude,lng:d.longitude,label:d.city||d.region||"Nearby",cc:d.country_code};
     },
   ];
@@ -3085,9 +3147,13 @@ function haversineKm(lat1,lng1,lat2,lng2){
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 
-// Fire both in parallel — IP is fast, GPS is accurate
-ipLocate();
-gpsLocate();
+// Restore last-known location first so an offline launch (and the moment before
+// geo resolves) still shows a place. IP/GPS below refine it when online.
+const _hadSavedLoc=restoreLoc();
+if(_hadSavedLoc&&loc&&loc.label){setLocUI(loc.label);if(navigator.onLine&&loc.lat!=null)setTimeout(()=>fetchEB(),0);} // defer: fetchEB touches `let _ebRaw` declared later (avoid TDZ at eval time)
+// Fire both in parallel — IP is fast, GPS is accurate.
+// Offline: both no-op gracefully and the restored location stands.
+if(navigator.onLine){if(!_hadSavedLoc)ipLocate();gpsLocate();}
 // initSupabase + updateAuthUI deferred to DOMContentLoaded (after all const/let are initialized)
 
 
@@ -3178,7 +3244,7 @@ function buildRadarFromCache(){
       right.innerHTML=`<div class="radar-dist-val">${distStr}</div>`;
       if(s.locName){right.innerHTML+=`<div class="radar-time-lbl" style="max-width:70px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.locName.slice(0,20)}</div>`;}
       card.appendChild(right);
-      const birdObj=poolMatch?{...poolMatch,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true}:{name:s.comName,sci:s.sciName,rarity,xp:xpAmt,endemic:false,size:"medium",colors:[],beh:[],hab:[],learn:null,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true};
+      const birdObj=poolMatch?{...poolMatch,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true}:{name:s.comName,sci:s.sciName,rarity,xp:xpAmt,endemic:false,size:undefined,colors:[],beh:[],hab:[],learn:null,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true};
       card.onclick=()=>openDet(birdObj);
       wrap.appendChild(card);
     });
@@ -3228,11 +3294,10 @@ async function fetchEB(){
   const radarEl=document.getElementById("radar-list");
   if(radarEl)radarEl.innerHTML=`<div class="radar-loading"><div class="s"></div>Scanning for birds…</div>`;
   try{
-    const r=await fetch(
-      `https://api.ebird.org/v2/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&maxResults=80&dist=30&back=7`,
-      {headers:{"X-eBirdApiToken":EBIRD_KEY}}
+    const d=await fetchJSON(
+      `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&maxResults=80&dist=30&back=7`,
+      {timeout:9000,label:"Nearby sightings (eBird)",fetchOpts:{headers:{"X-eBirdApiToken":EBIRD_KEY}}}
     );
-    const d=await r.json();
     if(Array.isArray(d)){
       _ebRaw=d; // store raw for radar
       // Deduplicate by sciName for bird list
@@ -3247,7 +3312,7 @@ async function fetchEB(){
           rarity:poolRef?.rarity||(s.obsReviewed?"rare":"common"),
           xp:poolRef?.xp||20,
           endemic:poolRef?.endemic||false,
-          size:poolRef?.size||"medium",
+          size:poolRef?.size, // undefined if unknown — enrichTraits/scoring stays neutral, never defaults to "medium"
           colors:poolRef?.colors||[],
           beh:poolRef?.beh||[],
           hab:poolRef?.hab||[],
@@ -3322,8 +3387,10 @@ function buildRender(){
   });
   const taggedPool=regionPool.map(b=>({...b,_tag:"common"}));
 
-  // Master list: eBird first (nearby, real observations), then regional pool
-  allB=[...taggedEB,...taggedPool];
+  // Master list: eBird first (nearby, real observations), then regional pool.
+  // enrichTraits fills missing size/colours + augments behaviour from the hint
+  // table so eBird-only birds (and thin POOL tags) can still rank in Describe.
+  allB=[...taggedEB,...taggedPool].map(enrichTraits);
   window.allB=allB;
   window._radarSciSet=new Set(ebBirds.map(b=>b.sci));
   renderBirds();
@@ -3331,27 +3398,72 @@ function buildRender(){
 }
 
 // ── RENDER BIRDS ──
+// Text search (_describeQ) stays a HARD filter. The describe chips no longer
+// filter — they feed scoreBird() below so we always show a ranked "most likely"
+// list instead of a brittle AND filter that returns "0 matches".
 function getFiltered(){
   const dq=window._describeQ||"";
+  if(!dq)return allB.slice();
+  const words=dq.split(/\s+/).filter(Boolean);
   return allB.filter(b=>{
-    if(filt.size.length&&b.size&&!filt.size.includes(b.size))return false;
-    if(filt.colors.length){
-      // Check colors array, or fall back to name/learn text matching
-      const hasColor=b.colors?.length
-        ? filt.colors.some(col=>b.colors.includes(col))
-        : filt.colors.some(col=>(b.name+' '+(b.learn||'')).toLowerCase().includes(col));
-      if(!hasColor)return false;
-    }
-    if(filt.beh.length&&b.beh?.length&&!filt.beh.some(v=>b.beh.includes(v)))return false;
-    if(filt.hab.length&&b.hab?.length&&!filt.hab.some(v=>b.hab.includes(v)))return false;
-    // Text search across name, colour, size, habitat, behaviour
-    if(dq){
-      const words=dq.split(/\s+/).filter(Boolean);
-      const haystack=[b.name,b.learn||"",b.size||"",...(b.colors||[]),...(b.beh||[]),...(b.hab||[])].join(" ").toLowerCase();
-      if(!words.every(w=>haystack.includes(w)))return false;
-    }
-    return true;
+    const haystack=[b.name,b.learn||"",b.size||"",...(b.colors||[]),...(b.beh||[]),...(b.hab||[])].join(" ").toLowerCase();
+    return words.every(w=>haystack.includes(w));
   });
+}
+
+const _SIZE_ORDER=["tiny","small","medium","large"];
+function _sizeDist(a,b){const i=_SIZE_ORDER.indexOf(a),j=_SIZE_ORDER.indexOf(b);if(i<0||j<0)return null;return Math.abs(i-j);}
+
+// Score a bird against the current describe chips. Higher = more likely.
+// Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
+function scoreBird(b){
+  let s=0;
+  // Size: exact +3, one step away +1, else 0. Unknown size: +1 (neutral, not punished).
+  if(filt.size.length){
+    if(!b.size)s+=1;
+    else{
+      let best=0;
+      filt.size.forEach(sz=>{const d=_sizeDist(sz,b.size);if(d===0)best=Math.max(best,3);else if(d===1)best=Math.max(best,1);});
+      s+=best;
+    }
+  }
+  // Colours: +2 per selected colour the bird has; −1 if it has known colours but matches none.
+  if(filt.colors.length){
+    if(b.colors&&b.colors.length){
+      let hit=0;filt.colors.forEach(c=>{if(b.colors.includes(c))hit++;});
+      s+= hit>0 ? 2*hit : -1;
+    } // unknown colours: neutral
+  }
+  // Behaviour: +1 per match (the vague "only saw it flying" is weighted low). Never excludes.
+  if(filt.beh.length&&b.beh&&b.beh.length){
+    filt.beh.forEach(v=>{if(b.beh.includes(v))s+=(v==="flying"?0.4:1);});
+  }
+  // Habitat: +1 per match.
+  if(filt.hab.length&&b.hab&&b.hab.length){
+    filt.hab.forEach(v=>{if(b.hab.includes(v))s+=1;});
+  }
+  // Likelihood: birds actually reported nearby win ties; commons edge out rarities.
+  if(b.fromEbird){
+    s+=3;
+    s+=Math.min(2,Math.log2((b.count||1)+1)*0.6); // scaled by how many were reported, capped
+  }
+  const rar=b.rarity||"common";
+  if(rar==="common")s+=0.5;else if(rar==="rare")s-=0.5;else if(rar==="epic")s-=1;
+  return s;
+}
+
+// One calm line under each ranked card — no numbers, no "confidence".
+function _whyMatch(b){
+  const bits=[];
+  if(b.size)bits.push(b.size.charAt(0).toUpperCase()+b.size.slice(1));
+  if(filt.colors.length&&b.colors&&b.colors.length){
+    const m=filt.colors.filter(c=>b.colors.includes(c));
+    if(m.length)bits.push(m.join(" & "));
+  }else if(b.colors&&b.colors.length){
+    bits.push(b.colors.slice(0,2).join(" & "));
+  }
+  if(b.fromEbird)bits.push("seen nearby recently");
+  return bits.slice(0,3).join(" · ");
 }
 
 function makeThumb(b){
@@ -3392,64 +3504,101 @@ function makeThumb(b){
 }
 
 function renderBirds(){
-  let birds=getFiltered();
-  // Sort by user preference (default: rare first for drama)
+  // "Scored mode" = at least one describe chip is on → rank instead of filter.
+  const scoredMode=!!(filt.size.length||filt.colors.length||filt.beh.length||filt.hab.length);
+  let birds=getFiltered(); // text query (if any) already applied as a hard filter
   const rarityRank={common:0,uncommon:1,rare:2,epic:3};
-  if(window._sortRareFirst!==false){
-    birds.sort((a,b)=>(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0));
-  } else {
-    birds.sort((a,b)=>(rarityRank[a.rarity]||0)-(rarityRank[b.rarity]||0));
+
+  const titleEl=document.getElementById("blist-title");
+  const descEl=document.getElementById("blist-desc");
+  if(scoredMode){
+    birds=birds
+      .map(b=>({b,score:scoreBird(b)}))
+      .sort((x,y)=>(y.score-x.score)||((y.b.count||0)-(x.b.count||0))||((rarityRank[x.b.rarity]||0)-(rarityRank[y.b.rarity]||0)))
+      .map(x=>x.b);
+    if(titleEl)titleEl.textContent="Closest matches";
+    if(descEl)descEl.textContent="Best guesses for what you described — tap any to compare photos";
+  }else{
+    if(window._sortRareFirst!==false) birds.sort((a,b)=>(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0));
+    else birds.sort((a,b)=>(rarityRank[a.rarity]||0)-(rarityRank[b.rarity]||0));
+    if(titleEl)titleEl.textContent="All Birds Near You";
+    if(descEl)descEl.textContent="Ordered by common → rare · based on your region";
   }
+
   const el=document.getElementById("blist");
   const nb=document.getElementById("no-birds");
-  document.getElementById("bcount").textContent=`${birds.length} species`;
-  // Update sort btn label
+  // Dedup first so counts/labels reflect what's actually shown.
+  const seenSci=new Set();
+  const uniq=birds.filter(b=>{const k=b.sci||b.name;if(!k||seenSci.has(k))return false;seenSci.add(k);return true;});
+
+  document.getElementById("bcount").textContent = scoredMode
+    ? `${Math.min(uniq.length,10)} shown`
+    : `${uniq.length} species`;
   const sb=document.getElementById("sort-btn");
-  if(sb)sb.textContent=window._sortRareFirst!==false?"Rare first ✓":"Common first ✓";
+  if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=window._sortRareFirst!==false?"Rare first ✓":"Common first ✓";}
+
   el.innerHTML="";
-  const anyFilt=Object.values(filt).flat().length>0;
   const ff=document.getElementById("filter-foot");
-  if(anyFilt){ff.classList.add("show");document.getElementById("match-txt").innerHTML=`<strong>${birds.length}</strong> match${birds.length!==1?"es":""}`;}
+  if(scoredMode){ff.classList.add("show");document.getElementById("match-txt").innerHTML="Best guesses for what you described";}
   else ff.classList.remove("show");
-  // Hide rare-near-sec permanently
   const rns=document.getElementById("rare-near-sec");
   if(rns)rns.style.display="none";
-  if(!birds.length){nb.style.display="block";return;}
+
+  // Empty state ONLY when there are truly no birds loaded at all.
+  if(!uniq.length){
+    nb.style.display="block";
+    const t=nb.querySelector(".empty-t"),bd2=nb.querySelector(".empty-b");
+    if(scoredMode){if(t)t.textContent="No birds loaded yet";if(bd2)bd2.textContent="Set your location to see birds nearby.";}
+    else{if(t)t.textContent="No matches";if(bd2)bd2.textContent="Try removing some filters.";}
+    return;
+  }
   nb.style.display="none";
-  // (Thumbnails now lazy-load per card via _thumbObserver — no eager bulk
-  // prefetch, which was the thundering herd that got us rate-limited.)
-  const seenSci=new Set();
-  birds.forEach(b=>{
-    b=getBirdSafe(b);
-    const key=b.sci||b.name;if(!key||seenSci.has(key))return;seenSci.add(key);
+
+  // (Thumbnails lazy-load per card via _thumbObserver.)
+  const makeCard=(bRaw)=>{
+    const b=getBirdSafe(bRaw);
+    const key=b.sci||b.name;
     const rc=RC[b.rarity]||RC.common;
-    // Guard: only match LL entries with a real key to prevent empty-string false positives
     const llEntry=key?LL.find(x=>{const k=x.sci||x.name;return k&&k===key;}):null;
     const isRare=b.rarity==="rare";const isSpecial=b.rarity==="epic";
     const card=document.createElement("div");
     card.className="bcard"+(isRare?" bcard-rare":isSpecial?" bcard-epic":"");
     if(llEntry)card.classList.add("seen");
-    // Stamp stable identifiers so click handler can always resolve the right bird
     if(b.sci)card.dataset.sci=b.sci;
     if(b.name)card.dataset.name=b.name;
     card.appendChild(makeThumb(b));
     const bd=document.createElement("div");bd.className="bcard-body";
     bd.innerHTML=`<div class="bcard-name">${b.name}</div>`;
+    if(scoredMode){const why=_whyMatch(b);if(why){const w=document.createElement("div");w.className="bcard-why";w.textContent=why;bd.appendChild(w);}}
     const tg=document.createElement("div");tg.className="bcard-tags";
     if(b.size)tg.innerHTML+=`<span class="btag">${b.size}</span>`;
-
     bd.appendChild(tg);card.appendChild(bd);
     const rt=document.createElement("div");rt.className="bcard-right";
     rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div><div class="xppip">${llEntry?"✓":"+"+( b.xp||20)+"xp"}</div>${(llEntry?.count||0)>1?`<div class="seen-ct">${llEntry.count}×</div>`:""}`;
     card.appendChild(rt);
     card.onclick=()=>{
-      const sci=card.dataset.sci;
-      const name=card.dataset.name;
+      const sci=card.dataset.sci,name=card.dataset.name;
       const found=(window.allB||allB).find(x=>sci?x.sci===sci:x.name===name);
       openDet(found||b);
     };
-    el.appendChild(card);
-  });
+    return card;
+  };
+
+  if(scoredMode){
+    const showAll=!!window._describeShowAll;
+    const top=uniq.slice(0,10),rest=uniq.slice(10);
+    top.forEach(b=>el.appendChild(makeCard(b)));
+    if(showAll)rest.forEach(b=>el.appendChild(makeCard(b)));
+    if(rest.length){
+      const more=document.createElement("div");
+      more.className="show-more-link";
+      more.textContent=showAll?"Show fewer":`Show ${rest.length} more`;
+      more.onclick=()=>{window._describeShowAll=!window._describeShowAll;renderBirds();};
+      el.appendChild(more);
+    }
+  }else{
+    uniq.forEach(b=>el.appendChild(makeCard(b)));
+  }
 }
 
 // ── FILTERS ──
@@ -3460,10 +3609,12 @@ function tog(btn){
   const arr=filt[cat];const i=arr.indexOf(val);
   if(i===-1){arr.push(val);btn.classList.add("on");}
   else{arr.splice(i,1);btn.classList.remove("on");}
+  window._describeShowAll=false; // collapse the "show more" list when the query changes
   renderBirds();
 }
 function clearFilters(){
   filt={size:[],colors:[],beh:[],hab:[]};
+  window._describeShowAll=false;
   document.querySelectorAll(".chip.on").forEach(c=>c.classList.remove("on"));
   document.querySelectorAll(".cswatch.on").forEach(s=>{s.classList.remove("on");s.style.boxShadow="none";});
   renderBirds();
@@ -3527,14 +3678,14 @@ function initBotd(){
   document.getElementById("botd-name").textContent=bird.name;
   document.getElementById("botd-fact").textContent=(bird.learn||"").split(".")[0]+".";
   document.getElementById("botd-sil").innerHTML=""; // no silhouette
-  // Show 2× XP badge if not yet logged
+  // Show a gentle "look out for it" nudge if not yet noticed today
   const existingBadge=document.getElementById("botd-xp-badge");
   if(existingBadge)existingBadge.remove();
   if(!alreadyLogged){
     const badge=document.createElement("div");
     badge.id="botd-xp-badge";
     badge.style.cssText="position:absolute;top:9px;right:9px;background:rgba(61,122,92,.9);color:#fff;border-radius:99px;padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.4px;z-index:5;backdrop-filter:blur(4px)";
-    badge.textContent="2× XP today";
+    badge.textContent="Look out for it";
     document.getElementById("botd").appendChild(badge);
   }
   const _botdImg=document.getElementById("botd-img");
@@ -3605,6 +3756,7 @@ async function openDet(bird){
   const key=bird.sci||bird.name;
   const safeLL=Array.isArray(window.LL)?window.LL:(Array.isArray(LL)?LL:[]);
   const llEntry=key?safeLL.find(x=>{const k=x.sci||x.name;return k&&k===key;}):null;
+  _renderDetNote(llEntry); // per-bird note (only for logged birds)
   renderCTA(llEntry,bird);
   const dpActs=document.getElementById("dp-acts");if(dpActs)dpActs.innerHTML="";
   try{
@@ -3830,7 +3982,7 @@ function renderCTA(llEntry,bird){
   if(stickyBtn){
     if(!llEntry){
       stickyBtn.style.display="block";
-      stickyBtn.textContent="I saw this bird ✓"+(isBotd?" · 2× XP":"");
+      stickyBtn.textContent="I saw this bird ✓";
     }else{
       stickyBtn.style.display="none";
     }
@@ -3881,14 +4033,14 @@ function renderCTA(llEntry,bird){
   }else{
     const xp=(bird.xp||20)*(isBotd?2:1);
     cta.innerHTML=`
-      ${isBotd?`<div style="background:var(--green-lt);border-radius:11px;padding:8px 12px;margin-bottom:9px;font-size:12px;color:var(--green);font-weight:500">✦ Bird of the Day — spot it for <strong>2× XP (+${xp} xp)</strong></div>`:""}
+      ${isBotd?`<div style="background:var(--green-lt);border-radius:11px;padding:8px 12px;margin-bottom:9px;font-size:12px;color:var(--green);font-weight:500">✦ Bird of the Day — a gentle one to look for today</div>`:""}
       ${sightingForm}
       <!-- log button is in sticky footer -->`; 
   }
 }
 
 async function getAudio(xid){
-  try{const r=await fetch(`https://xeno-canto.org/api/2/recordings?query=${xid}&page=1`);const d=await r.json();const rec=d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
+  try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Xeno-canto",timeout:6000});const rec=d&&d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
 }
 function playAudio(){if(curAudio)new Audio(curAudio).play();}
 function closeDet(){document.getElementById("det-modal").classList.remove("open");restoreScroll();}
@@ -4100,8 +4252,8 @@ async function handleImg(inp){
       formData.append("image",file);
       // Add location bias if available
       const inatUrl=loc
-        ? `https://api.inaturalist.org/v1/computervision/score_image?lat=${loc.lat}&lng=${loc.lng}&locale=en`
-        : "https://api.inaturalist.org/v1/computervision/score_image?locale=en";
+        ? `${API.inat}/computervision/score_image?lat=${loc.lat}&lng=${loc.lng}&locale=en`
+        : `${API.inat}/computervision/score_image?locale=en`;
       const res=await fetch(inatUrl,{method:"POST",body:formData});
       const data=await res.json();
       const results=data.results||[];
@@ -4808,24 +4960,52 @@ function _onThisDay(){
   const b=hits[0];const yrs=curYr-parseInt(b.date.slice(0,4),10);
   return {bird:b,years:yrs,count:hits.length};
 }
-function editReflectNote(key){
+// Escape user note text for safe HTML insertion.
+function _escNote(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+// Per-bird notes now live in My Birds (detail sheet + list snippet), not Reflections.
+function editBirdNote(key){
   const b=LL.find(x=>(x.sci||x.name)===key);if(!b)return;
   const cur=b.note||"";
-  const v=window.prompt("A note for this sighting (optional):",cur);
+  const v=window.prompt("A note for this bird (optional):",cur);
   if(v===null)return; // cancelled
   b.note=v.trim().slice(0,140);
   if(!b.note)delete b.note;
-  save();buildReflections();
+  save();
+  updateLL(); // refresh the My Birds list snippet
+  // refresh the detail sheet's note line if it's open on this bird
+  if(curBird&&(curBird.sci||curBird.name)===key)_renderDetNote(b);
 }
-window.editReflectNote=editReflectNote;
+window.editBirdNote=editBirdNote;
+// Render the note affordance inside the detail sheet. llEntry null ⇒ clear.
+function _renderDetNote(llEntry){
+  const el=document.getElementById("dp-note");if(!el)return;
+  if(!llEntry){el.innerHTML="";return;}
+  const key=(llEntry.sci||llEntry.name).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  el.innerHTML = llEntry.note
+    ? `<div style="font-size:13px;color:var(--text2);font-style:italic;line-height:1.45;">“${_escNote(llEntry.note)}”</div>
+       <a onclick="editBirdNote('${key}')" style="display:inline-block;margin-top:4px;font-size:12px;color:var(--green);font-weight:600;cursor:pointer;">Edit note</a>`
+    : `<a onclick="editBirdNote('${key}')" style="display:inline-block;font-size:12px;color:var(--green);font-weight:600;cursor:pointer;">+ Add a note</a>`;
+}
+window._renderDetNote=_renderDetNote;
+// Tap a milestone chip → quiet toast of its description, no modal.
+function _milestoneTap(id){const a=ACH.find(x=>x.id===id);if(a)toast(a.desc);}
+window._milestoneTap=_milestoneTap;
+function toggleDiscoveries(){
+  const open=localStorage.getItem("birden_disc_open")==="1";
+  localStorage.setItem("birden_disc_open",open?"0":"1");
+  buildReflections();
+}
+window.toggleDiscoveries=toggleDiscoveries;
+function _mchip(a,label){
+  return `<div class="milestone-chip" onclick="_milestoneTap(${a.id})" style="display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:12px;color:var(--text);cursor:pointer;">
+    <span style="color:var(--green);display:flex;">${getAchSVG(a.id)}</span>${label}</div>`;
+}
 function buildReflections(){
-  const sub=document.getElementById("ach-sub");
   const earned=ACH.filter(a=>a.chk(LL,FL));
-  if(sub)sub.textContent=earned.length?`${earned.length} milestone${earned.length===1?"":"s"}`:"";
   // On this day (2g)
   const od=document.getElementById("reflect-onthisday");
+  const o=_onThisDay();
   if(od){
-    const o=_onThisDay();
     od.innerHTML = o
       ? `<div style="margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--green-lt);">
            <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.3px;text-transform:uppercase;margin-bottom:3px;">On this day</div>
@@ -4834,50 +5014,58 @@ function buildReflections(){
       : "";
   }
   // Your regulars (2f) — birds noticed repeatedly
-  buildRegulars();
-  // Earned milestones only (2d)
+  const regCount=buildRegulars();
+  // Milestones (2i) — one chip per ladder family (highest earned rung),
+  // then a collapsible "Little discoveries" row for the one-off badges.
   const ms=document.getElementById("reflect-milestones");
+  let famChips=[],discoveries=[];
   if(ms){
-    if(!earned.length){ms.innerHTML="";}
-    else{
-      ms.innerHTML=`<div style="padding:0 16px;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text2);">Milestones</div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 14px;">`
-        + earned.map(a=>`<div class="milestone-chip" title="${a.desc}" style="display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:12px;color:var(--text);">
-            <span style="color:var(--green);display:flex;">${getAchSVG(a.id)}</span>${a.name}</div>`).join("")
-        + `</div>`;
+    famChips=_FAM_ORDER.map(fam=>{
+      const inFam=earned.filter(a=>a.fam===fam);
+      if(!inFam.length)return null;
+      const top=inFam.reduce((best,a)=>((a.n||0)>(best.n||0)?a:best));
+      const unit=_FAM_UNIT[fam];
+      const label=unit?`${top.n} ${unit} · ${top.name}`:top.name;
+      return {a:top,label};
+    }).filter(Boolean);
+    discoveries=earned.filter(a=>a.fam==="discoveries");
+    let html="";
+    if(famChips.length){
+      html+=`<div style="padding:0 16px;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text2);">Milestones</div>`
+        +`<div style="display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 10px;">`
+        +famChips.map(c=>_mchip(c.a,c.label)).join("")
+        +`</div>`;
     }
+    if(discoveries.length){
+      const open=localStorage.getItem("birden_disc_open")==="1";
+      html+=`<div onclick="toggleDiscoveries()" style="margin:0 16px 8px;padding:10px 13px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:13px;color:var(--text);">Little discoveries · ${discoveries.length}</span>
+          <span style="color:var(--text3);font-size:12px;">${open?"▾":"▸"}</span></div>`
+        +`<div id="reflect-discoveries" style="display:${open?"flex":"none"};flex-wrap:wrap;gap:7px;padding:0 16px 14px;">`
+        +discoveries.map(a=>_mchip(a,a.name)).join("")
+        +`</div>`;
+    }
+    ms.innerHTML=html;
   }
-  // Quiet timeline of sightings (2d)
-  const tl=document.getElementById("reflect-timeline");
-  if(tl){
-    if(!LL.length){tl.innerHTML=`<div style="padding:24px 16px;text-align:center;color:var(--text3);font-size:13px;line-height:1.5;">Your noticing lives here.<br>Log a bird and it'll begin a quiet timeline.</div>`;}
-    else{
-      const sorted=[...LL].filter(b=>b.date).sort((a,b)=>b.date.localeCompare(a.date));
-      const undated=LL.filter(b=>!b.date);
-      const groups={};const order=[];
-      sorted.forEach(b=>{const k=b.date.slice(0,10);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(b);});
-      let html=`<div style="padding:0 16px;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text2);">Your timeline</div>`;
-      order.forEach(k=>{
-        html+=`<div style="padding:10px 16px 2px;font-size:11px;font-weight:600;color:var(--text3);">${_friendlyDay(k)}</div>`;
-        groups[k].forEach(b=>{html+=_reflectRow(b);});
-      });
-      if(undated.length){
-        html+=`<div style="padding:10px 16px 2px;font-size:11px;font-weight:600;color:var(--text3);">Earlier</div>`;
-        undated.forEach(b=>{html+=_reflectRow(b);});
-      }
-      tl.innerHTML=html;
-    }
+  // Soft subtitle — no counts (2i)
+  const sub=document.getElementById("ach-sub");
+  if(sub)sub.textContent=(famChips.length||discoveries.length)?"A few things you've noticed":"";
+  // Empty state (step 5)
+  const emptyEl=document.getElementById("reflect-empty");
+  if(emptyEl){
+    const hasAny=o||regCount||famChips.length||discoveries.length;
+    emptyEl.innerHTML=hasAny?"":`<div style="padding:28px 16px;text-align:center;color:var(--text3);font-size:13px;line-height:1.5;">Your reflections will gather here as you notice birds.</div>`;
   }
 }
 function buildRegulars(){
-  const el=document.getElementById("reflect-regulars");if(!el)return;
+  const el=document.getElementById("reflect-regulars");if(!el)return 0;
   // A "regular" = a bird noticed on 3+ occasions. Count distinct sighting
   // days so it stays consistent across devices (cloud dedups per day).
   const withTimes=LL.map(b=>{
     const days=new Set([(b.date||""),...((b.history||[]).map(h=>h.date||""))].filter(Boolean).map(d=>d.slice(0,10)));
     return {b,times:Math.max(days.size,b.count||1),firstDay:[...days].sort()[0]||b.date||null};
   }).filter(x=>x.times>=3).sort((a,b)=>b.times-a.times).slice(0,6);
-  if(!withTimes.length){el.innerHTML="";return;}
+  if(!withTimes.length){el.innerHTML="";return 0;}
   el.innerHTML=`<div style="padding:0 16px;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text2);">Your regulars</div>`
     + withTimes.map(({b,times,firstDay})=>{
         const since=firstDay?new Date(firstDay+"T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"}):null;
@@ -4887,18 +5075,7 @@ function buildRegulars(){
           <div style="font-size:11px;color:var(--text3);margin-top:2px;">Seen ${times} times${sinceStr}</div>
         </div>`;
       }).join("");
-}
-function _reflectRow(b){
-  const key=(b.sci||b.name).replace(/"/g,"&quot;");
-  const place=b.city?` · ${b.city}`:"";
-  const note=b.note
-    ? `<div style="font-size:12px;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.4;">“${b.note}”</div>`
-    : `<div style="font-size:11px;color:var(--text3);margin-top:3px;">Add a note</div>`;
-  return `<div onclick="editReflectNote('${key}')" style="margin:3px 16px 7px;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;">
-    <div style="font-size:13px;font-weight:600;color:var(--text);">${b.name}${b.count>1?` <span style="font-weight:500;color:var(--text3);font-size:11px;">· seen ${b.count}×</span>`:""}</div>
-    <div style="font-size:11px;color:var(--text3);">${b.rarity||"common"}${place}</div>
-    ${note}
-  </div>`;
+  return withTimes.length;
 }
 function updateUI(){const _el=id=>{const e=document.getElementById(id);return e||{textContent:null,innerHTML:null,style:{},classList:{add:()=>{},remove:()=>{},toggle:()=>{}}};};
   const xp=LL.reduce((s,b)=>s+(b.xp||20),0);
@@ -4969,7 +5146,7 @@ function updateLL(){
       const card=document.createElement("div");card.className="bcard";
       card.appendChild(makeThumb(b));
       const bd=document.createElement("div");bd.className="bcard-body";
-      bd.innerHTML=`<div class="bcard-name">${b.name}</div><div class="bcard-tags"><span class="btag">${b.date||""}</span>${b.city?`<span class="btag">${b.city}</span>`:""} ${b.endemic?`<span class="btag">Endemic</span>`:""} ${(b.count||1)>1?`<span class="btag">${b.count}×</span>`:""}</div>`;
+      bd.innerHTML=`<div class="bcard-name">${b.name}</div><div class="bcard-tags"><span class="btag">${b.date||""}</span>${b.city?`<span class="btag">${b.city}</span>`:""} ${b.endemic?`<span class="btag">Endemic</span>`:""} ${(b.count||1)>1?`<span class="btag">${b.count}×</span>`:""}</div>${b.note?`<div class="bcard-note" style="font-size:11px;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${_escNote(b.note)}”</div>`:""}`;
       card.appendChild(bd);
       const rt=document.createElement("div");rt.className="bcard-right";
       rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div><div class="xppip">+${b.xp||20}xp</div>`;
@@ -6083,9 +6260,8 @@ async function scheduleBirdingTimeNotifs(){
   if(Notification.permission!=="granted")return;
   if(!loc?.lat)return;
   try{
-    const r=await fetch(`https://api.sunrise-sunset.org/json?lat=${loc.lat}&lng=${loc.lng}&formatted=0`);
-    const d=await r.json();
-    if(d.status!=="OK")return;
+    const d=await fetchJSON(`${API.sunrise}?lat=${loc.lat}&lng=${loc.lng}&formatted=0`,{label:"Sunrise times",timeout:6000});
+    if(!d||d.status!=="OK")return;
     const sunrise=new Date(d.results.sunrise);
     const sunset=new Date(d.results.sunset);
     const now=new Date();
@@ -6141,6 +6317,8 @@ function updateOnlineStatus(){
 window.addEventListener("online",()=>{updateOnlineStatus();window._ebRenderedOnce = false;fetchEB();});
 window.addEventListener("offline",updateOnlineStatus);
 updateOnlineStatus();
+// Cache your own life-list bird photos for offline viewing (background, idle).
+if(navigator.onLine&&LL.length){setTimeout(()=>proactivelyCacheBirds(LL.slice(0,60)),3500);}
 
 // ── INIT ──
 const day=new Date().getDay();
@@ -6996,9 +7174,8 @@ async function loadBirdWikiInfo(bird){
     // 2. Fetch from Wikipedia
     const query=bird.sci||(bird.name+" bird");
     const wikiName=encodeURIComponent(query.replace(/ /g,"_"));
-    const res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiName}`);
-    if(!res.ok){throw new Error("wiki 404");}
-    const json=await res.json();
+    const json=await fetchJSON(`${API.wikiRest}/page/summary/${wikiName}`,{timeout:7000});
+    if(!json){throw new Error("wiki 404");}
     if(json.type==="disambiguation"||json.type==="standard"===false){throw new Error("wrong page");}
     const info=processWikiSummary(json,bird);
     // 3. Cache in Supabase
@@ -7265,8 +7442,8 @@ async function detectRegionFromCoords(lat,lng){
   if(_lat>=35.0&&_lat<=72.0&&_lng>=-10.0&&_lng<=40.0)return"europe"; // Europe broad
   if(_lat>=5.0&&_lat<=40.0&&_lng>=60.0&&_lng<=100.0)return"asia";    // South/SE Asia
   try{
-    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`);
-    const d=await r.json();
+    const d=await fetchJSON(`${API.nominatim}/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`,{timeout:6000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
+    if(!d)return "global";
     const cc=d.address?.country_code?.toUpperCase()||"";
     // Best-effort ISO 3166-2 subdivision code extraction
     try{
@@ -7400,8 +7577,7 @@ async function saveSightingEdit(key, idx){
   if(!city){save();return;}
   // Geocode the typed label via Nominatim
   try{
-    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=json&limit=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}});
-    const d=await r.json();
+    const d=await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(city)}&format=json&limit=1`,{timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
     if(d&&d[0]){
       const lat=parseFloat(d[0].lat),lng=parseFloat(d[0].lon);
       entry.history[idx].lat=lat;
@@ -7442,7 +7618,9 @@ function checkLevelUp(oldXp, newXp){
 function onDescribeInput(q){
   const v=q.trim().toLowerCase();
   if(v){filt.size=[];filt.colors=[];filt.beh=[];filt.hab=[];
-    document.querySelectorAll(".chip.on").forEach(ch=>ch.classList.remove("on"));}
+    document.querySelectorAll(".chip.on").forEach(ch=>ch.classList.remove("on"));
+    document.querySelectorAll(".cswatch.on").forEach(s=>{s.classList.remove("on");s.style.boxShadow="none";s.style.borderColor="transparent";});}
+  window._describeShowAll=false;
   window._describeQ=v;
   renderBirds();
 }
@@ -8097,9 +8275,7 @@ window._subnationalNames = {}; // cache: countryCode -> {regionCode: name}
 async function _fetchSubnationalNames(countryCode){
   if(window._subnationalNames[countryCode])return window._subnationalNames[countryCode];
   try{
-    const r=await fetch(`https://api.ebird.org/v2/ref/region/list/subnational1/${countryCode}?key=${EBIRD_KEY}`);
-    if(!r.ok)return {};
-    const data=await r.json();
+    const data=await fetchJSON(`${API.ebird}/ref/region/list/subnational1/${countryCode}?key=${EBIRD_KEY}`,{timeout:7000});
     const map={};
     if(Array.isArray(data))data.forEach(item=>{if(item.code&&item.name)map[item.code]=item.name;});
     window._subnationalNames[countryCode]=map;
@@ -8110,9 +8286,7 @@ async function _fetchSubnationalNames(countryCode){
 async function _fetchEbirdRegionCount(isoCode){
   if(_ebirdRegionCache.has(isoCode))return _ebirdRegionCache.get(isoCode);
   try{
-    const r=await fetch(`https://api.ebird.org/v2/product/spplist/${isoCode}`,{headers:{'X-eBirdApiToken':EBIRD_KEY}});
-    if(!r.ok)return null;
-    const data=await r.json();
+    const data=await fetchJSON(`${API.ebird}/product/spplist/${isoCode}`,{timeout:8000,fetchOpts:{headers:{'X-eBirdApiToken':EBIRD_KEY}}});
     const count=Array.isArray(data)?data.length:null;
     _ebirdRegionCache.set(isoCode,count);
     return count;
@@ -8262,6 +8436,7 @@ function buildColorRow(containerId){
         filt.colors.splice(i,1);b.classList.remove("on");
         b.style.borderColor="transparent";b.style.boxShadow="none";
       }
+      window._describeShowAll=false;
       renderBirds();
     };
     row.appendChild(b);
@@ -8365,5 +8540,14 @@ function buildColorRow(containerId){
   </div>
 </div>
 
+<script>
+// ── SERVICE WORKER (offline-first app shell) ──
+// Registered only over http/https (not file://) so dev-from-disk is unaffected.
+if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol==="http:")){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(e=>console.warn("[Birden] SW registration failed:",e&&e.message));
+  });
+}
+</script>
 </body>
 </html>

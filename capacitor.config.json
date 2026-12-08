@@ -1,0 +1,16 @@
+{
+  "appId": "app.birden.mobile",
+  "appName": "Birden",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#F7F4EF"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 500,
+      "backgroundColor": "#F7F4EF",
+      "showSpinner": false
+    }
+  }
+}

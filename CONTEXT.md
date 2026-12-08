@@ -81,40 +81,78 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 **Identify** button (FAB).
 
 ### Discover
-- **Bird of the Day** — stable daily rotation from local species, 2× XP if unlogged.
+- **Bird of the Day** — stable daily rotation from local species, framed as a gentle
+  invitation ("Look out for it" / "a gentle one to look for today"); no XP numbers shown
+  (the 2× award still happens quietly behind the scenes).
 - **Spotted Nearby ("radar")** — live eBird sightings near you (Today / This week /
   Rare), with distance, freshness, and rare-bird alerts.
 - **Today's Thought** — a curated, attributed mindful quote (daily rotation).
 - Missions (where surfaced) are phrased as gentle **invitations**, not scored tasks:
   no XP labels, no "N/3" counter, and they evaluate against *today's* sightings.
-- **"How big was it?" / describe filters** — size/colour/behaviour chips to narrow
-  birds without needing a name (a manual, no-AI identification aid).
+- **"How big was it?" / describe chips** — size/colour/behaviour/habitat chips that
+  *rank* birds like a field-guide "most likely" list (a manual, no-AI ID aid). They no
+  longer filter (the old hard-AND gave "0 matches" on one off answer); `scoreBird()`
+  scores size (exact/one-step/neutral), colours (+2 each, small penalty only if known
+  colours all miss), behaviour/habitat (+1, never excludes), and nearness (big boost for
+  birds reported nearby, scaled by count). Shows a "Closest matches" top-10 with a calm
+  one-line "why" + "Show more"; no %/confidence. eBird birds get size/colour from an
+  offline `TRAIT_HINTS` table + family-size fallback (never defaulted to "medium").
 - **All Birds Near You** — browsable local species list (eBird + built-in POOL).
 
 ### My Birds (the life list)
 - Life list with **Overall / This Year** toggle, species count, **map** of sightings
   (Leaflet + OpenStreetMap tiles), **List/Grid** views, sort options.
 - **Regions** — species-per-region counts ("how many birds around Nuwara Eliya"),
-  endemic count. (Kept and valued — framed as exploration.)
-- **Import / Export** — eBird CSV import (`MyEBirdData.csv` format) and export.
+  endemic count. (Kept and valued — framed as exploration.) The modal shows just
+  "N species" per region (no totals/bars as of Phase 4). **GB is county-level**: a shared
+  `_regionFromAddr()` buckets UK sightings by county (`GB-<County>` keys with readable
+  labels) instead of England/Scotland/Wales/NI, across live GPS, manual search, and CSV
+  import. A one-time boot migration (`_migrateGbRegions`) re-resolves old nation-level GB
+  entries to county via throttled Nominatim reverse.
+- **Import / Export** — eBird CSV import (`MyEBirdData.csv` format, incl. the `County`
+  column for GB) and export. Regions missing from any entry/history that has coords (e.g.
+  birds pulled from the cloud before the `sightings` table had region columns) are filled in
+  the background by `_backfillRegions()` via Nominatim; cloud sync reads/writes
+  `iso_subdivision` + `subdivision_label` when those columns exist (graceful fallback if not).
+- **Search** (header 🔍): rows show a photo (lazy-loaded via the Discover `_thumbObserver`
+  path) and a plain trait line (`_birdTraitDesc`), not the Latin name.
 - Per-bird detail sheet: photo gallery, Wikipedia-sourced info (About / Habitat /
   Range / Behaviour / Conservation), sighting history, log/edit.
 
-### Reflections  *(rebuilt in Phase 2d/2f/2g)*
+### Reflections  *(rebuilt in Phase 2d/2f/2g; condensed in 2i)*
 - A calm journal, not a trophy cabinet. Top to bottom:
+  - **Monthly recap** *(Phase 4)* — a gentle month-in-review ("In November you spent 9 days
+    outside and met 3 new birds."), offline from the life list. Shows the previous month
+    only during the first 7 days of a new month, then hides; "×" dismisses it
+    (`birden_recap_dismissed`). `_monthRecap()` / `_recapText()`. Profile also shows a quiet
+    "This month: N days outside".
   - **On this day** — a gentle past-year memory ("A year ago you noticed the Kingfisher"), offline.
   - **Your regulars** — birds noticed on 3+ distinct days ("Seen N times since <month>").
-  - **Milestones** — only *earned* achievements (the locked "X of 80" wall is gone).
-  - **Timeline** — date-grouped list of sightings, each with an optional one-line note.
-- Grind-tier achievements (region-% completion) pruned from the `ACH` array.
+  - **Milestones** — one chip per *ladder family* (species, days, places, regions, countries,
+    oneDay, returning, endemics, rarity), showing only the highest earned rung
+    ("200 species · Master Birder"); ~6–9 chips. Below, a collapsible **"Little discoveries · N"**
+    row holds the one-off badges (time of day, colours, behaviour, habitats, bird families, SL
+    specials, BOTD, photo ID, eBird). Tapping a chip toasts its description. No locked badges,
+    no progress bars, no "X of N"; subtitle reads "A few things you've noticed".
+- `ACH` was pruned (BLUEPRINT 2i): removed XP/level, streaks, duplicate species rungs,
+  social, and merged region/country/resight duplicates. Each entry now carries a `fam`
+  (and `n` for ladders); `_FAM_ORDER`/`_FAM_UNIT` drive the chip layout.
+- **Per-bird notes** live in **My Birds** now (not Reflections): editable from the detail
+  sheet (`#dp-note`, "Add a note"/"Edit note" → `editBirdNote`) and shown as a one-line
+  italic snippet on the list row. `b.note` (≤140 chars) is **device-local** — not yet synced
+  to Supabase (no DB column); it survives cloud pull because merges mutate entries in place.
 
 ### Profile  *(reframed in Phase 2b)*
 - Username, join date, avatar (generated bird SVG).
-- Stats lead with **Days outside / Species / Places** (not XP/rank). The global header
-  readout shows *days outside* rather than raw XP. XP/level machinery still exists under
-  the hood but is de-emphasised in the UI.
+- Stats lead with **Days outside / Species / Places** (not XP/rank). As of Phase 4 (v78,
+  `phase4-fixes`) **user-facing XP is fully gone**: no "+N xp" pills on radar/discover/
+  life-list cards, no "Double XP" in the log confirmation ("Today's bird · added to your
+  list"), no "+N XP" on the share card. The header pill is **presence-based** — the
+  username when signed in, else "N days out". XP/level machinery still runs under the hood.
 - **Community** — stats (Birders / Sightings / Species / This Week) and a community
-  sightings feed (grouped by user + location + day).
+  sightings feed (grouped by user + location + day). All user/remote strings shown here
+  (and in the radar/rare strip, and CSV-imported names/cities) are escaped via
+  `escapeHTML()` before innerHTML — stored-XSS guard added in Phase 4.
 - Sign in / Join / Sign out.
 
 ### Identify (central FAB)
@@ -152,7 +190,10 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   synthetic `username@birden.app`; UI shows only username + password. **Requires
   "Confirm email" to be OFF** in Supabase, or sign-up fails silently.
 - **Biggest structural liability:** the 8k-line monolith — every change risks a
-  regression (planned incremental split in BLUEPRINT Phase 3c).
+  regression. Kept deliberately single-file (one `birden_vNN.html` per phase); Phase 3c
+  split was skipped in favour of that convention + the smoke/offline tests as the safety net.
+- **Served files:** `index.html` (byte-identical to the current `birden_vNN.html`) + `sw.js`
+  (service worker, at site root for correct scope on Netlify).
 
 ---
 
@@ -225,6 +266,20 @@ Recently fixed/shipped:
   the dawn/dusk nudges. Array: `CURATED_QUOTES`; helpers `_curatedQuoteOfDay` /
   `_shortNudgeQuote`.
 - **Phase 1 complete:** dead ID code removed; Sound ID cut for v1.
+- **Phase 3 complete (source now `birden_v77.html`):**
+  - 3a — all external data calls go through an `API` config block + `fetchJSON()` (timeout,
+    graceful null/[], one calm per-service notice). No white-screens / error spam.
+  - 3b — offline-first: service worker `sw.js` (cache `birden-shell-v77`) caches the app shell
+    (network-first for the page, SWR for Leaflet/fonts/Supabase, cache-first for images);
+    registered only over http/https so `file://` dev is untouched. Last location persists
+    (`birden_loc`) and restores on boot before IP/GPS; geo lookups skipped when offline. Own
+    life-list photos cached to IndexedDB (`fieldCache`) on boot. Airplane-mode launch shows
+    your birds + last place — verified by `tests/offline.spec.mjs`.
+  - 3c — **skipped**: splitting the monolith conflicts with the single-file-per-phase
+    convention (and the Capacitor "bundle one web asset" plan). `sw.js` is the only separate
+    file (service workers can't be inline).
+  - 3d — `tests/smoke.spec.mjs` + `tests/reflections.spec.mjs` + `tests/offline.spec.mjs`
+    (Playwright). Smoke/offline fall back to installed Chrome if the chromium binary is absent.
 - **Phase 2 complete (ethos alignment):**
   - 2a — grind achievements pruned (region-% ids 111/112/113); social fully parked.
   - 2b — profile reframed to Days outside / Species / Places; header shows days outside.
@@ -243,7 +298,15 @@ Open / pending:
 - Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
 - **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
   test in this environment).
-- Next: Phase 3 (technical health / offline), then Phase 4 (App Store / Capacitor).
+- **Phase 4 in progress (source now `birden_v78.html`):** Capacitor iOS scaffolding
+  added — `package.json`, `capacitor.config.json` (appId `app.birden.mobile`,
+  `webDir: www`), `scripts/build-web.mjs`. Web-side `BirdenNative` layer wires native
+  geolocation (via a `navigator.geolocation` shim), haptics, splash + status-bar —
+  all dormant on web. The native build (`cap add ios` → Simulator) needs a Mac with
+  full Xcode; see `docs/CAPACITOR_SETUP.md`. Prep docs in `docs/` (AUDIT, PRIVACY,
+  PHASE4_PLAN, APPSTORE_LISTING). Phases 1–3 done; 3b offline clears Apple 4.2.
+- Pending ethos cleanup for the v78 pass (from `docs/AUDIT.md`): remove the `+Nxp`
+  card pills (E1/E2), soften the daily-challenge "+N xp earned" wording (E3).
 
 ---
 
