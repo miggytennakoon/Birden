@@ -1207,6 +1207,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <div id="p-achievements" class="pane">
     <div class="sec-hd"><div class="sec-title">Reflections</div><div id="ach-sub" class="sec-sub"></div></div>
     <div id="reflect-empty"></div>
+    <div id="reflect-recap"></div>
     <div id="reflect-onthisday"></div>
     <div id="reflect-regulars"></div>
     <div id="reflect-milestones"></div>
@@ -1228,6 +1229,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="stat-box"><div id="ps-b" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Species</div></div>
       <div class="stat-box"><div id="ps-reg" class="stat-val" style="color:var(--blue)">0</div><div class="stat-lbl">Places</div></div>
     </div>
+    <div id="prof-thismonth" style="text-align:center;font-size:12px;color:var(--text3);margin-top:8px;min-height:15px;"></div>
 
     <!-- Community Stats -->
     <div style="padding:10px 16px 0;font-size:11px;color:var(--text3);font-style:italic;line-height:1.5;">The figures below reflect the whole Birden community, not just your own sightings.</div>
@@ -5005,8 +5007,86 @@ function _mchip(a,label){
   return `<div class="milestone-chip" onclick="_milestoneTap(${a.id})" style="display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:12px;color:var(--text);cursor:pointer;">
     <span style="color:var(--green);display:flex;">${getAchSVG(a.id)}</span>${label}</div>`;
 }
+// ── MONTHLY RECAP (Phase 4) ──
+// Gentle, offline, computed from the life list. No new storage beyond a dismiss flag.
+// Never scolds, compares, ranks, or shows totals/percentages.
+function _allSightingDates(b){
+  const ds=[];
+  if(b&&b.date)ds.push(String(b.date).slice(0,10));
+  (b&&b.history||[]).forEach(h=>{if(h&&h.date)ds.push(String(h.date).slice(0,10));});
+  return ds;
+}
+function _dateInMonth(ds,year,mi){
+  const p=(ds||"").split('-');
+  return p.length>=2&&(+p[0])===year&&((+p[1])-1)===mi; // local calendar Y/M, no TZ shift
+}
+function _monthRecap(year,mi){
+  const dayset=new Set();         // distinct calendar days with any sighting that month
+  const newBirds=[];              // species whose FIRST-ever sighting falls in that month
+  const perBirdDays=new Map();    // name -> Set of in-month days (for companion)
+  LL.forEach(b=>{
+    const ds=_allSightingDates(b);
+    let earliest=null;
+    ds.forEach(d=>{
+      if(!earliest||d<earliest)earliest=d;
+      if(_dateInMonth(d,year,mi)){
+        dayset.add(d);
+        const nm=b.name||"a bird";
+        if(!perBirdDays.has(nm))perBirdDays.set(nm,new Set());
+        perBirdDays.get(nm).add(d);
+      }
+    });
+    if(earliest&&_dateInMonth(earliest,year,mi))newBirds.push(b.name||"a bird");
+  });
+  // Companion = the bird noticed on the most distinct days (only if 2+ days).
+  let companion=null,best=1;
+  perBirdDays.forEach((set,nm)=>{if(set.size>best){best=set.size;companion=nm;}});
+  return {days:dayset.size,newBirds,companion,year,mi};
+}
+function _recapText(r,monthName){
+  if(!r||r.days===0)return null; // empty month → nothing to say
+  const dayStr=r.days===1?"a day":`${r.days} days`;
+  const n=r.newBirds.length;
+  let main=`In ${monthName} you spent ${dayStr} outside`;
+  if(n>0)main+=` and met ${n} new bird${n===1?"":"s"}`;
+  main+=".";
+  let detail="";
+  if(n===1)detail=`Your newest was the ${escapeHTML(r.newBirds[0])}.`;
+  else if(r.companion)detail=`The ${escapeHTML(r.companion)} kept you company most.`;
+  return {main,detail};
+}
+function dismissRecap(){
+  const el=document.getElementById("reflect-recap");
+  const key=el&&el.dataset?el.dataset.key:"";
+  if(key)localStorage.setItem("birden_recap_dismissed",key);
+  if(el)el.innerHTML="";
+}
+
 function buildReflections(){
   const earned=ACH.filter(a=>a.chk(LL,FL));
+  // Monthly recap — previous month, shown only during the first 7 days of a new month.
+  const rcEl=document.getElementById("reflect-recap");
+  if(rcEl){
+    rcEl.innerHTML="";
+    const now=new Date();
+    if(now.getDate()<=7){
+      const pm=new Date(now.getFullYear(),now.getMonth()-1,1);
+      const y=pm.getFullYear(),mi=pm.getMonth();
+      const key=`${y}-${String(mi+1).padStart(2,'0')}`;
+      if(localStorage.getItem("birden_recap_dismissed")!==key){
+        const monthName=pm.toLocaleDateString("en-GB",{month:"long"});
+        const t=_recapText(_monthRecap(y,mi),monthName);
+        if(t){
+          rcEl.dataset.key=key;
+          rcEl.innerHTML=`<div style="margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--green-lt);position:relative;">
+            <button onclick="dismissRecap()" aria-label="Dismiss" style="position:absolute;top:6px;right:9px;background:none;border:none;color:var(--text3);font-size:17px;line-height:1;cursor:pointer;padding:3px;">×</button>
+            <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.3px;text-transform:uppercase;margin-bottom:3px;">Your ${escapeHTML(monthName)}</div>
+            <div style="font-size:13px;color:var(--text);line-height:1.45;padding-right:14px;">${t.main}${t.detail?` <span style="color:var(--text2)">${t.detail}</span>`:""}</div>
+          </div>`;
+        }
+      }
+    }
+  }
   // On this day (2g)
   const od=document.getElementById("reflect-onthisday");
   const o=_onThisDay();
@@ -5116,6 +5196,9 @@ if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElemen
   _el("ps-days").textContent=daysOutside;
   _el("ps-b").textContent=LL.length;
   _el("ps-reg").textContent=placesCount;
+  // Quiet current-month-so-far note.
+  const _nowD=new Date();const _tm=_monthRecap(_nowD.getFullYear(),_nowD.getMonth());
+  _el("prof-thismonth").textContent=_tm.days?`This month: ${_tm.days} day${_tm.days===1?"":"s"} outside`:"";
   if(!sbUser){
     const dayNote=daysOutside?`${daysOutside} day${daysOutside===1?"":"s"} outside · `:"";
     _el("prof-sub-el").textContent=`${dayNote}${LL.length} species noticed`;
