@@ -25,6 +25,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
 #id-fab:active{transform:scale(.9);box-shadow:0 2px 10px rgba(61,122,92,.3);}
 #id-fab svg{display:block;}
+#id-fab-label{position:fixed;bottom:74px;right:24px;width:52px;z-index:260;text-align:center;font-size:10px;font-weight:600;color:var(--green);letter-spacing:.2px;pointer-events:none;text-shadow:0 1px 2px var(--bg);}
+@media(min-width:430px){#id-fab-label{right:calc(50% - 191px);}}
 .s{width:20px;height:20px;border:2.5px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
 @keyframes spin{to{transform:rotate(360deg);}}
 @keyframes fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
@@ -756,12 +758,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .so-thumb{width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--bg3);flex-shrink:0;position:relative;}
 .so-thumb img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;}
 .so-thumb img.loaded{opacity:1;}
-.so-thumb-ph{position:absolute;inset:0;background:var(--bg2);}
 .so-info{flex:1;min-width:0;}
 .so-name{font-size:14px;font-weight:600;color:var(--text);font-family:"DM Sans",sans-serif;}
-.so-sci{font-size:11px;color:var(--text3);font-style:italic;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.so-desc{font-size:11px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .so-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;}
-.so-rarity{font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;}
+.so-rarity{font-size:10px;font-weight:500;color:var(--text3);white-space:nowrap;}
 .so-nearby{font-size:10px;color:var(--green);font-weight:500;}
 .so-empty{text-align:center;padding:48px 24px;color:var(--text3);font-size:14px;}
 .so-section-lbl{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);padding:12px 16px 4px;}
@@ -1247,19 +1248,16 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 </div>
 
 
-<button id="id-fab" onclick="goIdentify()" aria-label="Identify a bird" title="Identify a bird">
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
-    <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
-    <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
-    <path d="M2 12a10 10 0 0 1 18-6"/>
-    <path d="M2 16h.01"/>
-    <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
-    <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
-    <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
-    <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+<button id="id-fab" onclick="goIdentify()" aria-label="Identify a bird from a photo" title="Identify a bird">
+  <!-- Songbird inside a magnifying glass — the Identify mark. -->
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="10" cy="9.5" r="8"/>
+    <line x1="15.7" y1="15.2" x2="21.5" y2="21"/>
+    <path d="M4.3 13.8C5.5 9.5 8 7.6 10.2 7.6L13.8 7.2 11.3 8.8C12.2 11.5 10.5 13.4 7.8 13.6Z" fill="white" stroke="none"/>
+    <circle cx="10.4" cy="8.7" r=".6" fill="var(--green)" stroke="none"/>
   </svg>
 </button>
+<div id="id-fab-label" aria-hidden="true">Identify</div>
 
 <div id="nav">
   <button class="nbtn on" id="n-discover" onclick="go('discover')"><span class="nicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span><span class="nlabel">Discover</span></button>
@@ -1564,7 +1562,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
     <!-- STEP 1: Choose photo source -->
     <div id="ai-step-choose">
-      <div class="sheet-title">Identify a bird</div>
+      <div class="sheet-title" style="display:flex;align-items:center;gap:8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <circle cx="10" cy="9.5" r="8"/><line x1="15.7" y1="15.2" x2="21.5" y2="21"/>
+          <path d="M4.3 13.8C5.5 9.5 8 7.6 10.2 7.6L13.8 7.2 11.3 8.8C12.2 11.5 10.5 13.4 7.8 13.6Z" fill="var(--green)" stroke="none"/>
+        </svg>Identify a bird</div>
       <div class="sheet-sub">Any photo works — blurry, distant, backlit. The AI will do its best.</div>
       <div class="ai-grid" style="margin-top:4px">
         <button class="ai-btn ai-cam" onclick="triggerCamera()">
@@ -3157,9 +3159,9 @@ if(_hadSavedLoc&&loc&&loc.label){setLocUI(loc.label);if(navigator.onLine&&loc.la
 // Fire both in parallel — IP is fast, GPS is accurate.
 // Offline: both no-op gracefully and the restored location stands.
 if(navigator.onLine){if(!_hadSavedLoc)ipLocate();gpsLocate();}
-// One-time GB county migration (England/Scotland/… → county level). Deferred so it
-// never blocks boot and so later-declared functions (fetchJSON, save) are ready.
-if(navigator.onLine)setTimeout(()=>{try{_migrateGbRegions();}catch(_){}},1800);
+// Background region backfill (fills missing regions incl. county-level GB). Deferred
+// so it never blocks boot and so later-declared functions (fetchJSON, save) are ready.
+if(navigator.onLine)setTimeout(()=>{try{_backfillRegions();}catch(_){}},1800);
 // initSupabase + updateAuthUI deferred to DOMContentLoaded (after all const/let are initialized)
 
 
@@ -6541,6 +6543,23 @@ function closeSearch(){
   document.body.style.overflow="";
 }
 
+// Short, plain trait description for a search row — mirrors the Discover describe
+// chips ("Tiny · black & yellow · gardens"); falls back to the first `learn`
+// sentence, then nothing. (Scientific name stays searchable but isn't shown.)
+const _SIZE_LBL={tiny:"Tiny",small:"Small",medium:"Medium-sized",large:"Large"};
+const _HAB_LBL={garden:"gardens",forest:"woodland",open:"open country",wetland:"wetlands",river:"rivers",coastal:"coasts"};
+const _BEH_LBL={tree:"trees",bush:"bushes",ground:"ground",flying:"in flight",water:"water",soaring:"soaring",perched:"perches",hovering:"hovering"};
+function _birdTraitDesc(b){
+  const parts=[];
+  if(b.size&&_SIZE_LBL[b.size])parts.push(_SIZE_LBL[b.size]);
+  if(Array.isArray(b.colors)&&b.colors.length)parts.push(b.colors.slice(0,2).join(" & "));
+  const place=(Array.isArray(b.hab)&&b.hab.length&&_HAB_LBL[b.hab[0]])||(Array.isArray(b.beh)&&b.beh.length&&_BEH_LBL[b.beh[0]])||"";
+  if(place)parts.push(place);
+  if(parts.length)return parts.join(" · ");
+  if(b.learn){const s=String(b.learn).split(/[.!?]/)[0].trim();return s.length>50?s.slice(0,50).trim()+"…":s;}
+  return "";
+}
+
 function soSearch(q){
   const results=document.getElementById("so-results");
   const hint=document.getElementById("so-hint");
@@ -6628,19 +6647,17 @@ function soSearch(q){
       }
     }
     const row=document.createElement("div");row.className="so-item";
-    const rc={common:"var(--text3)",uncommon:"var(--amber)",rare:"var(--green)",epic:"var(--blue)"};
-    const rarityColor=rc[bird.rarity]||"var(--text3)";
+    const lessCommon=(bird.rarity&&bird.rarity!=="common");
     row.innerHTML=`
       <div class="so-thumb" id="sth-${i}">
-        <div class="so-thumb-ph"></div>
-        <img alt="${bird.name}" onload="this.classList.add('loaded')">
+        <img alt="${escapeHTML(bird.name||"")}">
       </div>
       <div class="so-info">
-        <div class="so-name">${bird.name||""}</div>
-        <div class="so-sci">${bird.sci||""}</div>
+        <div class="so-name">${escapeHTML(bird.name||"")}</div>
+        <div class="so-desc">${escapeHTML(_birdTraitDesc(bird))}</div>
       </div>
       <div class="so-right">
-        <span class="so-rarity" style="color:${rarityColor};background:${rarityColor}22">${(bird.rarity||"common").charAt(0).toUpperCase()+(bird.rarity||"common").slice(1)}</span>
+        ${lessCommon?'<span class="so-rarity">less common</span>':""}
         ${isNear?'<span class="so-nearby">nearby</span>':""}
       </div>`;
     // Ensure the bird is in allB so openDet works correctly
@@ -6654,12 +6671,14 @@ function soSearch(q){
       openDet(bird);
     };
     results.appendChild(row);
-    // Load photo async
+    // Thumbnail: reuse the Discover lazy path (_thumbObserver + _resolveThumb) so a
+    // long list fetches ~a screenful at a time instead of all at once (rate-limiting).
     const img=row.querySelector("img");
     img.onload=()=>img.classList.add("loaded");
     img.onerror=()=>{img.onerror=null;img.src=FALLBACK_BIRD_SVG;img.classList.add("loaded");};
-    img.src=FALLBACK_BIRD_SVG;
-    getPhotosAsync(bird).then(urls=>{if(urls&&urls.length)img.src=urls[0];});
+    if(bird._photoUrl){img.src=bird._photoUrl;if(img.complete)img.classList.add("loaded");}
+    else if(_thumbObserver&&bird.sci){img._bird=bird;_thumbObserver.observe(img);}
+    else{_resolveThumb(bird).then(url=>{if(url){bird._photoUrl=url;img.src=url;}else{img.src=FALLBACK_BIRD_SVG;img.classList.add("loaded");}});}
   });
 }
 
@@ -6993,9 +7012,12 @@ async function pullSightingsFromCloud(){
             date:(s.logged_at||"").substring(0,10)||null,
             city:s.location_name||null,
             lat:s.lat||null,
-            lng:s.lng||null
+            lng:s.lng||null,
+            isoSubdivision:s.iso_subdivision||null,
+            subdivisionLabel:s.subdivision_label||null
           }));
           existing.count=Math.max(existing.count||1,rows.length);
+          if(!existing.isoSubdivision&&s0.iso_subdivision){existing.isoSubdivision=s0.iso_subdivision;existing.subdivisionLabel=s0.subdivision_label||null;}
           updated++;
         }
       }else{
@@ -7007,8 +7029,11 @@ async function pullSightingsFromCloud(){
           date:(s.logged_at||"").substring(0,10)||null,
           city:s.location_name||null,
           lat:s.lat||null,
-          lng:s.lng||null
+          lng:s.lng||null,
+          isoSubdivision:s.iso_subdivision||null,
+          subdivisionLabel:s.subdivision_label||null
         }));
+        const _firstRegion=rows.find(s=>s.iso_subdivision)||{};
         LL.push({
           name:s0.bird_name||key,
           sci:s0.bird_sci||"",
@@ -7026,6 +7051,8 @@ async function pullSightingsFromCloud(){
           size:base.size||null,
           count:rows.length,
           source:"cloud",
+          isoSubdivision:_firstRegion.iso_subdivision||null,
+          subdivisionLabel:_firstRegion.subdivision_label||null,
           history,
           id:Date.now()+added
         });
@@ -7043,6 +7070,8 @@ async function pullSightingsFromCloud(){
       if(updated)msg.push(`${updated} updated`);
       toast(`Synced from account: ${msg.join(", ")}`);
     }
+    // Cloud rows may lack region fields (older DB schema) — backfill in the background.
+    if(navigator.onLine)setTimeout(()=>{try{_backfillRegions();}catch(_){}},800);
   }catch(e){console.warn("pullSightingsFromCloud error",e);}
 }
 
@@ -7125,13 +7154,21 @@ async function syncSightingsToCloud(){
             rarity:bird.rarity||"common",xp:bird.xp||20,endemic:!!bird.endemic,
             lat:h.lat||bird.lat||null,lng:h.lng||bird.lng||null,
             location_name:h.city||bird.city||null,
+            iso_subdivision:h.isoSubdivision||bird.isoSubdivision||null,
+            subdivision_label:h.subdivisionLabel||bird.subdivisionLabel||null,
             logged_at:h.date?new Date(h.date).toISOString():new Date().toISOString()
           });
         }
       });
     });
     if(toInsert.length){
-      const {error:insErr}=await supa.from("sightings").insert(toInsert);
+      let {error:insErr}=await supa.from("sightings").insert(toInsert);
+      // Graceful fallback: if the region columns don't exist yet (migration not run),
+      // retry without them so sync still works. Local _backfillRegions keeps regions.
+      if(insErr&&/iso_subdivision|subdivision_label|column|schema/i.test(insErr.message||"")){
+        const stripped=toInsert.map(({iso_subdivision,subdivision_label,...rest})=>rest);
+        ({error:insErr}=await supa.from("sightings").insert(stripped));
+      }
       if(insErr){
         console.error("syncSightingsToCloud insert failed",insErr);
         toast("Sync failed: "+(insErr.message||"couldn't save to account"));
@@ -7570,50 +7607,61 @@ function _gbNationBucket(iso){
 // Throttled ~1 req/sec, coord-cached. Entries without coords fall back to a
 // "Somewhere in <nation>" bucket. Runs once (localStorage flag); if a coord-bearing
 // entry can't be resolved online, the flag is NOT set so a later launch retries.
-let _gbMigrating=false;
-async function _migrateGbRegions(){
-  if(_gbMigrating)return;
-  if(localStorage.getItem("birden_gb_migrated")==="1")return;
-  const needs=LL.filter(e=>((e.isoSubdivision||"").split('-')[0]==='GB')&&!e.subdivisionLabel);
-  if(!needs.length){localStorage.setItem("birden_gb_migrated","1");return;}
-  _gbMigrating=true;
-  const cache=new Map();let changed=false,deferred=false;
+// Background region backfill (Phase 4 polish). Generalises the old GB-only
+// migration: for ANY life-list entry or history item that has lat/lng but no
+// region (or a GB nation-level code that should be a county), reverse-geocode via
+// Nominatim and assign {isoSubdivision, subdivisionLabel} with _regionFromAddr().
+// Throttled ~1 req/sec, cached by rounded coords. Runs after boot and after each
+// cloud pull (cloud rows arrive without region fields when the DB columns are
+// absent). Items that can't resolve while offline are retried on a later run.
+let _backfilling=false;
+function _needsRegion(o){
+  const iso=o&&o.isoSubdivision||"";
+  if(!iso)return true;                                        // no region at all (e.g. from cloud)
+  if(/^GB-(ENG|SCT|WLS|NIR)$/.test(iso))return true;          // GB nation-level → upgrade to county
+  if(iso.split('-')[0]==='GB'&&!o.subdivisionLabel)return true; // legacy GB code without a readable label
+  return false;
+}
+async function _backfillRegions(){
+  if(_backfilling)return;
+  const _coords=o=>(o&&o.lat!=null&&o.lng!=null)?{lat:o.lat,lng:o.lng}:null;
+  // GB nation-level entries with no coords can't be reverse-geocoded; give them a
+  // readable "Somewhere in <nation>" bucket synchronously so they're never left blank.
+  let bucketed=false;
+  const _bucketGb=o=>{
+    if(o&&/^GB-(ENG|SCT|WLS|NIR)$/.test(o.isoSubdivision||"")&&!_coords(o)){
+      const b=_gbNationBucket(o.isoSubdivision);o.isoSubdivision=b.code;o.subdivisionLabel=b.label;bucketed=true;return true;
+    }
+    return false;
+  };
+  // One job per object (entry or history item) that needs a region and has coords.
+  const jobs=[];
+  LL.forEach(e=>{
+    if(_needsRegion(e)){const c=_coords(e)||_coords((e.history||[]).find(h=>_coords(h)));if(c)jobs.push({o:e,c});else _bucketGb(e);}
+    (e.history||[]).forEach(h=>{if(_needsRegion(h)){const c=_coords(h);if(c)jobs.push({o:h,c});else _bucketGb(h);}});
+  });
+  if(bucketed){save();try{updateUI();}catch(_){}}
+  if(!jobs.length)return;
+  _backfilling=true;
+  const cache=new Map();let changed=false;
   const _round=v=>Math.round(v*100)/100;
   const _sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  for(const e of needs){
-    let lat=e.lat,lng=e.lng;
-    if(lat==null||lng==null){const h=(e.history||[]).find(x=>x.lat!=null&&x.lng!=null);if(h){lat=h.lat;lng=h.lng;}}
-    const hasCoords=(lat!=null&&lng!=null);
-    let res=null;
-    if(hasCoords){
-      const key=_round(lat)+","+_round(lng);
-      if(cache.has(key)){res=cache.get(key);}
-      else if(navigator.onLine){
-        try{
-          const d=await fetchJSON(`${API.nominatim}/reverse?lat=${lat}&lon=${lng}&format=json&zoom=10&addressdetails=1`,{timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
-          res=(d&&d.address)?_regionFromAddr(d.address):null;
-        }catch(_){res=null;}
-        cache.set(key,res);
-        await _sleep(1100);
-      }
+  for(const job of jobs){
+    const key=_round(job.c.lat)+","+_round(job.c.lng);
+    let res=cache.has(key)?cache.get(key):undefined;
+    if(res===undefined){
+      if(!navigator.onLine)continue; // offline → leave for a later run
+      try{
+        const d=await fetchJSON(`${API.nominatim}/reverse?lat=${job.c.lat}&lon=${job.c.lng}&format=json&zoom=10&addressdetails=1`,{timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
+        res=(d&&d.address)?_regionFromAddr(d.address):null;
+      }catch(_){res=null;}
+      cache.set(key,res);
+      await _sleep(1100);
     }
-    if(res&&res.code){
-      e.isoSubdivision=res.code;e.subdivisionLabel=res.label||null;
-      (e.history||[]).forEach(h=>{if(((h.isoSubdivision||e.isoSubdivision||"").split('-')[0])==='GB'&&!h.subdivisionLabel){h.isoSubdivision=res.code;h.subdivisionLabel=res.label||null;}});
-      changed=true;
-    }else if(!hasCoords){
-      // No coords to resolve, ever → best-effort nation bucket (permanent).
-      const b=_gbNationBucket(e.isoSubdivision||"");
-      e.isoSubdivision=b.code;e.subdivisionLabel=b.label;changed=true;
-    }else{
-      // Had coords but couldn't resolve now → leave untouched and retry next launch.
-      deferred=true;
-    }
+    if(res&&res.code){job.o.isoSubdivision=res.code;job.o.subdivisionLabel=res.label||null;changed=true;}
   }
-  if(changed){save();try{updateUI();}catch(_){}}
-  if(!deferred)localStorage.setItem("birden_gb_migrated","1");
-  _gbMigrating=false;
-  if(changed&&typeof sbUser!=='undefined'&&sbUser){try{syncSightingsToCloud();}catch(_){}}
+  if(changed){save();try{updateUI();}catch(_){}if(typeof sbUser!=='undefined'&&sbUser){try{syncSightingsToCloud();}catch(_){}}}
+  _backfilling=false;
 }
 
 
