@@ -3678,14 +3678,14 @@ function initBotd(){
   document.getElementById("botd-name").textContent=bird.name;
   document.getElementById("botd-fact").textContent=(bird.learn||"").split(".")[0]+".";
   document.getElementById("botd-sil").innerHTML=""; // no silhouette
-  // Show 2× XP badge if not yet logged
+  // Show a gentle "look out for it" nudge if not yet noticed today
   const existingBadge=document.getElementById("botd-xp-badge");
   if(existingBadge)existingBadge.remove();
   if(!alreadyLogged){
     const badge=document.createElement("div");
     badge.id="botd-xp-badge";
     badge.style.cssText="position:absolute;top:9px;right:9px;background:rgba(61,122,92,.9);color:#fff;border-radius:99px;padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.4px;z-index:5;backdrop-filter:blur(4px)";
-    badge.textContent="2× XP today";
+    badge.textContent="Look out for it";
     document.getElementById("botd").appendChild(badge);
   }
   const _botdImg=document.getElementById("botd-img");
@@ -3982,7 +3982,7 @@ function renderCTA(llEntry,bird){
   if(stickyBtn){
     if(!llEntry){
       stickyBtn.style.display="block";
-      stickyBtn.textContent="I saw this bird ✓"+(isBotd?" · 2× XP":"");
+      stickyBtn.textContent="I saw this bird ✓";
     }else{
       stickyBtn.style.display="none";
     }
@@ -4033,7 +4033,7 @@ function renderCTA(llEntry,bird){
   }else{
     const xp=(bird.xp||20)*(isBotd?2:1);
     cta.innerHTML=`
-      ${isBotd?`<div style="background:var(--green-lt);border-radius:11px;padding:8px 12px;margin-bottom:9px;font-size:12px;color:var(--green);font-weight:500">✦ Bird of the Day — spot it for <strong>2× XP (+${xp} xp)</strong></div>`:""}
+      ${isBotd?`<div style="background:var(--green-lt);border-radius:11px;padding:8px 12px;margin-bottom:9px;font-size:12px;color:var(--green);font-weight:500">✦ Bird of the Day — a gentle one to look for today</div>`:""}
       ${sightingForm}
       <!-- log button is in sticky footer -->`; 
   }
