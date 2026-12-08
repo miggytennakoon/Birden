@@ -211,6 +211,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .bcard-thumb{width:80px;min-height:80px;flex-shrink:0;background:var(--bg2);position:relative;overflow:hidden;}
 .bcard-body{flex:1;padding:9px 10px;min-width:0;}
 .bcard-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.2;}
+.bcard-why{font-size:11px;color:var(--text3);margin:0 0 4px;line-height:1.3;}
+.show-more-link{text-align:center;font-size:12px;font-weight:600;color:var(--green);padding:12px;cursor:pointer;user-select:none;}
 .bcard-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;}
 .btag{font-size:10px;padding:2px 7px;border-radius:99px;background:var(--bg2);color:var(--text3);white-space:nowrap;font-family:'DM Sans',sans-serif;}
 .btag.green{background:var(--green-lt);color:var(--green);}
@@ -1108,7 +1110,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         <!-- Behaviour -->
         <div class="step-q" style="margin-bottom:6px">What was it doing?</div>
         <div class="chips-row" style="margin-bottom:10px">
-          <button class="chip" data-cat="beh" data-val="flying" onclick="tog(this)">Flying overhead</button>
+          <button class="chip" data-cat="beh" data-val="flying" onclick="tog(this)">Only saw it flying</button>
           <button class="chip" data-cat="beh" data-val="soaring" onclick="tog(this)">Gliding high up</button>
           <button class="chip" data-cat="beh" data-val="tree" onclick="tog(this)">Sitting on a branch</button>
           <button class="chip" data-cat="beh" data-val="perched" onclick="tog(this)">Perched on a post</button>
@@ -1136,13 +1138,13 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
     <!-- 7. BIRDS NEAR YOU -->
     <div class="sec-hd" style="align-items:center">
-        <div class="sec-title">All Birds Near You</div>
+        <div class="sec-title" id="blist-title">All Birds Near You</div>
         <div style="display:flex;align-items:center;gap:6px">
           <div id="bcount" class="sec-sub"></div>
           <button id="sort-btn" onclick="window._sortRareFirst=!window._sortRareFirst;renderBirds();" style="font-size:10px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;white-space:nowrap;flex-shrink:0">Rare first ✓</button>
         </div>
       </div>
-    <div class="sec-desc">Ordered by common → rare · based on your region</div>
+    <div class="sec-desc" id="blist-desc">Ordered by common → rare · based on your region</div>
     <div id="blist"></div>
     <!-- RARE NEAR YOU strip -->
     <div id="rare-near-sec" style="display:none;margin:8px 0 0;">
@@ -2152,6 +2154,59 @@ const ACH=[
 const _FAM_ORDER=["species","days","places","regions","countries","oneDay","returning","endemics","rarity"];
 const _FAM_UNIT={species:"species",days:"days outside",places:"places",regions:"regions",countries:"countries",oneDay:"in a day",returning:"return trips",endemics:"endemics",rarity:""};
 const COLORS={red:"#EF4444",orange:"#F97316",yellow:"#EAB308",green:"#22C55E",blue:"#3B82F6",purple:"#A855F7",brown:"#92400E",black:"#374151",white:"#D1D5DB",grey:"#9CA3AF"};
+
+// ── OFFLINE TRAIT HINTS ──
+// Keyed by scientific name. Used ONLY to RANK birds in Discover's "describe"
+// scoring (never to exclude). Covers the commonest UK/Europe + Sri Lanka garden
+// birds — some overlap POOL deliberately, to augment thin tags (e.g. add "flying"
+// as a typical view) so a "only saw it flying" answer still ranks them well.
+const TRAIT_HINTS={
+  // UK / Europe
+  "Spinus spinus":{size:"tiny",colors:["yellow","green","black"],beh:["tree","flying"],hab:["garden","forest"]},        // Siskin
+  "Carduelis carduelis":{size:"tiny",colors:["red","yellow","black","white"],beh:["tree","flying"],hab:["garden","open"]}, // Goldfinch
+  "Chloris chloris":{size:"tiny",colors:["green","yellow"],beh:["tree","flying"],hab:["garden"]},                       // Greenfinch
+  "Fringilla coelebs":{size:"tiny",colors:["orange","brown","grey","white"],beh:["tree","ground","flying"],hab:["garden","forest"]}, // Chaffinch
+  "Cyanistes caeruleus":{size:"tiny",colors:["blue","yellow","white"],beh:["tree","bush","flying"],hab:["garden","forest"]}, // Blue Tit
+  "Parus major":{size:"tiny",colors:["black","white","yellow","green"],beh:["tree","bush","flying"],hab:["garden","forest"]}, // Great Tit
+  "Periparus ater":{size:"tiny",colors:["black","white","brown"],beh:["tree","bush","flying"],hab:["forest","garden"]},  // Coal Tit
+  "Erithacus rubecula":{size:"tiny",colors:["red","orange","brown"],beh:["perched","ground","bush"],hab:["garden","forest"]}, // Robin
+  "Turdus merula":{size:"small",colors:["black","yellow","brown"],beh:["ground","tree","flying"],hab:["garden","forest"]}, // Blackbird
+  "Sturnus vulgaris":{size:"small",colors:["black","purple","green"],beh:["ground","flying","tree"],hab:["garden","open"]}, // Starling
+  "Troglodytes troglodytes":{size:"tiny",colors:["brown"],beh:["bush","ground"],hab:["garden","forest"]},               // Wren
+  "Prunella modularis":{size:"tiny",colors:["brown","grey"],beh:["ground","bush"],hab:["garden"]},                      // Dunnock
+  "Passer domesticus":{size:"tiny",colors:["brown","grey","black"],beh:["ground","bush","flying"],hab:["garden","open"]}, // House Sparrow
+  "Pica pica":{size:"medium",colors:["black","white"],beh:["ground","tree","flying"],hab:["garden","open"]},            // Magpie
+  "Columba palumbus":{size:"medium",colors:["grey","white","purple"],beh:["ground","tree","flying"],hab:["garden","open"]}, // Woodpigeon
+  // Sri Lanka garden birds commonly missing from POOL
+  "Corvus splendens":{size:"medium",colors:["black","grey"],beh:["ground","flying","perched"],hab:["garden","open"]},   // House Crow
+  "Acridotheres tristis":{size:"small",colors:["brown","black","yellow"],beh:["ground","flying"],hab:["garden","open"]}, // Common Myna
+  "Pycnonotus cafer":{size:"small",colors:["black","brown","white"],beh:["tree","bush","flying"],hab:["garden"]},       // Red-vented Bulbul
+  "Copsychus saularis":{size:"tiny",colors:["black","white"],beh:["ground","perched","bush"],hab:["garden"]},           // Oriental Magpie-Robin
+  "Psittacula krameri":{size:"small",colors:["green"],beh:["tree","flying"],hab:["garden","open"]},                     // Rose-ringed Parakeet
+};
+// Rough size by common-name family — last-resort hint when no traits exist.
+function _familySize(name){
+  const n=(name||"").toLowerCase();
+  if(/\b(finch|tit|sparrow|wren|warbler|wagtail|siskin|redpoll|goldcrest|tailorbird|sunbird|silverbill|munia)\b/.test(n))return "tiny";
+  if(/\b(thrush|blackbird|starling|robin|bulbul|myna|mynah|dove|lark|pipit|flycatcher|bee-eater)\b/.test(n))return "small";
+  if(/\b(crow|magpie|jay|jackdaw|pigeon|gull|duck|parakeet|parrot|kingfisher|woodpecker|kestrel|falcon|hoopoe|koel)\b/.test(n))return "medium";
+  if(/\b(heron|egret|goose|swan|buzzard|eagle|stork|cormorant|crane|peacock|pelican|ibis)\b/.test(n))return "large";
+  return undefined;
+}
+// Fill missing size/colours and AUGMENT behaviour/habitat from the hint table
+// (and a family size fallback). Never removes existing POOL data.
+function enrichTraits(b){
+  const hint=TRAIT_HINTS[b.sci];
+  const out={...b};
+  if(hint){
+    if(!out.size)out.size=hint.size;
+    if(!out.colors||!out.colors.length)out.colors=(hint.colors||[]).slice();
+    out.beh=Array.from(new Set([...(out.beh||[]),...(hint.beh||[])]));
+    out.hab=Array.from(new Set([...(out.hab||[]),...(hint.hab||[])]));
+  }
+  if(!out.size)out.size=_familySize(out.name); // may remain undefined (neutral)
+  return out;
+}
 
 // ── STATE ──
 let LL=(()=>{try{const v=JSON.parse(localStorage.getItem("birden_ll")||"[]");return Array.isArray(v)?v:[];}catch{return [];}})();
@@ -3189,7 +3244,7 @@ function buildRadarFromCache(){
       right.innerHTML=`<div class="radar-dist-val">${distStr}</div>`;
       if(s.locName){right.innerHTML+=`<div class="radar-time-lbl" style="max-width:70px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.locName.slice(0,20)}</div>`;}
       card.appendChild(right);
-      const birdObj=poolMatch?{...poolMatch,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true}:{name:s.comName,sci:s.sciName,rarity,xp:xpAmt,endemic:false,size:"medium",colors:[],beh:[],hab:[],learn:null,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true};
+      const birdObj=poolMatch?{...poolMatch,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true}:{name:s.comName,sci:s.sciName,rarity,xp:xpAmt,endemic:false,size:undefined,colors:[],beh:[],hab:[],learn:null,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true};
       card.onclick=()=>openDet(birdObj);
       wrap.appendChild(card);
     });
@@ -3257,7 +3312,7 @@ async function fetchEB(){
           rarity:poolRef?.rarity||(s.obsReviewed?"rare":"common"),
           xp:poolRef?.xp||20,
           endemic:poolRef?.endemic||false,
-          size:poolRef?.size||"medium",
+          size:poolRef?.size, // undefined if unknown — enrichTraits/scoring stays neutral, never defaults to "medium"
           colors:poolRef?.colors||[],
           beh:poolRef?.beh||[],
           hab:poolRef?.hab||[],
@@ -3332,8 +3387,10 @@ function buildRender(){
   });
   const taggedPool=regionPool.map(b=>({...b,_tag:"common"}));
 
-  // Master list: eBird first (nearby, real observations), then regional pool
-  allB=[...taggedEB,...taggedPool];
+  // Master list: eBird first (nearby, real observations), then regional pool.
+  // enrichTraits fills missing size/colours + augments behaviour from the hint
+  // table so eBird-only birds (and thin POOL tags) can still rank in Describe.
+  allB=[...taggedEB,...taggedPool].map(enrichTraits);
   window.allB=allB;
   window._radarSciSet=new Set(ebBirds.map(b=>b.sci));
   renderBirds();
@@ -3341,27 +3398,72 @@ function buildRender(){
 }
 
 // ── RENDER BIRDS ──
+// Text search (_describeQ) stays a HARD filter. The describe chips no longer
+// filter — they feed scoreBird() below so we always show a ranked "most likely"
+// list instead of a brittle AND filter that returns "0 matches".
 function getFiltered(){
   const dq=window._describeQ||"";
+  if(!dq)return allB.slice();
+  const words=dq.split(/\s+/).filter(Boolean);
   return allB.filter(b=>{
-    if(filt.size.length&&b.size&&!filt.size.includes(b.size))return false;
-    if(filt.colors.length){
-      // Check colors array, or fall back to name/learn text matching
-      const hasColor=b.colors?.length
-        ? filt.colors.some(col=>b.colors.includes(col))
-        : filt.colors.some(col=>(b.name+' '+(b.learn||'')).toLowerCase().includes(col));
-      if(!hasColor)return false;
-    }
-    if(filt.beh.length&&b.beh?.length&&!filt.beh.some(v=>b.beh.includes(v)))return false;
-    if(filt.hab.length&&b.hab?.length&&!filt.hab.some(v=>b.hab.includes(v)))return false;
-    // Text search across name, colour, size, habitat, behaviour
-    if(dq){
-      const words=dq.split(/\s+/).filter(Boolean);
-      const haystack=[b.name,b.learn||"",b.size||"",...(b.colors||[]),...(b.beh||[]),...(b.hab||[])].join(" ").toLowerCase();
-      if(!words.every(w=>haystack.includes(w)))return false;
-    }
-    return true;
+    const haystack=[b.name,b.learn||"",b.size||"",...(b.colors||[]),...(b.beh||[]),...(b.hab||[])].join(" ").toLowerCase();
+    return words.every(w=>haystack.includes(w));
   });
+}
+
+const _SIZE_ORDER=["tiny","small","medium","large"];
+function _sizeDist(a,b){const i=_SIZE_ORDER.indexOf(a),j=_SIZE_ORDER.indexOf(b);if(i<0||j<0)return null;return Math.abs(i-j);}
+
+// Score a bird against the current describe chips. Higher = more likely.
+// Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
+function scoreBird(b){
+  let s=0;
+  // Size: exact +3, one step away +1, else 0. Unknown size: +1 (neutral, not punished).
+  if(filt.size.length){
+    if(!b.size)s+=1;
+    else{
+      let best=0;
+      filt.size.forEach(sz=>{const d=_sizeDist(sz,b.size);if(d===0)best=Math.max(best,3);else if(d===1)best=Math.max(best,1);});
+      s+=best;
+    }
+  }
+  // Colours: +2 per selected colour the bird has; −1 if it has known colours but matches none.
+  if(filt.colors.length){
+    if(b.colors&&b.colors.length){
+      let hit=0;filt.colors.forEach(c=>{if(b.colors.includes(c))hit++;});
+      s+= hit>0 ? 2*hit : -1;
+    } // unknown colours: neutral
+  }
+  // Behaviour: +1 per match (the vague "only saw it flying" is weighted low). Never excludes.
+  if(filt.beh.length&&b.beh&&b.beh.length){
+    filt.beh.forEach(v=>{if(b.beh.includes(v))s+=(v==="flying"?0.4:1);});
+  }
+  // Habitat: +1 per match.
+  if(filt.hab.length&&b.hab&&b.hab.length){
+    filt.hab.forEach(v=>{if(b.hab.includes(v))s+=1;});
+  }
+  // Likelihood: birds actually reported nearby win ties; commons edge out rarities.
+  if(b.fromEbird){
+    s+=3;
+    s+=Math.min(2,Math.log2((b.count||1)+1)*0.6); // scaled by how many were reported, capped
+  }
+  const rar=b.rarity||"common";
+  if(rar==="common")s+=0.5;else if(rar==="rare")s-=0.5;else if(rar==="epic")s-=1;
+  return s;
+}
+
+// One calm line under each ranked card — no numbers, no "confidence".
+function _whyMatch(b){
+  const bits=[];
+  if(b.size)bits.push(b.size.charAt(0).toUpperCase()+b.size.slice(1));
+  if(filt.colors.length&&b.colors&&b.colors.length){
+    const m=filt.colors.filter(c=>b.colors.includes(c));
+    if(m.length)bits.push(m.join(" & "));
+  }else if(b.colors&&b.colors.length){
+    bits.push(b.colors.slice(0,2).join(" & "));
+  }
+  if(b.fromEbird)bits.push("seen nearby recently");
+  return bits.slice(0,3).join(" · ");
 }
 
 function makeThumb(b){
@@ -3402,64 +3504,101 @@ function makeThumb(b){
 }
 
 function renderBirds(){
-  let birds=getFiltered();
-  // Sort by user preference (default: rare first for drama)
+  // "Scored mode" = at least one describe chip is on → rank instead of filter.
+  const scoredMode=!!(filt.size.length||filt.colors.length||filt.beh.length||filt.hab.length);
+  let birds=getFiltered(); // text query (if any) already applied as a hard filter
   const rarityRank={common:0,uncommon:1,rare:2,epic:3};
-  if(window._sortRareFirst!==false){
-    birds.sort((a,b)=>(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0));
-  } else {
-    birds.sort((a,b)=>(rarityRank[a.rarity]||0)-(rarityRank[b.rarity]||0));
+
+  const titleEl=document.getElementById("blist-title");
+  const descEl=document.getElementById("blist-desc");
+  if(scoredMode){
+    birds=birds
+      .map(b=>({b,score:scoreBird(b)}))
+      .sort((x,y)=>(y.score-x.score)||((y.b.count||0)-(x.b.count||0))||((rarityRank[x.b.rarity]||0)-(rarityRank[y.b.rarity]||0)))
+      .map(x=>x.b);
+    if(titleEl)titleEl.textContent="Closest matches";
+    if(descEl)descEl.textContent="Best guesses for what you described — tap any to compare photos";
+  }else{
+    if(window._sortRareFirst!==false) birds.sort((a,b)=>(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0));
+    else birds.sort((a,b)=>(rarityRank[a.rarity]||0)-(rarityRank[b.rarity]||0));
+    if(titleEl)titleEl.textContent="All Birds Near You";
+    if(descEl)descEl.textContent="Ordered by common → rare · based on your region";
   }
+
   const el=document.getElementById("blist");
   const nb=document.getElementById("no-birds");
-  document.getElementById("bcount").textContent=`${birds.length} species`;
-  // Update sort btn label
+  // Dedup first so counts/labels reflect what's actually shown.
+  const seenSci=new Set();
+  const uniq=birds.filter(b=>{const k=b.sci||b.name;if(!k||seenSci.has(k))return false;seenSci.add(k);return true;});
+
+  document.getElementById("bcount").textContent = scoredMode
+    ? `${Math.min(uniq.length,10)} shown`
+    : `${uniq.length} species`;
   const sb=document.getElementById("sort-btn");
-  if(sb)sb.textContent=window._sortRareFirst!==false?"Rare first ✓":"Common first ✓";
+  if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=window._sortRareFirst!==false?"Rare first ✓":"Common first ✓";}
+
   el.innerHTML="";
-  const anyFilt=Object.values(filt).flat().length>0;
   const ff=document.getElementById("filter-foot");
-  if(anyFilt){ff.classList.add("show");document.getElementById("match-txt").innerHTML=`<strong>${birds.length}</strong> match${birds.length!==1?"es":""}`;}
+  if(scoredMode){ff.classList.add("show");document.getElementById("match-txt").innerHTML="Best guesses for what you described";}
   else ff.classList.remove("show");
-  // Hide rare-near-sec permanently
   const rns=document.getElementById("rare-near-sec");
   if(rns)rns.style.display="none";
-  if(!birds.length){nb.style.display="block";return;}
+
+  // Empty state ONLY when there are truly no birds loaded at all.
+  if(!uniq.length){
+    nb.style.display="block";
+    const t=nb.querySelector(".empty-t"),bd2=nb.querySelector(".empty-b");
+    if(scoredMode){if(t)t.textContent="No birds loaded yet";if(bd2)bd2.textContent="Set your location to see birds nearby.";}
+    else{if(t)t.textContent="No matches";if(bd2)bd2.textContent="Try removing some filters.";}
+    return;
+  }
   nb.style.display="none";
-  // (Thumbnails now lazy-load per card via _thumbObserver — no eager bulk
-  // prefetch, which was the thundering herd that got us rate-limited.)
-  const seenSci=new Set();
-  birds.forEach(b=>{
-    b=getBirdSafe(b);
-    const key=b.sci||b.name;if(!key||seenSci.has(key))return;seenSci.add(key);
+
+  // (Thumbnails lazy-load per card via _thumbObserver.)
+  const makeCard=(bRaw)=>{
+    const b=getBirdSafe(bRaw);
+    const key=b.sci||b.name;
     const rc=RC[b.rarity]||RC.common;
-    // Guard: only match LL entries with a real key to prevent empty-string false positives
     const llEntry=key?LL.find(x=>{const k=x.sci||x.name;return k&&k===key;}):null;
     const isRare=b.rarity==="rare";const isSpecial=b.rarity==="epic";
     const card=document.createElement("div");
     card.className="bcard"+(isRare?" bcard-rare":isSpecial?" bcard-epic":"");
     if(llEntry)card.classList.add("seen");
-    // Stamp stable identifiers so click handler can always resolve the right bird
     if(b.sci)card.dataset.sci=b.sci;
     if(b.name)card.dataset.name=b.name;
     card.appendChild(makeThumb(b));
     const bd=document.createElement("div");bd.className="bcard-body";
     bd.innerHTML=`<div class="bcard-name">${b.name}</div>`;
+    if(scoredMode){const why=_whyMatch(b);if(why){const w=document.createElement("div");w.className="bcard-why";w.textContent=why;bd.appendChild(w);}}
     const tg=document.createElement("div");tg.className="bcard-tags";
     if(b.size)tg.innerHTML+=`<span class="btag">${b.size}</span>`;
-
     bd.appendChild(tg);card.appendChild(bd);
     const rt=document.createElement("div");rt.className="bcard-right";
     rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div><div class="xppip">${llEntry?"✓":"+"+( b.xp||20)+"xp"}</div>${(llEntry?.count||0)>1?`<div class="seen-ct">${llEntry.count}×</div>`:""}`;
     card.appendChild(rt);
     card.onclick=()=>{
-      const sci=card.dataset.sci;
-      const name=card.dataset.name;
+      const sci=card.dataset.sci,name=card.dataset.name;
       const found=(window.allB||allB).find(x=>sci?x.sci===sci:x.name===name);
       openDet(found||b);
     };
-    el.appendChild(card);
-  });
+    return card;
+  };
+
+  if(scoredMode){
+    const showAll=!!window._describeShowAll;
+    const top=uniq.slice(0,10),rest=uniq.slice(10);
+    top.forEach(b=>el.appendChild(makeCard(b)));
+    if(showAll)rest.forEach(b=>el.appendChild(makeCard(b)));
+    if(rest.length){
+      const more=document.createElement("div");
+      more.className="show-more-link";
+      more.textContent=showAll?"Show fewer":`Show ${rest.length} more`;
+      more.onclick=()=>{window._describeShowAll=!window._describeShowAll;renderBirds();};
+      el.appendChild(more);
+    }
+  }else{
+    uniq.forEach(b=>el.appendChild(makeCard(b)));
+  }
 }
 
 // ── FILTERS ──
@@ -3470,10 +3609,12 @@ function tog(btn){
   const arr=filt[cat];const i=arr.indexOf(val);
   if(i===-1){arr.push(val);btn.classList.add("on");}
   else{arr.splice(i,1);btn.classList.remove("on");}
+  window._describeShowAll=false; // collapse the "show more" list when the query changes
   renderBirds();
 }
 function clearFilters(){
   filt={size:[],colors:[],beh:[],hab:[]};
+  window._describeShowAll=false;
   document.querySelectorAll(".chip.on").forEach(c=>c.classList.remove("on"));
   document.querySelectorAll(".cswatch.on").forEach(s=>{s.classList.remove("on");s.style.boxShadow="none";});
   renderBirds();
@@ -7477,7 +7618,9 @@ function checkLevelUp(oldXp, newXp){
 function onDescribeInput(q){
   const v=q.trim().toLowerCase();
   if(v){filt.size=[];filt.colors=[];filt.beh=[];filt.hab=[];
-    document.querySelectorAll(".chip.on").forEach(ch=>ch.classList.remove("on"));}
+    document.querySelectorAll(".chip.on").forEach(ch=>ch.classList.remove("on"));
+    document.querySelectorAll(".cswatch.on").forEach(s=>{s.classList.remove("on");s.style.boxShadow="none";s.style.borderColor="transparent";});}
+  window._describeShowAll=false;
   window._describeQ=v;
   renderBirds();
 }
@@ -8293,6 +8436,7 @@ function buildColorRow(containerId){
         filt.colors.splice(i,1);b.classList.remove("on");
         b.style.borderColor="transparent";b.style.boxShadow="none";
       }
+      window._describeShowAll=false;
       renderBirds();
     };
     row.appendChild(b);
