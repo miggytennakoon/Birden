@@ -100,13 +100,23 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 - Per-bird detail sheet: photo gallery, Wikipedia-sourced info (About / Habitat /
   Range / Behaviour / Conservation), sighting history, log/edit.
 
-### Reflections  *(rebuilt in Phase 2d/2f/2g)*
+### Reflections  *(rebuilt in Phase 2d/2f/2g; condensed in 2i)*
 - A calm journal, not a trophy cabinet. Top to bottom:
   - **On this day** — a gentle past-year memory ("A year ago you noticed the Kingfisher"), offline.
   - **Your regulars** — birds noticed on 3+ distinct days ("Seen N times since <month>").
-  - **Milestones** — only *earned* achievements (the locked "X of 80" wall is gone).
-  - **Timeline** — date-grouped list of sightings, each with an optional one-line note.
-- Grind-tier achievements (region-% completion) pruned from the `ACH` array.
+  - **Milestones** — one chip per *ladder family* (species, days, places, regions, countries,
+    oneDay, returning, endemics, rarity), showing only the highest earned rung
+    ("200 species · Master Birder"); ~6–9 chips. Below, a collapsible **"Little discoveries · N"**
+    row holds the one-off badges (time of day, colours, behaviour, habitats, bird families, SL
+    specials, BOTD, photo ID, eBird). Tapping a chip toasts its description. No locked badges,
+    no progress bars, no "X of N"; subtitle reads "A few things you've noticed".
+- `ACH` was pruned (BLUEPRINT 2i): removed XP/level, streaks, duplicate species rungs,
+  social, and merged region/country/resight duplicates. Each entry now carries a `fam`
+  (and `n` for ladders); `_FAM_ORDER`/`_FAM_UNIT` drive the chip layout.
+- **Per-bird notes** live in **My Birds** now (not Reflections): editable from the detail
+  sheet (`#dp-note`, "Add a note"/"Edit note" → `editBirdNote`) and shown as a one-line
+  italic snippet on the list row. `b.note` (≤140 chars) is **device-local** — not yet synced
+  to Supabase (no DB column); it survives cloud pull because merges mutate entries in place.
 
 ### Profile  *(reframed in Phase 2b)*
 - Username, join date, avatar (generated bird SVG).

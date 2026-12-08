@@ -142,6 +142,23 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
       Routine logs get a quiet card; level-ups get a calm modal with no confetti.
 - **Done when:** celebrations are rare, meaningful, and accessibility-safe.
 
+### 2i. Condensed milestones  *(medium)*  ✅ DONE
+- [x] For an active user, Reflections' "Milestones" was a wall of 60–80 near-duplicate chips.
+      Pruned `ACH` (XP/level, streaks, duplicate species rungs 80–89, social, merged
+      region/country/resight dups) and grouped the rest into ladder **families** via a `fam`
+      field (+ `n` rung). Reflections now shows ONE chip per family (highest earned rung,
+      "200 species · Master Birder"), ~6–9 chips, ordered species→days→places→regions→
+      countries→rest, plus a collapsible **"Little discoveries · N"** row for one-off badges
+      (open/closed remembered in localStorage). Tapping a chip toasts its description; no
+      locked badges, no "X of N"; subtitle is "A few things you've noticed".
+- [x] Removed the "Your timeline" section (it duplicated My Birds). **Notes moved to My Birds**:
+      editable from the bird's detail sheet (`editBirdNote`) and shown as a one-line snippet on
+      the list row. Existing notes preserved.
+- [ ] **Cloud sync of notes is missing** — `b.note` is device-local (no Supabase column). It
+      survives pull/merge (entries mutate in place) but doesn't propagate across devices. Add a
+      `note` column + push/pull in a later change if cross-device notes are wanted.
+- **Done when:** Reflections stays calm and compact at 200+ species; notes live with the bird.
+
 ---
 
 ## Phase 3 — Technical health (make it app-ready)
