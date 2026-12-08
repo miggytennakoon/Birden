@@ -278,7 +278,15 @@ Open / pending:
 - Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
 - **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
   test in this environment).
-- Next: Phase 4 (App Store / Capacitor) — Phases 1–3 done; 3b offline clears Apple 4.2.
+- **Phase 4 in progress (source now `birden_v78.html`):** Capacitor iOS scaffolding
+  added — `package.json`, `capacitor.config.json` (appId `app.birden.mobile`,
+  `webDir: www`), `scripts/build-web.mjs`. Web-side `BirdenNative` layer wires native
+  geolocation (via a `navigator.geolocation` shim), haptics, splash + status-bar —
+  all dormant on web. The native build (`cap add ios` → Simulator) needs a Mac with
+  full Xcode; see `docs/CAPACITOR_SETUP.md`. Prep docs in `docs/` (AUDIT, PRIVACY,
+  PHASE4_PLAN, APPSTORE_LISTING). Phases 1–3 done; 3b offline clears Apple 4.2.
+- Pending ethos cleanup for the v78 pass (from `docs/AUDIT.md`): remove the `+Nxp`
+  card pills (E1/E2), soften the daily-challenge "+N xp earned" wording (E3).
 
 ---
 

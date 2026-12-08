@@ -226,10 +226,17 @@ Goal: survivable code and resilient runtime before wrapping it as a native app.
 Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing features),
 3b (offline) done ✅ to clear Apple's 4.2 "minimum functionality" bar.
 
-### 4a. Native shell with Capacitor  *(medium)*
-- [ ] Add Capacitor; point it at the existing HTML as the web asset (bundled, offline).
-- [ ] Swap web APIs for native plugins: Geolocation, Camera, Local/Push Notifications, Haptics.
-- [ ] Confirm it runs in the iOS Simulator (we can drive this from here).
+### 4a. Native shell with Capacitor  *(medium)*  🔶 IN PROGRESS (v78)
+- [x] Scaffolding committed: `package.json` (Capacitor 6 + plugins), `capacitor.config.json`
+      (appId `app.birden.mobile`, `webDir: www`), `scripts/build-web.mjs` (buildless copy of
+      `index.html`+`sw.js` → `www/`). See `docs/CAPACITOR_SETUP.md`.
+- [x] Web-side native integration in `birden_v78.html`: a dormant-on-web `BirdenNative` layer
+      + a `navigator.geolocation` shim (routes all GPS call sites through native CoreLocation),
+      light-tap Haptics on log, splash-hide + status-bar on launch. Verified web/PWA path is
+      unchanged (`BirdenNative.on === false`, geolocation un-shimmed on web).
+- [ ] **Needs a Mac with full Xcode** (not available in the build env): `npm install` →
+      `npx cap add ios` → run in Simulator. Runbook in `docs/CAPACITOR_SETUP.md`.
+- [ ] Next increment (verify on device first): Camera for photo ID, Local Notifications for nudges.
 - **Done when:** the app runs as a native build in the Simulator with native location/camera.
 
 ### 4b. Store assets & compliance  *(medium)*

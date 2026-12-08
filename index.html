@@ -1712,7 +1712,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const APP_VER="77";
+const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
 raptor:`<svg viewBox="0 0 120 80" fill="none"><path d="M60 30 Q50 18 30 12 Q10 6 5 10 Q15 18 25 22 Q35 26 42 32 L60 40 L78 32 Q85 26 95 22 Q105 18 115 10 Q110 6 90 12 Q70 18 60 30Z" fill="#C8BFB0"/><ellipse cx="60" cy="42" rx="12" ry="8" fill="#BDB4A5"/><ellipse cx="55" cy="35" rx="6" ry="7" fill="#C8BFB0"/><circle cx="52" cy="32" r="2" fill="#3D3530"/><path d="M54 37L50 44 M66 37L70 44" stroke="#B8773A" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -4060,8 +4060,9 @@ function logBird(){
   const subLocation=document.getElementById('log-subloc')?.value?.trim()||null;
   const entry={...bird,xp:awardedXp,date:today,city,lat:loc?.lat,lng:loc?.lng,id:Date.now(),count:1,history:[{date:today,city,subLocation}],botd:isBotd||undefined,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,subLocation};
   LL.unshift(entry);
-  // MICRO: haptic on log
-  if(navigator.vibrate)navigator.vibrate(20);
+  // MICRO: haptic on log (native Haptics on iOS, web vibrate elsewhere)
+  if(window.BirdenNative?.on)window.BirdenNative.haptic("light");
+  else if(navigator.vibrate)navigator.vibrate(20);
   // FEATURE 4 — track return visits per bird
   const seenKey="bird_seen_"+(bird.sci||bird.name).replace(/\s/g,"_");
   const seenCount=(parseInt(localStorage.getItem(seenKey)||"0")||0)+1;
@@ -8548,6 +8549,48 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
     navigator.serviceWorker.register("sw.js").catch(e=>console.warn("[Birden] SW registration failed:",e&&e.message));
   });
 }
+
+// ── CAPACITOR (native iOS shell) — Phase 4a ──
+// Birden stays a single-file web app. When it runs inside the Capacitor iOS
+// webview, window.Capacitor is injected by the native bridge and we light up
+// native features via window.Capacitor.Plugins.* (no bundler needed). On the
+// web / PWA, window.Capacitor is undefined so everything below no-ops and the
+// web path is completely unchanged.
+(function(){
+  const cap=()=>window.Capacitor;
+  const isNative=()=>!!(cap()&&cap().isNativePlatform&&cap().isNativePlatform());
+  const plugin=(n)=>cap()?.Plugins?.[n]||null;
+
+  // Route navigator.geolocation through the native plugin so all existing call
+  // sites (tryGPS, gpsLocate, the radar locate) get iOS CoreLocation — better
+  // permission prompts and accuracy — without touching their code.
+  function installNativeGeolocation(){
+    const G=plugin("Geolocation"); if(!G||!navigator.geolocation)return;
+    const toWeb=(p)=>({coords:{latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy,altitude:p.coords.altitude??null,altitudeAccuracy:p.coords.altitudeAccuracy??null,heading:p.coords.heading??null,speed:p.coords.speed??null},timestamp:p.timestamp});
+    navigator.geolocation.getCurrentPosition=async(ok,err,opts)=>{
+      opts=opts||{};
+      try{const p=await G.getCurrentPosition({enableHighAccuracy:!!opts.enableHighAccuracy,timeout:opts.timeout||10000,maximumAge:opts.maximumAge||0});ok&&ok(toWeb(p));}
+      catch(e){err&&err({code:1,message:(e&&e.message)||"Location unavailable"});}
+    };
+  }
+
+  const BirdenNative={
+    get on(){return isNative();},
+    plugin,
+    async haptic(style){const H=plugin("Haptics");if(!H)return;try{await H.impact({style:(style||"light").toUpperCase()});}catch(e){}},
+    async boot(){
+      if(!isNative())return;
+      try{installNativeGeolocation();}catch(e){console.warn("[Birden] native geo shim failed",e);}
+      // Light background → dark status-bar content.
+      const SB=plugin("StatusBar"); if(SB){try{await SB.setStyle({style:"DARK"});}catch(e){}}
+      const SP=plugin("SplashScreen"); if(SP){try{await SP.hide();}catch(e){}}
+      console.log("[Birden] native shell ready");
+    },
+  };
+  window.BirdenNative=BirdenNative;
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>BirdenNative.boot());
+  else BirdenNative.boot();
+})();
 </script>
 </body>
 </html>
