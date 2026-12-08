@@ -3095,7 +3095,7 @@ function haversineKm(lat1,lng1,lat2,lng2){
 // Restore last-known location first so an offline launch (and the moment before
 // geo resolves) still shows a place. IP/GPS below refine it when online.
 const _hadSavedLoc=restoreLoc();
-if(_hadSavedLoc&&loc&&loc.label){setLocUI(loc.label);if(navigator.onLine&&loc.lat!=null)fetchEB();}
+if(_hadSavedLoc&&loc&&loc.label){setLocUI(loc.label);if(navigator.onLine&&loc.lat!=null)setTimeout(()=>fetchEB(),0);} // defer: fetchEB touches `let _ebRaw` declared later (avoid TDZ at eval time)
 // Fire both in parallel — IP is fast, GPS is accurate.
 // Offline: both no-op gracefully and the restored location stands.
 if(navigator.onLine){if(!_hadSavedLoc)ipLocate();gpsLocate();}
