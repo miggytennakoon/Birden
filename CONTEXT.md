@@ -87,8 +87,14 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 - **Today's Thought** — a curated, attributed mindful quote (daily rotation).
 - Missions (where surfaced) are phrased as gentle **invitations**, not scored tasks:
   no XP labels, no "N/3" counter, and they evaluate against *today's* sightings.
-- **"How big was it?" / describe filters** — size/colour/behaviour chips to narrow
-  birds without needing a name (a manual, no-AI identification aid).
+- **"How big was it?" / describe chips** — size/colour/behaviour/habitat chips that
+  *rank* birds like a field-guide "most likely" list (a manual, no-AI ID aid). They no
+  longer filter (the old hard-AND gave "0 matches" on one off answer); `scoreBird()`
+  scores size (exact/one-step/neutral), colours (+2 each, small penalty only if known
+  colours all miss), behaviour/habitat (+1, never excludes), and nearness (big boost for
+  birds reported nearby, scaled by count). Shows a "Closest matches" top-10 with a calm
+  one-line "why" + "Show more"; no %/confidence. eBird birds get size/colour from an
+  offline `TRAIT_HINTS` table + family-size fallback (never defaulted to "medium").
 - **All Birds Near You** — browsable local species list (eBird + built-in POOL).
 
 ### My Birds (the life list)

@@ -79,6 +79,21 @@ Goal: no half-wired or embarrassing-in-review features.
 - [ ] Stand up a server-side vision fallback (Claude or similar) for low-confidence iNat results.
 - **Done when:** photos iNat scores <40% get a second opinion instead of "no bird detected."
 
+### 1d. Describe filters rank, not exclude  *(medium)*  ✅ DONE
+- [x] The "How big was it?" chips were hard ANDs — one slightly-off answer gave "0 matches"
+      (Tiny + black + flying hid the Siskin). Replaced boolean `getFiltered()` with a `scoreBird()`
+      ranking (size exact +3 / one-step +1 / unknown neutral; +2 per colour, −1 only if known
+      colours all miss; behaviour/habitat +1, never excluding; big boost for birds reported nearby,
+      scaled by count; commons edge rarities). Always shows a ranked "Closest matches" top-10 with a
+      calm one-line "why", rest under "Show more". No percentages/confidence shown.
+- [x] "Flying overhead" → "Only saw it flying", weighted low. eBird birds no longer default to
+      size "medium" (left undefined = neutral); added an offline `TRAIT_HINTS` table (common UK/EU +
+      Sri Lanka garden birds, incl. "flying" as a typical view) + a family-size fallback by name.
+- [x] Also fixed a latent TDZ bug from 3b (restore-location called `fetchEB()` before `let _ebRaw`
+      was initialised — now deferred).
+- **Done when:** every chip combination returns a sensible ranked list, never "0 matches".
+      Covered by `tests/discover.spec.mjs` (mocked December Manchester list; Siskin/Great Tit rank top).
+
 ---
 
 ## Phase 2 — Align mechanics with the ethos  ✅ DONE
