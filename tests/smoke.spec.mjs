@@ -20,7 +20,7 @@ const KEY_FUNCTIONS = [
 const JS_ERROR = /is not defined|Uncaught|ReferenceError|TypeError|SyntaxError|is not a function/i;
 
 const run = async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const page = await browser.newPage();
   const pageErrors = [];
   const consoleJsErrors = [];

@@ -162,7 +162,10 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   synthetic `username@birden.app`; UI shows only username + password. **Requires
   "Confirm email" to be OFF** in Supabase, or sign-up fails silently.
 - **Biggest structural liability:** the 8k-line monolith — every change risks a
-  regression (planned incremental split in BLUEPRINT Phase 3c).
+  regression. Kept deliberately single-file (one `birden_vNN.html` per phase); Phase 3c
+  split was skipped in favour of that convention + the smoke/offline tests as the safety net.
+- **Served files:** `index.html` (byte-identical to the current `birden_vNN.html`) + `sw.js`
+  (service worker, at site root for correct scope on Netlify).
 
 ---
 
@@ -235,12 +238,20 @@ Recently fixed/shipped:
   the dawn/dusk nudges. Array: `CURATED_QUOTES`; helpers `_curatedQuoteOfDay` /
   `_shortNudgeQuote`.
 - **Phase 1 complete:** dead ID code removed; Sound ID cut for v1.
-- **Phase 3 in progress (source now `birden_v77.html`):**
+- **Phase 3 complete (source now `birden_v77.html`):**
   - 3a — all external data calls go through an `API` config block + `fetchJSON()` (timeout,
     graceful null/[], one calm per-service notice). No white-screens / error spam.
-  - 3d — `tests/smoke.spec.mjs` + `tests/reflections.spec.mjs` (Playwright).
-  - Remaining: 3b offline-first (cache life list / location / photos for airplane-mode),
-    3c split the monolith (large, optional before launch).
+  - 3b — offline-first: service worker `sw.js` (cache `birden-shell-v77`) caches the app shell
+    (network-first for the page, SWR for Leaflet/fonts/Supabase, cache-first for images);
+    registered only over http/https so `file://` dev is untouched. Last location persists
+    (`birden_loc`) and restores on boot before IP/GPS; geo lookups skipped when offline. Own
+    life-list photos cached to IndexedDB (`fieldCache`) on boot. Airplane-mode launch shows
+    your birds + last place — verified by `tests/offline.spec.mjs`.
+  - 3c — **skipped**: splitting the monolith conflicts with the single-file-per-phase
+    convention (and the Capacitor "bundle one web asset" plan). `sw.js` is the only separate
+    file (service workers can't be inline).
+  - 3d — `tests/smoke.spec.mjs` + `tests/reflections.spec.mjs` + `tests/offline.spec.mjs`
+    (Playwright). Smoke/offline fall back to installed Chrome if the chromium binary is absent.
 - **Phase 2 complete (ethos alignment):**
   - 2a — grind achievements pruned (region-% ids 111/112/113); social fully parked.
   - 2b — profile reframed to Days outside / Species / Places; header shows days outside.
@@ -259,7 +270,7 @@ Open / pending:
 - Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
 - **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
   test in this environment).
-- Next: Phase 3 (technical health / offline), then Phase 4 (App Store / Capacitor).
+- Next: Phase 4 (App Store / Capacitor) — Phases 1–3 done; 3b offline clears Apple 4.2.
 
 ---
 

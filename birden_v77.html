@@ -1710,7 +1710,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const APP_VER="76";
+const APP_VER="77";
 // ── SILHOUETTES ──
 const SIL={
 raptor:`<svg viewBox="0 0 120 80" fill="none"><path d="M60 30 Q50 18 30 12 Q10 6 5 10 Q15 18 25 22 Q35 26 42 32 L60 40 L78 32 Q85 26 95 22 Q105 18 115 10 Q110 6 90 12 Q70 18 60 30Z" fill="#C8BFB0"/><ellipse cx="60" cy="42" rx="12" ry="8" fill="#BDB4A5"/><ellipse cx="55" cy="35" rx="6" ry="7" fill="#C8BFB0"/><circle cx="52" cy="32" r="2" fill="#3D3530"/><path d="M54 37L50 44 M66 37L70 44" stroke="#B8773A" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -2175,6 +2175,10 @@ function detectRegion(p){
   return"global";
 }
 const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(LL));localStorage.setItem("birden_fl",JSON.stringify(FL));};
+
+// ── LAST LOCATION (persist so an offline launch still has a place) ──
+function saveLoc(){try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}}
+function restoreLoc(){try{const raw=localStorage.getItem("birden_loc");if(!raw)return false;const d=JSON.parse(raw);if(d&&d.loc){loc=d.loc;if(d.locRegion)locRegion=d.locRegion;return true;}}catch(e){}return false;}
 
 // ── ONBOARDING ──
 let obIdx=0;
@@ -2814,6 +2818,7 @@ function setLocUI(label){
   const txt=document.getElementById("loc-txt");
   if(chip)chip.classList.remove("unset");
   if(txt)txt.textContent=label;
+  saveLoc();
 }
 
 let acT;
@@ -3087,9 +3092,13 @@ function haversineKm(lat1,lng1,lat2,lng2){
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 
-// Fire both in parallel — IP is fast, GPS is accurate
-ipLocate();
-gpsLocate();
+// Restore last-known location first so an offline launch (and the moment before
+// geo resolves) still shows a place. IP/GPS below refine it when online.
+const _hadSavedLoc=restoreLoc();
+if(_hadSavedLoc&&loc&&loc.label){setLocUI(loc.label);if(navigator.onLine&&loc.lat!=null)fetchEB();}
+// Fire both in parallel — IP is fast, GPS is accurate.
+// Offline: both no-op gracefully and the restored location stands.
+if(navigator.onLine){if(!_hadSavedLoc)ipLocate();gpsLocate();}
 // initSupabase + updateAuthUI deferred to DOMContentLoaded (after all const/let are initialized)
 
 
@@ -6167,6 +6176,8 @@ function updateOnlineStatus(){
 window.addEventListener("online",()=>{updateOnlineStatus();window._ebRenderedOnce = false;fetchEB();});
 window.addEventListener("offline",updateOnlineStatus);
 updateOnlineStatus();
+// Cache your own life-list bird photos for offline viewing (background, idle).
+if(navigator.onLine&&LL.length){setTimeout(()=>proactivelyCacheBirds(LL.slice(0,60)),3500);}
 
 // ── INIT ──
 const day=new Date().getDay();
@@ -8385,5 +8396,14 @@ function buildColorRow(containerId){
   </div>
 </div>
 
+<script>
+// ── SERVICE WORKER (offline-first app shell) ──
+// Registered only over http/https (not file://) so dev-from-disk is unaffected.
+if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol==="http:")){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(e=>console.warn("[Birden] SW registration failed:",e&&e.message));
+  });
+}
+</script>
 </body>
 </html>

@@ -175,15 +175,27 @@ Goal: survivable code and resilient runtime before wrapping it as a native app.
       Wikipedia/iNat 404s stay silent (no false "service down").
 - **Done when:** any single external service failing never white-screens or spams errors.
 
-### 3b. Offline-first basics  *(medium — also required for App Store 4.2)*
-- [ ] Cache the life list, last location, and recently-seen bird photos for offline viewing.
-- [ ] App opens and is useful with no connection (life list, profile, cached photos).
-- **Done when:** airplane-mode launch still shows your birds.
+### 3b. Offline-first basics  *(medium — also required for App Store 4.2)*  ✅ DONE
+- [x] Added a service worker (`sw.js`, cache `birden-shell-v77`): network-first for the HTML
+      page (fresh when online, cached shell offline), stale-while-revalidate for Leaflet/fonts/
+      Supabase/scripts, cache-first for images (bird photos + map tiles). Registered only over
+      http/https so dev-from-disk (`file://`) is unaffected.
+- [x] Last location now persists (`birden_loc` in localStorage via `saveLoc`/`setLocUI`) and is
+      restored on boot (`restoreLoc`) before IP/GPS — offline launch shows your last place, and
+      geo lookups are skipped entirely when `navigator.onLine` is false.
+- [x] Life list + places already live in localStorage; recently-seen photos already cache to
+      IndexedDB (`fieldCache`). Added a boot-time background cache of your own life-list photos
+      (`proactivelyCacheBirds(LL)`) so My Birds shows images offline, not just radar birds.
+- **Done when:** airplane-mode launch still shows your birds. ✅ Verified by
+      `tests/offline.spec.mjs` (Playwright `setOffline` reload: shell + 3 birds + "Bristol" label,
+      no JS errors).
 
-### 3c. Split the monolith *(large — do incrementally, optional before launch)*
-- [ ] Extract CSS → `styles.css`, JS → a few modules (`data.js`, `id.js`, `sync.js`, `ui.js`).
-- [ ] Keep it buildless (plain `<script type="module">`) to avoid toolchain overhead.
-- **Done when:** no single file >~2k lines; a change touches one concern at a time.
+### 3c. Split the monolith *(SKIPPED — conflicts with single-file-per-phase convention)*
+- Decided against: the project ships one self-contained `birden_vNN.html` per phase (and a
+      byte-identical `index.html`). Extracting CSS/JS into modules would break that and the
+      Capacitor "bundle one web asset" plan. Resilience (3a) + offline (3b) already covered the
+      technical-health goals that mattered for launch. (`sw.js` is the one unavoidable separate
+      file — a service worker cannot be inline per the browser spec.)
 
 ### 3d. Minimal smoke test  *(small)*  ✅ DONE
 - [x] `tests/smoke.spec.mjs` loads the page headless (Playwright) and asserts the key functions
@@ -197,7 +209,7 @@ Goal: survivable code and resilient runtime before wrapping it as a native app.
 ## Phase 4 — Ship to the App Store 🎯
 
 Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing features),
-3b (offline) done to clear Apple's 4.2 "minimum functionality" bar.
+3b (offline) done ✅ to clear Apple's 4.2 "minimum functionality" bar.
 
 ### 4a. Native shell with Capacitor  *(medium)*
 - [ ] Add Capacitor; point it at the existing HTML as the web asset (bundled, offline).
