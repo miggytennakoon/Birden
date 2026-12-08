@@ -128,11 +128,15 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 
 ### Profile  *(reframed in Phase 2b)*
 - Username, join date, avatar (generated bird SVG).
-- Stats lead with **Days outside / Species / Places** (not XP/rank). The global header
-  readout shows *days outside* rather than raw XP. XP/level machinery still exists under
-  the hood but is de-emphasised in the UI.
+- Stats lead with **Days outside / Species / Places** (not XP/rank). As of Phase 4 (v78,
+  `phase4-fixes`) **user-facing XP is fully gone**: no "+N xp" pills on radar/discover/
+  life-list cards, no "Double XP" in the log confirmation ("Today's bird · added to your
+  list"), no "+N XP" on the share card. The header pill is **presence-based** — the
+  username when signed in, else "N days out". XP/level machinery still runs under the hood.
 - **Community** — stats (Birders / Sightings / Species / This Week) and a community
-  sightings feed (grouped by user + location + day).
+  sightings feed (grouped by user + location + day). All user/remote strings shown here
+  (and in the radar/rare strip, and CSV-imported names/cities) are escaped via
+  `escapeHTML()` before innerHTML — stored-XSS guard added in Phase 4.
 - Sign in / Join / Sign out.
 
 ### Identify (central FAB)

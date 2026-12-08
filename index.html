@@ -998,7 +998,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <span id="loc-txt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Set location</span>
   </div>
   <div class="hdr-right-pill">
-    <div id="lv-badge">Fledgling</div>
+    <div id="lv-badge"></div>
     <button id="hdr-search-icon" onclick="openSearch()" aria-label="Search birds" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:2px;color:var(--text2);">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
     </button>
@@ -1014,7 +1014,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
     <!-- Presence bar (2b): leads with noticing, not XP -->
     <div class="xp-wrap">
-      <div class="xp-row"><span id="xp-lbl">Fledgling</span><span><span id="xp-count">0</span> species · <span id="xp-pts">0</span> days outside</span></div>
+      <div class="xp-row"><span id="xp-lbl"></span><span><span id="xp-count">0</span> species · <span id="xp-pts">0</span> days outside</span></div>
       <div class="xp-track"><div id="xp-fill" class="xp-fill" style="width:0%"></div></div>
     </div>
 
@@ -3234,15 +3234,15 @@ function buildRadarFromCache(){
       th.appendChild(img);card.appendChild(th);
       // Body: name, rarity pill, XP pill, freshness row
       const body=document.createElement("div");body.className="radar-body";
-      body.innerHTML=`<div class="radar-name">${s.comName}</div>
-        <div class="radar-pills"><span class="rpill ${rarClass}">${rarLabel}</span><span class="rpill rpill-xp">+${xpAmt} XP</span></div>
+      body.innerHTML=`<div class="radar-name">${escapeHTML(s.comName)}</div>
+        <div class="radar-pills"><span class="rpill ${rarClass}">${rarLabel}</span></div>
         <div class="radar-seen-row"><span class="r-fresh-dot ${dotCls}"></span>Seen ${seenLabel}</div>
         ${(()=>{const allObs=(_ebRaw||[]).filter(x=>x.sciName===s.sciName);const total=allObs.reduce((acc,x)=>acc+(x.howMany||1),0);const isToday=daysAgo<1;return (isToday&&total>1)?`<div style="font-size:10px;color:var(--text3);margin-top:2px">${total} spotted today nearby</div>`:""})()}`;
       card.appendChild(body);
       // Right: distance
       const right=document.createElement("div");right.className="radar-right";
       right.innerHTML=`<div class="radar-dist-val">${distStr}</div>`;
-      if(s.locName){right.innerHTML+=`<div class="radar-time-lbl" style="max-width:70px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.locName.slice(0,20)}</div>`;}
+      if(s.locName){right.innerHTML+=`<div class="radar-time-lbl" style="max-width:70px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(s.locName.slice(0,20))}</div>`;}
       card.appendChild(right);
       const birdObj=poolMatch?{...poolMatch,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true}:{name:s.comName,sci:s.sciName,rarity,xp:xpAmt,endemic:false,size:undefined,colors:[],beh:[],hab:[],learn:null,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true};
       card.onclick=()=>openDet(birdObj);
@@ -3327,7 +3327,7 @@ async function fetchEB(){
       const rare=d.filter(s=>s.obsReviewed).slice(0,3);
       if(rare.length){
         document.getElementById("rare-strip").style.display="block";
-        document.getElementById("rare-content").innerHTML=rare.map(a=>`<div class="rare-item">★ ${a.comName}${a.locName?" — "+a.locName.slice(0,28):""}</div>`).join("");
+        document.getElementById("rare-content").innerHTML=rare.map(a=>`<div class="rare-item">★ ${escapeHTML(a.comName)}${a.locName?" — "+escapeHTML(a.locName.slice(0,28)):""}</div>`).join("");
       }
     }else{_ebRaw=[];}
 }catch(_){_ebRaw=[];}
@@ -3574,7 +3574,7 @@ function renderBirds(){
     if(b.size)tg.innerHTML+=`<span class="btag">${b.size}</span>`;
     bd.appendChild(tg);card.appendChild(bd);
     const rt=document.createElement("div");rt.className="bcard-right";
-    rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div><div class="xppip">${llEntry?"✓":"+"+( b.xp||20)+"xp"}</div>${(llEntry?.count||0)>1?`<div class="seen-ct">${llEntry.count}×</div>`:""}`;
+    rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div>${llEntry?`<div class="xppip">✓</div>`:""}${(llEntry?.count||0)>1?`<div class="seen-ct">${llEntry.count}×</div>`:""}`;
     card.appendChild(rt);
     card.onclick=()=>{
       const sci=card.dataset.sci,name=card.dataset.name;
@@ -4147,8 +4147,8 @@ function showLogged(bird,isBotd,awardedXp){
   const xp=awardedXp||bird.xp||20;
   document.getElementById("lm-title").textContent=bird.name;
   document.getElementById("lm-sub").textContent=isBotd
-    ? `Bird of the Day · Double XP · +${xp} xp`
-    : `Added to your bird list · +${xp} xp`;
+    ? `Today's bird · added to your list`
+    : `Added to your bird list`;
   // Photo or placeholder
   const photoEl=document.getElementById("lm-photo");
   const phEl=document.getElementById("lm-ph");
@@ -4206,8 +4206,7 @@ function _renderEndemics(){
   el.innerHTML=pills+endemics.map(b=>`
     <div style="display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--border);cursor:pointer" onclick="closeEndemics();setTimeout(()=>openDet(POOL.find(x=>x.sci===\`${b.sci}\`)||${JSON.stringify({name:b.name,sci:b.sci,rarity:b.rarity,xp:b.xp,endemic:true,country:b.country,size:b.size,beh:b.beh||[],hab:b.hab||[],learn:b.learn||""})}),200)">
       <div style="width:42px;height:42px;background:linear-gradient(135deg,var(--bg3),var(--bg2));border-radius:10px;flex-shrink:0;position:relative;overflow:hidden"></div>
-      <div style="flex:1"><div style="font-size:13px;font-weight:600">${b.name}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${b.country||""} · ${b.date||""}</div></div>
-      <div style="font-size:11px;font-weight:600;color:var(--green);flex-shrink:0">+${b.xp||20}xp</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">${escapeHTML(b.name)}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${escapeHTML(b.country||"")} · ${escapeHTML(b.date||"")}</div></div>
     </div>`).join("");
 }
 function closeEndemics(){document.getElementById("end-modal").classList.remove("open");}
@@ -4521,7 +4520,7 @@ function buildWalkingNudge(radarData){
     el.classList.add("show");
   }else if(nearest){
     const km=nearest._km<1?`${Math.round(nearest._km*1000)}m`:`${nearest._km.toFixed(1)}km`;
-    el.innerHTML=`<strong>${nearest.locName.slice(0,30)}</strong> — birds nearby ${km} away. A good spot to explore.`;
+    el.innerHTML=`<strong>${escapeHTML(nearest.locName.slice(0,30))}</strong> — birds nearby ${km} away. A good spot to explore.`;
     el.classList.add("show");
   }else if(radarData.length>0){
     // Always show *something* if any birds are nearby (even if >800m)
@@ -4615,7 +4614,6 @@ async function generateMomentImage(){
   ctx.fillStyle=fg;ctx.font="600 36px sans-serif";
   ctx.fillText((bird.rarity||"common").charAt(0).toUpperCase()+(bird.rarity||"common").slice(1),110,775);
   ctx.fillStyle="#EAF3EE";roundRect(ctx,320,730,200,70,35);ctx.fill();
-  ctx.fillStyle="#3D7A5C";ctx.fillText("+"+(bird.xp||20)+" XP",350,775);
   // Location
   if(loc?.label){ctx.font="38px sans-serif";ctx.fillStyle="#6B6355";ctx.fillText(loc.label,80,880);}
   // Date
@@ -4768,7 +4766,7 @@ function updateLLMap(){
       const rarC={common:"#6B9E7A",uncommon:"#3D7A5C",rare:"#5B7EA8",epic:"#7A5B9E"}[b.rarity||"common"]||"#6B9E7A";
       return `<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.05);cursor:pointer" onclick="window._mapOpenBird('${(b.sci||b.name).replace(/'/g,"\'")}')">
         <div style="width:7px;height:7px;border-radius:50%;background:${rarC};flex-shrink:0"></div>
-        <span style="font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:#1C1A17;flex:1">${b.name}</span>
+        <span style="font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:#1C1A17;flex:1">${escapeHTML(b.name)}</span>
         <span style="font-family:'DM Sans',sans-serif;font-size:10px;color:#9C9286;flex-shrink:0">${sightCount>1?sightCount+"× · ":""}${firstDate}</span>
       </div>`;
     }).join("");
@@ -4963,6 +4961,8 @@ function _onThisDay(){
 }
 // Escape user note text for safe HTML insertion.
 function _escNote(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+// Escape any user- or remote-supplied string before putting it in innerHTML (XSS guard).
+function escapeHTML(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 // Per-bird notes now live in My Birds (detail sheet + list snippet), not Reflections.
 function editBirdNote(key){
   const b=LL.find(x=>(x.sci||x.name)===key);if(!b)return;
@@ -5081,11 +5081,13 @@ function buildRegulars(){
 function updateUI(){const _el=id=>{const e=document.getElementById(id);return e||{textContent:null,innerHTML:null,style:{},classList:{add:()=>{},remove:()=>{},toggle:()=>{}}};};
   const xp=LL.reduce((s,b)=>s+(b.xp||20),0);
   const lv=Math.floor(xp/100)+1,xi=xp%100;
-  _el("xp-lbl").textContent=getLevelName(lv);
+  const _daysOut=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
+  _el("xp-lbl").textContent="";
   _el("xp-count").textContent=LL.length;
-  _el("xp-pts").textContent=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
+  _el("xp-pts").textContent=_daysOut;
   _el("xp-fill").style.width=`${xi}%`;
-  _el("lv-badge").textContent=getLevelName(lv);
+  // Presence-based header pill (rank removed): username when signed in, else days outside.
+  _el("lv-badge").textContent=(sbUser&&sbProfile)?sbProfile.username:(_daysOut?`${_daysOut} day${_daysOut===1?"":"s"} out`:"New here");
   // Stats filtered by year if pill is set
   const fLL=_filteredLL();
   const fxp=fLL.reduce((s,b)=>s+(b.xp||20),0);
@@ -5126,10 +5128,8 @@ if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElemen
     thumb.appendChild(tImg);row.appendChild(thumb);
     // Build text content as DOM (not innerHTML+=) so img src binding survives
     const rbody=document.createElement("div");rbody.style.cssText="flex:1;min-width:0;";
-    rbody.innerHTML=`<div style="font-size:13px;font-weight:600">${b.name}</div><div style="font-size:10px;color:var(--text3)">${b.date||""}${b.city?" · "+b.city:""}</div>`;
-    const rxp=document.createElement("div");rxp.style.cssText="font-size:11px;font-weight:600;color:var(--green);flex-shrink:0;";
-    rxp.textContent="+"+( b.xp||20)+"xp";
-    row.appendChild(rbody);row.appendChild(rxp);
+    rbody.innerHTML=`<div style="font-size:13px;font-weight:600">${escapeHTML(b.name)}</div><div style="font-size:10px;color:var(--text3)">${escapeHTML(b.date||"")}${b.city?" · "+escapeHTML(b.city):""}</div>`;
+    row.appendChild(rbody);
     pr.appendChild(row);
   });
 }
@@ -5147,10 +5147,10 @@ function updateLL(){
       const card=document.createElement("div");card.className="bcard";
       card.appendChild(makeThumb(b));
       const bd=document.createElement("div");bd.className="bcard-body";
-      bd.innerHTML=`<div class="bcard-name">${b.name}</div><div class="bcard-tags"><span class="btag">${b.date||""}</span>${b.city?`<span class="btag">${b.city}</span>`:""} ${b.endemic?`<span class="btag">Endemic</span>`:""} ${(b.count||1)>1?`<span class="btag">${b.count}×</span>`:""}</div>${b.note?`<div class="bcard-note" style="font-size:11px;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${_escNote(b.note)}”</div>`:""}`;
+      bd.innerHTML=`<div class="bcard-name">${escapeHTML(b.name)}</div><div class="bcard-tags"><span class="btag">${escapeHTML(b.date||"")}</span>${b.city?`<span class="btag">${escapeHTML(b.city)}</span>`:""} ${b.endemic?`<span class="btag">Endemic</span>`:""} ${(b.count||1)>1?`<span class="btag">${b.count}×</span>`:""}</div>${b.note?`<div class="bcard-note" style="font-size:11px;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${_escNote(b.note)}”</div>`:""}`;
       card.appendChild(bd);
       const rt=document.createElement("div");rt.className="bcard-right";
-      rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div><div class="xppip">+${b.xp||20}xp</div>`;
+      rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div>`;
       card.appendChild(rt);
       // Wrap in swipeable container
       const wrap=document.createElement("div");wrap.className="ll-card-wrap";
@@ -5200,7 +5200,7 @@ function updateLL(){
       delB.onclick=function(e){e.stopPropagation();deleteBird(this.dataset.key,true);};
       th.appendChild(delB);gc.appendChild(th);
       const gbody=document.createElement("div");gbody.className="gc-body";
-      gbody.innerHTML=`<div class="gc-name">${b.name}</div><div class="gc-sub">${b.date||""}${b.city?" · "+b.city:""}</div>`;
+      gbody.innerHTML=`<div class="gc-name">${escapeHTML(b.name)}</div><div class="gc-sub">${escapeHTML(b.date||"")}${b.city?" · "+escapeHTML(b.city):""}</div>`;
       gc.appendChild(gbody);
       gc.onclick=()=>openDet(b);
       gr.appendChild(gc);
@@ -5549,10 +5549,9 @@ function _ftbRender(){
         <div class="ftb-card-img-ph"></div>
       </div>
       <div class="ftb-card-body">
-        <div class="ftb-card-name">${b.name}</div>
+        <div class="ftb-card-name">${escapeHTML(b.name)}</div>
         <div class="ftb-card-pills">
           <span class="rpill ${rarClass}">${rarLabel}</span>
-          <span class="rpill rpill-xp">+${xpVal} XP</span>
           ${confPct!==null?`<span class="rpill rpill-common">${confPct}% match</span>`:''}
         </div>
         <div class="ftb-card-time">${isStale?'<span style="color:var(--text3);font-style:italic">Fading…</span>':timeStr}</div>
@@ -6371,7 +6370,7 @@ function checkDailyChallenge(type){
   if(done){
     window._challengeDone=true;
     const xpEl=document.getElementById("daily-xp");
-    if(xpEl){xpEl.textContent="+"+ch.xp+" xp earned!";xpEl.style.display="block";}
+    if(xpEl){xpEl.textContent="+"+ch.xp+" moments noticed";xpEl.style.display="block";}
     addXP(ch.xp||15);
     toast("Lovely — +"+ch.xp+" moments");
     const card=document.querySelector(".duo-card.challenge");
@@ -6978,8 +6977,8 @@ function updateAuthUI(){
     if(avEl){avEl.style.background="none";avEl.innerHTML=generateBirdAvatar('guest');}
     if(ctaBtn){ctaBtn.textContent="Sign in / Join";ctaBtn.onclick=openAuth;}
     if(lvBadge){
-      const lv=Math.floor((LL.reduce((s,b)=>s+(b.xp||20),0))/100)+1;
-      lvBadge.textContent=getLevelName?.(lv)||"Fledgling";
+      const _d=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
+      lvBadge.textContent=_d?`${_d} day${_d===1?"":"s"} out`:"New here";
     }
   }
 }
@@ -7110,8 +7109,8 @@ async function loadCommunitySightings(){
       return `<div class="comm-card">
         <div class="comm-av" style="background:none">${generateBirdAvatar(g.username)}</div>
         <div class="comm-body">
-          <div class="comm-who">@${g.username}</div>
-          <div class="comm-detail">made <strong>${countStr}</strong> in <span class="comm-loc">${g.location}</span></div>
+          <div class="comm-who">@${escapeHTML(g.username)}</div>
+          <div class="comm-detail">made <strong>${countStr}</strong> in <span class="comm-loc">${escapeHTML(g.location)}</span></div>
         </div>
         <div class="comm-ago">${t}</div>
       </div>`;
@@ -8330,7 +8329,11 @@ function _renderRegionsModal(){
   }
 
   const autoExpand=countryMap.size===1;
-  countryMap.forEach((regionMap,cc)=>{
+  // Sort countries by species count (most first)
+  const _countriesSorted=[...countryMap.entries()].sort((a,b)=>
+    filtLL.filter(x=>x.isoSubdivision&&x.isoSubdivision.split('-')[0]===b[0]).length-
+    filtLL.filter(x=>x.isoSubdivision&&x.isoSubdivision.split('-')[0]===a[0]).length);
+  _countriesSorted.forEach(([cc,regionMap])=>{
     const flag=_REGION_FLAGS[cc]||'';
     const countryName=_COUNTRY_NAMES[cc]||cc;
     const speciesSeen=filtLL.filter(b=>b.isoSubdivision&&b.isoSubdivision.split('-')[0]===cc).length;
@@ -8344,8 +8347,7 @@ function _renderRegionsModal(){
       <span style="font-size:24px;line-height:1;">${flag}</span>
       <div style="flex:1;min-width:0;">
         <div style="font-size:14px;font-weight:700;color:var(--text);font-family:'DM Sans',sans-serif;">${countryName}</div>
-        <div id="${cTxtId}" style="font-size:11px;color:var(--text3);margin-top:1px;">${speciesSeen} species logged</div>
-        <div class="reg-bar-track"><div id="${cBarId}" class="reg-bar-fill"></div></div>
+        <div id="${cTxtId}" style="font-size:11px;color:var(--text3);margin-top:1px;">${speciesSeen} species</div>
       </div>
       <button class="reg-arr" id="rarr-${cc}" aria-label="expand">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -8367,17 +8369,8 @@ function _renderRegionsModal(){
         <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px;">
           <div id="${rNameId}" style="font-size:13px;font-weight:600;color:var(--text);font-family:'DM Sans',sans-serif;">${humanName}</div>
           <div id="${rTxtId}" style="font-size:11px;color:var(--text3);flex-shrink:0;margin-left:10px;">${count} species</div>
-        </div>
-        <div class="reg-bar-track"><div id="${rBarId}" class="reg-bar-fill"></div></div>`;
+        </div>`;
       body.appendChild(row);
-      // Async: fetch eBird region total for bar width
-      _fetchEbirdRegionCount(code).then(total=>{
-        const barEl=document.getElementById(rBarId);const txtEl=document.getElementById(rTxtId);
-        if(total&&barEl){
-          requestAnimationFrame(()=>{barEl.style.width=Math.min(100,Math.round(count/total*100))+'%';});
-          if(txtEl)txtEl.textContent=`${count} of ${total} species`;
-        }else if(barEl){barEl.style.width='3%';}
-      });
     });
 
     // Async: fetch proper subregion names from eBird API and update name labels
@@ -8404,15 +8397,6 @@ function _renderRegionsModal(){
 
     section.appendChild(hdr);section.appendChild(body);
     listEl.appendChild(section);
-
-    // Async: fetch eBird country total for country bar
-    _fetchEbirdRegionCount(cc).then(total=>{
-      const barEl=document.getElementById(cBarId);const txtEl=document.getElementById(cTxtId);
-      if(total&&barEl){
-        requestAnimationFrame(()=>{barEl.style.width=Math.min(100,Math.round(speciesSeen/total*100))+'%';});
-        if(txtEl)txtEl.textContent=`${speciesSeen} of ${total} species`;
-      }
-    });
   });
 }
 function closeRegionsModal(){
@@ -8466,7 +8450,7 @@ function buildColorRow(containerId){
     <!-- LOGIN VIEW -->
     <div id="auth-view-login">
       <div class="auth-title">Welcome back</div>
-      <div class="auth-tagline">"The birds don't care about your email address."<br>Neither do we.</div>
+      <div class="auth-tagline">Sign in to keep your sightings safe on any device.</div>
       <div class="auth-view-login">
         <input class="auth-input" id="login-username" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false">
         <input class="auth-input" id="login-password" type="password" placeholder="Password" autocomplete="current-password">
