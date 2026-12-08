@@ -2402,7 +2402,7 @@ async function _fetchOneThumb(b){
   // 1 — iNaturalist taxa search (one request, use the taxon's default photo)
   try{
     const q=sci||name;
-    const r=await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(q)}&rank=species&per_page=5`,{signal:AbortSignal.timeout(6000)});
+    const r=await fetch(`${API.inat}/taxa?q=${encodeURIComponent(q)}&rank=species&per_page=5`,{signal:AbortSignal.timeout(6000)});
     const d=await r.json();
     const sciLc=sci.toLowerCase(), nameLc=name.toLowerCase();
     let tx=null;
@@ -2419,7 +2419,7 @@ async function _fetchOneThumb(b){
   // 2 — Wikipedia pageimages (one request) as fallback
   try{
     for(const title of [sci,name].filter(Boolean)){
-      const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=400&format=json&origin=*`,{signal:AbortSignal.timeout(5000)});
+      const r=await fetch(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=400&format=json&origin=*`,{signal:AbortSignal.timeout(5000)});
       const d=await r.json();
       const pg=Object.values(d?.query?.pages||{})[0];
       const u=pg?.thumbnail?.source;
@@ -2485,7 +2485,7 @@ function _prefetchMacaulayTaxonomy() {
     }
   } catch {}
   _mlTaxonomyPromise = fetch(
-    'https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json',
+    `${API.ebird}/ref/taxonomy/ebird?fmt=json`,
     { headers: { 'X-eBirdApiToken': EBIRD_KEY } }
   ).then(r => r.json()).then(d => {
     const idx = {};
@@ -2505,13 +2505,13 @@ async function _getMacaulayPhotos(sci) {
   if (!code) return [];
   try {
     const r = await fetch(
-      `https://search.macaulaylibrary.org/api/v1/search?taxonCode=${code}&mediaType=p&sort=rating_rank_desc&count=12`,
+      `${API.macaulaySearch}?taxonCode=${code}&mediaType=p&sort=rating_rank_desc&count=12`,
       { signal: AbortSignal.timeout(7000) }
     );
     const d = await r.json();
     return (d?.results?.content || [])
       .filter(p => String(p.valid) === 'true')
-      .map(p => `https://cdn.download.ams.birds.cornell.edu/api/v1/asset/${p.assetId}/900`)
+      .map(p => `${API.macaulayAsset}/${p.assetId}/900`)
       .filter(Boolean);
   } catch { return []; }
 }
@@ -2557,7 +2557,7 @@ async function _loadPhotoRaw(b) {
   try {
     const query = sci || name;
     const r = await fetch(
-      `https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(query)}&rank=species&per_page=5&all_photos=true`,
+      `${API.inat}/taxa?q=${encodeURIComponent(query)}&rank=species&per_page=5&all_photos=true`,
       { signal: AbortSignal.timeout(7000) }
     );
     const d = await r.json();
@@ -2589,7 +2589,7 @@ async function _loadPhotoRaw(b) {
       if (tx.id && collected.length < 8) {
         try {
           const rt = await fetch(
-            `https://api.inaturalist.org/v1/taxa/${tx.id}?all_photos=true`,
+            `${API.inat}/taxa/${tx.id}?all_photos=true`,
             { signal: AbortSignal.timeout(6000) }
           );
           const td = await rt.json();
@@ -2615,7 +2615,7 @@ async function _loadPhotoRaw(b) {
     const titles = [sci, name].filter(Boolean);
     for (const title of titles) {
       const r = await fetch(
-        `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=600&format=json&origin=*`,
+        `${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=600&format=json&origin=*`,
         { signal: AbortSignal.timeout(5000) }
       );
       const d = await r.json();
@@ -2832,16 +2832,17 @@ async function geocodeSearch(q){
   const sg=document.getElementById("loc-sug");
   try{
     // Primary search
-    let raw=await (await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=8&addressdetails=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}})).json();
-    
+    const _nomHdr={timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}};
+    let raw=(await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(q)}&format=json&limit=8&addressdetails=1`,_nomHdr))||[];
+
     // Fuzzy fallback: if no results and query has multiple words, try without last word
     if(!raw.length&&q.includes(" ")){
       const broader=q.split(" ").slice(0,-1).join(" ");
-      raw=await (await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(broader)}&format=json&limit=8&addressdetails=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}})).json();
+      raw=(await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(broader)}&format=json&limit=8&addressdetails=1`,_nomHdr))||[];
     }
     // Second fallback: try as free text with country appended if looks like place name
     if(!raw.length&&q.length>3){
-      raw=await (await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=8&addressdetails=1&accept-language=en`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}})).json();
+      raw=(await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(q)}&format=json&limit=8&addressdetails=1&accept-language=en`,_nomHdr))||[];
     }
     
     locSugs=raw.map(p=>{
@@ -2915,8 +2916,7 @@ async function doLocSearch(){
   const btn=document.getElementById("loc-go-btn");
   btn.textContent="Searching…";btn.disabled=true;
   try{
-    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(v)}&format=json&limit=1&addressdetails=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}});
-    const raw=await r.json();
+    const raw=(await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(v)}&format=json&limit=1&addressdetails=1`,{timeout:8000,label:"Location search",fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}}))||[];
     const p=raw[0]?{name:raw[0].address?.city||raw[0].address?.town||raw[0].name,country:raw[0].address?.country,latitude:parseFloat(raw[0].lat),longitude:parseFloat(raw[0].lon),isoSub:(()=>{const v4=raw[0].address?.['ISO3166-2-lvl4'];return(v4&&/^GB-(ENG|SCT|WLS|NIR)$/.test(v4))?(raw[0].address?.['ISO3166-2-lvl6']||v4):(v4||raw[0].address?.['ISO3166-2-lvl3']||null);})()}:null;
     if(p){
       const label=[p.name,p.country].filter(Boolean).join(", ");
@@ -2986,8 +2986,7 @@ function useGPSLocation(){tryGPS();}
 async function reverseGeocode(lat,lng){
   try{
     // Try Nominatim first for rich place names (park, canal, neighbourhood)
-    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=18&addressdetails=1&namedetails=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}});
-    const d=await r.json();
+    const d=await fetchJSON(`${API.nominatim}/reverse?lat=${lat}&lon=${lng}&format=json&zoom=18&addressdetails=1&namedetails=1`,{timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
     if(d&&d.address){
       const a=d.address;
       // Priority: leisure/amenity/natural > suburb > town > city
@@ -3007,9 +3006,8 @@ async function reverseGeocode(lat,lng){
   }catch(_){}
   try{
     // Fallback: Open-Meteo
-    const r2=await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lng}&language=en&format=json`);
-    const d2=await r2.json();
-    return d2.name||null;
+    const d2=await fetchJSON(`${API.openMeteoGeo}/reverse?latitude=${lat}&longitude=${lng}&language=en&format=json`,{timeout:6000});
+    return d2?.name||null;
   }catch(_){}
   return null;
 }
@@ -3026,23 +3024,20 @@ async function ipLocate(){
   const providers=[
     // 1. ip-api.com — no key, 1000 req/min free, HTTPS on paid but HTTP works cross-origin
     async()=>{
-      const r=await fetch("https://ip-api.com/json/?fields=status,lat,lon,city,regionName,countryCode",{cache:"no-store"});
-      const d=await r.json();
-      if(d.status==="success"&&d.lat&&d.lon)
+      const d=await fetchJSON(API.ipGeo[0],{timeout:5000,fetchOpts:{cache:"no-store"}});
+      if(d&&d.status==="success"&&d.lat&&d.lon)
         return{lat:d.lat,lng:d.lon,label:d.city||d.regionName||"Nearby",cc:d.countryCode};
     },
     // 2. ipwho.is — no key required, generous free tier
     async()=>{
-      const r=await fetch("https://ipwho.is/",{cache:"no-store"});
-      const d=await r.json();
-      if(d.success&&d.latitude&&d.longitude)
+      const d=await fetchJSON(API.ipGeo[1],{timeout:5000,fetchOpts:{cache:"no-store"}});
+      if(d&&d.success&&d.latitude&&d.longitude)
         return{lat:d.latitude,lng:d.longitude,label:d.city||d.region||"Nearby",cc:d.country_code};
     },
     // 3. ipapi.co — original fallback (rate-limited but fine as last resort)
     async()=>{
-      const r=await fetch("https://ipapi.co/json/",{cache:"no-store"});
-      const d=await r.json();
-      if(d.latitude&&d.longitude)
+      const d=await fetchJSON(API.ipGeo[2],{timeout:5000,fetchOpts:{cache:"no-store"}});
+      if(d&&d.latitude&&d.longitude)
         return{lat:d.latitude,lng:d.longitude,label:d.city||d.region||"Nearby",cc:d.country_code};
     },
   ];
@@ -3235,11 +3230,10 @@ async function fetchEB(){
   const radarEl=document.getElementById("radar-list");
   if(radarEl)radarEl.innerHTML=`<div class="radar-loading"><div class="s"></div>Scanning for birds…</div>`;
   try{
-    const r=await fetch(
-      `https://api.ebird.org/v2/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&maxResults=80&dist=30&back=7`,
-      {headers:{"X-eBirdApiToken":EBIRD_KEY}}
+    const d=await fetchJSON(
+      `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&maxResults=80&dist=30&back=7`,
+      {timeout:9000,label:"Nearby sightings (eBird)",fetchOpts:{headers:{"X-eBirdApiToken":EBIRD_KEY}}}
     );
-    const d=await r.json();
     if(Array.isArray(d)){
       _ebRaw=d; // store raw for radar
       // Deduplicate by sciName for bird list
@@ -3896,7 +3890,7 @@ function renderCTA(llEntry,bird){
 }
 
 async function getAudio(xid){
-  try{const r=await fetch(`https://xeno-canto.org/api/2/recordings?query=${xid}&page=1`);const d=await r.json();const rec=d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
+  try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Xeno-canto",timeout:6000});const rec=d&&d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
 }
 function playAudio(){if(curAudio)new Audio(curAudio).play();}
 function closeDet(){document.getElementById("det-modal").classList.remove("open");restoreScroll();}
@@ -4108,8 +4102,8 @@ async function handleImg(inp){
       formData.append("image",file);
       // Add location bias if available
       const inatUrl=loc
-        ? `https://api.inaturalist.org/v1/computervision/score_image?lat=${loc.lat}&lng=${loc.lng}&locale=en`
-        : "https://api.inaturalist.org/v1/computervision/score_image?locale=en";
+        ? `${API.inat}/computervision/score_image?lat=${loc.lat}&lng=${loc.lng}&locale=en`
+        : `${API.inat}/computervision/score_image?locale=en`;
       const res=await fetch(inatUrl,{method:"POST",body:formData});
       const data=await res.json();
       const results=data.results||[];
@@ -6116,9 +6110,8 @@ async function scheduleBirdingTimeNotifs(){
   if(Notification.permission!=="granted")return;
   if(!loc?.lat)return;
   try{
-    const r=await fetch(`https://api.sunrise-sunset.org/json?lat=${loc.lat}&lng=${loc.lng}&formatted=0`);
-    const d=await r.json();
-    if(d.status!=="OK")return;
+    const d=await fetchJSON(`${API.sunrise}?lat=${loc.lat}&lng=${loc.lng}&formatted=0`,{label:"Sunrise times",timeout:6000});
+    if(!d||d.status!=="OK")return;
     const sunrise=new Date(d.results.sunrise);
     const sunset=new Date(d.results.sunset);
     const now=new Date();
@@ -7029,9 +7022,8 @@ async function loadBirdWikiInfo(bird){
     // 2. Fetch from Wikipedia
     const query=bird.sci||(bird.name+" bird");
     const wikiName=encodeURIComponent(query.replace(/ /g,"_"));
-    const res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiName}`);
-    if(!res.ok){throw new Error("wiki 404");}
-    const json=await res.json();
+    const json=await fetchJSON(`${API.wikiRest}/page/summary/${wikiName}`,{timeout:7000});
+    if(!json){throw new Error("wiki 404");}
     if(json.type==="disambiguation"||json.type==="standard"===false){throw new Error("wrong page");}
     const info=processWikiSummary(json,bird);
     // 3. Cache in Supabase
@@ -7298,8 +7290,8 @@ async function detectRegionFromCoords(lat,lng){
   if(_lat>=35.0&&_lat<=72.0&&_lng>=-10.0&&_lng<=40.0)return"europe"; // Europe broad
   if(_lat>=5.0&&_lat<=40.0&&_lng>=60.0&&_lng<=100.0)return"asia";    // South/SE Asia
   try{
-    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`);
-    const d=await r.json();
+    const d=await fetchJSON(`${API.nominatim}/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`,{timeout:6000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
+    if(!d)return "global";
     const cc=d.address?.country_code?.toUpperCase()||"";
     // Best-effort ISO 3166-2 subdivision code extraction
     try{
@@ -7433,8 +7425,7 @@ async function saveSightingEdit(key, idx){
   if(!city){save();return;}
   // Geocode the typed label via Nominatim
   try{
-    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=json&limit=1`,{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}});
-    const d=await r.json();
+    const d=await fetchJSON(`${API.nominatim}/search?q=${encodeURIComponent(city)}&format=json&limit=1`,{timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
     if(d&&d[0]){
       const lat=parseFloat(d[0].lat),lng=parseFloat(d[0].lon);
       entry.history[idx].lat=lat;
@@ -8130,9 +8121,7 @@ window._subnationalNames = {}; // cache: countryCode -> {regionCode: name}
 async function _fetchSubnationalNames(countryCode){
   if(window._subnationalNames[countryCode])return window._subnationalNames[countryCode];
   try{
-    const r=await fetch(`https://api.ebird.org/v2/ref/region/list/subnational1/${countryCode}?key=${EBIRD_KEY}`);
-    if(!r.ok)return {};
-    const data=await r.json();
+    const data=await fetchJSON(`${API.ebird}/ref/region/list/subnational1/${countryCode}?key=${EBIRD_KEY}`,{timeout:7000});
     const map={};
     if(Array.isArray(data))data.forEach(item=>{if(item.code&&item.name)map[item.code]=item.name;});
     window._subnationalNames[countryCode]=map;
@@ -8143,9 +8132,7 @@ async function _fetchSubnationalNames(countryCode){
 async function _fetchEbirdRegionCount(isoCode){
   if(_ebirdRegionCache.has(isoCode))return _ebirdRegionCache.get(isoCode);
   try{
-    const r=await fetch(`https://api.ebird.org/v2/product/spplist/${isoCode}`,{headers:{'X-eBirdApiToken':EBIRD_KEY}});
-    if(!r.ok)return null;
-    const data=await r.json();
+    const data=await fetchJSON(`${API.ebird}/product/spplist/${isoCode}`,{timeout:8000,fetchOpts:{headers:{'X-eBirdApiToken':EBIRD_KEY}}});
     const count=Array.isArray(data)?data.length:null;
     _ebirdRegionCache.set(isoCode,count);
     return count;
