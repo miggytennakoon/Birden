@@ -81,7 +81,9 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 **Identify** button (FAB).
 
 ### Discover
-- **Bird of the Day** — stable daily rotation from local species, 2× XP if unlogged.
+- **Bird of the Day** — stable daily rotation from local species, framed as a gentle
+  invitation ("Look out for it" / "a gentle one to look for today"); no XP numbers shown
+  (the 2× award still happens quietly behind the scenes).
 - **Spotted Nearby ("radar")** — live eBird sightings near you (Today / This week /
   Rare), with distance, freshness, and rare-bird alerts.
 - **Today's Thought** — a curated, attributed mindful quote (daily rotation).
