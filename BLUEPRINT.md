@@ -316,9 +316,9 @@ alter table profiles
 Apply only after confirming all existing usernames already satisfy it.
 
 ## Phase 4 polish — Identify icon, search rows, region backfill (v78, branch `phase4-polish2`)
-- **Identify FAB** (`#id-fab`): new hand-written icon — a songbird silhouette inside a
-  magnifying glass (white on the green FAB), with a small "Identify" label beneath and
-  `aria-label="Identify a bird from a photo"`. Same mark added to the Identify sheet header.
+- **Identify FAB** (`#id-fab`): binoculars glyph (white on the Birden-green FAB), no text
+  label, `aria-label="Identify a bird from a photo"`. Same mark (in green) in the Identify
+  sheet header.
 - **Search overlay** (`soSearch`): fixed blank thumbnails (the `.so-thumb-ph` absolute
   overlay was covering loaded images — removed it and reused the Discover lazy path,
   `_thumbObserver` + `_resolveThumb`, so rows fetch a screenful at a time). Rows now show a
