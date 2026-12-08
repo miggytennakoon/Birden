@@ -240,7 +240,7 @@ Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing feat
 - **Done when:** the app runs as a native build in the Simulator with native location/camera.
 
 ### 4b. Store assets & compliance  *(medium)*
-- [ ] App icon set + splash screen (you have `birden_logo_*` already).
+- [x] App icon set + splash screen — generated from `birden_logo_cream.png` (wordmark on cream) via `@capacitor/assets` into `ios/App/App/Assets.xcassets/` (source `assets/icon.png`).
 - [ ] **Privacy policy** (hosted page) — mandatory: covers accounts (username only), location, camera, mic.
 - [ ] **App Privacy "nutrition label"** answers in App Store Connect.
 - [ ] Info.plist usage strings for location / camera / microphone / notifications.
@@ -270,8 +270,27 @@ Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing feat
 
 ---
 
+## Phase 4 polish — fixes (v78, branch `phase4-fixes`)
+Done in one pass (web + native share the same file):
+- **Sign-in copy** — login tagline is now a plain sentence ("Sign in to keep your sightings safe on any device."), no quote/joke.
+- **Regions modal** — dropped the "N of 980 species" totals and the progress bars; each row just shows "N species", countries sorted by species count. (eBird region-total fetches removed from the modal.)
+- **XP fully off the surface** — removed "+N xp" pills from radar/discover/life-list cards, "Double XP · +N xp" from the log confirmation (now "Today's bird · added to your list"), "+N XP" from the share card, and the header rank pill ("Master Birder") is now presence-based (username when signed in, else "N days out"). XP/level machinery still runs internally.
+- **Security / stored-XSS** — added `escapeHTML()` and escaped every user/remote string put into innerHTML: community feed username + location, eBird common/location names (radar + rare strip), and CSV-imported bird names/cities. (Notes were already escaped via `_escNote`.)
+- Test: `tests/fixes.spec.mjs`.
+- **Still to do (own PRs):** UK county-level "Regions Birded" + one-time Nominatim migration; monthly recap in Reflections.
+
+### Suggested Supabase migration (NOT yet applied — review first)
+Harden usernames at the DB so the feed can only ever carry safe values:
+```sql
+-- profiles.username: lowercase letters/digits/underscore, 3–20 chars
+alter table profiles
+  add constraint profiles_username_format
+  check (username ~ '^[a-z0-9_]{3,20}$');
+```
+Apply only after confirming all existing usernames already satisfy it.
+
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v76.html` (also copied to `index.html` for Netlify root).
+- **Single file:** `birden_v78.html` (also copied to `index.html` for Netlify root; Phase 4 = v78).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
 - **Photo ID:** iNaturalist Computer Vision (location-biased). **Sound ID:** BirdNET on HF Space (to fix/cut).
