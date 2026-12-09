@@ -410,6 +410,15 @@ radar, songs) show one calm line, no errors, no blank cards.
 7. **Songs out of scope**; leave a clean hook for an optional "include songs" add-on.
 8. **Tone:** calm, plain, no streaks/pressure.
 
+### Progress (branch `phase-5`, `birden_v79.html`; index.html still v78)
+- ✅ `_packResolvePhoto`: scans `taxon_photos` for strict CC, with a Wikipedia fallback that checks the Commons licence. Test: `tests/pack-photo.spec.mjs`.
+- ✅ IndexedDB storage + manifest (`birden-packs`: packs / species / photos). Test: `tests/pack-storage.spec.mjs`.
+- ✅ `_packFetchSpeciesList` / `_packPrepare`: eBird spplist + chunked taxonomy, species only. Test: `tests/pack-ebird.spec.mjs`.
+- ✅ `_packDownload` / `_packCancel`: gated worker pool, per-item progress, resumable, cancellable. Test: `tests/pack-download.spec.mjs`.
+- ⬜ Offline fallback wiring (lists, search, describe filters, detail sheet read pack data; live-only features show one calm line).
+- ⬜ "Offline regions" UI in Profile (country list, current country first, size estimate, Download / Update / Remove, progress).
+- **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
+
 ## Reference — current stack (so future-me remembers)
 - **Single file:** `birden_v78.html` (also copied to `index.html` for Netlify root; Phase 4 = v78).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
