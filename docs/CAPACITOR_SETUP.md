@@ -11,8 +11,11 @@ This is the **native build**, which must run on a Mac with full **Xcode** instal
   Capacitor **6.x** ranges; run `npm install` to lock them (or upgrade — see below).
 - `capacitor.config.json` — appId `app.birden.mobile`, appName `Birden`,
   `webDir: "www"`, light splash/status-bar matching the app background `#F7F4EF`.
-- `scripts/build-web.mjs` — copies `index.html` + `sw.js` into `www/` (our buildless
-  "build"; `www/` is git-ignored).
+- `scripts/build-web.mjs` — copies `index.html`, `sw.js` and `vendor/` into `www/` (our
+  buildless "build"; `www/` is git-ignored).
+- `vendor/` (v81) — Leaflet, Supabase JS, html2canvas and the Lora/DM Sans fonts, served
+  locally. The service worker never runs inside the native app, so nothing may come from a
+  CDN; `tests/native-offline.spec.mjs` fails if an `https://` script or stylesheet comes back.
 - Web-side integration in `index.html` / `birden_v78.html` (the `BirdenNative` block
   + a `navigator.geolocation` shim) — **dormant on web, active only in the native
   webview**. Verified it doesn't change the web/PWA behaviour.
@@ -53,6 +56,8 @@ Native permission prompts need honest descriptions:
   "Birden uses your location to show birds being seen near you."
 - `NSCameraUsageDescription` —
   "Birden uses the camera so you can photograph a bird to identify it."
+- `NSPhotoLibraryUsageDescription` —
+  "Birden lets you choose a bird photo from your library to identify it."
 - (Local notifications don't need a plist string; permission is requested at runtime.)
 - (No microphone string — Sound ID is cut for v1.)
 
@@ -63,13 +68,32 @@ Native permission prompts need honest descriptions:
   `tryGPS`, `gpsLocate`, and the radar locate automatically).
 - Haptics → light tap on logging a bird (falls back to `navigator.vibrate` on web).
 - Splash screen hide + status-bar style on launch.
+- Camera (v81) → "Take a photo" uses `Camera.getPhoto({source:"PROMPT"})`, and "Choose
+  from library" uses `source:"PHOTOS"`. Either way the photo goes into the same
+  iNaturalist photo-ID path (`handleImg`). If you cancel, nothing happens.
+- Local notifications (v81) → the dawn/dusk nudges are real scheduled notifications
+  (ids 1001/1002), via the `Notif` layer. The bell requests permission. The web keeps
+  its `Notification` API, and every use of it is guarded, so nothing throws in the
+  web view.
+- No microphone anywhere (Sound ID code removed in v81).
 
-**Next increment** (add once the shell runs on a device/Simulator — easier to verify
-there):
-- Camera → route the "Identify a bird" photo capture through `@capacitor/camera`
-  (`Camera.getPhoto`) on native, feeding the same iNaturalist CV path.
-- Local notifications → the birding-time nudges via `@capacitor/local-notifications`
-  (request permission, schedule) instead of the web Notification API.
+**Still to verify on a device/Simulator:** the permission prompts, a notification
+actually firing, and the pack storage test below.
+
+## Pack storage on iOS (offline regions)
+
+Offline packs live in IndexedDB inside WKWebView. iOS can clear web-view storage under
+storage pressure, even after `navigator.storage.persist()`. After each pack download the
+app logs a line like
+`[Birden] pack GB saved · storage persisted=true · used 68.4 MB of …`
+(Safari → Develop → Simulator → Birden → Console).
+
+To test whether packs get cleared:
+1. In the Simulator, download a pack (e.g. Sri Lanka) in Profile → Offline regions.
+2. Quit the app (swipe it away), then relaunch with airplane mode on. Check the saved birds are still there.
+3. Simulate storage pressure: fill the Simulator's disk (e.g. drag a few large video
+   files into Photos), or use *Device → Erase* on a spare simulator for a baseline. Relaunch.
+4. If packs vanish, the fix is a native store via `@capacitor/filesystem` (not built yet).
 
 ## Verify (the Simulator run can be driven from a Claude session with Xcode present)
 

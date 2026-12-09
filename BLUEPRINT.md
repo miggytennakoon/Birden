@@ -341,6 +341,16 @@ alter table sightings add column if not exists iso_subdivision text;
 alter table sightings add column if not exists subdivision_label text;
 ```
 
+## Native-ready offline shell (v81)
+
+- ✅ **No CDN.** Leaflet 1.9.4, Supabase JS 2.120.0 (UMD), html2canvas 1.4.1 and the Lora/DM Sans fonts are served from `vendor/` on the web and in the app. `build-web.mjs` copies `vendor/` to `www/`, and `sw.js` (`birden-shell-v81`) pre-caches it. The app still boots if Supabase is missing (`initSupabase` checks for it first).
+- ✅ **Notifications.** A small `Notif` layer uses Capacitor Local Notifications in the iOS app (real dawn/dusk notifications scheduled for the next sunrise/sunset) and the guarded web `Notification` API in browsers. `maybeNotifyRareBird` is removed.
+- ✅ **Native camera.** `triggerCamera` uses `Camera.getPhoto` (PROMPT) and `triggerUpload` uses PHOTOS. Both go to the same photo-ID path, `handleImg`.
+- ✅ **Sound ID removed.** The FTB screens, `toggleSoundID`, `_ftb*`, the BirdNET URL and the "keep listening" button are gone, so nothing can request the microphone. The `_packAudioFor` songs hook stays.
+- ✅ **Pack storage diagnostics.** `_packLogStorage` logs whether storage is persistent and how much is used after each pack download. The eviction test steps are in `docs/CAPACITOR_SETUP.md`.
+- Test: `tests/native-offline.spec.mjs` (16 checks). It boots with every outside host blocked, fakes Capacitor, and checks there are no `https://` scripts or stylesheets.
+- Noticed: the My Birds empty state (`.empty` / `.empty-t` / `.empty-b`) has no styles. This was already the case before v81.
+
 ## Release compliance (v80) — App Store blockers
 
 - ✅ **Account deletion (Apple 5.1.1(v)).** Profile → "Delete account" appears when you're signed in. An in-app sheet explains what's removed (username and synced sightings) and what stays on the phone (birds and offline regions). It calls the RPC `delete_my_account()`, then signs out with a calm toast; errors also get a calm toast.

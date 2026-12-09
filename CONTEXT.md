@@ -189,7 +189,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 - **Frontend:** ONE self-contained file — `birden_v76.html` (~8,100 lines: CSS + HTML +
   ~250 JS functions + a 219-species built-in `POOL`). Also copied to `index.html` for
-  the Netlify root. **Buildless** (no bundler, no framework). Leaflet loaded via CDN.
+  the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
 - **Auth:** username-only. Supabase needs an email internally, so sign-up uses a
   synthetic `username@birden.app`; UI shows only username + password. **Requires
@@ -231,7 +231,7 @@ Each can break independently (CARTO already did — it started requiring an API 
 - **IP geolocation** — ipwho.is → ipapi.co (ip-api.com dropped in v80: no HTTPS on its free plan, and commercial use isn't allowed).
 - **sunrise-sunset.org** — dawn/dusk nudge timing.
 - **OpenStreetMap tiles** — map base layer (replaced CARTO).
-- **HuggingFace Space** — BirdNET sound ID (sleeps; see Known Issues).
+- ~~HuggingFace Space (BirdNET sound ID)~~ — removed from the app in v81 (`app.py` stays in the repo for a possible future revival).
 - **Supabase** — accounts, sightings, caches.
 - **Offline packs** survive all of the above going dark (Phase 5).
 
@@ -304,6 +304,10 @@ Open / pending:
 - Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
 - **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
   test in this environment).
+- **Native-ready offline shell (v81, `index.html` = `birden_v81.html`, sw cache `birden-shell-v81`):**
+  all third-party files are in `vendor/` (no CDN). Notifications go through `Notif`
+  (Capacitor Local Notifications in the app). The camera uses `@capacitor/camera` in the
+  app. Sound ID code is gone (no microphone).
 - **Release compliance (v80, `birden_v80.html` = `index.html`, sw cache `birden-shell-v80`):**
   account deletion, feed hidden in the iOS app, plainer sign-in copy, in-app confirm sheet
   (`birdenConfirm`). The SQL is in `docs/migrations/delete_my_account.sql` and must be run by hand.
