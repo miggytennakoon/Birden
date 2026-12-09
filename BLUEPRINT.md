@@ -361,8 +361,8 @@ radar, songs) show one calm line, no errors, no blank cards.
    Library" credit (`:3863`) — it captures **no** `license_code` or `attribution`. The pack
    builder MUST:
    - fetch each candidate photo's `photo.license_code` + `photo.attribution`,
-   - keep only license-clean photos (CC0 / CC-BY / CC-BY-SA; decide whether CC-BY-NC is OK
-     for a free, non-commercial app) and **skip all-rights-reserved / ND**,
+   - keep only license-clean photos — **DECIDED: strict CC0 / CC-BY / CC-BY-SA only** (no
+     NC, so the pack stays safe even if Birden ever monetises); **skip ARR / ND / NC**,
    - fall back to Wikipedia image (CC-BY-SA, also needs attribution) or the built-in POOL
      art when nothing clean exists,
    - store the credit string beside each blob and render per-photo attribution in the
