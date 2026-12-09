@@ -14,7 +14,7 @@
 // Run: node tests/pack-offline.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v80.html';
+const BASE = 'http://localhost:8777/birden_v81.html';
 // A real (tiny, solid green) PNG so the saved photo actually renders.
 const IMG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAIAAABqVuVZAAAAeklEQVR4nO3QMQ0AIADAMISiASGoxgEPBzuaTMDSMffSpfH9IB4gQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQG8dFGLh0i5ikDQAAAAASUVORK5CYII=', 'base64');
 

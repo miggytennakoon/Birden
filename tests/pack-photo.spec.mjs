@@ -7,7 +7,7 @@
 // Run: node tests/pack-photo.spec.mjs   (server on :8777 serving the repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v80.html';
+const BASE = 'http://localhost:8777/birden_v81.html';
 
 // ---- mock payload builders ----
 const inatTaxa = (id, sci) => ({ results: [{ id, name: sci, preferred_common_name: '', default_photo: null }] });
