@@ -2863,6 +2863,118 @@ async function _packPrepare(country, countryName){
 
 if(typeof window!=='undefined') Object.assign(window, { _packFetchSpeciesList, _packPrepare });
 
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGION PACKS · download orchestrator
+// ──────────────────────────────────────────────────────────────────────────
+// Drains a prepared pack's pending queue: for each species, fetch its Wikipedia
+// summary text AND one licence-clean photo (resolver → blob), then flip the row
+// to 'fetched' (or 'failed' to retry later). A small worker pool runs through
+// the existing photo-concurrency gate so we never exceed ~5 in-flight requests.
+//   • Resumable — the queue is _packSpeciesPending (pending + failed), so a
+//     reload/cancel picks up exactly where it stopped; done rows are skipped.
+//   • Cancellable — _packCancel(country) stops workers at the next species and
+//     marks the pack 'paused'. Progress already persisted survives.
+//   • No blank cards — a species with text but no clean photo is still 'fetched'
+//     (hasPhoto:false → offline UI falls back to built-in POOL art).
+// ──────────────────────────────────────────────────────────────────────────
+const _packRuns = new Map();   // country → controller {cancel, running}
+function _packIsRunning(country){ return !!_packRuns.get((country||'').trim().toUpperCase())?.running; }
+function _packCancel(country){ const c=_packRuns.get((country||'').trim().toUpperCase()); if(c) c.cancel=true; return !!c; }
+
+// Fetch everything for ONE species and persist its row + photo blob.
+async function _packFetchOne(country, sp, { allowNC=false }={}){
+  const rec=(await _packSpeciesGet(country, sp.sci))||_packNewSpecies(country, sp);
+  let info=null, photo=null, bytes=0;
+  // 1 — Wikipedia summary text (same source the detail sheet uses)
+  try{
+    const query=sp.sci||((sp.name||'')+' bird');
+    const j=await fetchJSON(`${API.wikiRest}/page/summary/${encodeURIComponent(query.replace(/ /g,'_'))}`,{timeout:7000,label:'wiki-sum'});
+    if(j&&j.extract&&j.type!=='disambiguation') info=processWikiSummary(j, sp);
+  }catch(_){}
+  // 2 — one licence-clean photo → store the bytes as a Blob (gated)
+  try{
+    const d=await _packResolvePhotoGated({ sci:sp.sci, name:sp.name }, { allowNC });
+    if(d&&d.url){
+      const r=await fetch(d.url,{ signal:AbortSignal.timeout(9000) });
+      if(r.ok){
+        const blob=await r.blob();
+        if(blob&&blob.size){
+          await _packPhotoPut(country, sp.sci, blob, { license:d.license, attribution:d.attribution, source:d.source });
+          photo=d; bytes=blob.size;
+        }
+      }
+    }
+  }catch(_){}
+  rec.info=info;
+  rec.photoLicense=photo?photo.license:null;
+  rec.photoAttribution=photo?photo.attribution:null;
+  rec.photoSource=photo?photo.source:null;
+  rec.hasPhoto=!!photo; rec.bytes=bytes;
+  const ok=!!(info||photo);                 // got at least text or a photo → usable offline
+  rec.state=ok?'fetched':'failed';          // nothing at all → retry on a later run
+  rec.err=ok?null:'no data (will retry)';
+  await _packSpeciesPut(rec);
+  return rec;
+}
+
+// Download (or resume) a country's pack. onProgress gets {country,total,done,
+// fetched,failed,status} as it runs. Returns the final manifest. Safe to call
+// again to resume after a cancel/reload. Keeps the app usable (yields between
+// species via the gate + awaits). concurrency is capped by the photo semaphore.
+async function _packDownload(country, countryName, { onProgress, concurrency=5, allowNC=false }={}){
+  const cc=(country||'').trim().toUpperCase();
+  if(!cc) return null;
+  if(_packRuns.get(cc)?.running) return _packManifestGet(cc);  // already running
+  const ctrl={ cancel:false, running:true };
+  _packRuns.set(cc, ctrl);
+  try{
+    await _packRequestPersist();
+    // Ensure prepared (seed the queue if this is a fresh pack).
+    let m=await _packManifestGet(cc);
+    if(!m||!m.total){ m=await _packPrepare(cc, countryName); if(!m) return { error:'species-list' }; }
+    m.status='downloading'; await _packManifestPut(m);
+
+    const queue=await _packSpeciesPending(cc);
+    // Rows already done (fetched+skipped) aren't in the queue; use them as the
+    // baseline and count this run's results locally for smooth per-item progress.
+    m=await _packRecount(cc)||m;
+    const baseDone=(m.fetched||0)+(m.skipped||0), baseFetched=(m.fetched||0);
+    let processed=0, runFetched=0, runFailed=0;
+    const emitCheap=()=>{ if(onProgress){ try{ onProgress({ country:cc, total:m.total,
+      done:baseDone+processed, fetched:baseFetched+runFetched, failed:runFailed, status:'downloading' }); }catch(_){} } };
+    const emitAccurate=async()=>{ m=await _packRecount(cc)||m; if(onProgress){ try{ onProgress({ country:cc,
+      total:m.total, done:(m.fetched||0)+(m.failed||0)+(m.skipped||0), fetched:m.fetched||0, failed:m.failed||0, status:m.status }); }catch(_){} } };
+    emitCheap();
+
+    // Worker pool: N loops pulling from a shared index. Each _packFetchOne resolves
+    // its photo through the shared gate, so true concurrency stays ≤ the semaphore.
+    let idx=0, sinceRecount=0;
+    const worker=async()=>{
+      while(!ctrl.cancel){
+        const i=idx++; if(i>=queue.length) break;
+        let rec=null;
+        try{ rec=await _packFetchOne(cc, queue[i], { allowNC }); }catch(_){}
+        processed++; if(rec&&rec.state==='fetched') runFetched++; else runFailed++;
+        emitCheap();
+        if(++sinceRecount>=8){ sinceRecount=0; await emitAccurate(); }   // periodic reconciliation
+      }
+    };
+    const n=Math.max(1, Math.min(concurrency, _PHOTO_MAX_CONCURRENT));
+    await Promise.all(Array.from({length:n}, worker));
+
+    // finalise
+    m=await _packRecount(cc)||m;
+    if(ctrl.cancel && m.status!=='complete' && m.status!=='complete-with-gaps'){ m.status='paused'; await _packManifestPut(m); }
+    // final progress from the reconciled manifest (preserves 'paused' on cancel)
+    if(onProgress){ try{ onProgress({ country:cc, total:m.total, done:(m.fetched||0)+(m.failed||0)+(m.skipped||0), fetched:m.fetched||0, failed:m.failed||0, status:m.status }); }catch(_){} }
+    return m;
+  } finally {
+    ctrl.running=false;
+  }
+}
+
+if(typeof window!=='undefined') Object.assign(window, { _packDownload, _packCancel, _packIsRunning, _packFetchOne });
+
 // Lazy-load thumbnails only when a card nears the viewport, so a 70-bird list
 // fetches ~a screenful at a time instead of all at once (the real cause of the
 // rate-limiting that left ~40% of cards blank).
