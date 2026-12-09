@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v83**). Last refreshed 9 Dec 2026.
+> to the newest `birden_vNN.html`, currently **v83**). Last refreshed 9 Dec 2026 (after PR #16).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -359,8 +359,11 @@ Open / pending (mostly for the human):
 - **Photo ID has no way in:** the binoculars button scrolls to the size filters, and nothing
   opens the photo sheet (`#ai-modal`). This predates v79. Needs a decision on where the
   button should go.
-- **Xcode signing:** choose a Team in Signing & Capabilities. Then Apple Developer
-  enrolment, App Store Connect listing, TestFlight.
+- **Xcode signing:** automatic signing is on and the bundle id is `app.birden.mobile`, but
+  Team is still empty ("Add Account…"); Xcode warns "Signing for App requires a development
+  team". Next: Xcode → Settings → Accounts → add Apple ID, pick the Team, then Apple
+  Developer enrolment ($99/yr, needed for TestFlight/App Store), App Store Connect listing,
+  TestFlight.
 - **On a real iPhone:** check the permission prompts, that a dawn/dusk notification fires,
   and whether a UK pack survives storage pressure (steps in `docs/CAPACITOR_SETUP.md`).
   If packs get cleared, move them to `@capacitor/filesystem`.
