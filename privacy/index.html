@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Birden</title>
+<meta name="description" content="How Birden handles your data: what stays on your device, what is synced if you sign in, and which services it talks to.">
+<link rel="stylesheet" href="../vendor/fonts.css">
+<style>
+:root{--bg:#F7F4EF;--surface:#FFFFFF;--text:#1C1A17;--text2:#6B6355;--text3:#9C9286;--green:#3D7A5C;--green-lt:#EAF3EE;--border:rgba(0,0,0,0.09);}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:var(--bg);color:var(--text2);font-family:"DM Sans",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.65;}
+.wrap{max-width:680px;margin:0 auto;padding:40px 22px 64px;}
+.brand{font-family:"Lora",Georgia,serif;font-size:22px;font-weight:600;color:var(--text);text-decoration:none;}
+.brand{font-style:italic;}.brand span{color:var(--green);}.brand em{font-style:normal;color:var(--text);}
+h1{font-family:"Lora",Georgia,serif;font-weight:600;color:var(--text);font-size:32px;line-height:1.2;margin:28px 0 6px;}
+h2{font-family:"Lora",Georgia,serif;font-weight:600;color:var(--text);font-size:21px;margin:36px 0 8px;}
+p,li{margin:0 0 10px;}
+ul{padding-left:20px;margin:0 0 12px;}
+strong{color:var(--text);font-weight:600;}
+a{color:var(--green);}
+.meta{color:var(--text3);font-size:14px;margin-bottom:22px;}
+.lead{font-size:18px;color:var(--text);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin:18px 0;}
+.card p:last-child{margin:0;}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--border);font-size:14px;color:var(--text3);}
+footer a{margin-right:14px;}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="/"><span>Bird</span><em>en</em></a>
+<h1>Privacy</h1>
+<div class="meta">Last updated 9 December 2026 · Questions: <a href="mailto:SUPPORT_EMAIL">SUPPORT_EMAIL</a></div>
+
+<p class="lead">Birden helps you notice birds around you. It's built to be calm and private. Most of it works on your device alone, and we don't run ads or ad tracking, or sell your data.</p>
+
+<div class="card">
+<p><strong>In short:</strong> you can use Birden without an account. If you choose a username, your sightings are synced so they appear on your other devices. Birden asks a few bird and map services for information, sending only what each one needs. You can delete your account in the app at any time.</p>
+</div>
+
+<h2>What stays on your device</h2>
+<ul>
+<li><strong>Your birds and notes</strong> — the species you've logged, when and where, and any notes you add.</li>
+<li><strong>Your last location and settings</strong>, so the app opens where you left it.</li>
+<li><strong>Cached photos</strong> of birds you've viewed, so they show without signal.</li>
+<li><strong>Offline regions</strong> — if you download a country's birds, its species list, photos and descriptions are saved <strong>only on your device</strong>. Nothing about which regions you download is sent to us.</li>
+</ul>
+<p>You can clear all of this by removing an offline region in Profile, clearing the app's data, or uninstalling.</p>
+
+<h2>If you sign in</h2>
+<p>Signing in is optional. If you choose to, Birden uses <strong>Supabase</strong> (our database and sign-in provider) to keep your birds in sync across devices.</p>
+<ul>
+<li>We store the <strong>username and password</strong> you choose. We don't ask for your name or a real email address.</li>
+<li>We store your <strong>sightings</strong>: the species, when you logged them, and the place you logged them at.</li>
+<li><strong>What other people can see:</strong> on the Birden website, a community feed shows recent activity. It shows <strong>your username, the place names of your sightings and when they were logged</strong>. It doesn't show your exact coordinates. The iPhone app doesn't show this feed.</li>
+</ul>
+
+<h2>Deleting your account</h2>
+<p>In the app, go to <strong>Profile → Delete account</strong>. This permanently removes your username and synced sightings from Birden's servers. The birds already on your phone stay there unless you remove them yourself. If you can't reach the app, email <a href="mailto:SUPPORT_EMAIL">SUPPORT_EMAIL</a> from any address with your username and we'll delete it for you.</p>
+
+<h2>Location</h2>
+<p>To show birds near you, Birden needs a rough idea of where you are. It gets this in one of three ways:</p>
+<ul>
+<li>from your <strong>device's location</strong>, only if you allow it;</li>
+<li>from your <strong>IP address</strong>, which gives an approximate area (via ipwho.is or ipapi.co);</li>
+<li>or from a place you type in yourself.</li>
+</ul>
+<p>Your location is used to ask the services below for nearby birds, maps and place names. If you sign in, the place attached to each sighting is synced with it.</p>
+
+<h2>Services Birden talks to</h2>
+<p>Birden asks these services for information directly from your device. Each one gets only what that request needs, and each has its own privacy policy.</p>
+<ul>
+<li><strong>eBird</strong> (Cornell Lab of Ornithology) — your approximate location, to get nearby sightings and a country's species list.</li>
+<li><strong>iNaturalist</strong> — <strong>photos you choose to identify</strong> are sent there for identification, with your approximate location to improve the match. Bird photos are also fetched from iNaturalist.</li>
+<li><strong>OpenStreetMap</strong> — map tiles, and turning coordinates into place names (Nominatim).</li>
+<li><strong>Open-Meteo</strong> — turning coordinates into a place name, as a backup to OpenStreetMap.</li>
+<li><strong>Wikipedia</strong> — bird descriptions and some photos.</li>
+<li><strong>Macaulay Library</strong> and <strong>Xeno-canto</strong> — bird photos and recorded calls.</li>
+<li><strong>Sunrise-Sunset.org</strong> — your approximate location, to time the optional dawn and dusk nudges.</li>
+<li><strong>ipwho.is</strong> and <strong>ipapi.co</strong> — your IP address, for an approximate location.</li>
+<li><strong>Supabase</strong> — only if you sign in (see above), plus anonymous community totals.</li>
+</ul>
+
+<h2>Photo and text credits</h2>
+<p>Bird photos belong to their photographers. Photos saved in offline regions are only ones with open licences (CC0, CC BY or CC BY-SA), and each one shows its photographer's credit. Bird descriptions come from Wikipedia (CC BY-SA) and are credited where they appear.</p>
+
+<h2>What we don't do</h2>
+<ul>
+<li>No ads, and no advertising or cross-app tracking.</li>
+<li>No selling or renting your data.</li>
+<li>No analytics profiles of you.</li>
+</ul>
+
+<h2>Notifications</h2>
+<p>If you turn them on, Birden sends a gentle nudge around dawn and dusk. These are scheduled on your device. You can turn them off in your phone's or browser's settings.</p>
+
+<h2>Children</h2>
+<p>Birden is suitable for all ages. It doesn't ask for names, emails or other personal details. The only identifier is an optional username you choose.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, we'll update it here and change the date at the top.</p>
+
+<h2>Contact</h2>
+<p>Questions or requests: <a href="mailto:SUPPORT_EMAIL">SUPPORT_EMAIL</a>.</p>
+
+<footer><a href="/">Open Birden</a><a href="/support/">Support</a></footer>
+</main>
+</body>
+</html>
