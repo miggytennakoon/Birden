@@ -2,7 +2,8 @@
 
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
-> Companion files: `BLUEPRINT.md` (the phased roadmap) and `birden_v76.html` (the app).
+> Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
+> to the newest `birden_vNN.html`, currently **v82**). Last refreshed 9 Dec 2026.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -162,9 +163,11 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 
 ### Identify (central FAB)
 - **Photo ID** — camera or upload → iNaturalist Computer Vision (location-biased).
-- **Sound ID — CUT for v1** (BLUEPRINT 1b). The mic entry point is removed (no mic
-  permission requested); `_ftb*`/`openFTB` code is dormant for a properly-hosted revival
-  in Phase 5. In-app we point users to Merlin Sound ID instead.
+- In the iOS app, "Take a photo" uses the native camera (`@capacitor/camera`, choose camera
+  or library) and "Choose from library" opens Photos. Both feed the same photo ID.
+- **Sound ID — removed** (cut for v1 in 1b; code deleted in v81). Nothing in the app uses
+  the microphone. If a user asks, we point them to Merlin Sound ID.
+- **Offline:** photo ID needs a connection and says so calmly. "Describe what you saw" works offline.
 
 ---
 
@@ -174,9 +177,10 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   location-biased). Free, no key, good for common species. **Needs connectivity.**
   (A Claude/Netlify low-confidence fallback was scaffolded but never deployed and has
   been removed as dead code.)
-- **Sound ID — CUT for v1** (was BirdNET via `app.py` on a HuggingFace Space that slept →
-  20–60s cold starts). Entry point removed; code dormant. Revival in Phase 5 would use a
-  persistent host (BirdNET 2.4.0 / evaluate Google Perch 2.0). `app.py` stays in the repo.
+- **Sound ID — removed in v81** (it was BirdNET via `app.py` on a HuggingFace Space that
+  slept, giving 20–60s cold starts). A future revival would need a persistent host
+  (BirdNET 2.4.0, or evaluate Google Perch 2.0) and a microphone usage string. `app.py`
+  stays in the repo. Songs for offline packs would plug into `_packAudioFor`.
 - **"Describe" filters** — manual size/colour/behaviour narrowing; no network, on-ethos.
 
 **Relevant external tech (as of late 2026):** BirdNET 2.4.0 (Nov 2025) + BirdNET+ V3.0
@@ -187,8 +191,8 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v76.html` (~8,100 lines: CSS + HTML +
-  ~250 JS functions + a 219-species built-in `POOL`). Also copied to `index.html` for
+- **Frontend:** ONE self-contained file — `birden_v82.html` (~8,700 lines: CSS + HTML +
+  JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
 - **Auth:** username-only. Supabase needs an email internally, so sign-up uses a
@@ -197,7 +201,16 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 - **Biggest structural liability:** the 8k-line monolith — every change risks a
   regression. Kept deliberately single-file (one `birden_vNN.html` per phase); Phase 3c
   split was skipped in favour of that convention + the smoke/offline tests as the safety net.
-- **Served files:** `index.html` (byte-identical to the current `birden_vNN.html`) + `sw.js`
+- **Served files:** `index.html` (byte-identical to the current `birden_vNN.html`), `sw.js`,
+  `vendor/` (third-party libraries and fonts), and the static `privacy/` and `support/` pages.
+- **iOS:** Capacitor 6 scaffolding (`capacitor.config.json`, appId `app.birden.mobile`,
+  `webDir: www`). `npm run build:web` copies `index.html` + `sw.js` + `vendor/` into `www/`.
+  The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
+  splash and status bar, and does nothing on the web. `ios/` doesn't exist yet: it needs a
+  Mac with Xcode 26 and a Capacitor upgrade (see `docs/CAPACITOR_SETUP.md`).
+- **Tests:** 17 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+  server on :8777). Most run against `index.html`; the pack and compliance tests name the
+  newest `birden_vNN.html`.
   (service worker, at site root for correct scope on Netlify).
 
 ---
@@ -208,9 +221,12 @@ Project ref **`lkbwrphnwanvwgcjkmjd`** (Mumbai / ap-south-1). All tables have RL
 - **profiles** — `id` (uuid, = auth user), `username` (unique), `avatar_color`,
   `join_date`, `total_sightings`, `life_list_count`.
 - **sightings** — `id`, `user_id`, `bird_name`, `bird_sci`, `rarity`, `xp`, `endemic`,
-  `lat`, `lng`, `location_name`, `notes`, `with_friend_id`, `logged_at`.
+  `lat`, `lng`, `location_name`, `notes`, `with_friend_id`, `logged_at`,
+  `iso_subdivision`, `subdivision_label` (region columns, added in Phase 4).
 - **bird_info_cache** — Wikipedia-sourced bird info cached by `bird_sci`.
-- **friendships** — schema exists for a future social layer, but social/leaderboard
+- **`delete_my_account()`** — RPC for account deletion (`SECURITY DEFINER`, acts only on
+  `auth.uid()`). SQL in `docs/migrations/delete_my_account.sql`; **not yet run**.
+- **friendships** (`user_a`, `user_b`) — schema exists for a future social layer, but social/leaderboard
   UI is **parked** (anti-ethos). Table can stay unused.
 
 **Sync model:** local life list lives in `localStorage` (`birden_ll`); on sign-in the
@@ -244,12 +260,15 @@ BLUEPRINT Phase 3a.
 
 - **Repo:** GitHub `miggytennakoon/Birden` (branch `main`).
 - **Host:** Netlify, auto-deploys on every push to `main` → **birden-app.netlify.app**.
-- **Workflow:** edit `birden_v76.html` → copy to `index.html` → commit → push →
-  Netlify deploys (~30–60s). Always hard-refresh to bypass cache when testing.
+- **Workflow:** each change gets its own branch. Copy the newest `birden_vNN.html` to a new
+  version, edit it, copy it over `index.html`, bump the `CACHE` name in `sw.js`, run the
+  tests, then open a pull request into `main`. Merging into `main` deploys to Netlify
+  (~30–60s); a direct push does too. Claude commits locally and opens pull requests, but
+  doesn't push `main` itself (that uses Netlify credits).
 - **App Store goal:** wrap the existing HTML with **Capacitor** (native shell + native
   plugins for geolocation/camera/push/haptics), add offline support, privacy policy,
   icons/screenshots, enrol in Apple Developer Program ($99/yr), TestFlight → review.
-  Birden's use of camera/mic/location/notifications helps clear Apple's 4.2
+  Birden's use of camera/location/notifications helps clear Apple's 4.2
   "minimum functionality" bar; offline support is the other key to not being seen as a
   thin web wrapper.
 
@@ -299,56 +318,68 @@ Recently fixed/shipped:
   - Helpers added: `buildReflections`, `buildRegulars`, `_onThisDay`, `editReflectNote`,
     `_reducedMotion`, `_friendlyDay`.
 
-Open / pending:
-- Turn OFF "Confirm email" in Supabase (manual dashboard step — user).
-- Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
-- **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
-  test in this environment).
-- **Privacy & support pages (v82, `index.html` = `birden_v82.html`, sw `birden-shell-v82`):**
-  `/privacy/` and `/support/` are static pages (the source of truth; `docs/PRIVACY.md` just
-  points to them). They're linked from the Profile footer. `SUPPORT_EMAIL` is a placeholder to replace.
-- **Native-ready offline shell (v81, `index.html` = `birden_v81.html`, sw cache `birden-shell-v81`):**
-  all third-party files are in `vendor/` (no CDN). Notifications go through `Notif`
-  (Capacitor Local Notifications in the app). The camera uses `@capacitor/camera` in the
-  app. Sound ID code is gone (no microphone).
-- **Release compliance (v80, `birden_v80.html` = `index.html`, sw cache `birden-shell-v80`):**
-  account deletion, feed hidden in the iOS app, plainer sign-in copy, in-app confirm sheet
-  (`birdenConfirm`). The SQL is in `docs/migrations/delete_my_account.sql` and must be run by hand.
-- **Phase 5 — offline region packs (source `birden_v79.html`, branch `phase-5`):**
-  - Data: eBird `spplist/{CC}` + taxonomy (species only); one iNat **medium** photo per
-    bird, **strict CC0/CC-BY/CC-BY-SA** only, with a Wikipedia fallback whose Commons
-    licence is checked. Plus the Wikipedia summary (CC BY-SA). Every photo's attribution
-    is stored and shown.
+- **Phase 4 (v78):** Capacitor iOS scaffolding + `BirdenNative` layer; user-facing XP
+  removed; XSS escaping; UK county-level regions; monthly recap; binoculars Identify icon.
+- **Phase 5 — offline region packs (v79):** save a whole country's birds to the device.
+  - Data: eBird `spplist/{CC}` plus taxonomy (species only). One iNat **medium** photo
+    per bird, **strict CC0 / CC-BY / CC-BY-SA only**, with a Wikipedia fallback whose
+    Commons licence is checked. Plus the Wikipedia summary (CC BY-SA). Every photo's
+    credit is stored and shown.
   - Storage: IndexedDB `birden-packs` (`packs` / `species` / `photos` Blobs), and
     `navigator.storage.persist()` is requested. About 76 KB per bird (UK is roughly 65–70 MB).
-  - Downloader `_packDownload`: resumable from the manifest, cancellable, at most 5
-    requests in flight, with calm progress text ("212 of 540 birds").
-  - Offline: `_packIndex` feeds the list, search, describe, thumbnails and the detail
-    sheet. Live-only features (radar, photo ID, calls) show "This needs a connection.
-    Your downloaded birds are still here." `_packAudioFor` is the songs hook.
-  - Tests: `tests/pack-{photo,storage,ebird,download,ui,offline}.spec.mjs`.
-  - Release notes: `index.html` is still v78. Shipping means copying v79 to it and
-    bumping the `sw.js` cache. `APP_VER` is still "78" (bumping it re-shows onboarding).
-- **Phase 4 in progress (source now `birden_v78.html`):** Capacitor iOS scaffolding
-  added — `package.json`, `capacitor.config.json` (appId `app.birden.mobile`,
-  `webDir: www`), `scripts/build-web.mjs`. Web-side `BirdenNative` layer wires native
-  geolocation (via a `navigator.geolocation` shim), haptics, splash + status-bar —
-  all dormant on web. The native build (`cap add ios` → Simulator) needs a Mac with
-  full Xcode; see `docs/CAPACITOR_SETUP.md`. Prep docs in `docs/` (AUDIT, PRIVACY,
-  PHASE4_PLAN, APPSTORE_LISTING). Phases 1–3 done; 3b offline clears Apple 4.2.
-- Pending ethos cleanup for the v78 pass (from `docs/AUDIT.md`): remove the `+Nxp`
-  card pills (E1/E2), soften the daily-challenge "+N xp earned" wording (E3).
+  - `_packDownload` resumes from its manifest, can be cancelled, runs at most 5 requests
+    at once, and shows calm progress ("212 of 540 birds").
+  - Offline, `_packIndex` feeds the list, search, describe, thumbnails and the detail
+    sheet. Live-only features show "This needs a connection. Your downloaded birds are
+    still here."
+- **Release compliance (v80):** Profile → Delete account (in-app sheet, then the RPC
+  `delete_my_account()`). The community feed is hidden in the iOS app (Apple 1.2). The
+  sign-in note reads "Username only. No email, no ads." ip-api.com is dropped. One in-app
+  confirm sheet (`birdenConfirm`) is used everywhere; there's no `window.confirm`.
+- **Native-ready offline shell (v81):** all third-party libraries and fonts are in `vendor/`
+  (no CDN, so the iOS app works in airplane mode). Notifications go through `Notif`: real
+  Capacitor Local Notifications in the app, and the guarded web API otherwise. The camera
+  uses `@capacitor/camera` in the app. The rare-bird push and all Sound ID code are removed.
+  `_packLogStorage` logs storage use after a pack download.
+- **Privacy & support pages (v82):** `/privacy/` and `/support/` (static, local fonts, no
+  scripts), linked from a Profile footer. `docs/PRIVACY.md` now just points to them.
 
+Live now: **v82** (`index.html`, sw cache `birden-shell-v82`). `APP_VER` is still "78",
+deliberately, so existing users don't see onboarding again.
+
+Open / pending (mostly for the human):
+- **Run `docs/migrations/delete_my_account.sql`** in the Supabase SQL editor. Until then,
+  Delete account shows a calm "couldn't delete" and removes nothing.
+- **Replace `SUPPORT_EMAIL`** in `privacy/index.html` and `support/index.html`.
+- **Prompt 3 on a Mac with Xcode 26:** upgrade Capacitor, `cap add ios`, add the Info.plist
+  strings (location, camera, photo library; no microphone), app icon and splash, run in
+  the Simulator, take screenshots. Then Apple Developer enrolment, App Store Connect
+  listing, TestFlight.
+- **On a real iPhone:** check the permission prompts, that a dawn/dusk notification fires,
+  and whether a UK pack survives storage pressure (steps in `docs/CAPACITOR_SETUP.md`).
+  If packs get cleared, move them to `@capacitor/filesystem`.
+- **eBird key load:** every pack download uses the one hardcoded `EBIRD_KEY`. Check the
+  terms, and consider caching each country's species list server-side.
+- Turn OFF "Confirm email" and turn ON leaked-password protection in Supabase.
+- Verify 2-device sync convergence end-to-end.
+- Nice-to-haves: sync bird notes (`note` column); per-photo credits in the live gallery;
+  style the My Birds empty state (`.empty*` has no CSS); close the stale PR #5; delete old
+  branches; consider iNat `small` photos to halve pack size.
 ---
 
 ## 12. Known issues / tech debt
 
-- **8k-line single file** — maintainability risk; incremental split planned.
-- **No tests / no build step** — every change is manual browser verification.
-- ~~Sound ID cold starts~~ — resolved by cutting Sound ID for v1.
+- **8.7k-line single file** — maintainability risk. Kept on purpose (one file per version);
+  17 Playwright test files are the safety net.
+- **Photo ID relies on iNaturalist's undocumented `score_image` endpoint** (no key).
+  "Describe" is the fallback, and it works offline.
+- **Offline packs on iOS** can be cleared by the system under storage pressure. Not yet
+  tested on a device.
+- **One shared eBird key** for all users, including pack downloads.
 - **Many free-tier external deps** — any one changing terms/rate-limits can break a
   feature (CARTO was the warning shot).
-- **Gamification ↔ ethos tension** — mid-reframe.
+- **Gamification ↔ ethos tension** — mostly resolved (no user-facing XP since v78). The
+  XP/level machinery still runs under the hood.
 - **219-species hand-maintained `POOL`** — maintenance burden; could lean more on
   live eBird/iNat data.
 
@@ -378,7 +409,12 @@ Any new UI must feel like it belongs in this world: calm, warm, literary, unclut
 
 - **POOL** — the 219-species built-in fallback dataset (shown before eBird loads).
 - **LL** — the life list (array in `localStorage` key `birden_ll`).
-- **FTB** — the Sound ID / "find the bird" recording+spectrogram UI (`_ftb*` functions).
+- **FTB** — the old Sound ID "find the bird" screen (deleted in v81; you may still see the name in history).
+- **pack / offline region** — a country's birds saved on the device (`_pack*` functions, IndexedDB `birden-packs`).
+- **`Notif`** — the notification layer (Capacitor Local Notifications or the web API).
+- **`birdenConfirm`** — the in-app confirm sheet (use it instead of `window.confirm`).
+- **`BirdenNative`** — the native bridge; `BirdenNative.on` is true only inside the iOS app.
+- **`vendor/`** — local copies of Leaflet, Supabase JS, html2canvas and the fonts.
 - **BOTD** — Bird of the Day.
 - **radar** — the "Spotted Nearby" live eBird feed on Discover.
 - **describe filters** — size/colour/behaviour chips for name-free narrowing.
@@ -398,4 +434,4 @@ Any new UI must feel like it belongs in this world: calm, warm, literary, unclut
 - **Mind the monolith.** Code suggestions should fit a buildless single-file app
   (or argue for the incremental split) and match the design language.
 - **Everything ships through GitHub → Netlify**, and the destination is the App Store.
-- **When unsure, check `birden_v76.html` and `BLUEPRINT.md`** — they're the source of truth.
+- **When unsure, check `index.html` (= newest `birden_vNN.html`) and `BLUEPRINT.md`** — they're the source of truth.
