@@ -316,9 +316,9 @@ alter table profiles
 Apply only after confirming all existing usernames already satisfy it.
 
 ## Phase 4 polish — Identify icon, search rows, region backfill (v78, branch `phase4-polish2`)
-- **Identify FAB** (`#id-fab`): new hand-written icon — a songbird silhouette inside a
-  magnifying glass (white on the green FAB), with a small "Identify" label beneath and
-  `aria-label="Identify a bird from a photo"`. Same mark added to the Identify sheet header.
+- **Identify FAB** (`#id-fab`): binoculars glyph (white on the Birden-green FAB), no text
+  label, `aria-label="Identify a bird from a photo"`. Same mark (in green) in the Identify
+  sheet header.
 - **Search overlay** (`soSearch`): fixed blank thumbnails (the `.so-thumb-ph` absolute
   overlay was covering loaded images — removed it and reused the Discover lazy path,
   `_thumbObserver` + `_resolveThumb`, so rows fetch a screenful at a time). Rows now show a
@@ -340,6 +340,84 @@ local backfill is the fallback until this runs):
 alter table sightings add column if not exists iso_subdivision text;
 alter table sightings add column if not exists subdivision_label text;
 ```
+
+## Phase 5 (planned) — Offline region packs ("download a country")
+
+Goal: download a per-country pack (UK, Sri Lanka, …) so every bird in that country is
+browsable with no signal, à la Merlin bird packs. New phase → new `birden_v79.html`
+version file + own branch; too big to fold into Phase 4.
+
+**Acceptance (keep this exact test):** download the UK pack → airplane mode → reload →
+search, browse, and open any UK bird with its photo + info; live-only features (photo ID,
+radar, songs) show one calm line, no errors, no blank cards.
+
+### Resolve these BEFORE writing code — they reshape the design
+
+1. **Photo licensing is the headline requirement, not a footnote.** An offline pack bundled
+   into an App Store build is **redistribution** — the exact case the gallery code already
+   flags (`birden_v78.html:3859`: "A deeper per-image attribution would be needed if this
+   gallery is publicly redistributed"). Today the app only grabs `default_photo.medium_url`
+   / `taxon_photos[].photo.medium_url` and shows a blanket "Photos: iNaturalist · Macaulay
+   Library" credit (`:3863`) — it captures **no** `license_code` or `attribution`. The pack
+   builder MUST:
+   - fetch each candidate photo's `photo.license_code` + `photo.attribution`,
+   - keep only license-clean photos — **DECIDED: strict CC0 / CC-BY / CC-BY-SA only** (no
+     NC, so the pack stays safe even if Birden ever monetises); **skip ARR / ND / NC**,
+   - fall back to Wikipedia image (CC-BY-SA, also needs attribution) or the built-in POOL
+     art when nothing clean exists,
+   - store the credit string beside each blob and render per-photo attribution in the
+     offline detail sheet.
+   This gate is more work than the rest of the feature combined. Scope it first.
+
+   **Spike result (UK `spplist`, 980 species, sampled):** using iNat's auto-picked
+   `default_photo`, only ~15% are CC0/BY/BY-SA (60% are NC-only — iNat's default skews
+   non-commercial). But **scanning all `taxon_photos[]` and taking the first clean one
+   raises strict-clean coverage to ~67% (≈83% of non-hybrid species), with 0% left with
+   no usable photo.** Design consequences: (a) the pack builder must fetch the full taxon
+   record and scan `taxon_photos[]` for a CC0/BY/BY-SA photo — NOT rely on `default_photo`;
+   (b) filter to full species first (sampled hybrids like "Mareca penelope x Anas crecca"
+   have no iNat taxon and don't belong in a pack); (c) NC-only species are fine if the app
+   stays free/non-commercial, else fall back to Wikipedia (CC-BY-SA) / POOL art. Feature is
+   viable — no blank cards — provided (a) and (b) are done. Spike scripts:
+   `scratchpad/license-spike*.mjs`.
+
+2. **eBird is already integrated — lower risk, but verify key volume.** `EBIRD_KEY` is a
+   single hardcoded client-side key (`birden_v78.html:1725`) already used for radar / region
+   counts / All Birds Near You. Pack downloads turn occasional live lookups into systematic
+   "every species in a country" pulls across all users on one shared key. Confirm the key's
+   account permits that volume before shipping (CARTO already broke this way — see §9
+   fragility map).
+
+### Build notes (once the above are settled)
+
+3. **Storage: IndexedDB/Cache API first, Filesystem later.** Reject localStorage (~5 MB).
+   Ship IndexedDB (text/metadata) + Blobs (IndexedDB or Cache API) — identical on web +
+   native — and prove the whole flow before adding Capacitor Filesystem as a native-only
+   optimisation. Don't build both backends in v1. Call `navigator.storage.persist()`.
+   **iOS WKWebView can evict storage under pressure even after `persist()`** — test actual
+   eviction in the simulator; if blobs vanish, the calm promise breaks, which may push
+   Filesystem-on-native sooner than planned.
+4. **Resumable download = a persisted job manifest, ~60% of the work.** "Downloading 212 of
+   540" surviving reload/cancel/offline needs a per-pack manifest in IndexedDB tracking each
+   species' state (pending/fetched/failed), idempotent re-runs, and partial-pack usability.
+   Don't underestimate this line of the brief. Reuse the existing 4–6 concurrency gate +
+   `_resolveThumb`/`_fetchOneThumb`.
+5. **Offline fallback:** when a request fails or `navigator.onLine` is false, lists, search,
+   describe filters, and detail sheets fall back to pack data. Live-only features show one
+   gentle line ("This needs a connection. Your downloaded birds are still here.").
+6. **Honest size estimates** before download (species count × avg photo size, or a manifest
+   pass) — don't show a number you then blow past.
+7. **Songs out of scope**; leave a clean hook for an optional "include songs" add-on.
+8. **Tone:** calm, plain, no streaks/pressure.
+
+### Progress (branch `phase-5`, `birden_v79.html`; index.html still v78)
+- ✅ `_packResolvePhoto`: scans `taxon_photos` for strict CC, with a Wikipedia fallback that checks the Commons licence. Test: `tests/pack-photo.spec.mjs`.
+- ✅ IndexedDB storage + manifest (`birden-packs`: packs / species / photos). Test: `tests/pack-storage.spec.mjs`.
+- ✅ `_packFetchSpeciesList` / `_packPrepare`: eBird spplist + chunked taxonomy, species only. Test: `tests/pack-ebird.spec.mjs`.
+- ✅ `_packDownload` / `_packCancel`: gated worker pool, per-item progress, resumable, cancellable. Test: `tests/pack-download.spec.mjs`.
+- ✅ Offline fallback wiring: an in-memory pack index (loaded at boot and after a download or removal). The list, search, describe text, thumbnails and detail sheet use saved birds, photos and text, with per-photo credit plus "Text: Wikipedia (CC BY-SA)". Nearby sightings and photo ID show the calm line; the call button says "Calls need a connection"; `_packAudioFor` is the songs hook. Cards with no photo offline show a soft silhouette. Acceptance test (download → airplane mode → reload): `tests/pack-offline.spec.mjs` (17 checks).
+- ⬜ "Offline regions" UI in Profile (country list, current country first, size estimate, Download / Update / Remove, progress).
+- **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
 
 ## Reference — current stack (so future-me remembers)
 - **Single file:** `birden_v78.html` (also copied to `index.html` for Netlify root; Phase 4 = v78).

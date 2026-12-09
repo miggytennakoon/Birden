@@ -154,6 +154,10 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   (and in the radar/rare strip, and CSV-imported names/cities) are escaped via
   `escapeHTML()` before innerHTML — stored-XSS guard added in Phase 4.
 - Sign in / Join / Sign out.
+- **Offline regions** *(Phase 5, v79)* — save a country's birds to the device (like
+  Merlin packs). The list shows your area first, then saved packs, then popular countries,
+  then "Show all". Each row shows an estimated size and Download, then Update/Remove;
+  downloads can be paused and resumed.
 
 ### Identify (central FAB)
 - **Photo ID** — camera or upload → iNaturalist Computer Vision (location-biased).
@@ -228,6 +232,7 @@ Each can break independently (CARTO already did — it started requiring an API 
 - **OpenStreetMap tiles** — map base layer (replaced CARTO).
 - **HuggingFace Space** — BirdNET sound ID (sleeps; see Known Issues).
 - **Supabase** — accounts, sightings, caches.
+- **Offline packs** survive all of the above going dark (Phase 5).
 
 Resilience work (graceful per-service fallbacks + a single endpoint config block) is
 BLUEPRINT Phase 3a.
@@ -298,6 +303,21 @@ Open / pending:
 - Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
 - **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
   test in this environment).
+- **Phase 5 — offline region packs (source `birden_v79.html`, branch `phase-5`):**
+  - Data: eBird `spplist/{CC}` + taxonomy (species only); one iNat **medium** photo per
+    bird, **strict CC0/CC-BY/CC-BY-SA** only, with a Wikipedia fallback whose Commons
+    licence is checked. Plus the Wikipedia summary (CC BY-SA). Every photo's attribution
+    is stored and shown.
+  - Storage: IndexedDB `birden-packs` (`packs` / `species` / `photos` Blobs), and
+    `navigator.storage.persist()` is requested. About 76 KB per bird (UK is roughly 65–70 MB).
+  - Downloader `_packDownload`: resumable from the manifest, cancellable, at most 5
+    requests in flight, with calm progress text ("212 of 540 birds").
+  - Offline: `_packIndex` feeds the list, search, describe, thumbnails and the detail
+    sheet. Live-only features (radar, photo ID, calls) show "This needs a connection.
+    Your downloaded birds are still here." `_packAudioFor` is the songs hook.
+  - Tests: `tests/pack-{photo,storage,ebird,download,ui,offline}.spec.mjs`.
+  - Release notes: `index.html` is still v78. Shipping means copying v79 to it and
+    bumping the `sw.js` cache. `APP_VER` is still "78" (bumping it re-shows onboarding).
 - **Phase 4 in progress (source now `birden_v78.html`):** Capacitor iOS scaffolding
   added — `package.json`, `capacitor.config.json` (appId `app.birden.mobile`,
   `webDir: www`), `scripts/build-web.mjs`. Web-side `BirdenNative` layer wires native

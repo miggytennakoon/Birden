@@ -1,5 +1,5 @@
 // Phase 4 polish #2 test (branch phase4-polish2):
-//   1. Identify FAB shows the new bird-in-magnifier icon + "Identify" label + aria-label.
+//   1. Identify FAB shows the binoculars icon (no text label) + aria-label.
 //   2. Search rows show a photo (mocked resolved URL) and a plain trait description
 //      (not the Latin name); "Common" dropped, soft "less common" for uncommon/rare.
 //   3. Entries pulled from the cloud WITHOUT region fields (lat/lng only) get regions
@@ -53,12 +53,12 @@ const run = async () => {
     results.fab = await page.evaluate(() => {
       const fab = document.getElementById('id-fab');
       const svg = fab?.querySelector('svg');
-      const lbl = document.getElementById('id-fab-label');
+      const paths = svg ? svg.querySelectorAll('path') : [];
       return {
-        hasLens: !!svg?.querySelector('circle'),
-        hasBirdPath: !!svg?.querySelector('path'),
+        hasBinoculars: !!svg && /^796 796/.test(svg.getAttribute('viewBox') || ''),
+        hasPath: paths.length >= 1,
         aria: fab?.getAttribute('aria-label') || '',
-        label: (lbl?.textContent || '').trim(),
+        noTextLabel: !document.getElementById('id-fab-label'),
         noOldFingerprint: !(fab?.innerHTML || '').includes('M12 10a2 2 0 0 0-2 2'),
       };
     });
@@ -122,7 +122,7 @@ const run = async () => {
 
   const F = results.fab, S = results.search, R = results.regions;
   const pass =
-    F.hasLens && F.hasBirdPath && /from a photo/i.test(F.aria) && F.label === 'Identify' && F.noOldFingerprint &&
+    F.hasBinoculars && F.hasPath && /from a photo/i.test(F.aria) && F.noTextLabel && F.noOldFingerprint &&
     S.photoShown && S.noOverlay && S.descHasTraits && S.noLatinName && S.commonHasNoLabel && S.uncommonHasSoftLabel &&
     R.regCount >= 3 && R.places >= 3 && R.listsAreas &&
     results.err12.length === 0 && results.err3.length === 0;
