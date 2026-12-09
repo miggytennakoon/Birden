@@ -202,6 +202,22 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .sec-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0;}
 .sec-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px;}
 .sec-sub{font-size:11px;color:var(--text3);}
+/* Phase 5 — Offline regions (Profile) */
+.offr-intro{padding:6px 16px 0;font-size:12px;color:var(--text3);line-height:1.5;}
+.offr-list{margin:10px 16px 0;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.offr-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--border);}
+.offr-row:first-child{border-top:none;}
+.offr-main{flex:1;min-width:0;}
+.offr-name{font-size:14px;font-weight:600;color:var(--text);}
+.offr-tag{font-size:10px;font-weight:600;color:var(--green);background:var(--green-lt);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px;}
+.offr-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+.offr-bar{height:4px;background:var(--bg2);border-radius:99px;margin-top:6px;overflow:hidden;}
+.offr-bar>div{height:100%;background:var(--green);border-radius:99px;transition:width .3s;}
+.offr-acts{display:flex;gap:6px;flex-shrink:0;}
+.offr-btn{border:1px solid var(--border2);background:none;border-radius:99px;padding:5px 11px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.offr-btn.primary{background:var(--green);border-color:var(--green);color:#fff;}
+.offr-more{display:block;width:100%;border:none;background:none;padding:11px;font-size:12px;font-weight:600;color:var(--green);cursor:pointer;font-family:'DM Sans',sans-serif;border-top:1px solid var(--border);}
+.offr-store{padding:8px 16px 0;font-size:11px;color:var(--text3);}
 .sec-desc{padding:2px 16px 6px;font-size:11px;color:var(--text3);line-height:1.5;}
 
 /* ── BIRD CARDS ── */
@@ -1229,6 +1245,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="stat-box"><div id="ps-reg" class="stat-val" style="color:var(--blue)">0</div><div class="stat-lbl">Places</div></div>
     </div>
     <div id="prof-thismonth" style="text-align:center;font-size:12px;color:var(--text3);margin-top:8px;min-height:15px;"></div>
+
+    <!-- Offline regions (Phase 5) -->
+    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Offline regions</div></div>
+    <div class="offr-intro">Save a country's birds to this device so you can browse them without signal.</div>
+    <div class="offr-list" id="offr-list"></div>
+    <div class="offr-store" id="offr-store"></div>
 
     <!-- Community Stats -->
     <div style="padding:10px 16px 0;font-size:11px;color:var(--text3);font-style:italic;line-height:1.5;">The figures below reflect the whole Birden community, not just your own sightings.</div>
@@ -2975,6 +2997,163 @@ async function _packDownload(country, countryName, { onProgress, concurrency=5, 
 
 if(typeof window!=='undefined') Object.assign(window, { _packDownload, _packCancel, _packIsRunning, _packFetchOne });
 
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGIONS · Profile UI
+// ──────────────────────────────────────────────────────────────────────────
+// A short list of countries (the user's own first), each with an estimated
+// size and Download → progress → Update / Remove. Sizes are estimates: the
+// species count comes from eBird spplist (cached 30 days), times ~76 KB per
+// bird (measured on a live download). Copy stays calm and plain.
+// ──────────────────────────────────────────────────────────────────────────
+const _OFFR_COUNTRIES = [
+  ['GB','United Kingdom'],['IE','Ireland'],['LK','Sri Lanka'],['IN','India'],['US','United States'],
+  ['CA','Canada'],['AU','Australia'],['NZ','New Zealand'],['FR','France'],['DE','Germany'],
+  ['ES','Spain'],['PT','Portugal'],['IT','Italy'],['NL','Netherlands'],['SE','Sweden'],
+  ['NO','Norway'],['ZA','South Africa'],['KE','Kenya'],['SG','Singapore'],['MY','Malaysia'],
+  ['TH','Thailand'],['JP','Japan'],
+];
+const _OFFR_POPULAR = ['GB','LK','US','IN','AU'];
+const _PACK_KB_PER_SPECIES = 76;
+const _PACK_SPECIES_SHARE = 0.85;   // spplist includes hybrids/spuhs we drop
+let _offrShowAll = false;
+const _offrProgress = {};           // cc → last progress object while running
+
+function _packCurrentCountry(){
+  const cc=(loc&&(loc.cc||loc.countryCode))||({uk:'GB',sl:'LK'})[locRegion]||null;
+  return cc?String(cc).toUpperCase():null;
+}
+// Most location paths don't record a country code. Work it out once from the
+// coordinates (one country-level reverse geocode), keep it on `loc`, and save.
+let _packCcLookup=null;
+async function _packResolveCountry(){
+  const known=_packCurrentCountry(); if(known) return known;
+  if(!loc||loc.lat==null||loc.lng==null||!navigator.onLine) return null;
+  if(!_packCcLookup){
+    const at={lat:loc.lat,lng:loc.lng};
+    _packCcLookup=fetchJSON(`${API.nominatim}/reverse?lat=${at.lat}&lon=${at.lng}&format=json&zoom=3&addressdetails=1`,
+      {timeout:6000,label:'country lookup',fetchOpts:{headers:{'Accept-Language':'en','User-Agent':'BirdenApp/1.0'}}})
+      .then(d=>{
+        const cc=d&&d.address&&d.address.country_code;
+        if(cc&&loc&&loc.lat===at.lat&&loc.lng===at.lng){ loc.cc=cc.toUpperCase(); try{saveLoc();}catch(_){} }
+        return cc?cc.toUpperCase():null;
+      }).catch(()=>null).finally(()=>{ _packCcLookup=null; });
+  }
+  return _packCcLookup;
+}
+function _offrName(cc){
+  const r=_OFFR_COUNTRIES.find(x=>x[0]===cc); if(r) return r[1];
+  try{ return new Intl.DisplayNames(['en'],{type:'region'}).of(cc)||cc; }catch{ return cc; }
+}
+function _offrMB(bytes){ const mb=bytes/1048576; return mb<1?'under 1 MB':(mb<10?mb.toFixed(1):Math.round(mb))+' MB'; }
+
+// Species count for a size estimate, cached 30 days. Returns a number or null.
+function _offrCountCache(){ try{ return JSON.parse(localStorage.getItem('birden_spp_count')||'{}'); }catch{ return {}; } }
+async function _offrSpeciesCount(cc){
+  const cache=_offrCountCache(), hit=cache[cc];
+  if(hit&&Date.now()-hit.ts<30*864e5) return hit.n;
+  if(!navigator.onLine) return null;
+  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,{timeout:9000,label:'ebird-spplist',fetchOpts:_EBIRD_HDRS});
+  if(!Array.isArray(codes)) return null;
+  cache[cc]={n:codes.length,ts:Date.now()};
+  try{ localStorage.setItem('birden_spp_count',JSON.stringify(cache)); }catch{}
+  return codes.length;
+}
+function _offrEstimate(n){
+  if(n) return 'About '+_offrMB(n*_PACK_SPECIES_SHARE*_PACK_KB_PER_SPECIES*1024);
+  return navigator.onLine?'Checking size…':'Size shown when online';
+}
+
+function _offrRowHTML(cc, m, est){
+  const name=escapeHTML(_offrName(cc));
+  const mine=cc===_packCurrentCountry()?'<span class="offr-tag">Your area</span>':'';
+  const p=_offrProgress[cc];
+  const running=_packIsRunning(cc);
+  let meta, acts, bar='';
+  if(running){
+    const total=(p&&p.total)||(m&&m.total)||0, done=(p&&p.done)||0;
+    meta=total?`Downloading ${done} of ${total} birds`:'Getting the species list…';
+    bar=`<div class="offr-bar"><div style="width:${total?Math.round(done/total*100):3}%"></div></div>`;
+    acts=`<button class="offr-btn" onclick="offrPause('${cc}')">Pause</button>`;
+  }else if(!m){
+    meta=est; acts=`<button class="offr-btn primary" onclick="offrDownload('${cc}')">Download</button>`;
+  }else if(m.status==='complete'||m.status==='complete-with-gaps'){
+    const when=new Date(m.updatedAt).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+    meta=`${m.fetched} birds · ${_offrMB(m.bytes||0)} · saved ${when}`;
+    acts=`<button class="offr-btn" onclick="offrDownload('${cc}',true)">Update</button><button class="offr-btn" onclick="offrRemove('${cc}')">Remove</button>`;
+  }else{
+    const done=(m.fetched||0)+(m.skipped||0);
+    meta=`Paused · ${done} of ${m.total} birds saved`;
+    bar=`<div class="offr-bar"><div style="width:${m.total?Math.round(done/m.total*100):0}%"></div></div>`;
+    acts=`<button class="offr-btn primary" onclick="offrDownload('${cc}')">Resume</button><button class="offr-btn" onclick="offrRemove('${cc}')">Remove</button>`;
+  }
+  return `<div class="offr-row" data-cc="${cc}"><div class="offr-main"><div class="offr-name">${name}${mine}</div><div class="offr-meta">${meta}</div>${bar}</div><div class="offr-acts">${acts}</div></div>`;
+}
+
+async function renderOfflineRegions(){
+  const list=document.getElementById('offr-list'); if(!list) return;
+  // If we don't know the user's country yet, look it up, then render again.
+  if(!_packCurrentCountry()) _packResolveCountry().then(cc=>{ if(cc) renderOfflineRegions(); });
+  const manifests=await _packManifestList();
+  const byCc=Object.fromEntries(manifests.map(m=>[m.country,m]));
+  const cur=_packCurrentCountry();
+  // order: your area, anything already saved, popular, then the rest
+  const order=[];
+  const add=cc=>{ if(cc&&!order.includes(cc)) order.push(cc); };
+  add(cur); manifests.forEach(m=>add(m.country));
+  const short=[...order]; _OFFR_POPULAR.forEach(cc=>{ if(!short.includes(cc)) short.push(cc); });
+  const all=[...short]; _OFFR_COUNTRIES.forEach(([cc])=>{ if(!all.includes(cc)) all.push(cc); });
+  const shown=_offrShowAll?all:short.slice(0,Math.max(5,order.length));
+  const cache=_offrCountCache();
+  list.innerHTML=shown.map(cc=>_offrRowHTML(cc, byCc[cc], _offrEstimate(cache[cc]&&cache[cc].n))).join('')
+    +(_offrShowAll?'':`<button class="offr-more" onclick="offrShowAll()">Show all countries</button>`);
+  // storage line
+  const used=manifests.reduce((n,m)=>n+(m.bytes||0),0);
+  const store=document.getElementById('offr-store');
+  if(store) store.textContent=used?`Offline birds are using ${_offrMB(used)} on this device.`:'';
+  // fill in size estimates we don't have yet, one at a time (gentle on eBird)
+  for(const cc of shown){
+    if(byCc[cc]||(cache[cc]&&Date.now()-cache[cc].ts<30*864e5)) continue;
+    const n=await _offrSpeciesCount(cc);
+    if(!n) break;   // offline or failing → stop quietly
+    _offrUpdateRow(cc, byCc[cc]);
+  }
+}
+function _offrUpdateRow(cc, m){
+  const row=document.querySelector(`.offr-row[data-cc="${cc}"]`); if(!row) return;
+  const c=_offrCountCache()[cc];
+  row.outerHTML=_offrRowHTML(cc, m, _offrEstimate(c&&c.n));
+}
+function offrShowAll(){ _offrShowAll=true; renderOfflineRegions(); }
+
+async function offrDownload(cc, isUpdate){
+  if(!navigator.onLine){ toast('This needs a connection. Your downloaded birds are still here.'); return; }
+  if(_packIsRunning(cc)) return;
+  _offrProgress[cc]={done:0,total:0};
+  _offrUpdateRow(cc, await _packManifestGet(cc));
+  let last=0;
+  const opts={ onProgress:p=>{
+    _offrProgress[cc]=p;
+    const now=Date.now(); if(now-last<250&&p.done<p.total) return; last=now;  // keep the DOM calm
+    _offrUpdateRow(cc, null);
+  }};
+  try{
+    if(isUpdate) await _packPrepare(cc, _offrName(cc));   // pick up new species, keep saved ones
+    const m=await _packDownload(cc, _offrName(cc), opts);
+    if(m&&m.error==='species-list') toast("Couldn't get the species list just now. Try again later.");
+    else if(m&&(m.status==='complete'||m.status==='complete-with-gaps')) toast(`${_offrName(cc)} is saved for offline use.`);
+  }catch(_){ toast('The download stopped. You can resume it any time.'); }
+  delete _offrProgress[cc];
+  renderOfflineRegions();
+}
+function offrPause(cc){ _packCancel(cc); }
+async function offrRemove(cc){
+  if(_packIsRunning(cc)) return;
+  if(!confirm(`Remove ${_offrName(cc)} birds from this device? You can download them again later.`)) return;
+  await _packDelete(cc);
+  renderOfflineRegions();
+}
+if(typeof window!=='undefined') Object.assign(window, { renderOfflineRegions, offrDownload, offrPause, offrRemove, offrShowAll, _packCurrentCountry });
+
 // Lazy-load thumbnails only when a card nears the viewport, so a 70-bird list
 // fetches ~a screenful at a time instead of all at once (the real cause of the
 // rate-limiting that left ~40% of cards blank).
@@ -3579,7 +3758,7 @@ async function ipLocate(){
     try{
       const result=await fn();
       if(result&&!loc){
-        loc={lat:result.lat,lng:result.lng,label:result.label};
+        loc={lat:result.lat,lng:result.lng,label:result.label,cc:result.cc||null};
         locRegion=detectRegion({country_code:result.cc||""});
         setLocUI(loc.label);
         fetchEB();
@@ -4906,6 +5085,7 @@ function go(tab){
   }
   if(tab==="profile"){
     loadCommunitySightings();
+    try{ renderOfflineRegions(); }catch(_){}
   }
 }
 
