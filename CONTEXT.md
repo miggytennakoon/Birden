@@ -352,7 +352,7 @@ deliberately, so existing users don't see onboarding again.
 Open / pending (mostly for the human):
 - **Try Delete account once end-to-end** with a throwaway username (the SQL is applied;
   it hasn't been exercised on a real account yet).
-- **Replace `SUPPORT_EMAIL`** in `privacy/index.html` and `support/index.html`.
+- Contact on `/privacy/` and `/support/` is the owner's Hotmail for now. Swap it for a dedicated Birden address (planned Gmail) once it exists.
 - **Prompt 3 on a Mac with Xcode 26:** upgrade Capacitor, `cap add ios`, add the Info.plist
   strings (location, camera, photo library; no microphone), app icon and splash, run in
   the Simulator, take screenshots. Then Apple Developer enrolment, App Store Connect
