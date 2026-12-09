@@ -15,11 +15,11 @@ const run = async () => {
   const page = await ctx.newPage();
 
   // 1) First online visit — register the SW and seed a life list + saved location.
-  await page.goto(BASE, { waitUntil: 'load' });
-  await page.waitForFunction(() => navigator.serviceWorker?.controller !== null, null, { timeout: 15000 })
-    .catch(() => console.warn('SW controller not set yet (continuing)'));
-
-  await page.evaluate(() => {
+  // Seed BEFORE the app boots (once only): if we seed after load, the app's own
+  // IP-location lookup can finish during the wait below and overwrite Bristol.
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
     const LL = [
       { name: 'Barn Owl', sci: 'Tyto alba', date: '2026-12-01', city: 'Bristol' },
       { name: 'European Robin', sci: 'Erithacus rubecula', date: '2026-12-02', city: 'Bristol' },
@@ -32,6 +32,9 @@ const run = async () => {
     }));
     localStorage.setItem('birden_ob_v', '77'); // skip onboarding
   });
+  await page.goto(BASE, { waitUntil: 'load' });
+  await page.waitForFunction(() => navigator.serviceWorker?.controller !== null, null, { timeout: 15000 })
+    .catch(() => console.warn('SW controller not set yet (continuing)'));
   await page.waitForTimeout(1500); // let the SW cache the shell
 
   // 2) Go offline and reload — everything must still come up from cache.
