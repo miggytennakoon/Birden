@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v82**). Last refreshed 9 Dec 2026.
+> to the newest `birden_vNN.html`, currently **v83**). Last refreshed 9 Dec 2026.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v82.html` (~8,700 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v83.html` (~8,700 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -203,11 +203,11 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   split was skipped in favour of that convention + the smoke/offline tests as the safety net.
 - **Served files:** `index.html` (byte-identical to the current `birden_vNN.html`), `sw.js`,
   `vendor/` (third-party libraries and fonts), and the static `privacy/` and `support/` pages.
-- **iOS:** Capacitor 6 scaffolding (`capacitor.config.json`, appId `app.birden.mobile`,
+- **iOS:** Capacitor 9 (Swift Package Manager, no Pods), `ios/` committed since v83 (`capacitor.config.json`, appId `app.birden.mobile`,
   `webDir: www`). `npm run build:web` copies `index.html` + `sw.js` + `vendor/` into `www/`.
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
-  splash and status bar, and does nothing on the web. `ios/` doesn't exist yet: it needs a
-  Mac with Xcode 26 and a Capacitor upgrade (see `docs/CAPACITOR_SETUP.md`).
+  splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
+  Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
 - **Tests:** 17 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
@@ -346,17 +346,21 @@ Recently fixed/shipped:
 - **Privacy & support pages (v82):** `/privacy/` and `/support/` (static, local fonts, no
   scripts), linked from a Profile footer. `docs/PRIVACY.md` now just points to them.
 
-Live now: **v82** (`index.html`, sw cache `birden-shell-v82`). `APP_VER` is still "78",
+- **iOS project (v83):** native geolocation shim moved into `<head>` (no WKWebView
+  "localhost" prompt), status bar text dark on cream, `ios/` committed with icon and splash.
+
+Live now: **v83** (`index.html`, sw cache `birden-shell-v83`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
 - **Try Delete account once end-to-end** with a throwaway username (the SQL is applied;
   it hasn't been exercised on a real account yet).
 - Contact on `/privacy/` and `/support/` is the owner's Hotmail for now. Swap it for a dedicated Birden address (planned Gmail) once it exists.
-- **Prompt 3 on a Mac with Xcode 26:** upgrade Capacitor, `cap add ios`, add the Info.plist
-  strings (location, camera, photo library; no microphone), app icon and splash, run in
-  the Simulator, take screenshots. Then Apple Developer enrolment, App Store Connect
-  listing, TestFlight.
+- **Photo ID has no way in:** the binoculars button scrolls to the size filters, and nothing
+  opens the photo sheet (`#ai-modal`). This predates v79. Needs a decision on where the
+  button should go.
+- **Xcode signing:** choose a Team in Signing & Capabilities. Then Apple Developer
+  enrolment, App Store Connect listing, TestFlight.
 - **On a real iPhone:** check the permission prompts, that a dawn/dusk notification fires,
   and whether a UK pack survives storage pressure (steps in `docs/CAPACITOR_SETUP.md`).
   If packs get cleared, move them to `@capacitor/filesystem`.

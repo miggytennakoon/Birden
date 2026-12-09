@@ -453,3 +453,13 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Photo ID:** iNaturalist Computer Vision (location-biased). **Sound ID:** BirdNET on HF Space (to fix/cut).
 - **Data:** eBird (nearby/radar), iNaturalist (photos), Wikipedia (bird info), Xeno-canto (audio), Nominatim (geocode).
 - **Map:** Leaflet + OpenStreetMap tiles.
+
+## iOS project (v83)
+
+- Capacitor 9 + Swift Package Manager; `ios/` committed (build output ignored).
+- Info.plist: location-when-in-use, camera, photo library strings. No microphone.
+- Icon + splash from `assets/` via `@capacitor/assets` (cream `#F7F4EF`).
+- Geolocation shim now runs in `<head>`, before boot calls `gpsLocate`, so iOS shows its own
+  prompt instead of WKWebView's "localhost" one.
+- Status bar: `Style.Light` (dark text on the cream background).
+- Known gap: photo ID sheet has no entry point (predates v79).
