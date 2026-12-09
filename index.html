@@ -784,6 +784,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .auth-toggle-row{text-align:center;margin-top:4px;}
 .auth-toggle-btn{background:none;border:none;font-family:"DM Sans",sans-serif;font-size:13px;color:var(--green);cursor:pointer;font-weight:500;}
 .auth-privacy-note{font-size:10px;color:var(--text3);text-align:center;margin-top:6px;line-height:1.5;padding:0 8px;}
+.prof-footer{display:flex;justify-content:center;gap:10px;padding:6px 16px calc(110px + env(safe-area-inset-bottom));font-size:12px;color:var(--text3);}
+.prof-footer a{color:var(--text3);text-decoration:none;}
+.prof-footer a:active{color:var(--green);}
 .prof-delete-btn{background:none;border:none;color:var(--text3);font-family:"DM Sans",sans-serif;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 12px;}
 #bconfirm{z-index:600;}
 .bconfirm-sheet .sheet-title,.bconfirm-sheet .handle{margin-left:0;margin-right:auto;padding-left:0;padding-right:0;}
@@ -1218,6 +1221,13 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <!-- Account deletion (signed in only; Apple guideline 5.1.1(v)) -->
     <div id="prof-delete-wrap" style="display:none;padding:28px 16px 8px;text-align:center">
       <button class="prof-delete-btn" onclick="openDeleteAccount()">Delete account</button>
+    </div>
+
+    <!-- Footer: privacy policy + support (public pages on the site) -->
+    <div class="prof-footer">
+      <a href="https://birden-app.netlify.app/privacy/" target="_blank" rel="noopener">Privacy</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://birden-app.netlify.app/support/" target="_blank" rel="noopener">Support</a>
     </div>
   </div>
 </div>

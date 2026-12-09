@@ -304,6 +304,9 @@ Open / pending:
 - Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
 - **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
   test in this environment).
+- **Privacy & support pages (v82, `index.html` = `birden_v82.html`, sw `birden-shell-v82`):**
+  `/privacy/` and `/support/` are static pages (the source of truth; `docs/PRIVACY.md` just
+  points to them). They're linked from the Profile footer. `SUPPORT_EMAIL` is a placeholder to replace.
 - **Native-ready offline shell (v81, `index.html` = `birden_v81.html`, sw cache `birden-shell-v81`):**
   all third-party files are in `vendor/` (no CDN). Notifications go through `Notif`
   (Capacitor Local Notifications in the app). The camera uses `@capacitor/camera` in the

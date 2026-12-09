@@ -66,8 +66,9 @@ Secondary: **Education** or **Reference**.
 >   network connection.
 >
 > Account creation is **optional** (username only, for cross-device sync); the app is
-> fully usable with no account. Account/data deletion is available via [TODO:
-> mechanism]. Privacy policy: [TODO: hosted URL].
+> fully usable with no account. Account/data deletion is available in the app under
+> Profile → Delete account. Privacy policy: https://birden-app.netlify.app/privacy/ ·
+> Support: https://birden-app.netlify.app/support/
 >
 > Test credentials (if sign-in review is needed): [TODO: provide a demo username/pass].
 

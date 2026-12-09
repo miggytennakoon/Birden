@@ -341,6 +341,14 @@ alter table sightings add column if not exists iso_subdivision text;
 alter table sightings add column if not exists subdivision_label text;
 ```
 
+## Privacy & support pages (v82)
+
+- ✅ `privacy/index.html` and `support/index.html` are public pages at `/privacy/` and `/support/`. They're self-contained in Birden's style, with local fonts, no scripts and nothing loaded from other sites.
+- The policy covers: the community feed (username, place names and dates, web only), deleting your account (Profile → Delete account), IP location (ipwho.is, ipapi.co), the services that get your location (eBird, iNaturalist, OpenStreetMap, Open-Meteo for place names, Sunrise-Sunset), photos you identify going to iNaturalist, offline packs staying on the device, CC0/BY/BY-SA and Wikipedia credits, and no ads, ad tracking or selling data.
+- Profile has a "Privacy · Support" footer. `docs/APPSTORE_LISTING.md` review notes now carry both URLs and the deletion steps.
+- ⚠️ **Replace `SUPPORT_EMAIL`** on both pages before submitting.
+- Test: `tests/privacy-pages.spec.mjs` (18 checks).
+
 ## Native-ready offline shell (v81)
 
 - ✅ **No CDN.** Leaflet 1.9.4, Supabase JS 2.120.0 (UMD), html2canvas 1.4.1 and the Lora/DM Sans fonts are served from `vendor/` on the web and in the app. `build-web.mjs` copies `vendor/` to `www/`, and `sw.js` (`birden-shell-v81`) pre-caches it. The app still boots if Supabase is missing (`initSupabase` checks for it first).
