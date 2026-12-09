@@ -2617,6 +2617,199 @@ async function _packResolvePhotoGated(species, opts){
 }
 if(typeof window!=='undefined'){ window._packResolvePhoto=_packResolvePhoto; window._packResolvePhotoGated=_packResolvePhotoGated; }
 
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGION PACKS · IndexedDB storage + manifest
+// ──────────────────────────────────────────────────────────────────────────
+// A pack is one country's worth of birds stored for offline use. localStorage
+// (~5 MB) is far too small, so everything lives in IndexedDB across 3 stores:
+//   • packs    — one manifest row per country (status, counts, bytes, dates)
+//   • species  — one row per bird (name, info text, photo licence/credit,
+//                and the resumable job `state`); keyed "<country>|<sci>"
+//   • photos   — the photo Blob for a fetched species, same composite key
+// Blobs live in their own store so species metadata can be listed without
+// pulling image bytes. The species `state` field (pending|fetched|failed|
+// skipped) is what makes a download resumable: re-running only touches rows
+// that aren't `fetched`/`skipped` yet. All calls fail soft (null / no-op) so a
+// blocked or private-mode IndexedDB never white-screens the app.
+// ──────────────────────────────────────────────────────────────────────────
+const PACK_DB = 'birden-packs';
+const PACK_DB_VERSION = 1;
+const PACK_STORE_MANIFEST = 'packs';
+const PACK_STORE_SPECIES  = 'species';
+const PACK_STORE_PHOTOS   = 'photos';
+const PACK_SCHEMA = 1;                       // bump when a record shape changes
+const _packKey = (country, sci) => country + '|' + (sci || '');
+let _packDb = null;
+
+function _packDbOpen(){
+  if(_packDb) return Promise.resolve(_packDb);
+  return new Promise(resolve=>{
+    try{
+      const req=indexedDB.open(PACK_DB, PACK_DB_VERSION);
+      req.onupgradeneeded=e=>{
+        const db=e.target.result;
+        if(!db.objectStoreNames.contains(PACK_STORE_MANIFEST))
+          db.createObjectStore(PACK_STORE_MANIFEST, { keyPath:'country' });
+        if(!db.objectStoreNames.contains(PACK_STORE_SPECIES)){
+          const s=db.createObjectStore(PACK_STORE_SPECIES, { keyPath:'key' });
+          s.createIndex('country', 'country', { unique:false });
+          s.createIndex('country_state', ['country','state'], { unique:false });
+        }
+        if(!db.objectStoreNames.contains(PACK_STORE_PHOTOS))
+          db.createObjectStore(PACK_STORE_PHOTOS, { keyPath:'key' });
+      };
+      req.onsuccess=e=>{ _packDb=e.target.result; resolve(_packDb); };
+      req.onerror=()=>resolve(null);
+    }catch{ resolve(null); }
+  });
+}
+// Promise wrapper around a single IDBRequest.
+function _idbReq(req){ return new Promise((res,rej)=>{ req.onsuccess=()=>res(req.result); req.onerror=()=>rej(req.error); }); }
+// Run fn(tx) in a transaction and resolve once BOTH the work fn returns and the
+// transaction's commit have finished (waiting for only one races the other).
+async function _packTx(storeNames, mode, fn){
+  const db=await _packDbOpen(); if(!db) return null;
+  return new Promise((resolve,reject)=>{
+    let val, workDone=false, txDone=false;
+    // Resolve with fn's own return value as-is — a read that found nothing is
+    // undefined, NOT success:true (write helpers return their own truthy value).
+    const finish=()=>{ if(workDone&&txDone) resolve(val); };
+    try{
+      const tx=db.transaction(storeNames, mode);
+      tx.oncomplete=()=>{ txDone=true; finish(); };
+      tx.onerror=()=>reject(tx.error); tx.onabort=()=>reject(tx.error);
+      Promise.resolve(fn(tx)).then(v=>{ val=v; workDone=true; finish(); }, reject);
+    }catch(e){ reject(e); }
+  }).catch(()=>null);
+}
+
+// ---- manifest ----
+function _packNewManifest(country, countryName, total){
+  const now=Date.now();
+  return { country, countryName:countryName||country, schema:PACK_SCHEMA,
+    status:'idle', total:total||0, fetched:0, failed:0, skipped:0, bytes:0,
+    createdAt:now, updatedAt:now };
+}
+async function _packManifestGet(country){
+  return _packTx(PACK_STORE_MANIFEST,'readonly',tx=>_idbReq(tx.objectStore(PACK_STORE_MANIFEST).get(country)));
+}
+async function _packManifestPut(m){
+  m.updatedAt=Date.now();
+  return _packTx(PACK_STORE_MANIFEST,'readwrite',tx=>{ tx.objectStore(PACK_STORE_MANIFEST).put(m); return m; });
+}
+async function _packManifestList(){
+  return _packTx(PACK_STORE_MANIFEST,'readonly',tx=>_idbReq(tx.objectStore(PACK_STORE_MANIFEST).getAll()))
+    .then(r=>r||[]);
+}
+
+// ---- species rows ----
+function _packNewSpecies(country, sp){
+  return { key:_packKey(country, sp.sci), country, sci:sp.sci||'', name:sp.name||sp.com||'',
+    state:'pending', info:null, photoLicense:null, photoAttribution:null, photoSource:null,
+    hasPhoto:false, bytes:0, err:null, updatedAt:Date.now() };
+}
+async function _packSpeciesGet(country, sci){
+  return _packTx(PACK_STORE_SPECIES,'readonly',tx=>_idbReq(tx.objectStore(PACK_STORE_SPECIES).get(_packKey(country,sci))));
+}
+async function _packSpeciesPut(rec){
+  rec.updatedAt=Date.now();
+  return _packTx(PACK_STORE_SPECIES,'readwrite',tx=>{ tx.objectStore(PACK_STORE_SPECIES).put(rec); return rec; });
+}
+async function _packSpeciesAll(country){
+  return _packTx(PACK_STORE_SPECIES,'readonly',tx=>
+    _idbReq(tx.objectStore(PACK_STORE_SPECIES).index('country').getAll(IDBKeyRange.only(country)))
+  ).then(r=>r||[]);
+}
+// Rows not yet done — the resume queue (anything still 'pending' or 'failed').
+async function _packSpeciesPending(country){
+  const all=await _packSpeciesAll(country);
+  return all.filter(r=>r.state==='pending'||r.state==='failed');
+}
+
+// ---- photo blobs ----
+async function _packPhotoPut(country, sci, blob, meta){
+  return _packTx(PACK_STORE_PHOTOS,'readwrite',tx=>{
+    tx.objectStore(PACK_STORE_PHOTOS).put({ key:_packKey(country,sci), blob, type:blob&&blob.type||'image/jpeg', ...(meta||{}) });
+    return true;
+  });
+}
+async function _packPhotoGet(country, sci){
+  return _packTx(PACK_STORE_PHOTOS,'readonly',tx=>_idbReq(tx.objectStore(PACK_STORE_PHOTOS).get(_packKey(country,sci))));
+}
+// Return an object URL for a stored photo (caller revokes), or null.
+async function _packPhotoObjectURL(country, sci){
+  const rec=await _packPhotoGet(country,sci);
+  try{ return rec&&rec.blob ? URL.createObjectURL(rec.blob) : null; }catch{ return null; }
+}
+
+// ---- lifecycle ----
+// Seed a pack: create its manifest and one 'pending' species row each. Idempotent
+// for resume — existing rows keep their state (so a re-seed doesn't wipe progress).
+async function _packSeed(country, countryName, speciesList){
+  const list=(speciesList||[]).filter(s=>s&&s.sci);
+  const m=(await _packManifestGet(country))||_packNewManifest(country, countryName, list.length);
+  m.countryName=countryName||m.countryName; m.total=list.length; m.status='idle';
+  await _packManifestPut(m);
+  await _packTx(PACK_STORE_SPECIES,'readwrite',tx=>{
+    const store=tx.objectStore(PACK_STORE_SPECIES);
+    for(const sp of list){
+      const key=_packKey(country, sp.sci);
+      const r=store.get(key);
+      r.onsuccess=()=>{ if(!r.result) store.put(_packNewSpecies(country, sp)); };
+    }
+    return true;
+  });
+  return _packManifestGet(country);
+}
+// Recount a manifest's progress from its species rows + stored photo bytes.
+async function _packRecount(country){
+  const [m, rows]=await Promise.all([_packManifestGet(country), _packSpeciesAll(country)]);
+  if(!m) return null;
+  m.total=rows.length;
+  m.fetched=rows.filter(r=>r.state==='fetched').length;
+  m.failed =rows.filter(r=>r.state==='failed').length;
+  m.skipped=rows.filter(r=>r.state==='skipped').length;
+  m.bytes  =rows.reduce((n,r)=>n+(r.bytes||0),0);
+  const done=m.fetched+m.skipped+m.failed;
+  if(done>=m.total&&m.total>0) m.status=m.failed?'complete-with-gaps':'complete';
+  return _packManifestPut(m);
+}
+// Delete a whole pack: manifest + all its species rows + all its photo blobs.
+async function _packDelete(country){
+  await _packTx([PACK_STORE_SPECIES,PACK_STORE_PHOTOS],'readwrite',tx=>{
+    for(const name of [PACK_STORE_SPECIES,PACK_STORE_PHOTOS]){
+      const store=tx.objectStore(name);
+      // delete every key beginning "<country>|"
+      const range=IDBKeyRange.bound(country+'|', country+'|￿');
+      const cur=store.openCursor(range);
+      cur.onsuccess=e=>{ const c=e.target.result; if(c){ c.delete(); c.continue(); } };
+    }
+    return true;
+  });
+  await _packTx(PACK_STORE_MANIFEST,'readwrite',tx=>{ tx.objectStore(PACK_STORE_MANIFEST).delete(country); return true; });
+  return true;
+}
+
+// ---- storage quota / persistence ----
+// Ask the browser to make storage persistent (resist eviction) before a big
+// download. Best-effort: resolves true/false, never throws. On iOS WKWebView
+// this can still be evicted under pressure (see BLUEPRINT Phase 5) — the native
+// build may later move blobs to Capacitor Filesystem.
+async function _packRequestPersist(){
+  try{ return (navigator.storage&&navigator.storage.persist)?await navigator.storage.persist():false; }
+  catch{ return false; }
+}
+async function _packStorageEstimate(){
+  try{ return (navigator.storage&&navigator.storage.estimate)?await navigator.storage.estimate():null; }
+  catch{ return null; }
+}
+
+if(typeof window!=='undefined') Object.assign(window, {
+  _packSeed, _packManifestGet, _packManifestList, _packManifestPut, _packRecount, _packDelete,
+  _packSpeciesGet, _packSpeciesPut, _packSpeciesAll, _packSpeciesPending,
+  _packPhotoPut, _packPhotoGet, _packPhotoObjectURL, _packRequestPersist, _packStorageEstimate, _packKey
+});
+
 // Lazy-load thumbnails only when a card nears the viewport, so a 70-bird list
 // fetches ~a screenful at a time instead of all at once (the real cause of the
 // rate-limiting that left ~40% of cards blank).
