@@ -10,6 +10,28 @@
 <title>Birden</title><!-- v72 -->
 <!-- Third-party files are served locally from vendor/ (see vendor/README.md) so the
      iOS app — which has no service worker — and the web app both work offline. -->
+<script>
+// iOS app only: route navigator.geolocation to the native Geolocation plugin
+// BEFORE anything else runs. (Boot asks for location early; if the shim came
+// later, WKWebView showed its own "localhost would like to use your location"
+// prompt.) window.Capacitor is injected by the native bridge at document start.
+// On the web this does nothing.
+(function(){
+  try{
+    var C=window.Capacitor;
+    if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return;
+    var G=C.Plugins&&C.Plugins.Geolocation; if(!G||!navigator.geolocation) return;
+    var toWeb=function(p){return{coords:{latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy,altitude:p.coords.altitude==null?null:p.coords.altitude,altitudeAccuracy:p.coords.altitudeAccuracy==null?null:p.coords.altitudeAccuracy,heading:p.coords.heading==null?null:p.coords.heading,speed:p.coords.speed==null?null:p.coords.speed},timestamp:p.timestamp};};
+    navigator.geolocation.getCurrentPosition=function(ok,err,opts){
+      opts=opts||{};
+      G.getCurrentPosition({enableHighAccuracy:!!opts.enableHighAccuracy,timeout:opts.timeout||10000,maximumAge:opts.maximumAge||0})
+        .then(function(p){ok&&ok(toWeb(p));})
+        .catch(function(e){err&&err({code:1,message:(e&&e.message)||"Location unavailable"});});
+    };
+    window.__birdenGeoShim=true;
+  }catch(e){}
+})();
+</script>
 <link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -4408,11 +4430,14 @@ async function openDet(bird){
   const dpActs=document.getElementById("dp-acts");if(dpActs)dpActs.innerHTML="";
   try{
     const photos=bird.photos;
+    // Photo first: never make the gallery wait on the (slow, sometimes dead)
+    // audio lookup. v83: Xeno-canto API v2 now 404s after ~4s.
+    if(dpLoad)dpLoad.style.display="none";
+    buildGallery(bird,photos);
     // Songs are online-only for now; _packAudioFor is the hook for a future
     // "include songs" pack add-on.
     const audio=bird.xenoId?((await _packAudioFor(bird.sci))||(navigator.onLine?await getAudio(bird.xenoId):null)):null;
-    if(dpLoad)dpLoad.style.display="none";
-    buildGallery(bird,photos);
+    if(curBird!==bird) return; // user opened another bird meanwhile
     if(audio&&dpActs){curAudio=audio;dpActs.innerHTML+=`<button class="dp-act da-audio" onclick="playAudio()">▶ Hear its call</button>`;}
     else if(bird.xenoId&&!navigator.onLine&&dpActs){dpActs.innerHTML+=`<span class="dp-act" style="cursor:default;opacity:.75">Calls need a connection</span>`;}
     if(bird.lat&&bird.lng&&dpActs)dpActs.innerHTML+=`<a class="dp-act da-map" href="https://maps.google.com?q=${bird.lat},${bird.lng}" target="_blank" rel="noreferrer">Map sighting</a>`;
@@ -8665,9 +8690,10 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
     async haptic(style){const H=plugin("Haptics");if(!H)return;try{await H.impact({style:(style||"light").toUpperCase()});}catch(e){}},
     async boot(){
       if(!isNative())return;
-      try{installNativeGeolocation();}catch(e){console.warn("[Birden] native geo shim failed",e);}
-      // Light background → dark status-bar content.
-      const SB=plugin("StatusBar"); if(SB){try{await SB.setStyle({style:"DARK"});}catch(e){}}
+      if(!window.__birdenGeoShim){try{installNativeGeolocation();}catch(e){console.warn("[Birden] native geo shim failed",e);}}
+      // Cream background → dark status-bar text. (Capacitor's naming is by
+      // background: Style.Light = dark text for light backgrounds.)
+      const SB=plugin("StatusBar"); if(SB){try{await SB.setStyle({style:"LIGHT"});}catch(e){}}
       const SP=plugin("SplashScreen"); if(SP){try{await SP.hide();}catch(e){}}
       console.log("[Birden] native shell ready");
     },

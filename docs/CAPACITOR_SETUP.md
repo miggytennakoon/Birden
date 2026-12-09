@@ -1,14 +1,20 @@
 # Capacitor iOS — setup & build runbook
 
-This is the **native build**, which must run on a Mac with full **Xcode** installed
-(the dev environment where this was scaffolded only had the Command Line Tools, so
-`cap add ios`, CocoaPods, and the Simulator couldn't run there).
+This is the **native build**. It needs a Mac with full **Xcode 26**. Capacitor 9 uses
+Swift Package Manager (`ios/App/CapApp-SPM`), so there is no CocoaPods step and no Pods/.
+`ios/` is committed (since v83); build output, `App/App/public` and the copied
+`capacitor.config.json` are ignored by `ios/.gitignore`.
 
 ## What's already in the repo (done on the `phase-4` branch)
 
 - `package.json` — Capacitor core + CLI + iOS + plugins (geolocation, camera,
-  haptics, local-notifications, status-bar, splash-screen, app). Versions are
-  Capacitor **6.x** ranges; run `npm install` to lock them (or upgrade — see below).
+  haptics, local-notifications, status-bar, splash-screen, app). Capacitor **9.x**
+  (core/ios/cli 9.1), plus `@capacitor/assets` and `playwright` as dev dependencies.
+- `ios/App/App/Info.plist` — location-when-in-use, camera and photo-library strings
+  (no microphone).
+- `assets/icon-only.png` + `assets/logo.png` — sources for the icon and splash, generated with
+  `npx capacitor-assets generate --ios --iconBackgroundColor '#F7F4EF' --splashBackgroundColor '#F7F4EF' --logoSplashScale 0.35`
+  (same for the `Dark` variants).
 - `capacitor.config.json` — appId `app.birden.mobile`, appName `Birden`,
   `webDir: "www"`, light splash/status-bar matching the app background `#F7F4EF`.
 - `scripts/build-web.mjs` — copies `index.html`, `sw.js` and `vendor/` into `www/` (our
@@ -25,7 +31,6 @@ This is the **native build**, which must run on a Mac with full **Xcode** instal
 ```bash
 xcode-select --install          # if needed; better: install full Xcode from the App Store
 sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-sudo gem install cocoapods      # or: brew install cocoapods
 ```
 
 ## Generate and run the iOS app
@@ -33,12 +38,17 @@ sudo gem install cocoapods      # or: brew install cocoapods
 ```bash
 cd /path/to/Birden
 npm install                     # resolves package.json (writes package-lock.json)
-npm run cap:add:ios             # build:web → cap add ios → cap sync ios
-npm run cap:open:ios            # opens ios/App/App.xcworkspace in Xcode
+npm run cap:sync                # build:web → copy into ios/ (ios/ is already committed)
+npm run cap:open:ios            # opens ios/App/App.xcodeproj in Xcode
 ```
 
-In Xcode: pick a Simulator (e.g. iPhone 15) and press ▶. For a device build you'll
-need the Apple Developer account + a signing team (Phase 4c).
+In Xcode: pick a Simulator (e.g. iPhone 17 Pro Max) and press ▶. For a device build:
+App target → **Signing & Capabilities** → tick *Automatically manage signing* → choose your
+**Team** (bundle id `app.birden.mobile`).
+
+Notes: geolocation is shimmed in `<head>` (v83) so the very first location call goes to the
+native plugin; without it WKWebView shows a "localhost would like to use your location" prompt.
+`Camera.getPhoto` is deprecated in Capacitor 9 (`takePhoto`/`chooseFromGallery`) but still works.
 
 After any change to `index.html`: `npm run cap:sync` (rebuilds `www/` and copies it
 into the native project).

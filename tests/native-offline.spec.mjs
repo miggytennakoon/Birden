@@ -102,6 +102,11 @@ const run = async () => {
             schedule: async ({ notifications }) => { window.__ln.scheduled.push(...notifications); return {}; },
             cancel: async ({ notifications }) => { window.__ln.cancelled.push(...notifications); },
           },
+          Geolocation: {
+            getCurrentPosition: async () => { window.__geoCalls = (window.__geoCalls || 0) + 1; return { coords: { latitude: 51.45, longitude: -2.59, accuracy: 10 }, timestamp: Date.now() }; },
+          },
+          StatusBar: { setStyle: async (o) => { window.__sbStyle = o.style; } },
+          SplashScreen: { hide: async () => {} },
           Camera: {
             getPhoto: async (opts) => { window.__cam.calls.push(opts); return { webPath: location.origin + '/fake-photo.png', format: 'png' }; },
           },
@@ -111,7 +116,7 @@ const run = async () => {
     await page.goto(BASE, { waitUntil: 'load' });
     await page.waitForTimeout(1200);
     const r = await page.evaluate(async () => {
-      const out = { native: !!window.BirdenNative?.on };
+      const out = { native: !!window.BirdenNative?.on, geoShimEarly: window.__birdenGeoShim === true, geoCalls: window.__geoCalls || 0, sbStyle: window.__sbStyle };
       // Bell → permission prompt → granted → dawn + dusk scheduled
       await onNotifBellTap();
       await new Promise(r => setTimeout(r, 600));
@@ -129,6 +134,8 @@ const run = async () => {
       return out;
     });
     results.D_nativeDetected = r.native;
+    results.D_geoShimInstalledInHead = r.geoShimEarly && r.geoCalls > 0;
+    results.D_statusBarDarkText = r.sbStyle === 'LIGHT';
     results.D_dawnDuskScheduled = JSON.stringify(r.ids) === '[1001,1002]' && r.allFuture;
     results.D_pastDawnRollsToTomorrow = !!r.dawnTomorrow;
     results.E_nativeCameraPrompt = JSON.stringify(r.camCalls) === '["PROMPT"]' && r.aiOpen;
