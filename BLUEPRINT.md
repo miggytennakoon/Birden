@@ -369,6 +369,18 @@ radar, songs) show one calm line, no errors, no blank cards.
      offline detail sheet.
    This gate is more work than the rest of the feature combined. Scope it first.
 
+   **Spike result (UK `spplist`, 980 species, sampled):** using iNat's auto-picked
+   `default_photo`, only ~15% are CC0/BY/BY-SA (60% are NC-only — iNat's default skews
+   non-commercial). But **scanning all `taxon_photos[]` and taking the first clean one
+   raises strict-clean coverage to ~67% (≈83% of non-hybrid species), with 0% left with
+   no usable photo.** Design consequences: (a) the pack builder must fetch the full taxon
+   record and scan `taxon_photos[]` for a CC0/BY/BY-SA photo — NOT rely on `default_photo`;
+   (b) filter to full species first (sampled hybrids like "Mareca penelope x Anas crecca"
+   have no iNat taxon and don't belong in a pack); (c) NC-only species are fine if the app
+   stays free/non-commercial, else fall back to Wikipedia (CC-BY-SA) / POOL art. Feature is
+   viable — no blank cards — provided (a) and (b) are done. Spike scripts:
+   `scratchpad/license-spike*.mjs`.
+
 2. **eBird is already integrated — lower risk, but verify key volume.** `EBIRD_KEY` is a
    single hardcoded client-side key (`birden_v78.html:1725`) already used for radar / region
    counts / All Birds Near You. Pack downloads turn occasional live lookups into systematic
