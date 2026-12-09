@@ -258,7 +258,9 @@ BLUEPRINT Phase 3a.
 
 ## 10. Hosting & deployment pipeline
 
-- **Repo:** GitHub `miggytennakoon/Birden` (branch `main`).
+- **Repo:** GitHub `miggytennakoon/Birden`. `main` is the only long-lived branch (old
+  phase branches were deleted on 9 Dec 2026). Work happens on short-lived feature branches
+  that are merged by pull request and then deleted.
 - **Host:** Netlify, auto-deploys on every push to `main` → **birden-app.netlify.app**.
 - **Workflow:** each change gets its own branch. Copy the newest `birden_vNN.html` to a new
   version, edit it, copy it over `index.html`, bump the `CACHE` name in `sw.js`, run the
@@ -363,8 +365,9 @@ Open / pending (mostly for the human):
 - Turn OFF "Confirm email" and turn ON leaked-password protection in Supabase.
 - Verify 2-device sync convergence end-to-end.
 - Nice-to-haves: sync bird notes (`note` column); per-photo credits in the live gallery;
-  style the My Birds empty state (`.empty*` has no CSS); close the stale PR #5; delete old
-  branches; consider iNat `small` photos to halve pack size.
+  style the My Birds empty state (`.empty*` has no CSS); consider iNat `small` photos to
+  halve pack size.
+
 ---
 
 ## 12. Known issues / tech debt
