@@ -346,7 +346,7 @@ alter table sightings add column if not exists subdivision_label text;
 - ✅ `privacy/index.html` and `support/index.html` are public pages at `/privacy/` and `/support/`. They're self-contained in Birden's style, with local fonts, no scripts and nothing loaded from other sites.
 - The policy covers: the community feed (username, place names and dates, web only), deleting your account (Profile → Delete account), IP location (ipwho.is, ipapi.co), the services that get your location (eBird, iNaturalist, OpenStreetMap, Open-Meteo for place names, Sunrise-Sunset), photos you identify going to iNaturalist, offline packs staying on the device, CC0/BY/BY-SA and Wikipedia credits, and no ads, ad tracking or selling data.
 - Profile has a "Privacy · Support" footer. `docs/APPSTORE_LISTING.md` review notes now carry both URLs and the deletion steps.
-- ⚠️ **Replace `SUPPORT_EMAIL`** on both pages before submitting.
+- ✅ The contact address is set on both pages (personal Hotmail for now). Swap it for a dedicated Birden address once one exists.
 - Test: `tests/privacy-pages.spec.mjs` (18 checks).
 
 ## Native-ready offline shell (v81)
