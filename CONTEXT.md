@@ -225,7 +225,7 @@ Project ref **`lkbwrphnwanvwgcjkmjd`** (Mumbai / ap-south-1). All tables have RL
   `iso_subdivision`, `subdivision_label` (region columns, added in Phase 4).
 - **bird_info_cache** — Wikipedia-sourced bird info cached by `bird_sci`.
 - **`delete_my_account()`** — RPC for account deletion (`SECURITY DEFINER`, acts only on
-  `auth.uid()`). SQL in `docs/migrations/delete_my_account.sql`; **not yet run**.
+  `auth.uid()`). SQL in `docs/migrations/delete_my_account.sql`; **applied 9 Dec 2026** (execute granted to `authenticated` only).
 - **friendships** (`user_a`, `user_b`) — schema exists for a future social layer, but social/leaderboard
   UI is **parked** (anti-ethos). Table can stay unused.
 
@@ -350,8 +350,8 @@ Live now: **v82** (`index.html`, sw cache `birden-shell-v82`). `APP_VER` is stil
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
-- **Run `docs/migrations/delete_my_account.sql`** in the Supabase SQL editor. Until then,
-  Delete account shows a calm "couldn't delete" and removes nothing.
+- **Try Delete account once end-to-end** with a throwaway username (the SQL is applied;
+  it hasn't been exercised on a real account yet).
 - **Replace `SUPPORT_EMAIL`** in `privacy/index.html` and `support/index.html`.
 - **Prompt 3 on a Mac with Xcode 26:** upgrade Capacitor, `cap add ios`, add the Info.plist
   strings (location, camera, photo library; no microphone), app icon and splash, run in
