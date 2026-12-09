@@ -4,7 +4,7 @@
 // Run: node tests/pack-storage.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v79.html';
+const BASE = 'http://localhost:8777/birden_v80.html';
 
 const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));

@@ -341,6 +341,15 @@ alter table sightings add column if not exists iso_subdivision text;
 alter table sightings add column if not exists subdivision_label text;
 ```
 
+## Release compliance (v80) — App Store blockers
+
+- ✅ **Account deletion (Apple 5.1.1(v)).** Profile → "Delete account" appears when you're signed in. An in-app sheet explains what's removed (username and synced sightings) and what stays on the phone (birds and offline regions). It calls the RPC `delete_my_account()`, then signs out with a calm toast; errors also get a calm toast.
+  ⚠️ **You need to run `docs/migrations/delete_my_account.sql`** in the Supabase SQL editor. Until then, deleting shows "We couldn't delete your account just now".
+- ✅ **User-generated content (Apple 1.2).** The community sightings feed is hidden in the iOS app (`BirdenNative.on`). The community stats stay. The web is unchanged.
+- ✅ **Plainer copy.** The sign-in note now reads "Username only. No email, no ads." The ip-api.com fallback is removed (no HTTPS on its free plan, and commercial use isn't allowed).
+- ✅ `birdenConfirm()` is the one in-app confirm sheet. Offline regions "Remove" uses it too, so the app has no `window.confirm` left.
+- Test: `tests/compliance.spec.mjs` (18 checks).
+
 ## Phase 5 (planned) — Offline region packs ("download a country")
 
 Goal: download a per-country pack (UK, Sri Lanka, …) so every bird in that country is

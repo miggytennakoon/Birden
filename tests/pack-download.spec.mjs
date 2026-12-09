@@ -8,7 +8,7 @@
 // Run: node tests/pack-download.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v79.html';
+const BASE = 'http://localhost:8777/birden_v80.html';
 
 // 1x1 jpeg-ish bytes (content doesn't matter, only that a Blob is stored).
 const IMG = Uint8Array.from([0xff, 0xd8, 0xff, 0xdb, 0, 1, 2, 3, 0xff, 0xd9]);
