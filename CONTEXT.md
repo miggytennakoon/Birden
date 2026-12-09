@@ -153,7 +153,8 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   sightings feed (grouped by user + location + day). All user/remote strings shown here
   (and in the radar/rare strip, and CSV-imported names/cities) are escaped via
   `escapeHTML()` before innerHTML — stored-XSS guard added in Phase 4.
-- Sign in / Join / Sign out.
+- Sign in / Join / Sign out. **Delete account** (v80) sits at the bottom of Profile when you're signed in. It goes through an in-app sheet and calls the Supabase RPC `delete_my_account()`. The birds on the phone stay.
+- The community sightings feed is **web only**. The iOS app shows just the community stats (Apple 1.2).
 - **Offline regions** *(Phase 5, v79)* — save a country's birds to the device (like
   Merlin packs). The list shows your area first, then saved packs, then popular countries,
   then "Show all". Each row shows an estimated size and Download, then Update/Remove;
@@ -227,7 +228,7 @@ Each can break independently (CARTO already did — it started requiring an API 
 - **Wikipedia** — bird info + photo fallback.
 - **Xeno-canto** — reference audio.
 - **Nominatim (OSM)** — reverse geocoding / place names.
-- **IP geolocation** — ipwho.is / ipapi.co / ip-api.com (fast first-fix fallback chain).
+- **IP geolocation** — ipwho.is → ipapi.co (ip-api.com dropped in v80: no HTTPS on its free plan, and commercial use isn't allowed).
 - **sunrise-sunset.org** — dawn/dusk nudge timing.
 - **OpenStreetMap tiles** — map base layer (replaced CARTO).
 - **HuggingFace Space** — BirdNET sound ID (sleeps; see Known Issues).
@@ -303,6 +304,9 @@ Open / pending:
 - Verify 2-device sync convergence end-to-end, incl. repeat-sighting propagation.
 - **Needs real-device testing:** all Phase 2 changes were syntax-checked only (no live
   test in this environment).
+- **Release compliance (v80, `birden_v80.html` = `index.html`, sw cache `birden-shell-v80`):**
+  account deletion, feed hidden in the iOS app, plainer sign-in copy, in-app confirm sheet
+  (`birdenConfirm`). The SQL is in `docs/migrations/delete_my_account.sql` and must be run by hand.
 - **Phase 5 — offline region packs (source `birden_v79.html`, branch `phase-5`):**
   - Data: eBird `spplist/{CC}` + taxonomy (species only); one iNat **medium** photo per
     bird, **strict CC0/CC-BY/CC-BY-SA** only, with a Wikipedia fallback whose Commons

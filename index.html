@@ -841,6 +841,16 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .auth-toggle-row{text-align:center;margin-top:4px;}
 .auth-toggle-btn{background:none;border:none;font-family:"DM Sans",sans-serif;font-size:13px;color:var(--green);cursor:pointer;font-weight:500;}
 .auth-privacy-note{font-size:10px;color:var(--text3);text-align:center;margin-top:6px;line-height:1.5;padding:0 8px;}
+.prof-delete-btn{background:none;border:none;color:var(--text3);font-family:"DM Sans",sans-serif;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 12px;}
+#bconfirm{z-index:600;}
+.bconfirm-sheet .sheet-title,.bconfirm-sheet .handle{margin-left:0;margin-right:auto;padding-left:0;padding-right:0;}
+.bconfirm-sheet .handle{margin:10px auto 14px;}
+.bconfirm-sheet{padding:0 20px calc(20px + env(safe-area-inset-bottom));}
+.bconfirm-body{font-size:14px;line-height:1.55;color:var(--text2);margin:6px 0 18px;}
+.bconfirm-body p{margin:0 0 8px;}
+.bconfirm-yes{width:100%;padding:13px;border:none;border-radius:14px;background:var(--green);color:#fff;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px;}
+.bconfirm-yes.danger{background:#9B4A3C;}
+.bconfirm-yes:disabled{opacity:.6;cursor:default;}
 .auth-sign-out-btn{width:100%;padding:10px;background:var(--bg2);color:var(--text2);border:1px solid var(--border2);border-radius:12px;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:500;cursor:pointer;margin-top:8px;}
 
 
@@ -1261,9 +1271,27 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="comm-stat"><div class="comm-stat-n" id="cs-week">–</div><div class="comm-stat-l">This Week</div></div>
     </div>
 
-    <!-- Community Sightings Feed -->
+    <!-- Community Sightings Feed (web only — hidden in the iOS app, see _hideCommunityFeedIfNative) -->
+    <div id="comm-feed-wrap">
     <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Community Sightings</div><button class="sec-action" onclick="loadCommunitySightings()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh</button></div>
     <div id="comm-feed"><div class="comm-loading"><div class="s"></div>Loading birders…</div></div>
+    </div>
+
+    <!-- Account deletion (signed in only; Apple guideline 5.1.1(v)) -->
+    <div id="prof-delete-wrap" style="display:none;padding:28px 16px 8px;text-align:center">
+      <button class="prof-delete-btn" onclick="openDeleteAccount()">Delete account</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM SHEET — one calm in-app confirm (replaces window.confirm) -->
+<div id="bconfirm" class="overlay" onclick="if(event.target===this)_bconfirmDone(false)">
+  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="bconfirm-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="bconfirm-title"></div>
+    <div class="bconfirm-body" id="bconfirm-body"></div>
+    <button class="bconfirm-yes" id="bconfirm-yes" onclick="_bconfirmDone(true)"></button>
+    <button class="ghost-btn" id="bconfirm-no" onclick="_bconfirmDone(false)">Keep it</button>
   </div>
 </div>
 
@@ -1760,7 +1788,7 @@ const API={
   macaulayAsset:"https://cdn.download.ams.birds.cornell.edu/api/v1/asset",
   xenoCanto:"https://xeno-canto.org/api/2",
   sunrise:"https://api.sunrise-sunset.org/json",
-  ipGeo:["https://ip-api.com/json/?fields=status,lat,lon,city,regionName,countryCode","https://ipwho.is/","https://ipapi.co/json/"],
+  ipGeo:["https://ipwho.is/","https://ipapi.co/json/"],
   birdnet:"https://miggytennakoon-birdnet-api.hf.space", // Sound ID host (cut from UI; BLUEPRINT 1b)
 };
 // Calm, one-time-per-service failure notice — no error spam, no white-screens.
@@ -3154,7 +3182,11 @@ async function offrDownload(cc, isUpdate){
 function offrPause(cc){ _packCancel(cc); }
 async function offrRemove(cc){
   if(_packIsRunning(cc)) return;
-  if(!confirm(`Remove ${_offrName(cc)} birds from this device? You can download them again later.`)) return;
+  const ok=await birdenConfirm({
+    title:`Remove ${escapeHTML(_offrName(cc))}?`,
+    body:`<p>The saved birds, photos and notes for ${escapeHTML(_offrName(cc))} will be removed from this device.</p><p>You can download them again any time.</p>`,
+    yes:'Remove', danger:true });
+  if(!ok) return;
   await _packDelete(cc);
   for(const [sci,url] of _packUrlCache){ if(_packRow(sci)?.country===cc){ try{URL.revokeObjectURL(url);}catch(_){} _packUrlCache.delete(sci); _packUrlCredit.delete(url); } }
   _packRefresh();
@@ -3828,21 +3860,16 @@ async function reverseGeocode(lat,lng){
 async function ipLocate(){
   // Try multiple providers in sequence — stop as soon as one works
   const providers=[
-    // 1. ip-api.com — no key, 1000 req/min free, HTTPS on paid but HTTP works cross-origin
+    // (ip-api.com removed: its free plan has no HTTPS and forbids commercial use.)
+    // 1. ipwho.is — no key required, generous free tier
     async()=>{
       const d=await fetchJSON(API.ipGeo[0],{timeout:5000,fetchOpts:{cache:"no-store"}});
-      if(d&&d.status==="success"&&d.lat&&d.lon)
-        return{lat:d.lat,lng:d.lon,label:d.city||d.regionName||"Nearby",cc:d.countryCode};
-    },
-    // 2. ipwho.is — no key required, generous free tier
-    async()=>{
-      const d=await fetchJSON(API.ipGeo[1],{timeout:5000,fetchOpts:{cache:"no-store"}});
       if(d&&d.success&&d.latitude&&d.longitude)
         return{lat:d.latitude,lng:d.longitude,label:d.city||d.region||"Nearby",cc:d.country_code};
     },
-    // 3. ipapi.co — original fallback (rate-limited but fine as last resort)
+    // 2. ipapi.co — fallback (rate-limited but fine as last resort)
     async()=>{
-      const d=await fetchJSON(API.ipGeo[2],{timeout:5000,fetchOpts:{cache:"no-store"}});
+      const d=await fetchJSON(API.ipGeo[1],{timeout:5000,fetchOpts:{cache:"no-store"}});
       if(d&&d.latitude&&d.longitude)
         return{lat:d.latitude,lng:d.longitude,label:d.city||d.region||"Nearby",cc:d.country_code};
     },
@@ -7632,6 +7659,56 @@ async function doSignOut(){
   toast("Signed out");
 }
 
+// ── IN-APP CONFIRM SHEET ── resolves true/false. title is plain text; body is HTML
+// (callers must escape any user strings).
+let _bconfirmResolve=null;
+function birdenConfirm({title,body,yes="Confirm",no="Keep it",danger=false}){
+  const el=document.getElementById("bconfirm");
+  if(!el) return Promise.resolve(false);
+  if(_bconfirmResolve) _bconfirmResolve(false);
+  document.getElementById("bconfirm-title").textContent=title;
+  document.getElementById("bconfirm-body").innerHTML=body||"";
+  const y=document.getElementById("bconfirm-yes");
+  y.textContent=yes; y.disabled=false; y.classList.toggle("danger",!!danger);
+  document.getElementById("bconfirm-no").textContent=no;
+  el.classList.add("open");
+  return new Promise(r=>{_bconfirmResolve=r;});
+}
+function _bconfirmDone(v){
+  document.getElementById("bconfirm")?.classList.remove("open");
+  const r=_bconfirmResolve; _bconfirmResolve=null; if(r) r(v);
+}
+
+// ── ACCOUNT DELETION ── (Apple 5.1.1(v)). Server side: RPC delete_my_account()
+// — docs/migrations/delete_my_account.sql. Local birds and offline packs stay.
+function _updateDeleteAccountUI(){
+  const w=document.getElementById("prof-delete-wrap");
+  if(w) w.style.display=(typeof sbUser!=="undefined"&&sbUser)?"block":"none";
+}
+async function openDeleteAccount(){
+  if(!sbUser||!supa) return;
+  const ok=await birdenConfirm({
+    title:"Delete your account?",
+    body:`<p>Your username and the sightings synced to your account will be permanently removed from Birden's servers. This can't be undone.</p>
+          <p>The birds on this phone, and any offline regions you've saved, will stay here.</p>`,
+    yes:"Delete my account", no:"Keep my account", danger:true });
+  if(!ok) return;
+  if(!navigator.onLine){ toast("Deleting your account needs a connection. Nothing has changed."); return; }
+  try{
+    const {error}=await supa.rpc("delete_my_account");
+    if(error) throw error;
+  }catch(e){
+    console.warn("[Birden] delete account failed",e);
+    toast("We couldn't delete your account just now. Nothing has changed — please try again later.");
+    return;
+  }
+  try{ await supa.auth.signOut(); }catch(_){}
+  sbUser=null; sbProfile=null;
+  try{ closeAuth(); }catch(_){}
+  updateAuthUI();
+  toast("Your account has been deleted. Your birds are still here on this phone.");
+}
+
 // ── USERNAME PROFANITY / RESERVED-WORD FILTER ──
 // First-line client-side check. Not exhaustive — a server-side gate should be added
 // when account sync is enabled (see Task 5b sync plan). Use Perspective API or similar
@@ -7855,6 +7932,7 @@ async function pullSightingsFromCloud(){
 }
 
 function updateAuthUI(){
+  try{_updateDeleteAccountUI();}catch(_){}
   const nameEl=document.getElementById("prof-name-el");
   const subEl=document.getElementById("prof-sub-el");
   const avEl=document.getElementById("prof-av-el");
@@ -7968,7 +8046,15 @@ async function syncLifeListToCloud(){await syncSightingsToCloud();}
 async function syncLifeListFromCloud(){/* future */}
 
 // ── COMMUNITY FEED ──
+// The community feed is user-generated content (Apple guideline 1.2, which would need
+// report/block tools). In the iOS app we hide it and keep only the aggregate stats.
+function _hideCommunityFeedIfNative(){
+  if(!window.BirdenNative?.on) return false;
+  const w=document.getElementById("comm-feed-wrap"); if(w) w.style.display="none";
+  return true;
+}
 async function loadCommunitySightings(){
+  if(_hideCommunityFeedIfNative()){ loadCommunityStats(); return; }
   const feedEl=document.getElementById("comm-feed");
   if(!feedEl)return;
   feedEl.innerHTML=`<div class="comm-loading"><div class="s"></div>Loading birders…</div>`;
@@ -9470,7 +9556,7 @@ function buildColorRow(containerId){
         <span style="font-size:13px;color:var(--text3);">No account? </span>
         <button class="auth-toggle-btn" onclick="showAuthView('signup')">Create one →</button>
       </div>
-      <div class="auth-privacy-note">No email. No tracking. No nonsense.<br>We want you outside, not in a signup form.</div>
+      <div class="auth-privacy-note">Username only. No email, no ads.</div>
       <button class="ghost-btn" onclick="closeAuth()" style="margin-top:10px;">Not now</button>
     </div>
 

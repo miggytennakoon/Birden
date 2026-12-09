@@ -9,7 +9,7 @@
 // Run: node tests/pack-ui.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v79.html';
+const BASE = 'http://localhost:8777/birden_v80.html';
 const IMG = Buffer.from([0xff, 0xd8, 0xff, 0xdb, 0, 1, 2, 3, 0xff, 0xd9]);
 
 const run = async () => {
@@ -18,7 +18,12 @@ const run = async () => {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
-  page.on('dialog', d => d.accept());           // accept the Remove confirm()
+  page.on('dialog', d => d.accept());           // v79: Remove used window.confirm()
+  // v80+: Remove uses the in-app confirm sheet — accept it if it opens.
+  const confirmSheet = async () => {
+    const yes = page.locator('#bconfirm.open #bconfirm-yes');
+    if (await yes.waitFor({ timeout: 1500 }).then(() => true, () => false)) await yes.click();
+  };
 
   const codes = Array.from({ length: 40 }, (_, i) => 'q' + i);
   const sciOf = c => 'Genus species' + c.slice(1);
@@ -75,6 +80,7 @@ const run = async () => {
 
   // C — remove, then download again slowly and pause partway
   await page.click('.offr-row[data-cc="LK"] .offr-btn:has-text("Remove")');
+  await confirmSheet();
   await waitRow('LK', /Download/);
   slow = 250;
   await page.click('.offr-row[data-cc="LK"] .offr-btn.primary');
@@ -91,6 +97,7 @@ const run = async () => {
 
   // E — remove
   await page.click('.offr-row[data-cc="LK"] .offr-btn:has-text("Remove")');
+  await confirmSheet();
   await waitRow('LK', /Download/);
   const E = { row: await rowText('LK'), store: await page.evaluate(() => document.getElementById('offr-store').innerText), manifest: await page.evaluate(() => window._packManifestGet('LK')) };
 
