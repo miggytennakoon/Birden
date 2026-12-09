@@ -316,8 +316,8 @@ Open / pending:
     sheet. Live-only features (radar, photo ID, calls) show "This needs a connection.
     Your downloaded birds are still here." `_packAudioFor` is the songs hook.
   - Tests: `tests/pack-{photo,storage,ebird,download,ui,offline}.spec.mjs`.
-  - Release notes: `index.html` is still v78. Shipping means copying v79 to it and
-    bumping the `sw.js` cache. `APP_VER` is still "78" (bumping it re-shows onboarding).
+  - Release: `index.html` = v79 (copied over, `sw.js` cache bumped to `birden-shell-v79`).
+    `APP_VER` is still "78" on purpose (bumping it re-shows onboarding).
 - **Phase 4 in progress (source now `birden_v78.html`):** Capacitor iOS scaffolding
   added — `package.json`, `capacitor.config.json` (appId `app.birden.mobile`,
   `webDir: www`), `scripts/build-web.mjs`. Web-side `BirdenNative` layer wires native

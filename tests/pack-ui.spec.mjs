@@ -70,7 +70,7 @@ const run = async () => {
 
   // B — download to completion
   await page.click('.offr-row[data-cc="LK"] .offr-btn.primary');
-  await waitRow('LK', /saved \d/);
+  await waitRow('LK', /saved (\d|[A-Z][a-z]{2} \d)/);
   const B = { row: await rowText('LK'), store: await page.evaluate(() => document.getElementById('offr-store').innerText) };
 
   // C — remove, then download again slowly and pause partway
@@ -104,7 +104,7 @@ const run = async () => {
   const results = {
     A_yourAreaFirst: A.first === 'LK' && /Sri Lanka/.test(A.row) && /Your area/.test(A.row),
     A_hasSize: /About \d/.test(A.row),
-    B_savedRow: /40 birds · .* · saved \d/.test(B.row) && /Update/.test(B.row) && /Remove/.test(B.row),
+    B_savedRow: /40 birds · .* · saved (\d|[A-Z][a-z]{2} \d)/.test(B.row) && /Update/.test(B.row) && /Remove/.test(B.row),
     B_storageLine: /Offline birds are using/.test(B.store),
     C_pausedRow: /Paused · \d+ of 40 birds saved/.test(C.row) && /Resume/.test(C.row),
     C_pausedPartway: (() => { const n = +(C.row.match(/Paused · (\d+)/) || [])[1]; return n >= 1 && n < 40; })(),

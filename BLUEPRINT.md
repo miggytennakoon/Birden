@@ -410,7 +410,7 @@ radar, songs) show one calm line, no errors, no blank cards.
 7. **Songs out of scope**; leave a clean hook for an optional "include songs" add-on.
 8. **Tone:** calm, plain, no streaks/pressure.
 
-### Progress (branch `phase-5`, `birden_v79.html`; index.html still v78)
+### Progress (`birden_v79.html`, now also index.html — live on Netlify once merged to main)
 - ✅ `_packResolvePhoto`: scans `taxon_photos` for strict CC, with a Wikipedia fallback that checks the Commons licence. Test: `tests/pack-photo.spec.mjs`.
 - ✅ IndexedDB storage + manifest (`birden-packs`: packs / species / photos). Test: `tests/pack-storage.spec.mjs`.
 - ✅ `_packFetchSpeciesList` / `_packPrepare`: eBird spplist + chunked taxonomy, species only. Test: `tests/pack-ebird.spec.mjs`.
@@ -420,7 +420,7 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
 
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v78.html` (also copied to `index.html` for Netlify root; Phase 4 = v78).
+- **Single file:** `birden_v79.html` (also copied to `index.html` for Netlify root; Phase 5 = v79).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
 - **Photo ID:** iNaturalist Computer Vision (location-biased). **Sound ID:** BirdNET on HF Space (to fix/cut).
