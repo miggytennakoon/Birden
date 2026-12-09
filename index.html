@@ -202,6 +202,22 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .sec-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0;}
 .sec-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px;}
 .sec-sub{font-size:11px;color:var(--text3);}
+/* Phase 5 — Offline regions (Profile) */
+.offr-intro{padding:6px 16px 0;font-size:12px;color:var(--text3);line-height:1.5;}
+.offr-list{margin:10px 16px 0;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.offr-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--border);}
+.offr-row:first-child{border-top:none;}
+.offr-main{flex:1;min-width:0;}
+.offr-name{font-size:14px;font-weight:600;color:var(--text);}
+.offr-tag{font-size:10px;font-weight:600;color:var(--green);background:var(--green-lt);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px;}
+.offr-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+.offr-bar{height:4px;background:var(--bg2);border-radius:99px;margin-top:6px;overflow:hidden;}
+.offr-bar>div{height:100%;background:var(--green);border-radius:99px;transition:width .3s;}
+.offr-acts{display:flex;gap:6px;flex-shrink:0;}
+.offr-btn{border:1px solid var(--border2);background:none;border-radius:99px;padding:5px 11px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.offr-btn.primary{background:var(--green);border-color:var(--green);color:#fff;}
+.offr-more{display:block;width:100%;border:none;background:none;padding:11px;font-size:12px;font-weight:600;color:var(--green);cursor:pointer;font-family:'DM Sans',sans-serif;border-top:1px solid var(--border);}
+.offr-store{padding:8px 16px 0;font-size:11px;color:var(--text3);}
 .sec-desc{padding:2px 16px 6px;font-size:11px;color:var(--text3);line-height:1.5;}
 
 /* ── BIRD CARDS ── */
@@ -1229,6 +1245,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="stat-box"><div id="ps-reg" class="stat-val" style="color:var(--blue)">0</div><div class="stat-lbl">Places</div></div>
     </div>
     <div id="prof-thismonth" style="text-align:center;font-size:12px;color:var(--text3);margin-top:8px;min-height:15px;"></div>
+
+    <!-- Offline regions (Phase 5) -->
+    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Offline regions</div></div>
+    <div class="offr-intro">Save a country's birds to this device so you can browse them without signal.</div>
+    <div class="offr-list" id="offr-list"></div>
+    <div class="offr-store" id="offr-store"></div>
 
     <!-- Community Stats -->
     <div style="padding:10px 16px 0;font-size:11px;color:var(--text3);font-style:italic;line-height:1.5;">The figures below reflect the whole Birden community, not just your own sightings.</div>
@@ -2416,6 +2438,9 @@ function buildKeyFeaturesCard(bird) {
 
 // ── IMAGE SYSTEM ──
 const FALLBACK_BIRD_SVG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E";
+// Offline, when there's no photo and none can arrive: a soft bird silhouette
+// (same shape as the Profile avatar) so a card never looks empty.
+const OFFLINE_BIRD_ART="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='xMidYMid slice'><rect width='100' height='100' fill='#EAF3EE'/><path d='M28 68 Q34 56 46 52 Q70 40 76 44 Q80 47 77 51 Q65 51 52 60 Q46 66 44 68 Z' fill='#C2DDD0'/><circle cx='76' cy='43' r='6' fill='#C2DDD0'/></svg>`);
 
 // ── Shared image cache state ──
 const _photoCache    = new Map();  // sci → primary url string | null
@@ -2489,6 +2514,8 @@ async function _fetchOneThumb(b){
 // request (concurrency-gated). Always resolves (null on total miss).
 async function _resolveThumb(b){
   if(!b?.sci) return null;
+  // Offline: use the saved offline-pack photo first (cached network URLs won't load).
+  if(!navigator.onLine){ const pu=await _packPhotoUrlFor(b.sci); if(pu) return pu; }
   if(_photoCache.has(b.sci)){ const v=_photoCache.get(b.sci); if(v) return v; }
   const persisted=_thumbCacheGet(b.sci);
   if(persisted){ if(!_photoCache.has(b.sci))_photoCache.set(b.sci,persisted); return persisted; }
@@ -2496,9 +2523,718 @@ async function _resolveThumb(b){
   try{
     const url=await _fetchOneThumb(b);
     if(url){ _photoCache.set(b.sci,url); _thumbCacheSet(b.sci,url); }
-    return url;
+    return url || await _packPhotoUrlFor(b.sci);   // request failed/empty → saved photo
   } finally{ _releasePhotoSlot(); }
 }
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGION PACKS · license-clean photo resolver
+// ──────────────────────────────────────────────────────────────────────────
+// Bundling a photo into a downloadable, offline, App-Store-shipped pack is
+// REDISTRIBUTION, so every bundled image must carry a redistributable licence
+// and stored attribution. Policy (BLUEPRINT Phase 5): strict CC0 / CC-BY /
+// CC-BY-SA only — no NC, no ND, no all-rights-reserved.
+//
+// Unlike _fetchOneThumb (which takes iNat's auto-picked default_photo, ~60% of
+// which are NC), this scans ALL of a taxon's photos for the first clean one.
+// Spike (UK, 980 spp): default_photo → ~15% clean; scanning taxon_photos → ~67%
+// (≈83% of non-hybrid species), 0% left with no option. Returns a descriptor
+// {url, license, attribution, source} or null (caller falls back to POOL art).
+// ──────────────────────────────────────────────────────────────────────────
+const _PACK_CLEAN_LICENSES = new Set(["cc0","cc-by","cc-by-sa"]);
+const _PACK_NC_LICENSES    = new Set(["cc-by-nc","cc-by-nc-sa"]);
+
+// iNat photo URLs use a size token (.../square.jpg); normalise to a phone-sized
+// `medium` (~500px) for pack storage. Falls back to whatever the record gives.
+function _packPhotoUrl(photo){
+  const base = photo.medium_url || photo.url || photo.square_url || "";
+  if(!base) return "";
+  return base.replace(/\/(square|small|thumb|large|original)\.(jpe?g|png|gif)(\?.*)?$/i, "/medium.$2");
+}
+// iNat's `attribution` field is already a full credit line ("(c) name, some
+// rights reserved (CC BY)"); prefer it, else synthesise from the licence.
+function _packPhotoAttribution(photo){
+  if(photo.attribution) return photo.attribution;
+  const lic=(photo.license_code||"").toUpperCase().replace(/-/g," ");
+  return lic ? ("iNaturalist · "+lic) : "iNaturalist";
+}
+
+// Resolve ONE license-clean photo for a species, scanning all iNat taxon_photos,
+// then Wikipedia (verifying the lead image's Commons licence) as a clean fallback.
+// opts.allowNC widens the policy to CC-BY-NC* (only if the app stays free) — off
+// by default per the Phase 5 decision. NOT concurrency-gated; use the *Gated
+// wrapper inside a pack download. Always resolves (null = no clean photo found).
+async function _packResolvePhoto(species, {allowNC=false, timeout=7000}={}){
+  const sci=(species.sci||"").trim(), name=(species.name||species.com||"").trim();
+  if(!sci && !name) return null;
+  const clean=new Set(_PACK_CLEAN_LICENSES);
+  if(allowNC) for(const l of _PACK_NC_LICENSES) clean.add(l);
+
+  // 1 — iNaturalist: match the taxon, then scan its full taxon_photos list.
+  try{
+    const s=await fetchJSON(`${API.inat}/taxa?q=${encodeURIComponent(sci||name)}&rank=species&per_page=5`,{timeout,label:"inat-taxa"});
+    const sciLc=sci.toLowerCase(), nameLc=name.toLowerCase();
+    let tx=null;
+    for(const t of (s?.results||[])){
+      const tSci=(t.name||"").toLowerCase(), tComm=(t.preferred_common_name||"").toLowerCase();
+      if(sciLc&&tSci===sciLc){tx=t;break;}
+      if(nameLc&&tComm===nameLc){tx=t;break;}
+    }
+    if(!tx) tx=(s?.results||[])[0]||null;
+    if(tx&&tx.id){
+      // The taxa-search result truncates taxon_photos; fetch the full record.
+      const full=await fetchJSON(`${API.inat}/taxa/${tx.id}`,{timeout,label:"inat-taxon"});
+      const tf=full?.results?.[0];
+      const photos=(tf?.taxon_photos||[]).map(tp=>tp.photo).filter(Boolean);
+      for(const p of photos){
+        const lic=(p.license_code||"").toLowerCase();
+        if(!clean.has(lic)) continue;
+        const url=_packPhotoUrl(p);
+        if(url&&_isGoodPhoto(url))
+          return {url, license:lic, attribution:_packPhotoAttribution(p), source:"inat", taxonId:tx.id};
+      }
+    }
+  }catch(_){/* fall through to Wikipedia */}
+
+  // 2 — Wikipedia lead image, but only if its Commons licence is clean. The
+  // pageimages thumbnail doesn't say; verify via imageinfo extmetadata so we
+  // never bundle a non-free/fair-use image under a false CC-BY-SA claim.
+  try{
+    for(const title of [sci,name].filter(Boolean)){
+      const d=await fetchJSON(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=thumbnail|name&pithumbsize=500&format=json&origin=*`,{timeout,label:"wiki-img"});
+      const pg=Object.values(d?.query?.pages||{})[0];
+      const url=pg?.thumbnail?.source, file=pg?.pageimage;
+      if(!url||!_isGoodPhoto(url)) continue;
+      const lic=file?await _packWikiImageLicense(file,timeout):null;
+      if(lic&&(clean.has(lic.code)||_PACK_CLEAN_LICENSES.has(lic.code)))
+        return {url, license:lic.code, attribution:lic.credit||"Wikimedia Commons", source:"wikipedia"};
+    }
+  }catch(_){}
+
+  // 3 — nothing license-clean: caller falls back to built-in POOL art.
+  return null;
+}
+
+// Look up a Commons file's licence + author via imageinfo extmetadata.
+// Returns {code:"cc-by-sa", credit:"…"} or null. Maps the LicenseShortName
+// text to our lowercase codes; anything not clearly CC0/BY/BY-SA returns null.
+async function _packWikiImageLicense(fileName, timeout=6000){
+  try{
+    const d=await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent("File:"+fileName)}&prop=imageinfo&iiprop=extmetadata&format=json&origin=*`,{timeout,label:"commons-lic"});
+    const pg=Object.values(d?.query?.pages||{})[0];
+    const em=pg?.imageinfo?.[0]?.extmetadata||{};
+    const short=(em.LicenseShortName?.value||"").toLowerCase();
+    const author=(em.Artist?.value||"").replace(/<[^>]*>/g,"").trim();
+    let code=null;
+    if(/cc0|public domain/.test(short)) code="cc0";
+    else if(/cc[\s-]?by[\s-]?sa/.test(short)) code="cc-by-sa";
+    else if(/cc[\s-]?by/.test(short)) code="cc-by";
+    if(!code) return null;
+    const credit=(author?author+" · ":"")+"Wikimedia Commons ("+(em.LicenseShortName?.value||code.toUpperCase())+")";
+    return {code, credit};
+  }catch(_){ return null; }
+}
+
+// Concurrency-gated wrapper (reuses the thumbnail semaphore) for use inside a
+// pack download loop, so pack fetches respect the same 4–6 in-flight cap.
+async function _packResolvePhotoGated(species, opts){
+  await _acquirePhotoSlot();
+  try{ return await _packResolvePhoto(species, opts); }
+  finally{ _releasePhotoSlot(); }
+}
+if(typeof window!=='undefined'){ window._packResolvePhoto=_packResolvePhoto; window._packResolvePhotoGated=_packResolvePhotoGated; }
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGION PACKS · IndexedDB storage + manifest
+// ──────────────────────────────────────────────────────────────────────────
+// A pack is one country's worth of birds stored for offline use. localStorage
+// (~5 MB) is far too small, so everything lives in IndexedDB across 3 stores:
+//   • packs    — one manifest row per country (status, counts, bytes, dates)
+//   • species  — one row per bird (name, info text, photo licence/credit,
+//                and the resumable job `state`); keyed "<country>|<sci>"
+//   • photos   — the photo Blob for a fetched species, same composite key
+// Blobs live in their own store so species metadata can be listed without
+// pulling image bytes. The species `state` field (pending|fetched|failed|
+// skipped) is what makes a download resumable: re-running only touches rows
+// that aren't `fetched`/`skipped` yet. All calls fail soft (null / no-op) so a
+// blocked or private-mode IndexedDB never white-screens the app.
+// ──────────────────────────────────────────────────────────────────────────
+const PACK_DB = 'birden-packs';
+const PACK_DB_VERSION = 1;
+const PACK_STORE_MANIFEST = 'packs';
+const PACK_STORE_SPECIES  = 'species';
+const PACK_STORE_PHOTOS   = 'photos';
+const PACK_SCHEMA = 1;                       // bump when a record shape changes
+const _packKey = (country, sci) => country + '|' + (sci || '');
+let _packDb = null;
+
+function _packDbOpen(){
+  if(_packDb) return Promise.resolve(_packDb);
+  return new Promise(resolve=>{
+    try{
+      const req=indexedDB.open(PACK_DB, PACK_DB_VERSION);
+      req.onupgradeneeded=e=>{
+        const db=e.target.result;
+        if(!db.objectStoreNames.contains(PACK_STORE_MANIFEST))
+          db.createObjectStore(PACK_STORE_MANIFEST, { keyPath:'country' });
+        if(!db.objectStoreNames.contains(PACK_STORE_SPECIES)){
+          const s=db.createObjectStore(PACK_STORE_SPECIES, { keyPath:'key' });
+          s.createIndex('country', 'country', { unique:false });
+          s.createIndex('country_state', ['country','state'], { unique:false });
+        }
+        if(!db.objectStoreNames.contains(PACK_STORE_PHOTOS))
+          db.createObjectStore(PACK_STORE_PHOTOS, { keyPath:'key' });
+      };
+      req.onsuccess=e=>{ _packDb=e.target.result; resolve(_packDb); };
+      req.onerror=()=>resolve(null);
+    }catch{ resolve(null); }
+  });
+}
+// Promise wrapper around a single IDBRequest.
+function _idbReq(req){ return new Promise((res,rej)=>{ req.onsuccess=()=>res(req.result); req.onerror=()=>rej(req.error); }); }
+// Run fn(tx) in a transaction and resolve once BOTH the work fn returns and the
+// transaction's commit have finished (waiting for only one races the other).
+async function _packTx(storeNames, mode, fn){
+  const db=await _packDbOpen(); if(!db) return null;
+  return new Promise((resolve,reject)=>{
+    let val, workDone=false, txDone=false;
+    // Resolve with fn's own return value as-is — a read that found nothing is
+    // undefined, NOT success:true (write helpers return their own truthy value).
+    const finish=()=>{ if(workDone&&txDone) resolve(val); };
+    try{
+      const tx=db.transaction(storeNames, mode);
+      tx.oncomplete=()=>{ txDone=true; finish(); };
+      tx.onerror=()=>reject(tx.error); tx.onabort=()=>reject(tx.error);
+      Promise.resolve(fn(tx)).then(v=>{ val=v; workDone=true; finish(); }, reject);
+    }catch(e){ reject(e); }
+  }).catch(()=>null);
+}
+
+// ---- manifest ----
+function _packNewManifest(country, countryName, total){
+  const now=Date.now();
+  return { country, countryName:countryName||country, schema:PACK_SCHEMA,
+    status:'idle', total:total||0, fetched:0, failed:0, skipped:0, bytes:0,
+    createdAt:now, updatedAt:now };
+}
+async function _packManifestGet(country){
+  return _packTx(PACK_STORE_MANIFEST,'readonly',tx=>_idbReq(tx.objectStore(PACK_STORE_MANIFEST).get(country)));
+}
+async function _packManifestPut(m){
+  m.updatedAt=Date.now();
+  return _packTx(PACK_STORE_MANIFEST,'readwrite',tx=>{ tx.objectStore(PACK_STORE_MANIFEST).put(m); return m; });
+}
+async function _packManifestList(){
+  return _packTx(PACK_STORE_MANIFEST,'readonly',tx=>_idbReq(tx.objectStore(PACK_STORE_MANIFEST).getAll()))
+    .then(r=>r||[]);
+}
+
+// ---- species rows ----
+function _packNewSpecies(country, sp){
+  return { key:_packKey(country, sp.sci), country, sci:sp.sci||'', name:sp.name||sp.com||'',
+    state:'pending', info:null, photoLicense:null, photoAttribution:null, photoSource:null,
+    hasPhoto:false, bytes:0, err:null, updatedAt:Date.now() };
+}
+async function _packSpeciesGet(country, sci){
+  return _packTx(PACK_STORE_SPECIES,'readonly',tx=>_idbReq(tx.objectStore(PACK_STORE_SPECIES).get(_packKey(country,sci))));
+}
+async function _packSpeciesPut(rec){
+  rec.updatedAt=Date.now();
+  return _packTx(PACK_STORE_SPECIES,'readwrite',tx=>{ tx.objectStore(PACK_STORE_SPECIES).put(rec); return rec; });
+}
+async function _packSpeciesAll(country){
+  return _packTx(PACK_STORE_SPECIES,'readonly',tx=>
+    _idbReq(tx.objectStore(PACK_STORE_SPECIES).index('country').getAll(IDBKeyRange.only(country)))
+  ).then(r=>r||[]);
+}
+// Rows not yet done — the resume queue (anything still 'pending' or 'failed').
+async function _packSpeciesPending(country){
+  const all=await _packSpeciesAll(country);
+  return all.filter(r=>r.state==='pending'||r.state==='failed');
+}
+
+// ---- photo blobs ----
+async function _packPhotoPut(country, sci, blob, meta){
+  return _packTx(PACK_STORE_PHOTOS,'readwrite',tx=>{
+    tx.objectStore(PACK_STORE_PHOTOS).put({ key:_packKey(country,sci), blob, type:blob&&blob.type||'image/jpeg', ...(meta||{}) });
+    return true;
+  });
+}
+async function _packPhotoGet(country, sci){
+  return _packTx(PACK_STORE_PHOTOS,'readonly',tx=>_idbReq(tx.objectStore(PACK_STORE_PHOTOS).get(_packKey(country,sci))));
+}
+// Return an object URL for a stored photo (caller revokes), or null.
+async function _packPhotoObjectURL(country, sci){
+  const rec=await _packPhotoGet(country,sci);
+  try{ return rec&&rec.blob ? URL.createObjectURL(rec.blob) : null; }catch{ return null; }
+}
+
+// ---- lifecycle ----
+// Seed a pack: create its manifest and one 'pending' species row each. Idempotent
+// for resume — existing rows keep their state (so a re-seed doesn't wipe progress).
+async function _packSeed(country, countryName, speciesList){
+  const list=(speciesList||[]).filter(s=>s&&s.sci);
+  const m=(await _packManifestGet(country))||_packNewManifest(country, countryName, list.length);
+  m.countryName=countryName||m.countryName; m.total=list.length; m.status='idle';
+  await _packManifestPut(m);
+  await _packTx(PACK_STORE_SPECIES,'readwrite',tx=>{
+    const store=tx.objectStore(PACK_STORE_SPECIES);
+    for(const sp of list){
+      const key=_packKey(country, sp.sci);
+      const r=store.get(key);
+      r.onsuccess=()=>{ if(!r.result) store.put(_packNewSpecies(country, sp)); };
+    }
+    return true;
+  });
+  return _packManifestGet(country);
+}
+// Recount a manifest's progress from its species rows + stored photo bytes.
+async function _packRecount(country){
+  const [m, rows]=await Promise.all([_packManifestGet(country), _packSpeciesAll(country)]);
+  if(!m) return null;
+  m.total=rows.length;
+  m.fetched=rows.filter(r=>r.state==='fetched').length;
+  m.failed =rows.filter(r=>r.state==='failed').length;
+  m.skipped=rows.filter(r=>r.state==='skipped').length;
+  m.bytes  =rows.reduce((n,r)=>n+(r.bytes||0),0);
+  const done=m.fetched+m.skipped+m.failed;
+  if(done>=m.total&&m.total>0) m.status=m.failed?'complete-with-gaps':'complete';
+  return _packManifestPut(m);
+}
+// Delete a whole pack: manifest + all its species rows + all its photo blobs.
+async function _packDelete(country){
+  await _packTx([PACK_STORE_SPECIES,PACK_STORE_PHOTOS],'readwrite',tx=>{
+    for(const name of [PACK_STORE_SPECIES,PACK_STORE_PHOTOS]){
+      const store=tx.objectStore(name);
+      // delete every key beginning "<country>|"
+      const range=IDBKeyRange.bound(country+'|', country+'|￿');
+      const cur=store.openCursor(range);
+      cur.onsuccess=e=>{ const c=e.target.result; if(c){ c.delete(); c.continue(); } };
+    }
+    return true;
+  });
+  await _packTx(PACK_STORE_MANIFEST,'readwrite',tx=>{ tx.objectStore(PACK_STORE_MANIFEST).delete(country); return true; });
+  return true;
+}
+
+// ---- storage quota / persistence ----
+// Ask the browser to make storage persistent (resist eviction) before a big
+// download. Best-effort: resolves true/false, never throws. On iOS WKWebView
+// this can still be evicted under pressure (see BLUEPRINT Phase 5) — the native
+// build may later move blobs to Capacitor Filesystem.
+async function _packRequestPersist(){
+  try{ return (navigator.storage&&navigator.storage.persist)?await navigator.storage.persist():false; }
+  catch{ return false; }
+}
+async function _packStorageEstimate(){
+  try{ return (navigator.storage&&navigator.storage.estimate)?await navigator.storage.estimate():null; }
+  catch{ return null; }
+}
+
+if(typeof window!=='undefined') Object.assign(window, {
+  _packSeed, _packManifestGet, _packManifestList, _packManifestPut, _packRecount, _packDelete,
+  _packSpeciesGet, _packSpeciesPut, _packSpeciesAll, _packSpeciesPending,
+  _packPhotoPut, _packPhotoGet, _packPhotoObjectURL, _packRequestPersist, _packStorageEstimate, _packKey
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGION PACKS · eBird species list for a country
+// ──────────────────────────────────────────────────────────────────────────
+// Two eBird calls build the species array a pack covers:
+//   1. product/spplist/{country}  → every speciesCode recorded in that country
+//   2. ref/taxonomy/ebird?species=…  → sci + common names for those codes
+// Taxonomy is fetched in chunks (one GET per ~250 codes) so the URL stays sane,
+// and we keep ONLY category:"species" — this drops hybrids ("x"), slashes ("/"),
+// spuhs ("sp."), forms and intergrades, which have no clean iNat taxon and don't
+// belong in a species pack (the licence spike saw ~20% of raw codes were these).
+// Returns [{sci, name, code}] or null on total failure; partial on chunk misses.
+// ──────────────────────────────────────────────────────────────────────────
+const _EBIRD_HDRS = { headers: { 'X-eBirdApiToken': EBIRD_KEY } };
+// Names that slip through category:"species" but still aren't bundleable species.
+const _PACK_BAD_SCI = /\s+x\s+|\s+\/\s+|\bsp\.$|\bspp\.$/i;
+
+async function _packFetchSpeciesList(country){
+  const cc=(country||'').trim().toUpperCase();
+  if(!cc) return null;
+  // 1 — species codes for the country
+  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,
+    { timeout:12000, label:'ebird-spplist', fetchOpts:_EBIRD_HDRS });
+  if(!Array.isArray(codes)||!codes.length) return null;
+
+  // 2 — resolve names via taxonomy, chunked to keep each URL short
+  const CHUNK=250, out=[], seen=new Set();
+  for(let i=0;i<codes.length;i+=CHUNK){
+    const slice=codes.slice(i,i+CHUNK);
+    const tax=await fetchJSON(`${API.ebird}/ref/taxonomy/ebird?species=${slice.join(',')}&fmt=json`,
+      { timeout:12000, label:'ebird-taxonomy', fetchOpts:_EBIRD_HDRS });
+    for(const t of (tax||[])){
+      if(t.category!=='species') continue;              // hybrids/slashes/spuhs/forms out
+      const sci=(t.sciName||'').trim();
+      if(!sci||_PACK_BAD_SCI.test(sci)) continue;        // belt & braces
+      if(seen.has(sci)) continue; seen.add(sci);
+      out.push({ sci, name:(t.comName||'').trim(), code:t.speciesCode });
+    }
+  }
+  return out.length?out:null;
+}
+
+// Fetch a country's species list and seed its pack manifest + pending rows.
+// This is the step that turns "United Kingdom" into a resumable download queue;
+// the orchestrator (next) drains that queue with the photo resolver. Returns the
+// seeded manifest, or null if the species list couldn't be fetched.
+async function _packPrepare(country, countryName){
+  const list=await _packFetchSpeciesList(country);
+  if(!list) return null;
+  return _packSeed((country||'').trim().toUpperCase(), countryName, list);
+}
+
+if(typeof window!=='undefined') Object.assign(window, { _packFetchSpeciesList, _packPrepare });
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGION PACKS · download orchestrator
+// ──────────────────────────────────────────────────────────────────────────
+// Drains a prepared pack's pending queue: for each species, fetch its Wikipedia
+// summary text AND one licence-clean photo (resolver → blob), then flip the row
+// to 'fetched' (or 'failed' to retry later). A small worker pool runs through
+// the existing photo-concurrency gate so we never exceed ~5 in-flight requests.
+//   • Resumable — the queue is _packSpeciesPending (pending + failed), so a
+//     reload/cancel picks up exactly where it stopped; done rows are skipped.
+//   • Cancellable — _packCancel(country) stops workers at the next species and
+//     marks the pack 'paused'. Progress already persisted survives.
+//   • No blank cards — a species with text but no clean photo is still 'fetched'
+//     (hasPhoto:false → offline UI falls back to built-in POOL art).
+// ──────────────────────────────────────────────────────────────────────────
+const _packRuns = new Map();   // country → controller {cancel, running}
+function _packIsRunning(country){ return !!_packRuns.get((country||'').trim().toUpperCase())?.running; }
+function _packCancel(country){ const c=_packRuns.get((country||'').trim().toUpperCase()); if(c) c.cancel=true; return !!c; }
+
+// Fetch everything for ONE species and persist its row + photo blob.
+async function _packFetchOne(country, sp, { allowNC=false }={}){
+  const rec=(await _packSpeciesGet(country, sp.sci))||_packNewSpecies(country, sp);
+  let info=null, photo=null, bytes=0;
+  // 1 — Wikipedia summary text (same source the detail sheet uses)
+  try{
+    const query=sp.sci||((sp.name||'')+' bird');
+    const j=await fetchJSON(`${API.wikiRest}/page/summary/${encodeURIComponent(query.replace(/ /g,'_'))}`,{timeout:7000,label:'wiki-sum'});
+    if(j&&j.extract&&j.type!=='disambiguation') info=processWikiSummary(j, sp);
+  }catch(_){}
+  // 2 — one licence-clean photo → store the bytes as a Blob (gated)
+  try{
+    const d=await _packResolvePhotoGated({ sci:sp.sci, name:sp.name }, { allowNC });
+    if(d&&d.url){
+      const r=await fetch(d.url,{ signal:AbortSignal.timeout(9000) });
+      if(r.ok){
+        const blob=await r.blob();
+        if(blob&&blob.size){
+          await _packPhotoPut(country, sp.sci, blob, { license:d.license, attribution:d.attribution, source:d.source });
+          photo=d; bytes=blob.size;
+        }
+      }
+    }
+  }catch(_){}
+  rec.info=info;
+  rec.photoLicense=photo?photo.license:null;
+  rec.photoAttribution=photo?photo.attribution:null;
+  rec.photoSource=photo?photo.source:null;
+  rec.hasPhoto=!!photo; rec.bytes=bytes;
+  const ok=!!(info||photo);                 // got at least text or a photo → usable offline
+  rec.state=ok?'fetched':'failed';          // nothing at all → retry on a later run
+  rec.err=ok?null:'no data (will retry)';
+  await _packSpeciesPut(rec);
+  return rec;
+}
+
+// Download (or resume) a country's pack. onProgress gets {country,total,done,
+// fetched,failed,status} as it runs. Returns the final manifest. Safe to call
+// again to resume after a cancel/reload. Keeps the app usable (yields between
+// species via the gate + awaits). concurrency is capped by the photo semaphore.
+async function _packDownload(country, countryName, { onProgress, concurrency=5, allowNC=false }={}){
+  const cc=(country||'').trim().toUpperCase();
+  if(!cc) return null;
+  if(_packRuns.get(cc)?.running) return _packManifestGet(cc);  // already running
+  const ctrl={ cancel:false, running:true };
+  _packRuns.set(cc, ctrl);
+  try{
+    await _packRequestPersist();
+    // Ensure prepared (seed the queue if this is a fresh pack).
+    let m=await _packManifestGet(cc);
+    if(!m||!m.total){ m=await _packPrepare(cc, countryName); if(!m) return { error:'species-list' }; }
+    m.status='downloading'; await _packManifestPut(m);
+
+    const queue=await _packSpeciesPending(cc);
+    // Rows already done (fetched+skipped) aren't in the queue; use them as the
+    // baseline and count this run's results locally for smooth per-item progress.
+    m=await _packRecount(cc)||m;
+    const baseDone=(m.fetched||0)+(m.skipped||0), baseFetched=(m.fetched||0);
+    let processed=0, runFetched=0, runFailed=0;
+    const emitCheap=()=>{ if(onProgress){ try{ onProgress({ country:cc, total:m.total,
+      done:baseDone+processed, fetched:baseFetched+runFetched, failed:runFailed, status:'downloading' }); }catch(_){} } };
+    const emitAccurate=async()=>{ m=await _packRecount(cc)||m; if(onProgress){ try{ onProgress({ country:cc,
+      total:m.total, done:(m.fetched||0)+(m.failed||0)+(m.skipped||0), fetched:m.fetched||0, failed:m.failed||0, status:m.status }); }catch(_){} } };
+    emitCheap();
+
+    // Worker pool: N loops pulling from a shared index. Each _packFetchOne resolves
+    // its photo through the shared gate, so true concurrency stays ≤ the semaphore.
+    let idx=0, sinceRecount=0;
+    const worker=async()=>{
+      while(!ctrl.cancel){
+        const i=idx++; if(i>=queue.length) break;
+        let rec=null;
+        try{ rec=await _packFetchOne(cc, queue[i], { allowNC }); }catch(_){}
+        processed++; if(rec&&rec.state==='fetched') runFetched++; else runFailed++;
+        emitCheap();
+        if(++sinceRecount>=8){ sinceRecount=0; await emitAccurate(); }   // periodic reconciliation
+      }
+    };
+    const n=Math.max(1, Math.min(concurrency, _PHOTO_MAX_CONCURRENT));
+    await Promise.all(Array.from({length:n}, worker));
+
+    // finalise
+    m=await _packRecount(cc)||m;
+    if(ctrl.cancel && m.status!=='complete' && m.status!=='complete-with-gaps'){ m.status='paused'; await _packManifestPut(m); }
+    // final progress from the reconciled manifest (preserves 'paused' on cancel)
+    if(onProgress){ try{ onProgress({ country:cc, total:m.total, done:(m.fetched||0)+(m.failed||0)+(m.skipped||0), fetched:m.fetched||0, failed:m.failed||0, status:m.status }); }catch(_){} }
+    return m;
+  } finally {
+    ctrl.running=false;
+  }
+}
+
+if(typeof window!=='undefined') Object.assign(window, { _packDownload, _packCancel, _packIsRunning, _packFetchOne });
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGIONS · Profile UI
+// ──────────────────────────────────────────────────────────────────────────
+// A short list of countries (the user's own first), each with an estimated
+// size and Download → progress → Update / Remove. Sizes are estimates: the
+// species count comes from eBird spplist (cached 30 days), times ~76 KB per
+// bird (measured on a live download). Copy stays calm and plain.
+// ──────────────────────────────────────────────────────────────────────────
+const _OFFR_COUNTRIES = [
+  ['GB','United Kingdom'],['IE','Ireland'],['LK','Sri Lanka'],['IN','India'],['US','United States'],
+  ['CA','Canada'],['AU','Australia'],['NZ','New Zealand'],['FR','France'],['DE','Germany'],
+  ['ES','Spain'],['PT','Portugal'],['IT','Italy'],['NL','Netherlands'],['SE','Sweden'],
+  ['NO','Norway'],['ZA','South Africa'],['KE','Kenya'],['SG','Singapore'],['MY','Malaysia'],
+  ['TH','Thailand'],['JP','Japan'],
+];
+const _OFFR_POPULAR = ['GB','LK','US','IN','AU'];
+const _PACK_KB_PER_SPECIES = 76;
+const _PACK_SPECIES_SHARE = 0.85;   // spplist includes hybrids/spuhs we drop
+let _offrShowAll = false;
+const _offrProgress = {};           // cc → last progress object while running
+
+function _packCurrentCountry(){
+  const cc=(loc&&(loc.cc||loc.countryCode))||({uk:'GB',sl:'LK'})[locRegion]||null;
+  return cc?String(cc).toUpperCase():null;
+}
+// Most location paths don't record a country code. Work it out once from the
+// coordinates (one country-level reverse geocode), keep it on `loc`, and save.
+let _packCcLookup=null;
+async function _packResolveCountry(){
+  const known=_packCurrentCountry(); if(known) return known;
+  if(!loc||loc.lat==null||loc.lng==null||!navigator.onLine) return null;
+  if(!_packCcLookup){
+    const at={lat:loc.lat,lng:loc.lng};
+    _packCcLookup=fetchJSON(`${API.nominatim}/reverse?lat=${at.lat}&lon=${at.lng}&format=json&zoom=3&addressdetails=1`,
+      {timeout:6000,label:'country lookup',fetchOpts:{headers:{'Accept-Language':'en','User-Agent':'BirdenApp/1.0'}}})
+      .then(d=>{
+        const cc=d&&d.address&&d.address.country_code;
+        if(cc&&loc&&loc.lat===at.lat&&loc.lng===at.lng){ loc.cc=cc.toUpperCase(); try{saveLoc();}catch(_){} }
+        return cc?cc.toUpperCase():null;
+      }).catch(()=>null).finally(()=>{ _packCcLookup=null; });
+  }
+  return _packCcLookup;
+}
+function _offrName(cc){
+  const r=_OFFR_COUNTRIES.find(x=>x[0]===cc); if(r) return r[1];
+  try{ return new Intl.DisplayNames(['en'],{type:'region'}).of(cc)||cc; }catch{ return cc; }
+}
+function _offrMB(bytes){ const mb=bytes/1048576; return mb<1?'under 1 MB':(mb<10?mb.toFixed(1):Math.round(mb))+' MB'; }
+
+// Species count for a size estimate, cached 30 days. Returns a number or null.
+function _offrCountCache(){ try{ return JSON.parse(localStorage.getItem('birden_spp_count')||'{}'); }catch{ return {}; } }
+async function _offrSpeciesCount(cc){
+  const cache=_offrCountCache(), hit=cache[cc];
+  if(hit&&Date.now()-hit.ts<30*864e5) return hit.n;
+  if(!navigator.onLine) return null;
+  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,{timeout:9000,label:'ebird-spplist',fetchOpts:_EBIRD_HDRS});
+  if(!Array.isArray(codes)) return null;
+  cache[cc]={n:codes.length,ts:Date.now()};
+  try{ localStorage.setItem('birden_spp_count',JSON.stringify(cache)); }catch{}
+  return codes.length;
+}
+function _offrEstimate(n){
+  if(n) return 'About '+_offrMB(n*_PACK_SPECIES_SHARE*_PACK_KB_PER_SPECIES*1024);
+  return navigator.onLine?'Checking size…':'Size shown when online';
+}
+
+function _offrRowHTML(cc, m, est){
+  const name=escapeHTML(_offrName(cc));
+  const mine=cc===_packCurrentCountry()?'<span class="offr-tag">Your area</span>':'';
+  const p=_offrProgress[cc];
+  const running=_packIsRunning(cc);
+  let meta, acts, bar='';
+  if(running){
+    const total=(p&&p.total)||(m&&m.total)||0, done=(p&&p.done)||0;
+    meta=total?`Downloading ${done} of ${total} birds`:'Getting the species list…';
+    bar=`<div class="offr-bar"><div style="width:${total?Math.round(done/total*100):3}%"></div></div>`;
+    acts=`<button class="offr-btn" onclick="offrPause('${cc}')">Pause</button>`;
+  }else if(!m){
+    meta=est; acts=`<button class="offr-btn primary" onclick="offrDownload('${cc}')">Download</button>`;
+  }else if(m.status==='complete'||m.status==='complete-with-gaps'){
+    const when=new Date(m.updatedAt).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+    meta=`${m.fetched} birds · ${_offrMB(m.bytes||0)} · saved ${when}`;
+    acts=`<button class="offr-btn" onclick="offrDownload('${cc}',true)">Update</button><button class="offr-btn" onclick="offrRemove('${cc}')">Remove</button>`;
+  }else{
+    const done=(m.fetched||0)+(m.skipped||0);
+    meta=`Paused · ${done} of ${m.total} birds saved`;
+    bar=`<div class="offr-bar"><div style="width:${m.total?Math.round(done/m.total*100):0}%"></div></div>`;
+    acts=`<button class="offr-btn primary" onclick="offrDownload('${cc}')">Resume</button><button class="offr-btn" onclick="offrRemove('${cc}')">Remove</button>`;
+  }
+  return `<div class="offr-row" data-cc="${cc}"><div class="offr-main"><div class="offr-name">${name}${mine}</div><div class="offr-meta">${meta}</div>${bar}</div><div class="offr-acts">${acts}</div></div>`;
+}
+
+async function renderOfflineRegions(){
+  const list=document.getElementById('offr-list'); if(!list) return;
+  // If we don't know the user's country yet, look it up, then render again.
+  if(!_packCurrentCountry()) _packResolveCountry().then(cc=>{ if(cc) renderOfflineRegions(); });
+  const manifests=await _packManifestList();
+  const byCc=Object.fromEntries(manifests.map(m=>[m.country,m]));
+  const cur=_packCurrentCountry();
+  // order: your area, anything already saved, popular, then the rest
+  const order=[];
+  const add=cc=>{ if(cc&&!order.includes(cc)) order.push(cc); };
+  add(cur); manifests.forEach(m=>add(m.country));
+  const short=[...order]; _OFFR_POPULAR.forEach(cc=>{ if(!short.includes(cc)) short.push(cc); });
+  const all=[...short]; _OFFR_COUNTRIES.forEach(([cc])=>{ if(!all.includes(cc)) all.push(cc); });
+  const shown=_offrShowAll?all:short.slice(0,Math.max(5,order.length));
+  const cache=_offrCountCache();
+  list.innerHTML=shown.map(cc=>_offrRowHTML(cc, byCc[cc], _offrEstimate(cache[cc]&&cache[cc].n))).join('')
+    +(_offrShowAll?'':`<button class="offr-more" onclick="offrShowAll()">Show all countries</button>`);
+  // storage line
+  const used=manifests.reduce((n,m)=>n+(m.bytes||0),0);
+  const store=document.getElementById('offr-store');
+  if(store) store.textContent=used?`Offline birds are using ${_offrMB(used)} on this device.`:'';
+  // fill in size estimates we don't have yet, one at a time (gentle on eBird)
+  for(const cc of shown){
+    if(byCc[cc]||(cache[cc]&&Date.now()-cache[cc].ts<30*864e5)) continue;
+    const n=await _offrSpeciesCount(cc);
+    if(!n) break;   // offline or failing → stop quietly
+    _offrUpdateRow(cc, byCc[cc]);
+  }
+}
+function _offrUpdateRow(cc, m){
+  const row=document.querySelector(`.offr-row[data-cc="${cc}"]`); if(!row) return;
+  const c=_offrCountCache()[cc];
+  row.outerHTML=_offrRowHTML(cc, m, _offrEstimate(c&&c.n));
+}
+function offrShowAll(){ _offrShowAll=true; renderOfflineRegions(); }
+
+async function offrDownload(cc, isUpdate){
+  if(!navigator.onLine){ toast('This needs a connection. Your downloaded birds are still here.'); return; }
+  if(_packIsRunning(cc)) return;
+  _offrProgress[cc]={done:0,total:0};
+  _offrUpdateRow(cc, await _packManifestGet(cc));
+  let last=0;
+  const opts={ onProgress:p=>{
+    _offrProgress[cc]=p;
+    const now=Date.now(); if(now-last<250&&p.done<p.total) return; last=now;  // keep the DOM calm
+    _offrUpdateRow(cc, null);
+  }};
+  try{
+    if(isUpdate) await _packPrepare(cc, _offrName(cc));   // pick up new species, keep saved ones
+    const m=await _packDownload(cc, _offrName(cc), opts);
+    if(m&&m.error==='species-list') toast("Couldn't get the species list just now. Try again later.");
+    else if(m&&(m.status==='complete'||m.status==='complete-with-gaps')) toast(`${_offrName(cc)} is saved for offline use.`);
+  }catch(_){ toast('The download stopped. You can resume it any time.'); }
+  delete _offrProgress[cc];
+  _packRefresh();
+  renderOfflineRegions();
+}
+function offrPause(cc){ _packCancel(cc); }
+async function offrRemove(cc){
+  if(_packIsRunning(cc)) return;
+  if(!confirm(`Remove ${_offrName(cc)} birds from this device? You can download them again later.`)) return;
+  await _packDelete(cc);
+  for(const [sci,url] of _packUrlCache){ if(_packRow(sci)?.country===cc){ try{URL.revokeObjectURL(url);}catch(_){} _packUrlCache.delete(sci); _packUrlCredit.delete(url); } }
+  _packRefresh();
+  renderOfflineRegions();
+}
+if(typeof window!=='undefined') Object.assign(window, { renderOfflineRegions, offrDownload, offrPause, offrRemove, offrShowAll, _packCurrentCountry });
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGIONS · using saved packs when there's no signal
+// ──────────────────────────────────────────────────────────────────────────
+// An in-memory index of every saved bird (all packs), loaded at boot and after
+// a pack is downloaded or removed. Lists, search, the detail sheet and
+// thumbnails read from it when offline or when a live request comes back
+// empty. Live-only features show one calm line instead.
+// ──────────────────────────────────────────────────────────────────────────
+let _packIndex=new Map();        // sci → saved species row (first pack wins)
+let _packIndexByCc=new Map();    // country → [saved species rows]
+const _packUrlCache=new Map();   // sci → object URL of its saved photo
+const _packUrlCredit=new Map();  // object URL → that photo's attribution
+
+async function _packIndexLoad(){
+  try{
+    const idx=new Map(), byCc=new Map();
+    for(const m of await _packManifestList()){
+      const rows=(await _packSpeciesAll(m.country)).filter(r=>r.state==='fetched');
+      if(!rows.length) continue;
+      byCc.set(m.country, rows);
+      rows.forEach(r=>{ if(!idx.has(r.sci)) idx.set(r.sci, r); });
+    }
+    _packIndex=idx; _packIndexByCc=byCc;
+  }catch(_){}
+  return _packIndex.size;
+}
+function _packRow(sci){ return (sci&&_packIndex.get(sci))||null; }
+function _packHaveAny(){ return _packIndex.size>0; }
+
+// Object URL for a saved photo (cached per bird), or null.
+async function _packPhotoUrlFor(sci){
+  if(_packUrlCache.has(sci)) return _packUrlCache.get(sci);
+  const r=_packRow(sci); if(!r||!r.hasPhoto) return null;
+  const url=await _packPhotoObjectURL(r.country, sci);
+  if(url){ _packUrlCache.set(sci,url); _packUrlCredit.set(url, r.photoAttribution||'iNaturalist'); }
+  return url;
+}
+
+// Saved birds for where the user is now: their country's pack; if we don't know
+// the country and only one pack is saved, that one. Never another country's.
+function _packBirdsForHere(){
+  if(!_packIndexByCc.size) return [];
+  const cc=_packCurrentCountry();
+  if(cc) return _packIndexByCc.get(cc)||[];
+  return _packIndexByCc.size===1 ? [..._packIndexByCc.values()][0] : [];
+}
+// A saved row as a normal bird object (POOL data wins when we have it).
+function _packBirdObj(r){
+  const p=POOL.find(x=>x.sci===r.sci);
+  if(p) return {...p, fromPack:true};
+  // rarity stays 'common' for sorting only; _packOnly tells the detail sheet we
+  // don't actually know how often it's seen, so it doesn't claim "Seen often here".
+  return { name:r.name, sci:r.sci, rarity:'common', xp:10, endemic:false, size:undefined,
+    colors:[], beh:[], hab:[], learn:(r.info&&r.info.description)||null, regions:[], fromPack:true, _packOnly:true };
+}
+
+// The one calm line for live-only features.
+function _offlineLine(){
+  return _packHaveAny() ? 'This needs a connection. Your downloaded birds are still here.' : 'This needs a connection.';
+}
+
+// Songs hook: an optional "include songs" pack add-on can return a saved
+// recording here (e.g. an object URL from a future `audio` store). For now
+// packs hold no audio, so this always returns null and calls stay online-only.
+async function _packAudioFor(_sci){ return null; }
+
+// Re-read the index and, if the list fell back to built-ins, rebuild it.
+async function _packRefresh(){
+  await _packIndexLoad();
+  try{ if(!ebBirds.length) buildRender(); }catch(_){}
+}
+
+if(typeof window!=='undefined') Object.assign(window, { _packIndexLoad, _packRow, _packPhotoUrlFor, _packBirdsForHere, _offlineLine, _packRefresh, _packAudioFor });
 
 // Lazy-load thumbnails only when a card nears the viewport, so a 70-bird list
 // fetches ~a screenful at a time instead of all at once (the real cause of the
@@ -2511,7 +3247,9 @@ const _thumbObserver = ('IntersectionObserver' in window)
         const b=img._bird; if(!b) return;
         _resolveThumb(b).then(url=>{
           if(url){ b._photoUrl=url; img.src=url; }
-          // null → leave the placeholder background showing (no blank flash)
+          // null online → leave the placeholder (a photo may still arrive);
+          // null offline → nothing will arrive, so show the built-in bird art.
+          else if(!navigator.onLine){ img.src=OFFLINE_BIRD_ART; img.classList.add("loaded"); }
         });
       });
     },{rootMargin:'300px'})
@@ -2704,6 +3442,12 @@ function getPhotos(b) {
 // ── PUBLIC: async — awaits network if needed, returns ALL photos ──
 async function getPhotosAsync(b) {
   if (!b?.sci) return [];
+  // Offline: a saved offline-pack photo beats any cached network URL (which
+  // can't load without a connection).
+  if (!navigator.onLine) {
+    const pu = await _packPhotoUrlFor(b.sci);
+    if (pu) return [pu];
+  }
   if (_photoCache.has(b.sci)) {
     // Return full array if available, otherwise wrap primary
     const all = _photoCacheAll.get(b.sci);
@@ -2730,12 +3474,16 @@ async function getPhotosAsync(b) {
   const all = _photoCacheAll.get(b.sci);
   if (all && all.length) return all;
   const v = _photoCache.get(b.sci);
-  return v ? [v] : [];
+  if (v) return [v];
+  const pu = await _packPhotoUrlFor(b.sci);   // live lookup found nothing → saved photo
+  return pu ? [pu] : [];
 }
 
 // ── PUBLIC: async — returns ALL cached photos (for gallery) ──
 async function getPhotosAllAsync(b) {
   if (!b?.sci) return [];
+  // Offline: don't try the network — saved pack photo, then the field cache.
+  if (!navigator.onLine) return getPhotosAsync(b);
   if (!_photoCache.has(b.sci)) {
     // trigger load if not already running
     if (!_photoPromise.has(b.sci)) {
@@ -3104,7 +3852,7 @@ async function ipLocate(){
     try{
       const result=await fn();
       if(result&&!loc){
-        loc={lat:result.lat,lng:result.lng,label:result.label};
+        loc={lat:result.lat,lng:result.lng,label:result.label,cc:result.cc||null};
         locRegion=detectRegion({country_code:result.cc||""});
         setLocUI(loc.label);
         fetchEB();
@@ -3155,6 +3903,9 @@ if(navigator.onLine){if(!_hadSavedLoc)ipLocate();gpsLocate();}
 // Background region backfill (fills missing regions incl. county-level GB). Deferred
 // so it never blocks boot and so later-declared functions (fetchJSON, save) are ready.
 if(navigator.onLine)setTimeout(()=>{try{_backfillRegions();}catch(_){}},1800);
+// Load saved offline-region packs so lists/search/detail can use them (deferred
+// so later-declared helpers exist). Rebuilds the list if eBird gave nothing.
+setTimeout(()=>{try{_packRefresh();}catch(_){}},0);
 // initSupabase + updateAuthUI deferred to DOMContentLoaded (after all const/let are initialized)
 
 
@@ -3177,6 +3928,7 @@ function updateRadarSummary(count){
 function buildRadarFromCache(){
   const el=document.getElementById("radar-list");
   if(!loc){el.innerHTML=`<div class="radar-empty">Set your location to see what's been spotted nearby.</div>`;return;}
+  if(!navigator.onLine){el.innerHTML=`<div class="radar-empty">${_offlineLine()}</div>`;return;}
   const d=_ebRaw;
   try{
     if(!Array.isArray(d)||!d.length){el.innerHTML=`<div class="radar-empty">You're near birds — keep looking.<br><span style="color:var(--text3);font-weight:400">No recent sightings logged nearby yet.</span></div>`;return;}
@@ -3388,10 +4140,16 @@ function buildRender(){
   });
   const taggedPool=regionPool.map(b=>({...b,_tag:"common"}));
 
+  // 3. No live eBird list (offline or the request failed)? Add this country's
+  // saved offline-pack birds so the list is the whole country, not just POOL.
+  const have=new Set([...taggedEB,...taggedPool].map(b=>b.sci));
+  const taggedPack=ebBirds.length?[]:_packBirdsForHere()
+    .filter(r=>!have.has(r.sci)).map(r=>({..._packBirdObj(r),_tag:"saved"}));
+
   // Master list: eBird first (nearby, real observations), then regional pool.
   // enrichTraits fills missing size/colours + augments behaviour from the hint
   // table so eBird-only birds (and thin POOL tags) can still rank in Describe.
-  allB=[...taggedEB,...taggedPool].map(enrichTraits);
+  allB=[...taggedEB,...taggedPool,...taggedPack].map(enrichTraits);
   window.allB=allB;
   window._radarSciSet=new Set(ebBirds.map(b=>b.sci));
   renderBirds();
@@ -3728,7 +4486,7 @@ async function openDet(bird){
   window.currentBird=bird;      // globally accessible for debugging
   window._lastOpenedBird=bird;  // alias used by diagnostics
   curAudio=null;
-  const rc=RC[bird.rarity]||RC.common;
+  const rc=bird._packOnly?{l:"Saved",desc:"On this device",c:"rc-common"}:(RC[bird.rarity]||RC.common);
   const modal=document.getElementById("det-modal");if(!modal)return;
   modal.classList.add("open");
   const dpLoad=document.getElementById("dp-load");if(dpLoad)dpLoad.style.display="flex";
@@ -3762,10 +4520,13 @@ async function openDet(bird){
   const dpActs=document.getElementById("dp-acts");if(dpActs)dpActs.innerHTML="";
   try{
     const photos=bird.photos;
-    const audio=bird.xenoId?await getAudio(bird.xenoId):null;
+    // Songs are online-only for now; _packAudioFor is the hook for a future
+    // "include songs" pack add-on.
+    const audio=bird.xenoId?((await _packAudioFor(bird.sci))||(navigator.onLine?await getAudio(bird.xenoId):null)):null;
     if(dpLoad)dpLoad.style.display="none";
     buildGallery(bird,photos);
     if(audio&&dpActs){curAudio=audio;dpActs.innerHTML+=`<button class="dp-act da-audio" onclick="playAudio()">▶ Hear its call</button>`;}
+    else if(bird.xenoId&&!navigator.onLine&&dpActs){dpActs.innerHTML+=`<span class="dp-act" style="cursor:default;opacity:.75">Calls need a connection</span>`;}
     if(bird.lat&&bird.lng&&dpActs)dpActs.innerHTML+=`<a class="dp-act da-map" href="https://maps.google.com?q=${bird.lat},${bird.lng}" target="_blank" rel="noreferrer">Map sighting</a>`;
   }catch(e){
     console.warn("Safe fail openDet photos:",e);
@@ -3860,7 +4621,10 @@ function buildGallery(bird,photos){
   // A deeper per-image attribution would be needed if this gallery is publicly redistributed.
   const credit=document.createElement("div");
   credit.style.cssText="position:absolute;bottom:8px;left:8px;font-size:9px;color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;z-index:5;letter-spacing:.1px;pointer-events:none;";
-  credit.textContent="Photos: iNaturalist · Macaulay Library";
+  // A saved offline-pack photo carries its own licence → show its own credit.
+  const packCredit=_packUrlCredit.get(slideItems[0]);
+  credit.textContent=packCredit?("Photo: "+packCredit):"Photos: iNaturalist · Macaulay Library";
+  if(packCredit){ credit.style.color="rgba(255,255,255,.75)"; credit.style.right="8px"; credit.style.whiteSpace="nowrap"; credit.style.overflow="hidden"; credit.style.textOverflow="ellipsis"; }
   gallery.appendChild(credit);
 
   // Expand button
@@ -4238,6 +5002,21 @@ function resetAI(){
 
 async function handleImg(inp){
   const file=inp.files[0];if(!file)return;
+  // Photo ID is live-only: say so calmly and offer Describe (works offline).
+  if(!navigator.onLine){
+    inp.value="";
+    showAIStep("ai-step-choose",false);
+    document.getElementById("ai-fail-inner").innerHTML=`
+      <div class="ai-handoff">
+        <div class="ai-handoff-title">Photo ID needs a connection</div>
+        <div class="ai-handoff-body">${_offlineLine()} You can describe what you saw instead.</div>
+        <button class="ai-handoff-btn" onclick="handoffToDescribe()">Describe what you saw instead →</button>
+      </div>`;
+    showAIStep("ai-step-fail",true);
+    showAIStep("ai-actions",true);
+    showAIStep("ai-close-only",false);
+    return;
+  }
   showAIStep("ai-step-choose",false);
   showAIStep("ai-step-scan",true);
   showAIStep("id-spin",true);
@@ -4431,6 +5210,7 @@ function go(tab){
   }
   if(tab==="profile"){
     loadCommunitySightings();
+    try{ renderOfflineRegions(); }catch(_){}
   }
 }
 
@@ -6582,7 +7362,13 @@ function soSearch(q){
     const isNearby=r.includes("global")||r.includes(locRegion)||(locRegion==="uk"&&r.includes("europe"));
     return {...b,_nearby:isNearby};
   });
-  const masterList=[...ebBirdsForSearch,...poolTagged];
+  // Saved offline-pack birds are always searchable (from every saved country);
+  // those for the user's own country count as nearby.
+  const hereSci=new Set(_packBirdsForHere().map(r=>r.sci));
+  const masterSci=new Set([...ebBirdsForSearch,...poolTagged].map(b=>b.sci));
+  const packTagged=[..._packIndex.values()].filter(r=>!masterSci.has(r.sci))
+    .map(r=>({..._packBirdObj(r),_nearby:hereSci.has(r.sci)}));
+  const masterList=[...ebBirdsForSearch,...poolTagged,...packTagged];
 
   // Deduplicate by sci (then name)
   const seen=new Set();
@@ -7280,6 +8066,13 @@ async function loadBirdWikiInfo(bird){
   const hasLocal=bird.learn&&bird.learn.length>10&&!bird.fromEbird;
   el.style.display="block";
   el.innerHTML=`<div class="wiki-loading"><div class="s"></div>Loading bird info…</div>`;
+  // Saved offline-pack text (Wikipedia, CC BY-SA → credited when shown).
+  const packInfo=(_packRow(bird.sci)||{}).info;
+  const showPackInfo=()=>{
+    renderWikiInfo(el,packInfo,bird);
+    el.insertAdjacentHTML('beforeend',`<div style="font-size:10px;color:var(--text3);margin-top:8px">Text: Wikipedia (CC BY-SA)</div>`);
+  };
+  if(!navigator.onLine&&packInfo&&packInfo.description){ showPackInfo(); return; }
   try{
     // 1. Check Supabase cache
     if(supa){
@@ -7307,8 +8100,9 @@ async function loadBirdWikiInfo(bird){
     }
     renderWikiInfo(el,info,bird);
   }catch(e){
-    // Fallback to local fact
-    if(hasLocal){el.innerHTML=`<strong>About this bird:</strong> ${bird.learn}`;}
+    // Fallback: saved offline-pack text, then the built-in fact
+    if(packInfo&&packInfo.description){showPackInfo();}
+    else if(hasLocal){el.innerHTML=`<strong>About this bird:</strong> ${bird.learn}`;}
     else{el.style.display="none";}
   }
 }
