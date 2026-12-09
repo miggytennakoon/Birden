@@ -2438,6 +2438,9 @@ function buildKeyFeaturesCard(bird) {
 
 // ── IMAGE SYSTEM ──
 const FALLBACK_BIRD_SVG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E";
+// Offline, when there's no photo and none can arrive: a soft bird silhouette
+// (same shape as the Profile avatar) so a card never looks empty.
+const OFFLINE_BIRD_ART="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='xMidYMid slice'><rect width='100' height='100' fill='#EAF3EE'/><path d='M28 68 Q34 56 46 52 Q70 40 76 44 Q80 47 77 51 Q65 51 52 60 Q46 66 44 68 Z' fill='#C2DDD0'/><circle cx='76' cy='43' r='6' fill='#C2DDD0'/></svg>`);
 
 // ── Shared image cache state ──
 const _photoCache    = new Map();  // sci → primary url string | null
@@ -2511,6 +2514,8 @@ async function _fetchOneThumb(b){
 // request (concurrency-gated). Always resolves (null on total miss).
 async function _resolveThumb(b){
   if(!b?.sci) return null;
+  // Offline: use the saved offline-pack photo first (cached network URLs won't load).
+  if(!navigator.onLine){ const pu=await _packPhotoUrlFor(b.sci); if(pu) return pu; }
   if(_photoCache.has(b.sci)){ const v=_photoCache.get(b.sci); if(v) return v; }
   const persisted=_thumbCacheGet(b.sci);
   if(persisted){ if(!_photoCache.has(b.sci))_photoCache.set(b.sci,persisted); return persisted; }
@@ -2518,7 +2523,7 @@ async function _resolveThumb(b){
   try{
     const url=await _fetchOneThumb(b);
     if(url){ _photoCache.set(b.sci,url); _thumbCacheSet(b.sci,url); }
-    return url;
+    return url || await _packPhotoUrlFor(b.sci);   // request failed/empty → saved photo
   } finally{ _releasePhotoSlot(); }
 }
 
@@ -3143,6 +3148,7 @@ async function offrDownload(cc, isUpdate){
     else if(m&&(m.status==='complete'||m.status==='complete-with-gaps')) toast(`${_offrName(cc)} is saved for offline use.`);
   }catch(_){ toast('The download stopped. You can resume it any time.'); }
   delete _offrProgress[cc];
+  _packRefresh();
   renderOfflineRegions();
 }
 function offrPause(cc){ _packCancel(cc); }
@@ -3150,9 +3156,85 @@ async function offrRemove(cc){
   if(_packIsRunning(cc)) return;
   if(!confirm(`Remove ${_offrName(cc)} birds from this device? You can download them again later.`)) return;
   await _packDelete(cc);
+  for(const [sci,url] of _packUrlCache){ if(_packRow(sci)?.country===cc){ try{URL.revokeObjectURL(url);}catch(_){} _packUrlCache.delete(sci); _packUrlCredit.delete(url); } }
+  _packRefresh();
   renderOfflineRegions();
 }
 if(typeof window!=='undefined') Object.assign(window, { renderOfflineRegions, offrDownload, offrPause, offrRemove, offrShowAll, _packCurrentCountry });
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHASE 5 — OFFLINE REGIONS · using saved packs when there's no signal
+// ──────────────────────────────────────────────────────────────────────────
+// An in-memory index of every saved bird (all packs), loaded at boot and after
+// a pack is downloaded or removed. Lists, search, the detail sheet and
+// thumbnails read from it when offline or when a live request comes back
+// empty. Live-only features show one calm line instead.
+// ──────────────────────────────────────────────────────────────────────────
+let _packIndex=new Map();        // sci → saved species row (first pack wins)
+let _packIndexByCc=new Map();    // country → [saved species rows]
+const _packUrlCache=new Map();   // sci → object URL of its saved photo
+const _packUrlCredit=new Map();  // object URL → that photo's attribution
+
+async function _packIndexLoad(){
+  try{
+    const idx=new Map(), byCc=new Map();
+    for(const m of await _packManifestList()){
+      const rows=(await _packSpeciesAll(m.country)).filter(r=>r.state==='fetched');
+      if(!rows.length) continue;
+      byCc.set(m.country, rows);
+      rows.forEach(r=>{ if(!idx.has(r.sci)) idx.set(r.sci, r); });
+    }
+    _packIndex=idx; _packIndexByCc=byCc;
+  }catch(_){}
+  return _packIndex.size;
+}
+function _packRow(sci){ return (sci&&_packIndex.get(sci))||null; }
+function _packHaveAny(){ return _packIndex.size>0; }
+
+// Object URL for a saved photo (cached per bird), or null.
+async function _packPhotoUrlFor(sci){
+  if(_packUrlCache.has(sci)) return _packUrlCache.get(sci);
+  const r=_packRow(sci); if(!r||!r.hasPhoto) return null;
+  const url=await _packPhotoObjectURL(r.country, sci);
+  if(url){ _packUrlCache.set(sci,url); _packUrlCredit.set(url, r.photoAttribution||'iNaturalist'); }
+  return url;
+}
+
+// Saved birds for where the user is now: their country's pack; if we don't know
+// the country and only one pack is saved, that one. Never another country's.
+function _packBirdsForHere(){
+  if(!_packIndexByCc.size) return [];
+  const cc=_packCurrentCountry();
+  if(cc) return _packIndexByCc.get(cc)||[];
+  return _packIndexByCc.size===1 ? [..._packIndexByCc.values()][0] : [];
+}
+// A saved row as a normal bird object (POOL data wins when we have it).
+function _packBirdObj(r){
+  const p=POOL.find(x=>x.sci===r.sci);
+  if(p) return {...p, fromPack:true};
+  // rarity stays 'common' for sorting only; _packOnly tells the detail sheet we
+  // don't actually know how often it's seen, so it doesn't claim "Seen often here".
+  return { name:r.name, sci:r.sci, rarity:'common', xp:10, endemic:false, size:undefined,
+    colors:[], beh:[], hab:[], learn:(r.info&&r.info.description)||null, regions:[], fromPack:true, _packOnly:true };
+}
+
+// The one calm line for live-only features.
+function _offlineLine(){
+  return _packHaveAny() ? 'This needs a connection. Your downloaded birds are still here.' : 'This needs a connection.';
+}
+
+// Songs hook: an optional "include songs" pack add-on can return a saved
+// recording here (e.g. an object URL from a future `audio` store). For now
+// packs hold no audio, so this always returns null and calls stay online-only.
+async function _packAudioFor(_sci){ return null; }
+
+// Re-read the index and, if the list fell back to built-ins, rebuild it.
+async function _packRefresh(){
+  await _packIndexLoad();
+  try{ if(!ebBirds.length) buildRender(); }catch(_){}
+}
+
+if(typeof window!=='undefined') Object.assign(window, { _packIndexLoad, _packRow, _packPhotoUrlFor, _packBirdsForHere, _offlineLine, _packRefresh, _packAudioFor });
 
 // Lazy-load thumbnails only when a card nears the viewport, so a 70-bird list
 // fetches ~a screenful at a time instead of all at once (the real cause of the
@@ -3165,7 +3247,9 @@ const _thumbObserver = ('IntersectionObserver' in window)
         const b=img._bird; if(!b) return;
         _resolveThumb(b).then(url=>{
           if(url){ b._photoUrl=url; img.src=url; }
-          // null → leave the placeholder background showing (no blank flash)
+          // null online → leave the placeholder (a photo may still arrive);
+          // null offline → nothing will arrive, so show the built-in bird art.
+          else if(!navigator.onLine){ img.src=OFFLINE_BIRD_ART; img.classList.add("loaded"); }
         });
       });
     },{rootMargin:'300px'})
@@ -3358,6 +3442,12 @@ function getPhotos(b) {
 // ── PUBLIC: async — awaits network if needed, returns ALL photos ──
 async function getPhotosAsync(b) {
   if (!b?.sci) return [];
+  // Offline: a saved offline-pack photo beats any cached network URL (which
+  // can't load without a connection).
+  if (!navigator.onLine) {
+    const pu = await _packPhotoUrlFor(b.sci);
+    if (pu) return [pu];
+  }
   if (_photoCache.has(b.sci)) {
     // Return full array if available, otherwise wrap primary
     const all = _photoCacheAll.get(b.sci);
@@ -3384,12 +3474,16 @@ async function getPhotosAsync(b) {
   const all = _photoCacheAll.get(b.sci);
   if (all && all.length) return all;
   const v = _photoCache.get(b.sci);
-  return v ? [v] : [];
+  if (v) return [v];
+  const pu = await _packPhotoUrlFor(b.sci);   // live lookup found nothing → saved photo
+  return pu ? [pu] : [];
 }
 
 // ── PUBLIC: async — returns ALL cached photos (for gallery) ──
 async function getPhotosAllAsync(b) {
   if (!b?.sci) return [];
+  // Offline: don't try the network — saved pack photo, then the field cache.
+  if (!navigator.onLine) return getPhotosAsync(b);
   if (!_photoCache.has(b.sci)) {
     // trigger load if not already running
     if (!_photoPromise.has(b.sci)) {
@@ -3809,6 +3903,9 @@ if(navigator.onLine){if(!_hadSavedLoc)ipLocate();gpsLocate();}
 // Background region backfill (fills missing regions incl. county-level GB). Deferred
 // so it never blocks boot and so later-declared functions (fetchJSON, save) are ready.
 if(navigator.onLine)setTimeout(()=>{try{_backfillRegions();}catch(_){}},1800);
+// Load saved offline-region packs so lists/search/detail can use them (deferred
+// so later-declared helpers exist). Rebuilds the list if eBird gave nothing.
+setTimeout(()=>{try{_packRefresh();}catch(_){}},0);
 // initSupabase + updateAuthUI deferred to DOMContentLoaded (after all const/let are initialized)
 
 
@@ -3831,6 +3928,7 @@ function updateRadarSummary(count){
 function buildRadarFromCache(){
   const el=document.getElementById("radar-list");
   if(!loc){el.innerHTML=`<div class="radar-empty">Set your location to see what's been spotted nearby.</div>`;return;}
+  if(!navigator.onLine){el.innerHTML=`<div class="radar-empty">${_offlineLine()}</div>`;return;}
   const d=_ebRaw;
   try{
     if(!Array.isArray(d)||!d.length){el.innerHTML=`<div class="radar-empty">You're near birds — keep looking.<br><span style="color:var(--text3);font-weight:400">No recent sightings logged nearby yet.</span></div>`;return;}
@@ -4042,10 +4140,16 @@ function buildRender(){
   });
   const taggedPool=regionPool.map(b=>({...b,_tag:"common"}));
 
+  // 3. No live eBird list (offline or the request failed)? Add this country's
+  // saved offline-pack birds so the list is the whole country, not just POOL.
+  const have=new Set([...taggedEB,...taggedPool].map(b=>b.sci));
+  const taggedPack=ebBirds.length?[]:_packBirdsForHere()
+    .filter(r=>!have.has(r.sci)).map(r=>({..._packBirdObj(r),_tag:"saved"}));
+
   // Master list: eBird first (nearby, real observations), then regional pool.
   // enrichTraits fills missing size/colours + augments behaviour from the hint
   // table so eBird-only birds (and thin POOL tags) can still rank in Describe.
-  allB=[...taggedEB,...taggedPool].map(enrichTraits);
+  allB=[...taggedEB,...taggedPool,...taggedPack].map(enrichTraits);
   window.allB=allB;
   window._radarSciSet=new Set(ebBirds.map(b=>b.sci));
   renderBirds();
@@ -4382,7 +4486,7 @@ async function openDet(bird){
   window.currentBird=bird;      // globally accessible for debugging
   window._lastOpenedBird=bird;  // alias used by diagnostics
   curAudio=null;
-  const rc=RC[bird.rarity]||RC.common;
+  const rc=bird._packOnly?{l:"Saved",desc:"On this device",c:"rc-common"}:(RC[bird.rarity]||RC.common);
   const modal=document.getElementById("det-modal");if(!modal)return;
   modal.classList.add("open");
   const dpLoad=document.getElementById("dp-load");if(dpLoad)dpLoad.style.display="flex";
@@ -4416,10 +4520,13 @@ async function openDet(bird){
   const dpActs=document.getElementById("dp-acts");if(dpActs)dpActs.innerHTML="";
   try{
     const photos=bird.photos;
-    const audio=bird.xenoId?await getAudio(bird.xenoId):null;
+    // Songs are online-only for now; _packAudioFor is the hook for a future
+    // "include songs" pack add-on.
+    const audio=bird.xenoId?((await _packAudioFor(bird.sci))||(navigator.onLine?await getAudio(bird.xenoId):null)):null;
     if(dpLoad)dpLoad.style.display="none";
     buildGallery(bird,photos);
     if(audio&&dpActs){curAudio=audio;dpActs.innerHTML+=`<button class="dp-act da-audio" onclick="playAudio()">▶ Hear its call</button>`;}
+    else if(bird.xenoId&&!navigator.onLine&&dpActs){dpActs.innerHTML+=`<span class="dp-act" style="cursor:default;opacity:.75">Calls need a connection</span>`;}
     if(bird.lat&&bird.lng&&dpActs)dpActs.innerHTML+=`<a class="dp-act da-map" href="https://maps.google.com?q=${bird.lat},${bird.lng}" target="_blank" rel="noreferrer">Map sighting</a>`;
   }catch(e){
     console.warn("Safe fail openDet photos:",e);
@@ -4514,7 +4621,10 @@ function buildGallery(bird,photos){
   // A deeper per-image attribution would be needed if this gallery is publicly redistributed.
   const credit=document.createElement("div");
   credit.style.cssText="position:absolute;bottom:8px;left:8px;font-size:9px;color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;z-index:5;letter-spacing:.1px;pointer-events:none;";
-  credit.textContent="Photos: iNaturalist · Macaulay Library";
+  // A saved offline-pack photo carries its own licence → show its own credit.
+  const packCredit=_packUrlCredit.get(slideItems[0]);
+  credit.textContent=packCredit?("Photo: "+packCredit):"Photos: iNaturalist · Macaulay Library";
+  if(packCredit){ credit.style.color="rgba(255,255,255,.75)"; credit.style.right="8px"; credit.style.whiteSpace="nowrap"; credit.style.overflow="hidden"; credit.style.textOverflow="ellipsis"; }
   gallery.appendChild(credit);
 
   // Expand button
@@ -4892,6 +5002,21 @@ function resetAI(){
 
 async function handleImg(inp){
   const file=inp.files[0];if(!file)return;
+  // Photo ID is live-only: say so calmly and offer Describe (works offline).
+  if(!navigator.onLine){
+    inp.value="";
+    showAIStep("ai-step-choose",false);
+    document.getElementById("ai-fail-inner").innerHTML=`
+      <div class="ai-handoff">
+        <div class="ai-handoff-title">Photo ID needs a connection</div>
+        <div class="ai-handoff-body">${_offlineLine()} You can describe what you saw instead.</div>
+        <button class="ai-handoff-btn" onclick="handoffToDescribe()">Describe what you saw instead →</button>
+      </div>`;
+    showAIStep("ai-step-fail",true);
+    showAIStep("ai-actions",true);
+    showAIStep("ai-close-only",false);
+    return;
+  }
   showAIStep("ai-step-choose",false);
   showAIStep("ai-step-scan",true);
   showAIStep("id-spin",true);
@@ -7237,7 +7362,13 @@ function soSearch(q){
     const isNearby=r.includes("global")||r.includes(locRegion)||(locRegion==="uk"&&r.includes("europe"));
     return {...b,_nearby:isNearby};
   });
-  const masterList=[...ebBirdsForSearch,...poolTagged];
+  // Saved offline-pack birds are always searchable (from every saved country);
+  // those for the user's own country count as nearby.
+  const hereSci=new Set(_packBirdsForHere().map(r=>r.sci));
+  const masterSci=new Set([...ebBirdsForSearch,...poolTagged].map(b=>b.sci));
+  const packTagged=[..._packIndex.values()].filter(r=>!masterSci.has(r.sci))
+    .map(r=>({..._packBirdObj(r),_nearby:hereSci.has(r.sci)}));
+  const masterList=[...ebBirdsForSearch,...poolTagged,...packTagged];
 
   // Deduplicate by sci (then name)
   const seen=new Set();
@@ -7935,6 +8066,13 @@ async function loadBirdWikiInfo(bird){
   const hasLocal=bird.learn&&bird.learn.length>10&&!bird.fromEbird;
   el.style.display="block";
   el.innerHTML=`<div class="wiki-loading"><div class="s"></div>Loading bird info…</div>`;
+  // Saved offline-pack text (Wikipedia, CC BY-SA → credited when shown).
+  const packInfo=(_packRow(bird.sci)||{}).info;
+  const showPackInfo=()=>{
+    renderWikiInfo(el,packInfo,bird);
+    el.insertAdjacentHTML('beforeend',`<div style="font-size:10px;color:var(--text3);margin-top:8px">Text: Wikipedia (CC BY-SA)</div>`);
+  };
+  if(!navigator.onLine&&packInfo&&packInfo.description){ showPackInfo(); return; }
   try{
     // 1. Check Supabase cache
     if(supa){
@@ -7962,8 +8100,9 @@ async function loadBirdWikiInfo(bird){
     }
     renderWikiInfo(el,info,bird);
   }catch(e){
-    // Fallback to local fact
-    if(hasLocal){el.innerHTML=`<strong>About this bird:</strong> ${bird.learn}`;}
+    // Fallback: saved offline-pack text, then the built-in fact
+    if(packInfo&&packInfo.description){showPackInfo();}
+    else if(hasLocal){el.innerHTML=`<strong>About this bird:</strong> ${bird.learn}`;}
     else{el.style.display="none";}
   }
 }
