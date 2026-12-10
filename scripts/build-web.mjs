@@ -13,7 +13,7 @@ const www = join(root, 'www');
 // offline service worker. vendor/ holds Leaflet, Supabase JS, html2canvas and the
 // fonts, served locally so the native app works offline (no CDN, no service worker).
 const ASSETS = ['index.html', 'sw.js'];
-const DIRS = ['vendor'];
+const DIRS = ['vendor', 'data'];
 
 rmSync(www, { recursive: true, force: true });
 mkdirSync(www, { recursive: true });

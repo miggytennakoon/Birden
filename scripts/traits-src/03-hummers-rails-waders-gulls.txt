@@ -1,0 +1,386 @@
+@Hemiprocnidae
+*: g b w
+@Trochilidae
+*: n w
+Ruby-throated Hummingbird: n w r
+Black-chinned Hummingbird: n w k
+Anna's Hummingbird: n g i
+Costa's Hummingbird: n p w
+Calliope Hummingbird: n w p
+Rufous Hummingbird: o n w
+Allen's Hummingbird: o n w
+Broad-tailed Hummingbird: n w r
+Lucifer Hummingbird: n p w
+Broad-billed Hummingbird: n u r
+Rivoli's Hummingbird: n p k
+Blue-throated Mountain-gem: n g u
+Violet-crowned Hummingbird: n w p
+Buff-bellied Hummingbird: n o
+Rufous-tailed Hummingbird: n o
+Cinnamon Hummingbird: n o
+Long-billed Hermit: b n
+White-necked Jacobin: u w n
+Violet Sabrewing: p n
+Green-breasted Mango: n k
+@Sarothruridae
+*: b o
+@Rallidae
+*: b g
+Ridgway's Rail: b g o
+King Rail: o b
+Clapper Rail: g b
+Virginia Rail: o g b
+Water Rail: b g r
+Corn Crake: b o / o b
+Slaty-breasted Rail: g b w
+Buff-banded Rail: b g w
+Barred Rail: b w k
+Weka: b
+Black-tailed Nativehen: k g
+Tasmanian Nativehen: g b
+Sora: g b y
+Spotted Crake: b g w
+Eurasian Moorhen: k r b w
+Common Gallinule: k r w
+Dusky Moorhen: k r
+Lesser Moorhen: g y
+Eurasian Coot: k w / k
+Red-knobbed Coot: k w
+American Coot: k w g
+Hawaiian Coot: k w
+Allen's Gallinule: u n r
+Purple Gallinule: p n u r
+Western Swamphen: u p r
+Black-backed Swamphen: u k r
+African Swamphen: u n r
+Australasian Swamphen: u k r
+Gray-headed Swamphen: u p g r
+White-browed Crake: b w k
+Watercock: k g r
+White-breasted Waterhen: w k g
+Ruddy-breasted Crake: o b
+Red-legged Crake: o b k w
+Slaty-legged Crake: o b k
+Baillon's Crake: b g
+Little Crake: g b
+Black Crake: k
+Yellow Rail: y b
+Black Rail: k b
+@Heliornithidae
+*: b w n
+@Aramidae
+Limpkin: b w
+@Gruidae
+*: g w k
+Gray Crowned-Crane: g w y r / w k
+Black Crowned-Crane: k w y
+Siberian Crane: w r / w k
+Sandhill Crane: g r b / g
+White-naped Crane: g w r / g k
+Brolga: g r / g
+Sarus Crane: g r / g k
+Demoiselle Crane: g k w / g k
+Blue Crane: g u
+Red-crowned Crane: w k r / w k
+Whooping Crane: w r k / w k
+Common Crane: g k w r / g k
+Black-necked Crane: g k w
+Hooded Crane: g k w
+@Burhinidae
+*: b g w / w k
+Great Thick-knee: g w k / w k
+Beach Thick-knee: g w k / w k
+@Pluvianidae
+Egyptian Plover: g k w
+@Recurvirostridae
+Black-winged Stilt: w k i / w k
+Pied Stilt: w k i / w k
+Black-necked Stilt: k w i / k w
+Banded Stilt: w k b
+Pied Avocet: w k / w k
+Red-necked Avocet: w k o
+American Avocet: w k o / w k
+@Ibidorhynchidae
+Ibisbill: g w k r
+@Haematopodidae
+*: k w o / k w
+Sooty Oystercatcher: k o
+Black Oystercatcher: k o
+@Charadriidae
+*: b w
+Black-bellied Plover: g k w / g w k
+European Golden-Plover: y b k w
+American Golden-Plover: y k w
+Pacific Golden-Plover: y b k w
+Eurasian Dotterel: b o w g
+Killdeer: b w k o / b w o
+Common Ringed Plover: b w k o
+Semipalmated Plover: b w k o
+Piping Plover: w g k o
+Hooded Plover: w k g
+Little Ringed Plover: b w k y
+Long-billed Plover: b w k
+Northern Lapwing: k w n / k w
+Blacksmith Lapwing: k w g
+Spur-winged Lapwing: k w b
+River Lapwing: k w g b
+Yellow-wattled Lapwing: b w k y
+Gray-headed Lapwing: g w k y / w k
+Red-wattled Lapwing: b k w r / k w b
+Banded Lapwing: b w k
+Masked Lapwing: b w k y
+Sociable Lapwing: g w k
+White-tailed Lapwing: b g w
+Southern Lapwing: g k w
+Red-kneed Dotterel: k w b
+Caspian Plover: b w o
+Oriental Plover: b w o
+Siberian Sand-Plover: b w o
+Tibetan Sand-Plover: b w o
+Greater Sand-Plover: b w o
+Kentish Plover: b w k
+Snowy Plover: g w k
+Malaysian Plover: b w k
+Red-capped Plover: b w o
+Wilson's Plover: b w k
+Mountain Plover: b w
+@Pedionomidae
+*: b w
+@Rostratulidae
+*: b w g
+@Jacanidae
+Pheasant-tailed Jacana: b w y k
+Northern Jacana: k b y
+Wattled Jacana: k b r
+Comb-crested Jacana: b w k r
+Bronze-winged Jacana: k n w
+African Jacana: b w k
+@Scolopacidae
+*: b w g
+Upland Sandpiper: b w
+Bristle-thighed Curlew: b o
+Hudsonian Whimbrel: b
+Eurasian Whimbrel: b w
+Little Curlew: b
+Long-billed Curlew: b o
+Far Eastern Curlew: b
+Eurasian Curlew: b w
+Bar-tailed Godwit: b o w
+Black-tailed Godwit: o b w k / w k
+Hudsonian Godwit: o b k
+Marbled Godwit: b o
+Short-billed Dowitcher: b o g
+Long-billed Dowitcher: b o g
+Asian Dowitcher: b o
+Eurasian Woodcock: b
+American Woodcock: b o
+Common Snipe: b w
+Wilson's Snipe: b w
+Wilson's Phalarope: g w o k
+Red Phalarope: o g w
+Red-necked Phalarope: g w o
+Terek Sandpiper: g w o
+Common Sandpiper: b w
+Spotted Sandpiper: b w
+Green Sandpiper: b w k
+Solitary Sandpiper: b w
+Gray-tailed Tattler: g w
+Wandering Tattler: g w
+Marsh Sandpiper: g w
+Wood Sandpiper: b w
+Common Redshank: b w r / w b
+Lesser Yellowlegs: g w y
+Greater Yellowlegs: g w y
+Spotted Redshank: k g r w
+Common Greenshank: g w n
+Nordmann's Greenshank: g w y
+Saltmarsh Willet: g w / g w k
+Prairie Willet: g w / g w k
+Ruddy Turnstone: o k w
+Black Turnstone: k w
+Great Knot: g w k
+Red Knot: o g
+Surfbird: g w y
+Ruff: b o w
+Broad-billed Sandpiper: b w
+Sharp-tailed Sandpiper: b o
+Curlew Sandpiper: o g w
+Stilt Sandpiper: g w
+Temminck's Stint: g b w
+Long-toed Stint: b w
+Red-necked Stint: o g w
+Spoon-billed Sandpiper: o b w
+Buff-breasted Sandpiper: o b
+Sanderling: w g k
+Dunlin: b g k w
+Purple Sandpiper: g o
+Rock Sandpiper: g
+Baird's Sandpiper: b w
+Little Stint: b o w
+White-rumped Sandpiper: b w
+Least Sandpiper: b y
+Pectoral Sandpiper: b w
+Western Sandpiper: b o w
+Semipalmated Sandpiper: g b w
+@Turnicidae
+*: b o
+@Dromadidae
+Crab-Plover: w k / w k
+@Glareolidae
+*: b w / b w o
+Cream-colored Courser: o b w
+Indian Courser: o b w k
+Jerdon's Courser: b w
+Australian Pratincole: b o
+@Stercorariidae
+*: b w / b w
+Long-tailed Jaeger: g w k / g w k
+Parasitic Jaeger: b w / b w
+Pomarine Jaeger: b w / b w
+Great Skua: b / b w
+@Alcidae
+*: k w
+Atlantic Puffin: k w o
+Tufted Puffin: k w o y
+Horned Puffin: k w o y
+Rhinoceros Auklet: g b
+Cassin's Auklet: g
+Marbled Murrelet: b w
+Black Guillemot: k w r
+Pigeon Guillemot: k w r
+Razorbill: k w
+Dovekie: k w
+Common Murre: b w
+Thick-billed Murre: k w
+@Laridae
+*: w g / w g
+Swallow-tailed Gull: w g k r
+Little Gull: w g k / w k g
+Ross's Gull: w g i
+Black-legged Kittiwake: w g k y / w g k
+Red-legged Kittiwake: w g r
+Ivory Gull: w
+Sabine's Gull: w g k / w k g
+Slender-billed Gull: w g i
+Bonaparte's Gull: w g k / w k
+Silver Gull: w g r
+Black-headed Gull: w g b r / w g k
+Brown-headed Gull: w g b / w k
+Gray-hooded Gull: w g r
+Gray Gull: g
+Laughing Gull: w g k / w g k
+Franklin's Gull: w g k / w k
+Pallas's Gull: w g k y
+Audouin's Gull: w g r
+Mediterranean Gull: w g k / w
+Sooty Gull: b w
+White-eyed Gull: g w k
+Pacific Gull: w k y
+Black-tailed Gull: w g k
+Heermann's Gull: g w r
+Common Gull: w g y / w g k
+Short-billed Gull: w g y / w g k
+Ring-billed Gull: w g y k / w g k
+Yellow-footed Gull: w k y
+Western Gull: w g k / w k
+Caspian Gull: w g / w g k
+Kelp Gull: w k y / w k
+American Herring Gull: w g / w g k
+Vega Gull: w g
+European Herring Gull: w g / w g k
+Yellow-legged Gull: w g y / w g k
+Great Black-backed Gull: w k / w k
+Glaucous Gull: w g
+Lesser Black-backed Gull: w k g y / w k
+California Gull: w g y
+Glaucous-winged Gull: w g
+Slaty-backed Gull: w k
+Iceland Gull: w g
+Indian Skimmer: k w o / k w
+Black Skimmer: k w r / k w
+Brown Noddy: b / b
+Lesser Noddy: b
+Black Noddy: k
+Gray Noddy: g
+Blue-gray Noddy: g
+Sooty Tern: k w / k w
+Bridled Tern: g w k
+Aleutian Tern: g w k
+Little Tern: w g k y / w g
+Saunders's Tern: w g k
+Fairy Tern: w g
+Least Tern: w g k y / w g
+Large-billed Tern: w g k y
+Gull-billed Tern: w g k / w
+Australian Tern: w g k
+Caspian Tern: w g k r / w k
+Inca Tern: g w r
+Whiskered Tern: g w k r / g w
+Black Tern: k g w / g k
+White-winged Tern: k w g / k w
+River Tern: g w k y
+Forster's Tern: w g k o
+Arctic Tern: w g k r / w g
+Common Tern: w g k r / w g
+White-cheeked Tern: g w k
+Black-naped Tern: w k / w
+Roseate Tern: w g k / w
+White-fronted Tern: w g k
+Black-bellied Tern: g k w
+Sandwich Tern: w g k / w
+Elegant Tern: w k o
+Lesser Crested Tern: w g k o
+Royal Tern: w g k o / w
+Greater Crested Tern: w g k y / w
+Chinese Crested Tern: w g k y
+Blue-billed White-Tern: w
+@Phoenicopteridae
+*: i w r / i r k
+@Podicipedidae
+*: b g w
+Little Grebe: b r
+Australasian Grebe: b k
+Least Grebe: g k
+Pied-billed Grebe: b g
+Hoary-headed Grebe: g w
+Horned Grebe: k o r
+Red-necked Grebe: g r w
+Great Crested Grebe: b w o / w b
+Eared Grebe: k y
+Western Grebe: k w y
+Clark's Grebe: k w o
+@Phaethontidae
+*: w k / w k
+@Gaviidae
+*: k w g / w k
+Red-throated Loon: g r w
+@Spheniscidae
+*: k w
+King Penguin: k w o
+Little Penguin: u w
+@Diomedeidae
+*: w k g / w k
+Sooty Albatross: b
+Light-mantled Albatross: g b
+Black-footed Albatross: b w
+@Oceanitidae
+*: k w / k w
+@Hydrobatidae
+*: k w / k w
+Ashy Storm-Petrel: g
+@Procellariidae
+*: g w b / g w
+Southern Giant-Petrel: g b / g
+Northern Giant-Petrel: g b / g
+Northern Fulmar: w g / w g
+Pintado Petrel: k w / k w
+Snow Petrel: w / w
+Sooty Shearwater: b / b g
+Short-tailed Shearwater: b / b
+Wedge-tailed Shearwater: b w
+Flesh-footed Shearwater: b / b
+Manx Shearwater: k w / k w
+Balearic Shearwater: b w
+Cory's Shearwater: b w y / w b
+Scopoli's Shearwater: b w y / w b
+Great Shearwater: b w k / w b

@@ -7,8 +7,8 @@
    - Everything else (API JSON): straight to network, never cached here (the app
      handles its own data caching in localStorage + IndexedDB).
    Bump CACHE whenever the shell should be force-refreshed. */
-const CACHE = 'birden-shell-v84';
-const SHELL = ['./', './index.html',
+const CACHE = 'birden-shell-v85';
+const SHELL = ['./', './index.html', './data/avonet-mass.json', './data/traits.json',
   './vendor/fonts.css', './vendor/leaflet/leaflet.css', './vendor/leaflet/leaflet.js',
   './vendor/html2canvas.min.js', './vendor/supabase.js',
   './vendor/fonts/lora-latin-400-normal.woff2', './vendor/fonts/lora-latin-400-italic.woff2',

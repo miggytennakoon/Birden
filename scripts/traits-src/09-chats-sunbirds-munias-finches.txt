@@ -1,0 +1,323 @@
+@Muscicapidae
+*: u b w
+Gray-streaked Flycatcher: g w
+Dark-sided Flycatcher: b w
+Ferruginous Flycatcher: o b
+Asian Brown Flycatcher: b w
+Brown-breasted Flycatcher: b w
+Spotted Flycatcher: b g w
+Mediterranean Flycatcher: b g w
+Rufous-tailed Scrub-Robin: b o w
+Indian Robin: k b r
+Oriental Magpie-Robin: k w / k w
+Rufous-tailed Shama: o b k
+White-rumped Shama: k o w
+White-crowned Shama: k o w
+Sri Lanka Shama: k o w
+Large Niltava: u k
+Small Niltava: u k
+Rufous-bellied Niltava: u o
+Blue-and-white Flycatcher: u w k
+Verditer Flycatcher: u
+Dull-blue Flycatcher: u g
+Indigo Flycatcher: u
+Pale Blue Flycatcher: u
+Blue-throated Flycatcher: u o w
+Hill Blue Flycatcher: u o
+Tickell's Blue Flycatcher: u o w
+Mangrove Blue Flycatcher: u o w
+Malayan Blue Flycatcher: u o
+European Robin: o b g w
+Canary Islands Robin: o b g
+Indian Blue Robin: u o w
+Siberian Blue Robin: u w
+White-throated Robin: g o w
+Thrush Nightingale: b
+Common Nightingale: b o
+Bluethroat: b u o w
+Sri Lanka Whistling-Thrush: u k
+Malabar Whistling-Thrush: u k
+Malaysian Whistling-Thrush: u k
+Javan Whistling-Thrush: u k
+Chinese Whistling-Thrush: u k y
+Little Forktail: k w
+Slaty-backed Forktail: g w k
+Spotted Forktail: k w
+Chestnut-naped Forktail: k w o
+Siberian Rubythroat: b r w
+Himalayan Rubythroat: b r k
+White-tailed Robin: u k w
+Red-flanked Bluetail: u o w
+Himalayan Bluetail: u o w
+Golden Bush-Robin: o g
+Yellow-rumped Flycatcher: k y w
+Green-backed Flycatcher: n y
+Narcissus Flycatcher: k y o w
+Mugimaki Flycatcher: k o w
+Slaty-blue Flycatcher: u o w
+Snowy-browed Flycatcher: u o w
+Ultramarine Flycatcher: u w
+Taiga Flycatcher: b w o
+Red-breasted Flycatcher: b o w
+Kashmir Flycatcher: g o
+Little Pied Flycatcher: k w o
+European Pied Flycatcher: k w / k w
+Collared Flycatcher: k w / k w
+Semicollared Flycatcher: k w
+Atlas Flycatcher: k w
+Blue-fronted Redstart: u o
+Plumbeous Redstart: u o
+White-capped Redstart: k w r
+Moussier's Redstart: k w o
+Common Redstart: g o k w
+Hodgson's Redstart: g o w
+White-winged Redstart: k o w
+Black Redstart: k g o
+Daurian Redstart: g o k w
+Chestnut-bellied Rock-Thrush: u o
+Blue-capped Rock-Thrush: u o w
+White-throated Rock-Thrush: u o w
+Rufous-tailed Rock-Thrush: u o w
+Blue Rock-Thrush: u o
+Whinchat: b o w
+White-browed Bushchat: b w
+European Stonechat: k o w b
+Siberian Stonechat: k o w
+Amur Stonechat: k o w
+White-tailed Stonechat: k w
+Pied Bushchat: k w
+Jerdon's Bushchat: k w
+Gray Bushchat: g k w
+Northern Wheatear: g o k w / k w
+Isabelline Wheatear: b k w / w k
+Hooded Wheatear: k w
+Desert Wheatear: b k w
+Western Black-eared Wheatear: o w k
+Eastern Black-eared Wheatear: o w k
+Cyprus Wheatear: k w o
+Pied Wheatear: k w
+Variable Wheatear: k w
+Black Wheatear: k w
+White-crowned Wheatear: k w
+Finsch's Wheatear: k w
+Kurdish Wheatear: g o k w
+Persian Wheatear: g o k w
+Brown Rock Chat: b
+Hume's Wheatear: k w
+Atlas Wheatear: k w
+@Bombycillidae
+Bohemian Waxwing: b o k y
+Cedar Waxwing: b y k
+@Mohoidae
+*: k y
+@Ptiliogonatidae
+Gray Silky-flycatcher: g y
+Phainopepla: k / k w
+@Hylocitreidae
+*: n y
+@Hypocoliidae
+*: g k
+@Dicaeidae
+*: n y
+Yellow-breasted Flowerpecker: n y
+Crimson-breasted Flowerpecker: k r n y
+Yellow-rumped Flowerpecker: n y
+Scarlet-breasted Flowerpecker: k r
+Thick-billed Flowerpecker: g n
+Brown-backed Flowerpecker: b w
+Yellow-vented Flowerpecker: n y
+Yellow-bellied Flowerpecker: k y
+Orange-bellied Flowerpecker: g o y
+Pale-billed Flowerpecker: g n
+Plain Flowerpecker: g n
+Fire-breasted Flowerpecker: u r k
+Mistletoebird: u r k w
+Scarlet-backed Flowerpecker: r u w
+Scarlet-headed Flowerpecker: r k
+@Nectariniidae
+*: n y p
+Ruby-cheeked Sunbird: n o y
+Plain Sunbird: n g
+Brown-throated Sunbird: n p y
+Red-throated Sunbird: n p y
+Purple-rumped Sunbird: p y r
+Crimson-backed Sunbird: r p y
+Van Hasselt's Sunbird: p r k
+Purple-throated Sunbird: p r k
+Copper-throated Sunbird: p r k
+Purple Sunbird: p k y
+Ornate Sunbird: y p n
+Sahul Sunbird: y n p
+Loten's Sunbird: p k y
+Mrs. Gould's Sunbird: r u y
+Green-tailed Sunbird: n r y
+Black-throated Sunbird: r k y
+Fire-tailed Sunbird: r y k
+Crimson Sunbird: r y
+Temminck's Sunbird: r y
+Purple-naped Spiderhunter: n p y
+Thick-billed Spiderhunter: n y
+Long-billed Spiderhunter: n y
+Little Spiderhunter: n y w
+Streaked Spiderhunter: n y w
+Gray-breasted Spiderhunter: n g
+Spectacled Spiderhunter: n y
+Yellow-eared Spiderhunter: n y
+@Irenidae
+Asian Fairy-bluebird: u k / u k
+@Chloropseidae
+*: n u y
+Golden-fronted Leafbird: n y u k
+Orange-bellied Leafbird: n o u k
+Blue-winged Leafbird: n u k y
+Jerdon's Leafbird: n u k
+@Peucedramidae
+*: g o k
+@Ploceidae
+*: y k b
+Baya Weaver: y b k
+Streaked Weaver: b y
+Black-breasted Weaver: y b k
+Red Fody: r b
+Northern Red Bishop: r o k
+Southern Red Bishop: r o k
+Red-billed Quelea: b r
+@Estrildidae
+*: b w k
+Red-browed Finch: g n r
+Zebra Finch: g o w k
+Double-barred Finch: w b k
+Diamond Firetail: g w k r
+Crimson Finch: r b
+Star Finch: n r w
+Gouldian Finch: n p y r
+Long-tailed Finch: b k y
+Chestnut-breasted Munia: b o k w
+Indian Silverbill: b w
+African Silverbill: b w
+Java Sparrow: g k w i
+Scaly-breasted Munia: b w
+White-rumped Munia: b w k
+White-bellied Munia: b w k
+Black-throated Munia: b k
+Tricolored Munia: o k w
+Chestnut Munia: o k
+White-headed Munia: w o
+Pale-headed Munia: w b
+Five-colored Munia: o w k
+Pin-tailed Parrotfinch: n r u
+Tawny-breasted Parrotfinch: n o u
+Common Waxbill: b r g
+Black-rumped Waxbill: b r
+Red Avadavat: r b w
+Green Avadavat: n y
+Lavender Waxbill: g r
+Red-billed Firefinch: r b
+Southern Cordonbleu: u b
+Red-cheeked Cordonbleu: u b r
+@Viduidae
+*: k w b
+@Prunellidae
+*: b g
+Alpine Accentor: g b o
+Siberian Accentor: o b k
+Black-throated Accentor: o b k
+Robin Accentor: g o
+Rufous-breasted Accentor: o g b
+Dunnock: b g
+@Passeridae
+*: b g
+House Sparrow: b g k w
+Italian Sparrow: b o k w
+Spanish Sparrow: b k w
+Russet Sparrow: o b y
+Plain-backed Sparrow: g b y
+Dead Sea Sparrow: g b y
+Eurasian Tree Sparrow: b w k
+Yellow-throated Sparrow: b y
+Rock Sparrow: b
+Sudan Golden Sparrow: y o
+White-winged Snowfinch: g w k / w k
+@Motacillidae
+*: b w
+Forest Wagtail: b w k
+Gray Wagtail: g y k w
+Western Yellow Wagtail: y n g
+Eastern Yellow Wagtail: y n g
+Citrine Wagtail: y g k
+White-browed Wagtail: k w
+Mekong Wagtail: k w
+African Pied Wagtail: k w
+White Wagtail: g w k / w k
+Rosy Pipit: b i
+Red-throated Pipit: b o
+Water Pipit: b g
+Rock Pipit: g b
+American Pipit: b g
+Olive-backed Pipit: n b w
+@Fringillidae
+*: b r
+Common Chaffinch: o b g w / w b
+Brambling: o k w / o w
+Tenerife Blue Chaffinch: u g
+Elegant Euphonia: u y o
+Scrub Euphonia: u y
+Yellow-throated Euphonia: u y
+Olive-backed Euphonia: n y
+Black-and-yellow Grosbeak: k y
+Collared Grosbeak: k y
+Spot-winged Grosbeak: k y w
+White-winged Grosbeak: k y w
+Hooded Grosbeak: k y
+Evening Grosbeak: y k w
+Hawfinch: o b k w
+Chinese Grosbeak: g k y
+Japanese Grosbeak: g k y
+Apapane: r k w
+Iiwi: r k
+Hawaii Amakihi: y n
+Common Rosefinch: r b
+Scarlet Finch: r k
+Pink-browed Rosefinch: i b
+Great Rosefinch: i b w
+Long-tailed Rosefinch: i w
+Pallas's Rosefinch: r w
+Pine Grosbeak: r g k
+Brown Bullfinch: b
+Red-headed Bullfinch: r g k
+Orange Bullfinch: o k
+Gray-headed Bullfinch: g o k
+Eurasian Bullfinch: i g k w / w k
+Azores Bullfinch: b k
+Trumpeter Finch: g i
+Mongolian Finch: b i
+Gold-naped Finch: k y
+Spectacled Finch: r b
+Gray-crowned Rosy-Finch: b g i
+Black Rosy-Finch: k g i
+Brown-capped Rosy-Finch: b i
+House Finch: r b
+Purple Finch: r b
+Cassin's Finch: r b
+European Greenfinch: n y / y n
+Oriental Greenfinch: n b y
+Yellow-breasted Greenfinch: n y k
+Yellow-fronted Canary: y n
+Twite: b
+Eurasian Linnet: b r g
+Redpoll: b r w
+Red Crossbill: r n b
+Scottish Crossbill: r n
+Parrot Crossbill: r n
+White-winged Crossbill: r k w
+European Goldfinch: r y k w / k y
+Citril Finch: n y g
+European Serin: y n b
+Fire-fronted Serin: r k y
+Eurasian Siskin: y n k
+Pine Siskin: b y
+Lesser Goldfinch: y k n
+Lawrence's Goldfinch: g y k
+American Goldfinch: y k w
+Red Siskin: r k
+Black-headed Siskin: y k

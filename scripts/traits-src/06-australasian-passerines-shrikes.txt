@@ -1,0 +1,222 @@
+@Climacteridae
+*: b w
+@Maluridae
+*: b u
+Superb Fairywren: u k b w
+Splendid Fairywren: u k
+Variegated Fairywren: u k o b
+Purple-backed Fairywren: u k o
+Lovely Fairywren: u k o w
+Red-backed Fairywren: k r
+White-winged Fairywren: u w
+Purple-crowned Fairywren: b p w
+Southern Emuwren: b u
+@Meliphagidae
+*: n y g
+Eastern Spinebill: g o k w
+Western Spinebill: g o k
+Pied Honeyeater: k w
+Lewin's Honeyeater: n y
+Yellow-faced Honeyeater: g y k
+White-plumed Honeyeater: n y w
+Yellow-tufted Honeyeater: n y k
+Bell Miner: n y
+Noisy Miner: g w y k
+Yellow-throated Miner: g w y
+Spiny-cheeked Honeyeater: g o w
+Little Wattlebird: b w
+Red Wattlebird: b w r y
+Regent Honeyeater: k y w
+Singing Honeyeater: g y k
+Brown Honeyeater: b y
+New Holland Honeyeater: k w y
+White-cheeked Honeyeater: k w y
+Blue-faced Honeyeater: n w u k
+White-naped Honeyeater: n w k
+Black-chinned Honeyeater: n w k
+Striped Honeyeater: g w k
+Painted Honeyeater: k w y
+Scarlet Myzomela: r k w
+Red-headed Myzomela: r b
+Dusky Myzomela: b
+Crimson Chat: r w b
+Orange Chat: o b
+Yellow Chat: y b
+White-fronted Chat: w k g
+Noisy Friarbird: g b
+Little Friarbird: g b
+Helmeted Friarbird: g b
+Silver-crowned Friarbird: g w
+Eastern Spinebill: g o k w
+@Dasyornithidae
+*: b
+@Pardalotidae
+*: y k w r
+@Acanthizidae
+*: b y n
+Weebill: y n
+White-browed Scrubwren: b w y
+Yellow-rumped Thornbill: g y w
+Brown Thornbill: b
+Striated Thornbill: n w
+Yellow Thornbill: y n
+Southern Whiteface: g w
+Speckled Warbler: g b w
+White-throated Gerygone: g y w
+Mangrove Gerygone: g w
+Fairy Gerygone: y n
+Western Gerygone: g w
+Golden-bellied Gerygone: g y
+@Pomatostomidae
+*: b w
+@Orthonychidae
+*: b w o
+@Cinclosomatidae
+*: b k w
+@Campephagidae
+*: g k w
+White-bellied Minivet: k r w
+Fiery Minivet: r k y
+Small Minivet: g o r
+Gray-chinned Minivet: g y r
+Sunda Minivet: r k
+Short-billed Minivet: r k y
+Long-tailed Minivet: r k y
+Orange Minivet: o k y
+Scarlet Minivet: r k y / r k
+Ashy Minivet: g w k
+Brown-rumped Minivet: g w
+Rosy Minivet: g i r
+Pied Cuckooshrike: k w g
+Ground Cuckooshrike: g w k
+Black-faced Cuckooshrike: g k w
+White-bellied Cuckooshrike: g w
+Indian Cuckooshrike: g w
+Golden Cuckooshrike: y k
+White-winged Triller: k w g
+Varied Triller: k w o
+Pied Triller: k w
+Black-winged Cuckooshrike: g k
+Black-headed Cuckooshrike: g k
+@Neosittidae
+*: g w k
+@Psophodidae
+*: n k w
+Eastern Whipbird: n k w
+Chiming Wedgebill: b
+Chirruping Wedgebill: b
+@Eulacestomatidae
+*: n i
+@Oreoicidae
+*: g w k
+@Falcunculidae
+*: y k w
+@Paramythiidae
+*: n k
+@Vireonidae
+*: n y g
+Black-headed Shrike-Babbler: g k w
+Pied Shrike-Babbler: k w o
+White-browed Shrike-Babbler: g o w
+White-bellied Erpornis: n w
+Black-capped Vireo: k w n y
+White-eyed Vireo: n y w
+Bell's Vireo: g y
+Gray Vireo: g w
+Hutton's Vireo: n g
+Yellow-throated Vireo: y n w
+Cassin's Vireo: g n w y
+Blue-headed Vireo: g n w y
+Plumbeous Vireo: g w
+Philadelphia Vireo: n y
+Eastern Warbling Vireo: g w
+Western Warbling Vireo: g w
+Red-eyed Vireo: n g w
+Black-whiskered Vireo: n g w
+@Pachycephalidae
+*: g b y
+Gray Shrikethrush: g b
+Little Shrikethrush: b o
+Golden Whistler: y k w n
+Rufous Whistler: g o w k
+Mangrove Whistler: b w
+Gray Whistler: g y
+Black-headed Whistler: k y n
+Olive Whistler: n g
+@Oriolidae
+*: y k n
+Hooded Pitohui: k o
+Northern Variable Pitohui: o k
+Southern Variable Pitohui: o k
+Brown Oriole: b
+Olive-backed Oriole: n w k
+Green Oriole: n y
+Eurasian Golden Oriole: y k
+Indian Golden Oriole: y k
+Black-naped Oriole: y k
+Slender-billed Oriole: y k
+Black-hooded Oriole: y k
+Black Oriole: k
+Black-and-crimson Oriole: k r
+Maroon Oriole: r k
+Silver Oriole: w g k
+Green Figbird: n y g
+Australasian Figbird: n y g r
+@Machaerirhynchidae
+*: k y w
+@Artamidae
+*: g k w
+Ashy Woodswallow: g w
+White-breasted Woodswallow: g w / g w
+Masked Woodswallow: g k
+White-browed Woodswallow: g o
+Black-faced Woodswallow: g k
+Dusky Woodswallow: b g
+Little Woodswallow: b
+Gray Butcherbird: g k w
+Pied Butcherbird: k w
+Black Butcherbird: k
+Australian Magpie: k w / k w
+Pied Currawong: k w / k w
+Black Currawong: k w
+Gray Currawong: g w
+@Rhagologidae
+*: b
+@Vangidae
+*: g b w
+Bar-winged Flycatcher-shrike: k w
+Black-winged Flycatcher-shrike: k w
+Rufous-winged Philentoma: u o
+Maroon-breasted Philentoma: u r
+@Pityriasidae
+*: k r g
+@Aegithinidae
+*: y n k
+Common Iora: y k n w
+@Malaconotidae
+*: b k
+@Rhipiduridae
+*: g w b
+Willie-wagtail: k w
+Sunda Pied-Fantail: k w
+Spotted Fantail: k w
+White-throated Fantail: g w
+White-browed Fantail: g w
+Spot-breasted Fantail: g w
+Australian Rufous Fantail: o b w
+Gray Fantail: g w
+Mangrove Fantail: g w
+Northern Fantail: g w
+@Dicruridae
+*: k / k
+Ashy Drongo: g k
+White-bellied Drongo: k w
+Crow-billed Drongo: k
+Bronzed Drongo: k u
+Lesser Racket-tailed Drongo: k u
+Hair-crested Drongo: k u
+Spangled Drongo: k u
+Greater Racket-tailed Drongo: k u
+Sri Lanka Drongo: k u
+@Paradisaeidae
+*: k y n

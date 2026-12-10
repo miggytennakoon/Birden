@@ -1,0 +1,300 @@
+@Ifritidae
+*: b u k
+@Monarchidae
+*: u k w
+Black-naped Monarch: u k w
+Amur Paradise-Flycatcher: w k o
+Blyth's Paradise-Flycatcher: o w k
+Indian Paradise-Flycatcher: w o k
+Black Paradise-Flycatcher: k u
+Australian Spectacled Monarch: g o k
+Black-faced Monarch: g o k
+Pied Monarch: k w
+Magpie-lark: k w / k w
+Leaden Flycatcher: u g w
+Satin Flycatcher: u w
+Restless Flycatcher: k w
+Shining Flycatcher: k u o
+@Corcoracidae
+White-winged Chough: k w / k w
+Apostlebird: g b
+@Melampittidae
+*: k
+@Platylophidae
+*: k b
+@Laniidae
+*: b g w
+Tiger Shrike: b k w
+Red-backed Shrike: g o k w
+Red-tailed Shrike: b w k
+Isabelline Shrike: b w
+Brown Shrike: b w k
+Burmese Shrike: g o k
+Bay-backed Shrike: o k g w
+Long-tailed Shrike: g o k w
+Gray-backed Shrike: g o k
+Loggerhead Shrike: g w k
+Northern Shrike: g w k
+Great Gray Shrike: g w k
+Iberian Gray Shrike: g w k
+Lesser Gray Shrike: g w k i
+Masked Shrike: k w o
+Woodchat Shrike: o k w
+@Corvidae
+*: k / k
+Malayan Black Magpie: k
+Siberian Jay: g b o
+Canada Jay: g w k
+White-throated Magpie-Jay: u w k
+Black-throated Magpie-Jay: u w k
+Brown Jay: b w
+Green Jay: n y u k
+Yucatan Jay: k u
+San Blas Jay: k u
+Pinyon Jay: u
+Steller's Jay: u k / u k
+Blue Jay: u w k / u w
+Florida Scrub-Jay: u g w
+Island Scrub-Jay: u g w
+California Scrub-Jay: u g w
+Woodhouse's Scrub-Jay: u g w
+Mexican Jay: u g
+Eurasian Jay: b i u k w / b w k
+Black-headed Jay: b k u
+Iberian Magpie: k u b
+Azure-winged Magpie: k u g
+Sri Lanka Blue-Magpie: u o
+Yellow-billed Blue-Magpie: u w k
+Red-billed Blue-Magpie: u w k r
+Common Green-Magpie: n r
+Rufous Treepie: o k g / o k w
+Gray Treepie: g k b
+Racket-tailed Treepie: k
+Maghreb Magpie: k w
+Oriental Magpie: k w / k w
+Eurasian Magpie: k w u / k w
+Black-billed Magpie: k w u / k w
+Yellow-billed Magpie: k w y
+Clark's Nutcracker: g k w / g k w
+Northern Nutcracker: b w
+Red-billed Chough: k r / k
+Yellow-billed Chough: k y / k
+Eurasian Jackdaw: k g / k
+Daurian Jackdaw: k w
+House Crow: k g / k
+Rook: k / k
+Hooded Crow: g k / g k
+Carrion Crow: k / k
+Large-billed Crow: k / k
+Pied Crow: k w / k w
+White-necked Raven: k w
+Common Raven: k / k
+@Cnemophilidae
+*: o y k
+@Melanocharitidae
+*: k n
+@Petroicidae
+*: g y w
+Red-capped Robin: r k w
+Rose Robin: g i w
+Pink Robin: k i
+Flame Robin: o g w
+Scarlet Robin: r k w
+Jacky-winter: g w
+Hooded Robin: k w
+Dusky Robin: b
+Eastern Yellow Robin: y g
+Western Yellow Robin: y g
+Mangrove Robin: g w
+Lemon-bellied Flyrobin: y g
+Southern Scrub-Robin: b g w k
+Gray-headed Robin: g b
+White-browed Robin: g w
+@Eupetidae
+*: b k w
+@Stenostiridae
+*: y g
+@Paridae
+*: k w g
+Fire-capped Tit: o n y
+Yellow-browed Tit: n y
+Sultan Tit: y k
+Coal Tit: k w b g
+Rufous-naped Tit: k w o
+Rufous-vented Tit: k w g o
+Crested Tit: b w k
+Gray-crested Tit: g w
+Sombre Tit: b k w
+Marsh Tit: b k w
+Willow Tit: b k w
+Carolina Chickadee: k w g
+Black-capped Chickadee: k w g
+Mountain Chickadee: k w g
+Chestnut-backed Chickadee: o k w
+Boreal Chickadee: b k w
+Eurasian Blue Tit: u y w n
+African Blue Tit: u y
+Azure Tit: u w
+Bridled Titmouse: g k w
+Oak Titmouse: g
+Juniper Titmouse: g
+Tufted Titmouse: g w o
+Black-crested Titmouse: g k o
+Ground Tit: b
+Green-backed Tit: n y k w
+Great Tit: y k w n
+Asian Tit: g k w
+White-naped Tit: k w
+Himalayan Black-lored Tit: y k
+Indian Yellow Tit: y k
+Yellow-cheeked Tit: y k
+@Remizidae
+Verdin: g y
+Eurasian Penduline-Tit: b g k
+White-crowned Penduline-Tit: b g w
+@Alaudidae
+*: b
+Greater Hoopoe-Lark: b w k
+Black-crowned Sparrow-Lark: k b w
+Ashy-crowned Sparrow-Lark: k g w
+Indochinese Bushlark: b o
+Jerdon's Bushlark: b o
+Indian Bushlark: b o
+White-winged Lark: b w
+Horned Lark: b y k
+Calandra Lark: b k w
+Black Lark: k
+@Panuridae
+Bearded Reedling: o g k
+@Cisticolidae
+*: b g
+Common Tailorbird: n o g
+Dark-necked Tailorbird: n o y
+Ashy Tailorbird: g o
+Olive-backed Tailorbird: n o
+Rufous-tailed Tailorbird: b o
+Yellow-bellied Prinia: g y
+Ashy Prinia: g o w
+Plain Prinia: b w
+Gray-breasted Prinia: g b
+Jungle Prinia: b
+Zitting Cisticola: b w
+Golden-headed Cisticola: y b
+Black-throated Prinia: k g
+@Acrocephalidae
+*: b
+Booted Warbler: b g
+Icterine Warbler: y g
+Melodious Warbler: y g
+Aquatic Warbler: b y
+Sedge Warbler: b w
+Moustached Warbler: b w
+@Locustellidae
+*: b
+@Pnoepygidae
+*: b
+@Hirundinidae
+*: b w / b w
+Gray-throated Martin: b g
+Bank Swallow: b w / b w
+Pale Martin: b w
+Tree Swallow: u w / u w
+Mangrove Swallow: n w
+Violet-green Swallow: n p w / w n
+Purple Martin: p k / k
+Gray-breasted Martin: u g
+Northern Rough-winged Swallow: b w
+Blue-and-white Swallow: u w
+Eurasian Crag-Martin: b
+Dusky Crag-Martin: b
+Hill Swallow: u o g
+Pacific Swallow: u o g / u o
+Welcome Swallow: u o / u o
+Barn Swallow: u r w / u w o
+Wire-tailed Swallow: u w r
+Western House-Martin: u w / u w
+Siberian House-Martin: u w
+Asian House-Martin: u w
+Nepal House-Martin: u w
+European Red-rumped Swallow: u o w / u o
+Eastern Red-rumped Swallow: u o w / u o
+Sri Lanka Swallow: u o
+Rufous-bellied Swallow: u o
+Streak-throated Swallow: u o w
+Fairy Martin: u o w
+Tree Martin: u w o
+Cliff Swallow: u o w / o w
+Cave Swallow: u o w
+@Pycnonotidae
+*: n b y
+Hairy-backed Bulbul: n y
+Yellow-bellied Bulbul: n y
+Gray-cheeked Bulbul: n g y
+Puff-throated Bulbul: n b w
+Ochraceous Bulbul: b w
+Striated Bulbul: n y w
+Olive Bulbul: n
+Buff-vented Bulbul: n w
+Ashy Bulbul: g w k
+Cinereous Bulbul: g w
+Chestnut Bulbul: o g w
+Yellow-browed Bulbul: y n
+Streaked Bulbul: n w
+Mountain Bulbul: n g
+Black Bulbul: k r / k
+Square-tailed Bulbul: k r
+Puff-backed Bulbul: n w k
+Black-and-white Bulbul: k w
+Gray-headed Bulbul: g n y
+Black-headed Bulbul: y k n
+Spectacled Bulbul: n y
+Gray-bellied Bulbul: g y
+Black-crested Bulbul: y k
+Flame-throated Bulbul: y k o
+Black-capped Bulbul: y k
+Ruby-throated Bulbul: y k r
+Crested Finchbill: n y
+Cream-vented Bulbul: b w
+Olive-winged Bulbul: b n
+Red-eyed Bulbul: b
+Straw-headed Bulbul: y b w
+White-browed Bulbul: g w
+Streak-eared Bulbul: b
+Stripe-throated Bulbul: n w
+Yellow-throated Bulbul: n y
+Yellow-eared Bulbul: n y k
+Light-vented Bulbul: g w k
+Common Bulbul: b w
+Red-whiskered Bulbul: b w k r
+Yellow-vented Bulbul: b w y
+Red-vented Bulbul: k b w r
+Sooty-headed Bulbul: k w g
+White-eared Bulbul: b w y
+Himalayan Bulbul: b w k y
+@Phylloscopidae
+*: n y
+Dusky Warbler: b
+Smoky Warbler: b
+Radde's Warbler: b y
+Common Chiffchaff: n b
+Iberian Chiffchaff: n y
+Willow Warbler: n y
+Wood Warbler: n y w
+Western Bonelli's Warbler: g w y
+Eastern Bonelli's Warbler: g w
+Arctic Warbler: n w
+Greenish Warbler: n w
+Pallas's Leaf Warbler: n y
+Yellow-browed Warbler: n y
+Hume's Leaf Warbler: g n
+Plain Leaf Warbler: g b
+Mountain Chiffchaff: b
+@Cettiidae
+*: b
+Yellow-bellied Warbler: y n
+Rufous-faced Warbler: o n w
+Black-faced Warbler: y k n
+Mountain Tailorbird: n o y
+Gray-bellied Tesia: n g
+Slaty-bellied Tesia: n g
+Chestnut-headed Tesia: o n y

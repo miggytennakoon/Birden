@@ -12,3 +12,4 @@ www/
 # Pods, the copied web assets (App/App/public) and generated config stay ignored via
 # ios/.gitignore. Recreate web assets with `npm run cap:sync`.
 photo-eval/
+scripts/.cache/

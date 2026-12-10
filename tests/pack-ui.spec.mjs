@@ -9,7 +9,7 @@
 // Run: node tests/pack-ui.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v84.html';
+const BASE = 'http://localhost:8777/birden_v85.html';
 const IMG = Buffer.from([0xff, 0xd8, 0xff, 0xdb, 0, 1, 2, 3, 0xff, 0xd9]);
 
 const run = async () => {

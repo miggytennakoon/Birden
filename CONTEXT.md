@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v84**). Last refreshed 10 Dec 2026 (iOS on device).
+> to the newest `birden_vNN.html`, currently **v85**). Last refreshed 10 Dec 2026 (v85: Describe data + offline Spotted Nearby).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v84.html` (~8,700 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v85.html` (~8,800 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -208,7 +208,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 19 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 20 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
   (service worker, at site root for correct scope on Netlify).
@@ -360,7 +360,48 @@ Recently fixed/shipped:
   anything going back to eBird twice. `tests/ebird-io.spec.mjs`. The photo-ID entry point is
   still missing (the binoculars button scrolls to the size chips).
 
-Live now: **v84** (`index.html`, sw cache `birden-shell-v84`). `APP_VER` is still "78",
+- **Describe data + offline Spotted Nearby (v85):**
+  - **Size for every species:** `data/avonet-mass.json` = body mass in grams for 10,573 eBird
+    species from **AVONET** (Tobias et al. 2022, *Ecology Letters*, **CC BY 4.0**, eBird-taxonomy
+    sheet; credited on /privacy/). Size: tiny <30 g, small <250 g, medium <800 g, large; "Huge"
+    = 2 kg+. Built by `scripts/avonet-extract.py` + `scripts/build-mass.mjs` (old names mapped to
+    current eBird names by epithet + family). POOL sizes 2+ steps off are logged to the console.
+  - **Colours for ~5,000 species:** `data/traits.json` (`v:1`, `{sci:{c,f,h}}`): `c` adult
+    colours (dominant first, max 4), `f` colours seen in flight/from below (raptors, storks,
+    herons, gulls, terns, seabirds…), `h` habitats from AVONET. Written by Claude from standard
+    field-guide plumage descriptions in `scripts/traits-src/*.txt` (one line per species,
+    ~2,500 species); the other ~2,560 (mostly vagrants and island endemics) take their
+    family's default line, so treat those as rough. Covers the eBird lists of LK IN MY SG TH ID
+    AU, US CA MX, GB IE FR DE NL BE ES PT IT CH AT DK SE NO FI PL CZ GR HR.
+    **Add a country:** `node scripts/fetch-checklists.mjs <CC>` → add lines for any new
+    species to `scripts/traits-src/` (or rely on family defaults) → `node scripts/build-traits.mjs`.
+    Elsewhere, sizes and area lists still work; colours fall back to name guesses.
+  - **Ranking:** POOL/TRAIT_HINTS > traits.json > name guesses. "Flying"/"soaring" also matches
+    `f` colours. A closer fit wins ties (the bird's main colour picked; more of the bird is
+    what you described). Results come in bands: **Best matches** (within 1 point of the top
+    match score, up to 25) and **Also possible** (next 15, behind a button). Likelihood (nearby
+    this week / month / area list) only orders birds *inside* a band. If more than 25 fit:
+    "Lots of birds fit. Add a colour or what it was doing to narrow it down."
+  - **POOL audit:** 75 POOL entries disagree with traits.json (many are only extra/missing
+    minor colours). Fixed the clear ones (Robin red→orange, Red Kite, Kestrel, Bullfinch,
+    Swift, House Martin, Teal, Pochard, Brahminy Kite, honey-buzzard + hawk-eagles now
+    brown & white not white & black, non-palette "cream/gold/chestnut", etc.).
+  - **Recall** (`tests/describe-recall.spec.mjs`, fixtures from `scripts/make-recall-fixtures.mjs`):
+    every species on a 300-species area list, described by size chip + first two colours
+    (+ "flying" and flight colours for overhead birds), must be in Best matches. Result:
+    Melaka 100%, Cape May 100%, Denver 100%, Camargue 100%, Berlin 100%, Norfolk 100%; all
+    60 "nearby" birds in each place 100%. On screen within the first 25: 99.7 / 96.3 / 97 /
+    93.7 / 94.3 / 94.7% — vague two-colour descriptions of big black-and-white waterbirds
+    tie with 30+ others, and the app asks for one more detail. Caveat: the test describes
+    birds with the same data it scores, so it proves the ranking doesn't lose birds, not
+    that the colour data is right.
+  - **Offline Spotted Nearby:** no yellow banner once a place is set; the card hides Live +
+    legend, never spins offline, shows the last list (≤48 h, `birden_radar_last`) dimmed
+    under "From your last check, N hours ago", or a calm "You're offline for now…" message
+    (adds "Save this area in Offline packs…" when nothing is saved). Refetches quietly on
+    `online`. Checked in `tests/offline.spec.mjs`.
+
+Live now: **v85** (`index.html`, sw cache `birden-shell-v85`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):

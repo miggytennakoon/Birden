@@ -1,0 +1,235 @@
+@Calcariidae
+*: b w k
+Lapland Longspur: b k o w
+Chestnut-collared Longspur: k o b w
+Smith's Longspur: o b w k
+Thick-billed Longspur: b g w
+Snow Bunting: w k b / w k
+McKay's Bunting: w k
+@Rhodinocichlidae
+*: g i
+@Emberizidae
+*: b y
+Crested Bunting: k o
+Black-headed Bunting: y k b
+Red-headed Bunting: y o b
+Corn Bunting: b
+Chestnut-eared Bunting: b g o
+Rock Bunting: g b o k
+Godlewski's Bunting: g b o k
+Meadow Bunting: b w k
+Cirl Bunting: y n k b
+White-capped Bunting: g o
+Yellowhammer: y b o
+Pine Bunting: w b o
+Gray-necked Bunting: g b
+Cinereous Bunting: g y
+Ortolan Bunting: g y o
+Cretzschmar's Bunting: g o
+House Bunting: g o
+Striolated Bunting: g o
+Yellow-throated Bunting: y k b
+Pallas's Bunting: k w b
+Reed Bunting: b k w
+Yellow-breasted Bunting: y o b
+Little Bunting: b o w
+Rustic Bunting: b w o k
+Black-faced Bunting: g y b
+Chestnut Bunting: o y
+Yellow-browed Bunting: b y k w
+@Passerellidae
+*: b g w
+Common Chlorospingus: n y g
+Olive Sparrow: n g
+Green-backed Sparrow: n g
+Chipping Sparrow: g o b
+Black-chinned Sparrow: g k o
+Black-throated Sparrow: g k w
+Lark Sparrow: b w k o
+Lark Bunting: k w / k w
+Orange-billed Sparrow: n o k w
+American Tree Sparrow: o g b
+Fox Sparrow: o b g
+Dark-eyed Junco: g w b k / g w
+Yellow-eyed Junco: g o y
+Rufous-collared Sparrow: g o k
+White-crowned Sparrow: g w k b
+Golden-crowned Sparrow: g y k b
+Harris's Sparrow: k b g
+White-throated Sparrow: g w y b
+Vesper Sparrow: b w
+Seaside Sparrow: g y
+Nelson's Sparrow: o g
+Saltmarsh Sparrow: o g
+LeConte's Sparrow: o g
+Song Sparrow: b w
+Swamp Sparrow: o g b
+Canyon Towhee: b g
+California Towhee: b o
+Abert's Towhee: b k
+Green-tailed Towhee: n g o w
+Spotted Towhee: k o w
+Eastern Towhee: k o w
+Collared Towhee: k o g
+Rufous-crowned Sparrow: o g
+White-naped Brushfinch: y k w
+Chestnut-capped Brushfinch: o n k w
+@Phaenicophilidae
+*: y k o
+@Icteridae
+*: k / k
+Yellow-breasted Chat: y n w
+Yellow-headed Blackbird: y k w / k w
+Bobolink: k w y
+Western Meadowlark: y b k / b w
+Eastern Meadowlark: y b k / b w
+Chihuahuan Meadowlark: y b k
+Yellow-billed Cacique: k
+Yellow-winged Cacique: k y
+Montezuma Oropendola: b y k
+Chestnut-headed Oropendola: o k y
+Crested Oropendola: k y
+Yellow-rumped Cacique: k y
+Black-vented Oriole: k y
+Black-cowled Oriole: k y
+Orchard Oriole: o k / o k
+Hooded Oriole: y o k w
+Yellow-backed Oriole: y k
+Yellow-tailed Oriole: y k
+Streak-backed Oriole: o k w
+Bullock's Oriole: o k w
+Spot-breasted Oriole: o k
+Altamira Oriole: o k w
+Audubon's Oriole: y k n
+Baltimore Oriole: o k w / o k
+Scott's Oriole: y k w
+Venezuelan Troupial: o k w
+Red-winged Blackbird: k r y / k r
+Tricolored Blackbird: k r w
+Tawny-shouldered Blackbird: k o
+Shiny Cowbird: k p
+Bronzed Cowbird: k
+Brown-headed Cowbird: k b
+Giant Cowbird: k p
+Melodious Blackbird: k
+Rusty Blackbird: k o
+Brewer's Blackbird: k p
+Common Grackle: k p u / k
+Boat-tailed Grackle: k u b
+Great-tailed Grackle: k p b / k
+Scarlet-headed Blackbird: k r
+@Parulidae
+*: y n g
+Ovenbird: n o w k
+Worm-eating Warbler: b k y
+Louisiana Waterthrush: b w
+Northern Waterthrush: b w y
+Golden-winged Warbler: g y k w
+Blue-winged Warbler: y g k
+Black-and-white Warbler: k w
+Prothonotary Warbler: y g
+Swainson's Warbler: b
+Tennessee Warbler: n g w
+Orange-crowned Warbler: n y
+Lucy's Warbler: g o w
+Nashville Warbler: y g n
+Virginia's Warbler: g y
+Connecticut Warbler: g y
+MacGillivray's Warbler: g y
+Mourning Warbler: g y k
+Kentucky Warbler: y n k
+Common Yellowthroat: y n k w
+Gray-crowned Yellowthroat: y g n
+Hooded Warbler: y k n
+American Redstart: k o w / k o
+Kirtland's Warbler: g y k
+Cape May Warbler: y o n k
+Cerulean Warbler: u w
+Northern Parula: u y o w
+Tropical Parula: u y o
+Magnolia Warbler: y k g w
+Bay-breasted Warbler: o k w
+Blackburnian Warbler: o k y w
+Northern Yellow Warbler: y n o
+Mangrove Yellow Warbler: y o
+Chestnut-sided Warbler: y o w k
+Blackpoll Warbler: k w g
+Black-throated Blue Warbler: u k w
+Palm Warbler: b y o
+Pine Warbler: y n
+Yellow-rumped Warbler: g y k w
+Yellow-throated Warbler: g y k w
+Prairie Warbler: y n k
+Grace's Warbler: g y k
+Black-throated Gray Warbler: g k w y
+Townsend's Warbler: y k n
+Hermit Warbler: y g k
+Golden-cheeked Warbler: y k
+Black-throated Green Warbler: n y k w
+Fan-tailed Warbler: g y o
+Rufous-capped Warbler: o y w
+Golden-crowned Warbler: y g o
+Canada Warbler: g y k
+Wilson's Warbler: y k n
+Red-faced Warbler: r g k w
+Red Warbler: r w
+Pink-headed Warbler: i r
+Painted Whitestart: k r w
+Slate-throated Whitestart: g o r
+@Cardinalidae
+*: r y
+Rose-throated Tanager: r g
+Hepatic Tanager: r g
+Summer Tanager: r y
+Scarlet Tanager: r k / r k
+Western Tanager: y r k / y k
+Flame-colored Tanager: o k w
+White-winged Tanager: r k w
+Red-headed Tanager: r y g
+Red-crowned Ant-Tanager: r b
+Red-throated Ant-Tanager: r b
+Crimson-collared Grosbeak: r k
+Black-faced Grosbeak: y k
+Northern Cardinal: r k / r
+Pyrrhuloxia: g r
+Yellow Grosbeak: y k
+Rose-breasted Grosbeak: k w r / k w
+Black-headed Grosbeak: o k w
+Blue Seedeater: u
+Blue-black Grosbeak: u k
+Blue Bunting: u k
+Blue Grosbeak: u b k
+Lazuli Bunting: u o w
+Indigo Bunting: u
+Rose-bellied Bunting: u i
+Orange-breasted Bunting: u y
+Varied Bunting: p r u
+Painted Bunting: u r n
+Dickcissel: y b k g
+@Thraupidae
+*: b k
+Red-crested Cardinal: r g w
+Yellow-billed Cardinal: r k w
+Gray-headed Tanager: g y
+White-lined Tanager: k w
+Crimson-collared Tanager: k r
+Scarlet-rumped Tanager: k r
+Silver-beaked Tanager: r k
+Blue-gray Tanager: u g
+Yellow-winged Tanager: g y
+Golden-hooded Tanager: u y k
+Paradise Tanager: n r u
+Blue Dacnis: u k
+Shining Honeycreeper: u k y
+Red-legged Honeycreeper: u k r
+Green Honeycreeper: n k
+Saffron Finch: y o
+Grassland Yellow-Finch: y n
+Blue-black Grassquit: k u
+Variable Seedeater: k w
+Morelet's Seedeater: k w b
+Bananaquit: y k w
+Yellow-faced Grassquit: n y k
+Buff-throated Saltator: g n w
+Black-headed Saltator: n k w
+Yellow Cardinal: y k

@@ -1,0 +1,413 @@
+@Ciconiidae
+*: w k / w k
+Asian Openbill: w g k / w k
+African Openbill: k b
+Black Stork: k w r / k w
+Abdim's Stork: k w / k w
+African Woolly-necked Stork: k w / k w
+Asian Woolly-necked Stork: k w / k w
+Storm's Stork: k w r / k w
+White Stork: w k r / w k
+Black-necked Stork: k w r / w k
+Saddle-billed Stork: k w r y / w k
+Jabiru: w k r / w
+Lesser Adjutant: k g w / k w
+Marabou Stork: g k w i / k w
+Greater Adjutant: g k w i / k w
+Wood Stork: w k g / w k
+Milky Stork: w k i / w k
+Yellow-billed Stork: w k i y / w k
+Painted Stork: w k i / w k
+@Fregatidae
+*: k w / k w
+@Sulidae
+*: w k / w k
+Abbott's Booby: w k
+Northern Gannet: w k y / w k
+Cape Gannet: w k y / w k
+Australasian Gannet: w k y / w k
+Red-footed Booby: w k r b / w k
+Brown Booby: b w / b w
+Masked Booby: w k y / w k
+Nazca Booby: w k o
+Blue-footed Booby: b w u / b w
+@Anhingidae
+*: k b w / k
+@Phalacrocoracidae
+*: k / k
+Little Pied Cormorant: k w / k w
+Pied Cormorant: k w y / k w
+Black-faced Cormorant: k w
+Imperial Cormorant: k w
+Brandt's Cormorant: k u
+Double-crested Cormorant: k o / k
+Great Cormorant: k w y / k
+European Shag: k n / k
+Red-faced Cormorant: k r
+@Threskiornithidae
+*: w k
+White Ibis: w r / w k
+Scarlet Ibis: r k / r k
+Glossy Ibis: b p n / k
+White-faced Ibis: b p n / k
+Puna Ibis: b p
+Black-faced Ibis: b g k
+African Sacred Ibis: w k / w k
+Black-headed Ibis: w k / w k
+Australian Ibis: w k / w k
+Straw-necked Ibis: k w y / k w
+Red-naped Ibis: k r / k w
+White-shouldered Ibis: k w
+Giant Ibis: g k
+Northern Bald Ibis: k n r / k
+Hadada Ibis: g b n / g
+Eurasian Spoonbill: w y / w
+Royal Spoonbill: w k / w
+African Spoonbill: w r / w
+Black-faced Spoonbill: w k / w
+Yellow-billed Spoonbill: w y / w
+Roseate Spoonbill: i w o / i w
+@Ardeidae
+*: g b w
+Bare-throated Tiger-Heron: b g y
+Boat-billed Heron: g b k w
+Agami Heron: o u g
+Eurasian Bittern: b o / b
+Australasian Bittern: b
+American Bittern: b w / b
+Least Bittern: o k b
+Little Bittern: k o b / k o
+Yellow Bittern: y b / y k
+Black Bittern: k y
+Cinnamon Bittern: o b / o
+Schrenck's Bittern: b o
+Yellow-crowned Night Heron: g k w
+Black-crowned Night Heron: g k w / g
+Nankeen Night Heron: o w
+Malayan Night Heron: b k
+Japanese Night Heron: b
+Little Blue Heron: u p / u
+Tricolored Heron: u w p / u w
+Reddish Egret: g o / g
+Black Heron: k
+Pacific Reef-Heron: g w / g
+Chinese Egret: w y / w
+Snowy Egret: w k y / w
+Little Egret: w k y / w k
+Western Reef-Heron: g w / g w
+Pied Heron: g w
+White-faced Heron: g w / g
+Little Heron: g n / g
+Green Heron: n o g
+Squacco Heron: o w / w
+Indian Pond-Heron: b w / w
+Chinese Pond-Heron: b w r / w
+Javan Pond-Heron: b w o / w
+Western Cattle-Egret: w o y / w
+Eastern Cattle-Egret: w o y / w
+Pacific Heron: g w k
+Great Egret: w y k / w
+Yellow-billed Egret: w y / w
+Medium Egret: w y / w
+Plumed Egret: w y / w
+Gray Heron: g w k / g k
+Great Blue Heron: g u w / g
+Purple Heron: p b g / g b
+White-bellied Heron: g w
+Great-billed Heron: g
+Goliath Heron: o g / g
+@Scopidae
+Hamerkop: b
+@Pelecanidae
+*: w g / w k
+American White Pelican: w k o / w k
+Brown Pelican: b g w / b g
+Great White Pelican: w i k / w k
+Australian Pelican: w k / w k
+Pink-backed Pelican: g w i
+Spot-billed Pelican: w g / w g
+Dalmatian Pelican: w g / w g k
+@Cathartidae
+*: k / k g
+California Condor: k w / k w
+King Vulture: w k o / w k
+Black Vulture: k g / k w
+Turkey Vulture: k b r / k g
+@Pandionidae
+Osprey: b w / w k
+@Accipitridae
+*: b w g / b w
+Pearl Kite: g w o
+White-tailed Kite: w g k / w g
+Black-winged Kite: w g k / w g k
+Black-shouldered Kite: w g k / w g
+Letter-winged Kite: w g k / w k
+Bearded Vulture: k o g / k o
+Egyptian Vulture: w k y / w k
+Hook-billed Kite: g b
+Gray-headed Kite: g w k
+Jerdon's Baza: b w
+Pacific Baza: g w o
+Black Baza: k w o / k w
+European Honey-buzzard: b w g / w b k
+Oriental Honey-buzzard: b w / b w k
+Swallow-tailed Kite: w k / w k
+Square-tailed Kite: b o w
+Black-breasted Kite: k b w / k w
+Red-headed Vulture: k r w / k w
+Cinereous Vulture: b k / k
+Lappet-faced Vulture: b k i / k w
+Hooded Vulture: b i / b
+Himalayan Griffon: b w / b w k
+White-rumped Vulture: k w / k w
+White-backed Vulture: b w / b w k
+Indian Vulture: b w / b k
+Slender-billed Vulture: b k / b k
+Rüppell's Griffon: b w / b k
+Eurasian Griffon: b w / b k
+Crested Serpent-Eagle: b k w y / b k w
+Andaman Serpent-Eagle: b k w
+Mountain Serpent-Eagle: b w
+Bateleur: k r w / w k
+Short-toed Snake-Eagle: b w / w b
+Wallace's Hawk-Eagle: b w
+Legge's Hawk-Eagle: b w
+Mountain Hawk-Eagle: b w / b w
+Blyth's Hawk-Eagle: k w b
+Javan Hawk-Eagle: b w
+Changeable Hawk-Eagle: b w / b w k
+Black Hawk-Eagle: k w
+Black-and-white Hawk-Eagle: w k
+Ornate Hawk-Eagle: o k w
+Rufous-bellied Eagle: k o w / o k
+Black Eagle: k y / k
+Indian Spotted Eagle: b / b
+Lesser Spotted Eagle: b / b
+Greater Spotted Eagle: b k / b k
+Booted Eagle: b w / w k b
+Little Eagle: b w
+Steppe Eagle: b / b k
+Eastern Imperial Eagle: b k w y / k b
+Spanish Imperial Eagle: b k w / k w
+Tawny Eagle: b / b
+Wedge-tailed Eagle: b k / b k
+Golden Eagle: b y / b w
+Bonelli's Eagle: b w / w b k
+African Hawk-Eagle: b w k
+Bat Hawk: k w
+Harpy Eagle: g k w
+Crested Goshawk: g b w / w b
+Besra: g b w
+Shikra: g w o / w g
+Japanese Sparrowhawk: g w o
+Chinese Sparrowhawk: g w o / w k
+Levant Sparrowhawk: g w o
+Gray Goshawk: g w
+Variable Goshawk: g w o
+Brown Goshawk: g b o
+Collared Sparrowhawk: g o
+Red Goshawk: o b
+Eurasian Sparrowhawk: g b o w / g w
+Sharp-shinned Hawk: g o w
+Cooper's Hawk: g o w
+Eurasian Goshawk: g w / g w
+American Goshawk: g w / g w
+Western Marsh Harrier: b o g / b g k
+Eastern Marsh Harrier: b g k w
+Swamp Harrier: b w
+Spotted Harrier: g o
+Hen Harrier: g w k / g w k
+Northern Harrier: g w b / g w k
+Pallid Harrier: g w k / w g k
+Pied Harrier: k w g / w k
+Montagu's Harrier: g w k / g w k
+Red Kite: o w g k / o w k
+Black Kite: b / b
+Brahminy Kite: o w / o w k
+Whistling Kite: b / b w
+White-tailed Eagle: b w y / b w
+Bald Eagle: b w y / b w
+Pallas's Fish-Eagle: b w / b w k
+Steller's Sea-Eagle: k w y / k w
+White-bellied Sea-Eagle: w g k / w k
+Lesser Fish-Eagle: g w b
+Gray-headed Fish-Eagle: g b w / b w k
+Rufous-winged Buzzard: b o
+White-eyed Buzzard: b w
+Gray-faced Buzzard: b w
+Mississippi Kite: g k / g k
+Plumbeous Kite: g k
+Snail Kite: k g o / k w
+Common Black Hawk: k w y / k w
+Great Black Hawk: k w
+Roadside Hawk: g b o
+Harris's Hawk: b o w / b o w
+White-tailed Hawk: g w o
+White Hawk: w k
+Gray Hawk: g w
+Broad-winged Hawk: b w / w b k
+Red-shouldered Hawk: o b w / o w k
+Zone-tailed Hawk: k g / k g
+Short-tailed Hawk: k w / w k
+Swainson's Hawk: b w / w b
+Red-tailed Hawk: b w o / w b o
+Rough-legged Hawk: b w k / w k b
+Ferruginous Hawk: o w b / w o
+Common Buzzard: b w / b w
+Long-legged Buzzard: b o w / w b o
+Upland Buzzard: b w
+Himalayan Buzzard: b w
+Eastern Buzzard: b w / b w
+@Tytonidae
+*: w o b / w
+Sooty Owl: g k
+Oriental Bay-Owl: o b
+Sri Lanka Bay-Owl: o b
+@Strigidae
+*: b g
+Snowy Owl: w k / w
+Great Horned Owl: b g
+Eurasian Eagle-Owl: b o
+Spotted Eagle-Owl: g b
+Buffy Fish-Owl: b o
+Brown Fish-Owl: b
+Barred Eagle-Owl: b o
+Northern Hawk Owl: b w g
+Little Owl: b w
+Burrowing Owl: b w
+Spotted Owlet: b w
+Jungle Owlet: b
+Asian Barred Owlet: b
+Tawny Owl: b o
+Ural Owl: g w
+Great Gray Owl: g
+Barred Owl: b w
+Spotted Owl: b w
+Long-eared Owl: b o / b o
+Short-eared Owl: b o w / b o w
+Boreal Owl: b w
+Northern Saw-whet Owl: b w
+Spotted Wood-Owl: b w o
+Brown Wood-Owl: b o
+Powerful Owl: b w
+Barking Owl: b w
+Southern White-faced Owl: g w o
+Black-and-white Owl: k w
+Spectacled Owl: b w y
+Rufous Owl: o b
+@Trogonidae
+*: r n k
+Orange-breasted Trogon: o y n
+Malabar Trogon: r k b
+Red-naped Trogon: r b k
+Diard's Trogon: r b k
+Resplendent Quetzal: n r
+Slaty-tailed Trogon: n r
+Black-headed Trogon: y n k
+Citreoline Trogon: y g k
+Elegant Trogon: n r w
+Coppery-tailed Trogon: n r w
+Mountain Trogon: n r w
+Collared Trogon: n r w
+@Upupidae
+Common Hoopoe: o k w / k w o
+@Phoeniculidae
+*: n k p
+@Bucerotidae
+*: k w y / k w
+Southern Ground-Hornbill: k r / k w
+Abyssinian Ground-Hornbill: k r
+Western Red-billed Hornbill: g w r
+Northern Red-billed Hornbill: g w r
+Trumpeter Hornbill: k w
+Piping Hornbill: k w
+Helmeted Hornbill: b w r
+Rhinoceros Hornbill: k w r o
+Great Hornbill: k y w / k w y
+Bushy-crested Hornbill: k g w
+Brown Hornbill: b w
+Rusty-cheeked Hornbill: b w
+Indian Gray Hornbill: g w
+Malabar Gray Hornbill: g w
+Sri Lanka Gray Hornbill: g w
+Black Hornbill: k w y
+Malabar Pied-Hornbill: k w y
+Oriental Pied-Hornbill: k w y / k w
+Rufous-necked Hornbill: o k w
+Knobbed Hornbill: k w r
+Wreathed Hornbill: k w y o
+Plain-pouched Hornbill: k w y
+Wrinkled Hornbill: k w o
+@Meropidae
+*: n u o
+Red-bearded Bee-eater: n r
+Blue-bearded Bee-eater: n u
+Asian Green Bee-eater: n u o
+Blue-throated Bee-eater: n u o
+Blue-cheeked Bee-eater: n u o
+Blue-tailed Bee-eater: n u o
+Rainbow Bee-eater: n o u k
+European Bee-eater: o y n u
+Chestnut-headed Bee-eater: n o y
+Northern Carmine Bee-eater: r u
+@Momotidae
+*: n u o
+@Alcedinidae
+*: u o w
+Blyth's Kingfisher: u o
+Common Kingfisher: u o n
+Blue-eared Kingfisher: u o
+Cerulean Kingfisher: u w
+Azure Kingfisher: u o
+Little Kingfisher: u w
+Black-backed Dwarf-Kingfisher: o u k
+Rufous-backed Dwarf-Kingfisher: o p
+Banded Kingfisher: o u k
+Laughing Kookaburra: b w / b w u
+Blue-winged Kookaburra: b w u
+Stork-billed Kingfisher: o u n r
+Brown-winged Kingfisher: o b r
+Ruddy Kingfisher: o r
+White-throated Kingfisher: u o w r
+Black-capped Kingfisher: u k w o
+Javan Kingfisher: u b r
+Blue-and-white Kingfisher: u w
+Red-backed Kingfisher: n w o
+Forest Kingfisher: u w
+Torresian Kingfisher: u n w
+Sacred Kingfisher: n u o
+Collared Kingfisher: u n w / u w
+Rufous-collared Kingfisher: n o
+Crested Kingfisher: k w g
+Ringed Kingfisher: u o w
+Belted Kingfisher: u w o
+Pied Kingfisher: k w / k w
+Amazon Kingfisher: n w o
+American Pygmy Kingfisher: n o
+Green Kingfisher: n w o
+@Coraciidae
+*: u b
+European Roller: u b / u k
+Indian Roller: u b / u k
+Indochinese Roller: u b p / u k
+Lilac-breasted Roller: u p n
+Oriental Dollarbird: u n r k / u w
+@Bucconidae
+*: k w b
+@Galbulidae
+*: n o
+@Megalaimidae
+*: n r y u
+Malayan Brown Barbet: b
+Coppersmith Barbet: n r y
+Crimson-fronted Barbet: n r u
+Lineated Barbet: b n w
+Brown-headed Barbet: n b
+White-cheeked Barbet: n w b
+Yellow-fronted Barbet: n y
+Great Barbet: n u b r
+Blue-throated Barbet: n u r
+Gold-whiskered Barbet: n y k
+Red-throated Barbet: n r k
+Blue-eared Barbet: n u
+Golden-throated Barbet: n y

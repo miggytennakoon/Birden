@@ -1,0 +1,295 @@
+@Ramphastidae
+*: k y n r
+@Indicatoridae
+*: g y n
+@Picidae
+*: k w r
+Eurasian Wryneck: b g
+Speckled Piculet: n w k
+Rufous Piculet: o
+White-browed Piculet: o
+Heart-spotted Woodpecker: k w
+Gray-and-buff Woodpecker: g o k
+Williamson's Sapsucker: k w y r
+Yellow-bellied Sapsucker: k w r y
+Red-naped Sapsucker: k w r
+Red-breasted Sapsucker: r k w
+Lewis's Woodpecker: n i g
+Red-headed Woodpecker: r w k / k w r
+Acorn Woodpecker: k w r y
+Black-cheeked Woodpecker: k w r y
+Golden-cheeked Woodpecker: g y r
+Gila Woodpecker: b w r
+Golden-fronted Woodpecker: g y k w
+Red-bellied Woodpecker: k w r
+Brown-capped Pygmy Woodpecker: b w
+Sunda Pygmy Woodpecker: b w
+Gray-capped Pygmy Woodpecker: g b w
+Yellow-crowned Woodpecker: b w y
+Middle Spotted Woodpecker: k w r
+Rufous-bellied Woodpecker: k w o r
+Fulvous-breasted Woodpecker: k w r
+Great Spotted Woodpecker: k w r / k w
+Syrian Woodpecker: k w r
+Lesser Spotted Woodpecker: k w r
+Downy Woodpecker: k w r
+Hairy Woodpecker: k w r
+Nuttall's Woodpecker: k w r
+Ladder-backed Woodpecker: k w r
+Red-cockaded Woodpecker: k w
+White-headed Woodpecker: k w r
+Arizona Woodpecker: b w r
+Maroon Woodpecker: r b
+Bay Woodpecker: o k r
+Orange-backed Woodpecker: o k w r
+Greater Flameback: y r k w
+Malabar Flameback: y r k w
+Crimson-backed Flameback: r k w y
+White-naped Woodpecker: y k w r
+Pale-billed Woodpecker: k r w
+Rufous Woodpecker: o k
+Buff-rumped Woodpecker: b k w
+Buff-necked Woodpecker: k b w
+Himalayan Flameback: y r k w
+Common Flameback: y r k w
+Black-rumped Flameback: y r k w
+Red-backed Flameback: r y k w
+Lesser Yellownape: n y r
+Crimson-winged Woodpecker: n r
+Streak-throated Woodpecker: n w r
+Scaly-bellied Woodpecker: n w r
+Laced Woodpecker: n w r
+Gray-headed Woodpecker: n g r
+Black-headed Woodpecker: n k y r
+Eurasian Green Woodpecker: n r y / n y
+Iberian Green Woodpecker: n r y
+Banded Woodpecker: n r y
+Greater Yellownape: n y
+Checker-throated Woodpecker: n o y
+Great Slaty Woodpecker: g
+Lineated Woodpecker: k w r
+Pileated Woodpecker: k w r / k w
+White-bellied Woodpecker: k w r
+Black Woodpecker: k r / k
+Golden-olive Woodpecker: n y r
+Northern Flicker: b k o w / o w b
+Gilded Flicker: b y w
+@Falconidae
+*: g b w
+Laughing Falcon: b w k
+Crested Caracara: k w o / k w
+Yellow-headed Caracara: y b
+Pied Falconet: k w
+Collared Falconet: k w o
+Black-thighed Falconet: k w o
+White-rumped Falcon: g w o
+Lesser Kestrel: o g b
+Eurasian Kestrel: o b g k / o b w
+Spotted Kestrel: o b
+Nankeen Kestrel: o w
+American Kestrel: o u w k / o w
+Red-necked Falcon: g o w
+Red-footed Falcon: g o
+Amur Falcon: g o w
+Eleonora's Falcon: b o k
+Sooty Falcon: g
+Merlin: g b o
+Eurasian Hobby: g w o k / w g k
+Oriental Hobby: g o k
+Australian Hobby: g o k
+Brown Falcon: b w
+Gray Falcon: g
+Black Falcon: k
+Aplomado Falcon: g o k w
+Bat Falcon: k o w
+Orange-breasted Falcon: k o w
+Lanner Falcon: g b w o
+Laggar Falcon: g b w
+Saker Falcon: b w
+Gyrfalcon: g w b
+Peregrine Falcon: g w k / g w
+Prairie Falcon: b w / w b
+@Cacatuidae
+*: w y / w y
+Yellow-tailed Black-Cockatoo: k y / k y
+Carnaby's Black-Cockatoo: k w / k w
+Baudin's Black-Cockatoo: k w
+Red-tailed Black-Cockatoo: k r / k r
+Glossy Black-Cockatoo: k b r
+Cockatiel: g y w o
+Palm Cockatoo: k r
+Gang-gang Cockatoo: g r
+Galah: i g / i g
+Pink Cockatoo: w i o
+Little Corella: w
+Long-billed Corella: w i
+Western Corella: w r
+Tanimbar Corella: w
+White Cockatoo: w
+Salmon-crested Cockatoo: w i o
+@Psittaculidae
+*: n r y
+Superb Parrot: n y r
+Regent Parrot: y n k r
+Princess Parrot: n u i
+Australian King-Parrot: r n
+Red-winged Parrot: n r
+Moluccan Eclectus: n r u
+Papuan Eclectus: n r u
+Alexandrine Parakeet: n r k
+Rose-ringed Parakeet: n r k / n
+Plum-headed Parakeet: n p r
+Blossom-headed Parakeet: n p
+Slaty-headed Parakeet: n g y
+Gray-headed Parakeet: n g
+Malabar Parakeet: u n
+Layard's Parakeet: n g
+Red-breasted Parakeet: n o g k
+Long-tailed Parakeet: n r
+Blue-naped Parrot: n u r
+Great-billed Parrot: n u r
+Bourke's Parrot: b i u
+Elegant Parrot: y n u
+Rock Parrot: n y u
+Orange-bellied Parrot: n y o u
+Turquoise Parrot: n u y r
+Swift Parrot: n r u
+Australian Ringneck: n y k u
+Green Rosella: n y k
+Crimson Rosella: r u k
+Northern Rosella: k y u
+Eastern Rosella: r y n u w
+Pale-headed Rosella: y u w
+Western Rosella: r n y
+Greater Bluebonnet: b r u y
+Red-rumped Parrot: n r y u
+Mulga Parrot: n r y u
+Hooded Parrot: n k u
+Red-capped Parrot: n r p y
+Double-eyed Fig-Parrot: n r u
+Budgerigar: n y k
+Rainbow Lorikeet: u n o r y
+Red-collared Lorikeet: u n o r
+Scaly-breasted Lorikeet: n y
+Musk Lorikeet: n r
+Little Lorikeet: n r
+Purple-crowned Lorikeet: n p r
+Varied Lorikeet: n r w
+Black-capped Lory: r k u n
+Chattering Lory: r n y
+Red Lory: r u k
+Vernal Hanging-Parrot: n r
+Sri Lanka Hanging-Parrot: n r u
+Blue-crowned Hanging-Parrot: n u r
+Rosy-faced Lovebird: n i u
+Fischer's Lovebird: n o y
+Yellow-collared Lovebird: n k y
+@Psittacidae
+*: n r y
+Timneh Parrot: g r
+Gray Parrot: g r
+Senegal Parrot: n g y o
+Monk Parakeet: n g / n u
+White-winged Parakeet: n w y
+Yellow-chevroned Parakeet: n y
+White-crowned Parrot: u w
+Red-crowned Amazon: n r
+Lilac-crowned Amazon: n r p
+Red-lored Amazon: n r y
+Yellow-naped Amazon: n y
+Yellow-headed Amazon: n y
+White-fronted Amazon: n w r
+Mexican Parrotlet: n u
+Nanday Parakeet: n k u
+Sun Parakeet: y o
+Hyacinth Macaw: u y
+Blue-and-yellow Macaw: u y
+Military Macaw: n r u
+Scarlet Macaw: r y u
+Red-and-green Macaw: r n u
+Chestnut-fronted Macaw: n b u r
+Golden Parakeet: y n
+Green Parakeet: n
+Mitred Parakeet: n r
+Red-masked Parakeet: n r
+Thick-billed Parrot: n r
+@Calyptomenidae
+*: n k
+@Eurylaimidae
+*: k r y
+Long-tailed Broadbill: n y k u
+Dusky Broadbill: b
+Silver-breasted Broadbill: g k u
+Black-and-red Broadbill: k r
+Banded Broadbill: r k y
+Black-and-yellow Broadbill: k y i w
+@Pittidae
+*: n u o k
+Blue-winged Pitta: n u o k
+Indian Pitta: n u o y k
+Mangrove Pitta: n u o k
+Western Hooded Pitta: n k u r
+Noisy Pitta: n k o
+Rainbow Pitta: k n r
+Garnet Pitta: r p k
+Fairy Pitta: n u o
+Blue Pitta: u o
+Malayan Banded-Pitta: o k y u
+Giant Pitta: u b k
+@Thamnophilidae
+*: k g w
+@Grallariidae
+*: b
+@Formicariidae
+*: b
+@Furnariidae
+*: b o
+@Pipridae
+*: k r w
+Long-tailed Manakin: k u r
+@Cotingidae
+*: u p b
+Rufous Piha: o
+@Tityridae
+*: g k w
+Black-crowned Tityra: g k w
+Masked Tityra: w k r
+Rose-throated Becard: g r k
+@Onychorhynchidae
+*: b o y
+@Tyrannidae
+*: g y n
+Eastern Phoebe: g w
+Black Phoebe: k w
+Say's Phoebe: g o
+Vermilion Flycatcher: r b
+Great Crested Flycatcher: y g o
+Ash-throated Flycatcher: g y o
+Brown-crested Flycatcher: g y o
+Dusky-capped Flycatcher: g y
+Great Kiskadee: y b k w
+Boat-billed Flycatcher: y b k w
+Social Flycatcher: y b k w
+Streaked Flycatcher: b y w
+Sulphur-bellied Flycatcher: b y w
+Tropical Kingbird: y g
+Couch's Kingbird: y g
+Cassin's Kingbird: y g k
+Western Kingbird: y g k
+Eastern Kingbird: k w / k w
+Gray Kingbird: g w
+Scissor-tailed Flycatcher: g w i / g i k
+Fork-tailed Flycatcher: k w g
+Olive-sided Flycatcher: g w
+Cattle Tyrant: y g
+@Menuridae
+*: b
+@Atrichornithidae
+*: b
+@Ptilonorhynchidae
+*: n b y
+Satin Bowerbird: p k / k
+Regent Bowerbird: k y
+Spotted Bowerbird: b
+Great Bowerbird: g b
+Green Catbird: n

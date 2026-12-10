@@ -1,0 +1,290 @@
+@Aegithalidae
+*: g w k
+Long-tailed Tit: w k i
+Bushtit: g b
+Black-throated Tit: g o k w
+@Sylviidae
+*: g b w
+Eurasian Blackcap: g k b
+Garden Warbler: b
+Barred Warbler: g w
+Lesser Whitethroat: g w b
+Greater Whitethroat: b w g
+Sardinian Warbler: k g w r
+Dartford Warbler: g r
+Western Subalpine Warbler: g o w
+Eastern Subalpine Warbler: g o w
+Rüppell's Warbler: k g w
+Spectacled Warbler: g b w
+Marmora's Warbler: g
+Balearic Warbler: g
+Western Orphean Warbler: g k w
+Eastern Orphean Warbler: g k w
+@Paradoxornithidae
+*: b g
+Wrentit: b
+Yellow-eyed Babbler: b w y
+Fire-tailed Myzornis: n r
+Vinous-throated Parrotbill: b i
+@Zosteropidae
+*: n y w
+Sri Lanka White-eye: n y w
+Indian White-eye: n y w
+Swinhoe's White-eye: n y w
+Warbling White-eye: n y w
+Silvereye: n g w
+Australian Yellow White-eye: y n
+Black-capped White-eye: n k w
+Chestnut-flanked White-eye: n o w
+Striated Yuhina: g b w
+Chestnut-crested Yuhina: o w
+Whiskered Yuhina: g o
+White-naped Yuhina: b w
+Rufous-vented Yuhina: g b o
+Black-chinned Yuhina: g k
+Mountain Black-eye: n k
+@Timaliidae
+*: b o
+Chestnut-capped Babbler: o b w
+Gray-cheeked Tit-Babbler: n g y
+Pin-striped Tit-Babbler: n y o
+Bold-striped Tit-Babbler: n y o
+Fluffy-backed Tit-Babbler: b g w
+Golden Babbler: y n
+Chestnut-winged Babbler: o g
+Black Laughingthrush: k
+Indian Scimitar-Babbler: b w k
+Sri Lanka Scimitar-Babbler: b o w
+White-browed Scimitar-Babbler: b w o
+Large Scimitar-Babbler: b w
+@Pellorneidae
+*: b w
+Puff-throated Babbler: b w
+Brown-capped Babbler: b w
+Yellow-throated Fulvetta: y b
+Rufous-winged Fulvetta: b o w
+White-hooded Babbler: w o
+Collared Babbler: o g
+@Leiothrichidae
+*: b g
+Red-billed Leiothrix: n y o r
+Silver-eared Mesia: y g r k
+Blue-winged Minla: u g
+Red-tailed Minla: k w r
+Chestnut-tailed Minla: y g o
+Rufous Sibia: o k g
+Long-tailed Sibia: g k
+Gray Sibia: g k o
+Beautiful Sibia: u g k
+Himalayan Cutia: o k g u
+Scarlet-faced Liocichla: n r
+Red-faced Liocichla: n r
+Jungle Babbler: b g
+Yellow-billed Babbler: g b
+Common Babbler: b
+Large Gray Babbler: g b
+Orange-billed Babbler: o b
+Ashy-headed Laughingthrush: g b
+Chinese Hwamei: b w
+White-crested Laughingthrush: w b k
+Lesser Necklaced Laughingthrush: b w k
+Greater Necklaced Laughingthrush: b w k
+Streaked Laughingthrush: b g
+Striated Laughingthrush: b w
+Chestnut-crowned Laughingthrush: o g n
+Silver-eared Laughingthrush: o g n
+Malayan Laughingthrush: o g n
+Black-faced Laughingthrush: b g k
+White-throated Laughingthrush: b w
+Spot-breasted Laughingthrush: b w
+Sunda Laughingthrush: b g
+Chestnut-capped Laughingthrush: o g w
+Black-throated Laughingthrush: b k w
+Blue-winged Laughingthrush: b u
+@Regulidae
+*: n y
+Ruby-crowned Kinglet: n w r
+Golden-crowned Kinglet: n y o k w
+Goldcrest: n y k w
+Common Firecrest: n y o w k
+Madeira Firecrest: n y o w
+@Tichodromidae
+Wallcreeper: g r k / r k w
+@Sittidae
+*: u g w o
+White-breasted Nuthatch: u g w k
+Red-breasted Nuthatch: u g o k w
+Pygmy Nuthatch: g b w
+Brown-headed Nuthatch: g b w
+Velvet-fronted Nuthatch: u p r
+Eurasian Nuthatch: u g o w
+Chestnut-bellied Nuthatch: u g o
+Indian Nuthatch: u g o
+Western Rock Nuthatch: g w o
+Krüper's Nuthatch: g o w k
+Corsican Nuthatch: g k w
+Beautiful Nuthatch: u k w
+Blue Nuthatch: u k w
+Giant Nuthatch: g w
+White-tailed Nuthatch: u g o
+@Salpornithidae
+*: b w
+@Certhiidae
+*: b w
+@Polioptilidae
+*: g u w
+Blue-gray Gnatcatcher: g u w
+Black-tailed Gnatcatcher: g k w
+California Gnatcatcher: g k
+@Troglodytidae
+*: b
+Rock Wren: g b
+Canyon Wren: o b w
+Northern House Wren: b
+Eurasian Wren: b
+Pacific Wren: b
+Winter Wren: b
+Sedge Wren: b w
+Western Marsh Wren: b w k
+Eastern Marsh Wren: b w k
+Carolina Wren: o b w
+Bewick's Wren: b g w
+Cactus Wren: b w k
+Banded Wren: o w k
+Spotted Wren: b w k
+White-breasted Wood-Wren: b w k
+@Elachuridae
+*: b w
+@Cinclidae
+White-throated Dipper: b w
+Brown Dipper: b
+American Dipper: g
+@Sturnidae
+*: k w
+Asian Glossy Starling: k n
+Metallic Starling: k p
+Singing Starling: k
+Short-tailed Starling: k
+Golden-crested Myna: k y
+Sri Lanka Myna: k y
+Common Hill Myna: k y w
+Southern Hill Myna: k y w
+European Starling: k p n w / k
+Spotless Starling: k p
+Rosy Starling: i k / k i
+Daurian Starling: g k w
+Chestnut-cheeked Starling: g o w
+Black-collared Starling: k w y
+Indian Pied Starling: k w y o
+Siamese Pied Starling: k w y o
+Javan Pied Starling: k w y o
+White-shouldered Starling: g w k
+Brahminy Starling: g o k
+Chestnut-tailed Starling: g o w
+Malabar Starling: g w o
+White-headed Starling: w g k
+White-faced Starling: g w
+Bali Myna: w k u
+Red-billed Starling: w g r
+White-cheeked Starling: g w b
+Common Myna: b k y w / b k w
+Bank Myna: g k o
+Burmese Myna: g k w
+Vinous-breasted Myna: g k i
+Black-winged Myna: w k y
+Jungle Myna: g k y
+Javan Myna: k w y
+Pale-bellied Myna: g k
+Collared Myna: k y
+Great Myna: k w y
+Crested Myna: k w y
+Superb Starling: u o w
+Splendid Starling: u p
+Purple Starling: u p
+Greater Blue-eared Starling: u n
+Lesser Blue-eared Starling: u n
+Cape Starling: u n
+Red-winged Starling: k o
+@Mimidae
+*: g b
+Blue Mockingbird: u
+Blue-and-white Mockingbird: u w
+Black Catbird: k
+Gray Catbird: g k
+Curve-billed Thrasher: g b
+Brown Thrasher: o b w
+Long-billed Thrasher: b w
+Bendire's Thrasher: g b
+California Thrasher: b
+Crissal Thrasher: g b
+Sage Thrasher: g b w
+Tropical Mockingbird: g w k
+Northern Mockingbird: g w k / g w k
+@Turdidae
+*: b w
+Grandala: u
+Eastern Bluebird: u o w
+Western Bluebird: u o g
+Mountain Bluebird: u g
+Townsend's Solitaire: g
+Brown-backed Solitaire: b g
+Slate-colored Solitaire: g
+Long-tailed Thrush: b w
+Alpine Thrush: b w
+Himalayan Thrush: b w
+Dark-sided Thrush: b w
+White's Thrush: b w k
+Scaly Thrush: b w k
+Sri Lanka Thrush: b w k
+Bassian Thrush: b w
+Russet-tailed Thrush: b w
+Purple Cochoa: p g
+Green Cochoa: n u
+Varied Thrush: o k g
+Orange-billed Nightingale-Thrush: b g o
+Veery: o b w
+Gray-cheeked Thrush: g b w
+Bicknell's Thrush: b w
+Swainson's Thrush: b w
+Hermit Thrush: b w o
+Wood Thrush: o b w k
+Aztec Thrush: k w b
+Siberian Thrush: k w
+Pied Thrush: k w
+Spot-winged Thrush: b w k o
+Chestnut-capped Thrush: o k w
+Chestnut-backed Thrush: o g k w
+Orange-headed Thrush: o g w
+Chinese Thrush: b w
+Mistle Thrush: b w / g w
+Song Thrush: b w
+Chinese Blackbird: k y
+Gray-winged Blackbird: k g y
+Indian Blackbird: k y g
+Redwing: b w r
+Eurasian Blackbird: k y b
+Tickell's Thrush: g o
+Black-breasted Thrush: k o
+Gray-backed Thrush: g o
+Japanese Thrush: k w
+Tibetan Blackbird: k
+White-backed Thrush: b w
+Pale Thrush: b g
+Eyebrowed Thrush: o g w
+Gray-sided Thrush: o g w
+Fieldfare: g b o k / w g
+White-collared Blackbird: k w
+Chestnut Thrush: o g
+Ring Ouzel: k w
+Black-throated Thrush: g k
+Red-throated Thrush: g r
+Dusky Thrush: k b w
+Naumann's Thrush: o b
+Western Red-legged Thrush: g o r
+Black Thrush: k y
+Rufous-collared Robin: o k
+American Robin: o g k / o g
+Rufous-backed Robin: o g
+Clay-colored Thrush: b
+White-throated Thrush: b w
+Mountain Thrush: b

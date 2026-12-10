@@ -586,6 +586,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .app-tagline{font-size:10px;color:var(--text3);letter-spacing:.4px;padding:2px 16px 0;font-style:italic;}
 
 /* ── OFFLINE BANNER ── */
+.radar-offline{padding:14px 4px;font-size:13px;line-height:1.55;color:var(--text2);}
+.radar-offline strong{color:var(--text1,inherit);}
+.radar-off-tip{display:block;margin-top:6px;color:var(--text3);font-size:12px;}
+.radar-stale-note{font-size:11px;color:var(--text3);margin:2px 2px 6px;}
+.radar-list.radar-stale{opacity:.6;}
 #offline-banner{display:none;margin:6px 16px 0;padding:8px 12px;background:#FFF8E6;border-radius:10px;font-size:11px;color:#7A5A20;line-height:1.5;}
 #offline-banner.show{display:block;}
 
@@ -710,6 +715,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
 /* ── COLOUR FILTER SECTION LABEL ── */
 .filter-sect-lbl{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin:10px 0 6px;padding:0 2px;}
+.band-head{font-size:12px;font-weight:600;color:var(--text2);margin:10px 2px 6px;letter-spacing:.02em;}
+.band-note{font-size:12px;color:var(--text3);margin:0 2px 8px;}
+.band-toggle{display:block;width:100%;background:none;border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:10px;margin:8px 0;font:inherit;font-size:13px;color:var(--green);cursor:pointer;}
 .cswatches{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
 .cswatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .15s;}
 .cswatch.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green-lt);}
@@ -1767,7 +1775,7 @@ const POOL=[
   {name:"Peregrine Falcon",sci:"Falco peregrinus",rarity:"uncommon",xp:40,endemic:false,regions:["global"],size:"medium",colors:["grey","white","black"],beh:["soaring","flying","perched"],hab:["coastal","open"],learn:"The fastest animal on Earth — a stoop dive can exceed 300km/h."},
 
   // ── UK & NETHERLANDS ──
-  {name:"European Robin",sci:"Erithacus rubecula",rarity:"common",xp:8,endemic:false,regions:["europe"],size:"tiny",colors:["red","brown"],beh:["perched","ground"],hab:["garden","forest"],learn:"Despite its friendly appearance, robins are intensely territorial — they fight rivals aggressively."},
+  {name:"European Robin",sci:"Erithacus rubecula",rarity:"common",xp:8,endemic:false,regions:["europe"],size:"tiny",colors:["orange","brown","grey","white"],beh:["perched","ground"],hab:["garden","forest"],learn:"Despite its friendly appearance, robins are intensely territorial — they fight rivals aggressively."},
   {name:"Common Blackbird",sci:"Turdus merula",rarity:"common",xp:8,endemic:false,regions:["europe"],size:"small",colors:["black","yellow"],beh:["ground","tree"],hab:["garden","forest"],learn:"The male's rich melodic song is considered one of the most beautiful birdsongs in the world."},
   {name:"Blue Tit",sci:"Cyanistes caeruleus",rarity:"common",xp:8,endemic:false,regions:["europe"],size:"tiny",colors:["blue","yellow","white"],beh:["tree","bush"],hab:["garden","forest"],learn:"Their ability to hang upside down from branches helps them find insects hidden in bark."},
   {name:"Great Tit",sci:"Parus major",rarity:"common",xp:8,endemic:false,regions:["europe"],size:"tiny",colors:["black","white","yellow","green"],beh:["tree","bush"],hab:["garden","forest"],learn:"The most vocal bird in British gardens — great tits have over 40 distinct song types."},
@@ -1779,10 +1787,10 @@ const POOL=[
   {name:"Tufted Duck",sci:"Aythya fuligula",rarity:"common",xp:14,endemic:false,regions:["europe"],size:"medium",colors:["black","white"],beh:["water"],hab:["wetland","river"],learn:"A diving duck — it can plunge several metres to forage on the bottom of lakes."},
   {name:"Grey Heron",sci:"Ardea cinerea",rarity:"common",xp:18,endemic:false,regions:["europe","asia"],size:"large",colors:["grey","white","black"],beh:["water","perched","soaring"],hab:["wetland","river","coastal"],learn:"Can stand motionless at the water's edge for over an hour waiting to strike at fish."},
   {name:"Little Egret",sci:"Egretta garzetta",rarity:"common",xp:22,endemic:false,regions:["europe","asia"],size:"medium",colors:["white"],beh:["water","ground"],hab:["wetland","coastal","river"],learn:"Identified by its bright yellow feet — used to stir up mud and disturb hidden fish."},
-  {name:"Common Kestrel",sci:"Falco tinnunculus",rarity:"uncommon",xp:35,endemic:false,regions:["europe","asia"],size:"medium",colors:["brown","grey"],beh:["hovering","soaring","perched"],hab:["open"],learn:"The kestrel can hold itself perfectly still in the air against a strong wind — true hovering."},
+  {name:"Common Kestrel",sci:"Falco tinnunculus",rarity:"uncommon",xp:35,endemic:false,regions:["europe","asia"],size:"medium",colors:["orange","brown","grey"],beh:["hovering","soaring","perched"],hab:["open"],learn:"The kestrel can hold itself perfectly still in the air against a strong wind — true hovering."},
   {name:"Sparrowhawk",sci:"Accipiter nisus",rarity:"uncommon",xp:38,endemic:false,regions:["europe"],size:"medium",colors:["grey","brown","white"],beh:["flying","perched"],hab:["garden","forest"],learn:"A garden predator — it hunts small birds by ambushing them at speed through hedges."},
   {name:"Buzzard",sci:"Buteo buteo",rarity:"common",xp:28,endemic:false,regions:["europe"],size:"large",colors:["brown","white"],beh:["soaring","perched"],hab:["open","forest"],learn:"Britain's most common large bird of prey — often seen circling lazily on thermals."},
-  {name:"Red Kite",sci:"Milvus milvus",rarity:"uncommon",xp:45,endemic:false,regions:["europe"],size:"large",colors:["red","brown","white"],beh:["soaring","flying"],hab:["open","forest"],learn:"Successfully reintroduced to England — its forked tail makes it unmistakable in the air."},
+  {name:"Red Kite",sci:"Milvus milvus",rarity:"uncommon",xp:45,endemic:false,regions:["europe"],size:"large",colors:["orange","white","grey","black"],beh:["soaring","flying"],hab:["open","forest"],learn:"Successfully reintroduced to England — its forked tail makes it unmistakable in the air."},
   {name:"Magpie",sci:"Pica pica",rarity:"common",xp:8,endemic:false,regions:["europe","asia"],size:"medium",colors:["black","white"],beh:["ground","tree"],hab:["garden","open"],learn:"Magpies are one of the very few non-mammal species that can recognise themselves in a mirror."},
   {name:"Jay",sci:"Garrulus glandarius",rarity:"common",xp:12,endemic:false,regions:["europe"],size:"medium",colors:["brown","blue","white","black"],beh:["tree","bush"],hab:["forest","garden"],learn:"Jays bury thousands of acorns each autumn — their forgotten caches grow into oak trees."},
   {name:"Rook",sci:"Corvus frugilegus",rarity:"common",xp:7,endemic:false,regions:["europe"],size:"medium",colors:["black"],beh:["ground","flying"],hab:["open","garden"],learn:"One of the most social corvids — they nest together in noisy rookeries and farm fields in flocks."},
@@ -1792,14 +1800,14 @@ const POOL=[
   {name:"Chaffinch",sci:"Fringilla coelebs",rarity:"common",xp:7,endemic:false,regions:["europe"],size:"tiny",colors:["orange","brown","white"],beh:["ground","tree"],hab:["garden","forest"],learn:"One of Europe's most numerous birds. The male's bright plumage and tuneful song are easy to spot in spring."},
   {name:"Goldfinch",sci:"Carduelis carduelis",rarity:"common",xp:10,endemic:false,regions:["europe"],size:"tiny",colors:["red","yellow","black","white"],beh:["tree","bush"],hab:["garden","open"],learn:"A charm of goldfinches — that's the collective noun, and apt for such a colourful, tinkling flock."},
   {name:"Greenfinch",sci:"Chloris chloris",rarity:"common",xp:9,endemic:false,regions:["europe"],size:"small",colors:["green","yellow"],beh:["tree","bush","perched"],hab:["garden","forest"],learn:"Males in spring have an eye-catching lime-green plumage and a distinctive wheezy song."},
-  {name:"Bullfinch",sci:"Pyrrhula pyrrhula",rarity:"uncommon",xp:18,endemic:false,regions:["europe"],size:"small",colors:["red","black","grey","white"],beh:["bush","tree"],hab:["forest","garden"],learn:"The male's deep rose-red breast is one of the most striking colours in a British garden."},
+  {name:"Bullfinch",sci:"Pyrrhula pyrrhula",rarity:"uncommon",xp:18,endemic:false,regions:["europe"],size:"small",colors:["pink","red","grey","black"],beh:["bush","tree"],hab:["forest","garden"],learn:"The male's deep rose-red breast is one of the most striking colours in a British garden."},
   {name:"Song Thrush",sci:"Turdus philomelos",rarity:"common",xp:9,endemic:false,regions:["europe"],size:"small",colors:["brown","white"],beh:["ground","tree"],hab:["garden","forest"],learn:"Famous for repeating each phrase of its song two or three times, as if rehearsing."},
   {name:"Mistle Thrush",sci:"Turdus viscivorus",rarity:"common",xp:12,endemic:false,regions:["europe"],size:"medium",colors:["brown","white"],beh:["ground","tree"],hab:["open","garden"],learn:"Known as the storm-cock — it sings defiantly from a high perch even in rain and wind."},
   {name:"Dunnock",sci:"Prunella modularis",rarity:"common",xp:8,endemic:false,regions:["europe"],size:"tiny",colors:["brown","grey"],beh:["bush","ground"],hab:["garden","forest"],learn:"Easy to overlook but a surprisingly complex love life — females often mate with several males."},
   {name:"Wren",sci:"Troglodytes troglodytes",rarity:"common",xp:9,endemic:false,regions:["europe"],size:"tiny",colors:["brown"],beh:["bush","ground"],hab:["garden","forest"],learn:"One of Britain's smallest birds yet one of its loudest — its song carries over 500 metres."},
   {name:"Nuthatch",sci:"Sitta europaea",rarity:"common",xp:15,endemic:false,regions:["europe"],size:"tiny",colors:["blue","orange","white"],beh:["tree"],hab:["forest","garden"],learn:"The only UK bird that routinely walks headfirst down tree trunks."},
   {name:"Treecreeper",sci:"Certhia familiaris",rarity:"common",xp:16,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white"],beh:["tree"],hab:["forest"],learn:"Spirals upwards around tree trunks, probing bark for insects with its curved bill."},
-  {name:"Common Swift",sci:"Apus apus",rarity:"common",xp:15,endemic:false,regions:["europe"],size:"small",colors:["black","white"],beh:["soaring","flying"],hab:["open"],learn:"Swifts spend almost their entire lives airborne — eating, sleeping and mating on the wing."},
+  {name:"Common Swift",sci:"Apus apus",rarity:"common",xp:15,endemic:false,regions:["europe"],size:"small",colors:["brown","black"],beh:["soaring","flying"],hab:["open"],learn:"Swifts spend almost their entire lives airborne — eating, sleeping and mating on the wing."},
   {name:"Kingfisher",sci:"Alcedo atthis",rarity:"uncommon",xp:42,endemic:false,regions:["europe"],size:"tiny",colors:["blue","orange"],beh:["perched","water"],hab:["river","wetland"],learn:"Dives at up to 40km/h into water. Its dazzling blue back is actually made by light scattering, not pigment."},
   {name:"Green Woodpecker",sci:"Picus viridis",rarity:"uncommon",xp:30,endemic:false,regions:["europe"],size:"medium",colors:["green","red","yellow"],beh:["ground","tree"],hab:["forest","open"],learn:"Feeds mostly on ants — its tongue can extend 10cm and is coated in sticky saliva."},
   {name:"Great Spotted Woodpecker",sci:"Dendrocopos major",rarity:"common",xp:22,endemic:false,regions:["europe"],size:"medium",colors:["black","white","red"],beh:["tree"],hab:["forest","garden"],learn:"Drums on resonant branches to communicate — up to 20 blows per second."},
@@ -1808,7 +1816,7 @@ const POOL=[
   {name:"Canada Goose",sci:"Branta canadensis",rarity:"common",xp:8,endemic:false,regions:["europe","global"],size:"large",colors:["black","white","brown"],beh:["water","ground"],hab:["wetland","open"],learn:"Introduced to Europe from North America — now one of the most familiar waterfowl."},
   {name:"Moorhen",sci:"Gallinula chloropus",rarity:"common",xp:10,endemic:false,regions:["europe","global"],size:"medium",colors:["black","red","yellow"],beh:["water","ground"],hab:["wetland","river"],learn:"Its bright red and yellow beak makes it unmistakable. Bobs its head as it swims."},
   {name:"Coot",sci:"Fulica atra",rarity:"common",xp:9,endemic:false,regions:["europe"],size:"medium",colors:["black","white"],beh:["water"],hab:["wetland"],learn:"Fiercely territorial — coots will chase off other waterbirds much larger than themselves."},
-  {name:"Common Pheasant",sci:"Phasianus colchicus",rarity:"common",xp:8,endemic:false,regions:["europe"],size:"large",colors:["brown","red","green"],beh:["ground"],hab:["open","forest"],learn:"Not native to the UK — introduced from Asia. The male's metallic green head is unmistakable."},
+  {name:"Common Pheasant",sci:"Phasianus colchicus",rarity:"common",xp:8,endemic:false,regions:["europe"],size:"large",colors:["brown","orange","red","green"],beh:["ground"],hab:["open","forest"],learn:"Not native to the UK — introduced from Asia. The male's metallic green head is unmistakable."},
   {name:"Grey Partridge",sci:"Perdix perdix",rarity:"uncommon",xp:22,endemic:false,regions:["europe"],size:"medium",colors:["brown","grey","orange"],beh:["ground"],hab:["open"],learn:"Once one of the most common farmland birds — numbers have declined sharply in recent decades."},
   {name:"Lapwing",sci:"Vanellus vanellus",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"medium",colors:["black","white","green"],beh:["ground","soaring"],hab:["open","wetland"],learn:"Its iridescent plumage and wavering, tumbling display flight are unlike any other farmland bird."},
   {name:"Curlew",sci:"Numenius arquata",rarity:"uncommon",xp:35,endemic:false,regions:["europe"],size:"large",colors:["brown","white"],beh:["ground","water"],hab:["coastal","open","wetland"],learn:"Its haunting bubbling call is one of the most evocative sounds of the British uplands."},
@@ -1818,9 +1826,9 @@ const POOL=[
   {name:"Common Tern",sci:"Sterna hirundo",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"small",colors:["white","grey","black","red"],beh:["flying","water"],hab:["coastal","wetland"],learn:"Migrates from the Arctic to the Antarctic and back every year — the longest migration of any animal."},
   {name:"Herring Gull",sci:"Larus argentatus",rarity:"common",xp:6,endemic:false,regions:["europe"],size:"large",colors:["white","grey","yellow"],beh:["flying","ground","water"],hab:["coastal","open"],learn:"Highly intelligent — has learned to stamp its feet to imitate rain, tricking worms to the surface."},
   {name:"Black-headed Gull",sci:"Chroicocephalus ridibundus",rarity:"common",xp:7,endemic:false,regions:["europe"],size:"small",colors:["white","grey","black","red"],beh:["flying","ground","water"],hab:["coastal","wetland","open"],learn:"Confusingly, its 'black' head is actually dark chocolate-brown and disappears in winter."},
-  {name:"Teal",sci:"Anas crecca",rarity:"common",xp:15,endemic:false,regions:["europe"],size:"small",colors:["brown","green","grey"],beh:["water"],hab:["wetland","river"],learn:"Britain's smallest dabbling duck — the male's iridescent green eye-patch glows in sunlight."},
+  {name:"Teal",sci:"Anas crecca",rarity:"common",xp:15,endemic:false,regions:["europe"],size:"small",colors:["grey","orange","green","brown"],beh:["water"],hab:["wetland","river"],learn:"Britain's smallest dabbling duck — the male's iridescent green eye-patch glows in sunlight."},
   {name:"Shoveler",sci:"Spatula clypeata",rarity:"common",xp:16,endemic:false,regions:["europe"],size:"medium",colors:["green","brown","white","blue"],beh:["water"],hab:["wetland"],learn:"Its spatula-shaped bill filters tiny organisms from water — it swims in circles to stir food up."},
-  {name:"Pochard",sci:"Aythya ferina",rarity:"uncommon",xp:18,endemic:false,regions:["europe"],size:"medium",colors:["red","black","grey"],beh:["water"],hab:["wetland"],learn:"A diving duck that sleeps with one eye open — half its brain rests while the other stays alert."},
+  {name:"Pochard",sci:"Aythya ferina",rarity:"uncommon",xp:18,endemic:false,regions:["europe"],size:"medium",colors:["orange","red","grey","black"],beh:["water"],hab:["wetland"],learn:"A diving duck that sleeps with one eye open — half its brain rests while the other stays alert."},
   {name:"Cormorant",sci:"Phalacrocorax carbo",rarity:"common",xp:14,endemic:false,regions:["europe","global"],size:"large",colors:["black"],beh:["water","perched"],hab:["coastal","wetland"],learn:"Has no waterproofing oils so must spread its wings to dry after diving — a distinctive silhouette."},
   {name:"Reed Warbler",sci:"Acrocephalus scirpaceus",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white"],beh:["bush","perched"],hab:["wetland"],learn:"Lives almost entirely in reed beds, clinging vertically to stems and singing a repetitive churring song."},
   {name:"Sedge Warbler",sci:"Acrocephalus schoenobaenus",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white","black"],beh:["bush","perched"],hab:["wetland"],learn:"Males can sing for hours without repeating themselves — improvising a unique song."},
@@ -1829,7 +1837,7 @@ const POOL=[
   {name:"Willow Warbler",sci:"Phylloscopus trochilus",rarity:"common",xp:12,endemic:false,regions:["europe"],size:"tiny",colors:["green","yellow","white"],beh:["tree","bush"],hab:["forest","open"],learn:"Almost identical to the Chiffchaff but its descending melodic song gives it away instantly."},
   {name:"Whitethroat",sci:"Curruca communis",rarity:"common",xp:14,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white","grey"],beh:["bush","flying"],hab:["open","garden"],learn:"Has a scratchy, hurried song delivered in a dancing display flight above hedgerows."},
   {name:"Swallow",sci:"Hirundo rustica",rarity:"common",xp:12,endemic:false,regions:["europe"],size:"tiny",colors:["blue","red","white"],beh:["flying","soaring"],hab:["open"],learn:"Arrives from sub-Saharan Africa each spring — a welcome sign that summer has truly begun."},
-  {name:"House Martin",sci:"Delichon urbicum",rarity:"common",xp:12,endemic:false,regions:["europe"],size:"tiny",colors:["black","white"],beh:["flying","soaring"],hab:["open"],learn:"Builds a mud nest under the eaves of houses — you can see fresh mud on the colony all summer."},
+  {name:"House Martin",sci:"Delichon urbicum",rarity:"common",xp:12,endemic:false,regions:["europe"],size:"tiny",colors:["blue","black","white"],beh:["flying","soaring"],hab:["open"],learn:"Builds a mud nest under the eaves of houses — you can see fresh mud on the colony all summer."},
   {name:"Sand Martin",sci:"Riparia riparia",rarity:"common",xp:15,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white"],beh:["flying","soaring"],hab:["open","river"],learn:"Nests in burrows dug into sandy riverbanks and sea cliffs — arrives from Africa in March."},
   {name:"Skylark",sci:"Alauda arvensis",rarity:"common",xp:20,endemic:false,regions:["europe"],size:"small",colors:["brown","white"],beh:["soaring","ground"],hab:["open"],learn:"Hovers invisibly high against the sky, pouring out an endless torrent of song for minutes at a time."},
   {name:"Meadow Pipit",sci:"Anthus pratensis",rarity:"common",xp:10,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white"],beh:["ground","flying"],hab:["open"],learn:"The most common upland bird in the UK. A cuckoo's most frequent host."},
@@ -1843,20 +1851,20 @@ const POOL=[
   {name:"Fieldfare",sci:"Turdus pilaris",rarity:"common",xp:14,endemic:false,regions:["europe"],size:"medium",colors:["grey","brown","orange"],beh:["ground","tree"],hab:["open","garden"],learn:"A winter thrush from Scandinavia. Travels in large flocks that descend on berry-laden hedges."},
   {name:"Whooper Swan",sci:"Cygnus cygnus",rarity:"uncommon",xp:35,endemic:false,regions:["europe"],size:"large",colors:["white","yellow"],beh:["water","ground"],hab:["wetland","open"],learn:"A winter visitor from Iceland — distinguished from Mute Swan by its yellow and black bill."},
   {name:"Bewick's Swan",sci:"Cygnus columbianus bewickii",rarity:"rare",xp:50,endemic:false,regions:["europe"],size:"large",colors:["white","yellow"],beh:["water","ground"],hab:["wetland","open"],learn:"Flies over 4000km from Arctic Russia to UK each winter — each bird's bill pattern is unique."},
-  {name:"Marsh Harrier",sci:"Circus aeruginosus",rarity:"uncommon",xp:40,endemic:false,regions:["europe"],size:"large",colors:["brown","grey","cream"],beh:["soaring","flying"],hab:["wetland","open"],learn:"Quarters low over reedbeds, dropping suddenly to snatch prey — nearly extinct in the UK in the 1970s."},
+  {name:"Marsh Harrier",sci:"Circus aeruginosus",rarity:"uncommon",xp:40,endemic:false,regions:["europe"],size:"large",colors:["brown","grey","orange"],beh:["soaring","flying"],hab:["wetland","open"],learn:"Quarters low over reedbeds, dropping suddenly to snatch prey — nearly extinct in the UK in the 1970s."},
   {name:"Hobby",sci:"Falco subbuteo",rarity:"uncommon",xp:42,endemic:false,regions:["europe"],size:"medium",colors:["grey","white","black","red"],beh:["soaring","flying"],hab:["open"],learn:"Fast enough to catch swifts and dragonflies on the wing — a remarkable summer visitor."},
   {name:"Little Owl",sci:"Athene noctua",rarity:"uncommon",xp:35,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white"],beh:["perched"],hab:["open","garden"],learn:"Not actually native — introduced to England in the 1870s. Active at dusk and dawn, not just at night."},
-  {name:"Barn Owl",sci:"Tyto alba",rarity:"uncommon",xp:55,endemic:false,regions:["europe","global"],size:"medium",colors:["white","brown","gold"],beh:["flying","soaring"],hab:["open"],learn:"Hunts by sound alone in complete darkness — its heart-shaped face focuses sound like a dish aerial."},
+  {name:"Barn Owl",sci:"Tyto alba",rarity:"uncommon",xp:55,endemic:false,regions:["europe","global"],size:"medium",colors:["white","orange","brown"],beh:["flying","soaring"],hab:["open"],learn:"Hunts by sound alone in complete darkness — its heart-shaped face focuses sound like a dish aerial."},
   {name:"Tawny Owl",sci:"Strix aluco",rarity:"uncommon",xp:40,endemic:false,regions:["europe"],size:"medium",colors:["brown","grey"],beh:["perched"],hab:["forest","garden"],learn:"The classic 'twit-twoo' is actually two birds — a female's contact call answered by a male's hoot."},
   {name:"Cuckoo",sci:"Cuculus canorus",rarity:"uncommon",xp:30,endemic:false,regions:["europe"],size:"medium",colors:["grey","white"],beh:["flying","perched"],hab:["open","forest"],learn:"Its call is unmistakable but the bird itself is famously hard to spot. Parasitises other nests."},
   {name:"Nightjar",sci:"Caprimulgus europaeus",rarity:"rare",xp:60,endemic:false,regions:["europe"],size:"medium",colors:["brown","grey"],beh:["perched","flying"],hab:["open","forest"],learn:"Active only at dusk and dawn — its churring song carries across heathland on summer evenings."},
   {name:"Avocet",sci:"Recurvirostra avosetta",rarity:"uncommon",xp:45,endemic:false,regions:["europe"],size:"medium",colors:["black","white"],beh:["water","ground"],hab:["coastal","wetland"],learn:"The RSPB's emblem. Recolonised the UK in 1947 after 100 years — a conservation success story."},
   {name:"Common Sandpiper",sci:"Actitis hypoleucos",rarity:"common",xp:15,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white"],beh:["ground","water"],hab:["river","coastal"],learn:"Bobs its tail continuously while walking. Flies low with stiff, flickering wingbeats over water."},
-  {name:"Dunlin",sci:"Calidris alpina",rarity:"common",xp:14,endemic:false,regions:["europe"],size:"tiny",colors:["brown","white","black"],beh:["ground","water"],hab:["coastal","wetland"],learn:"Wades through mud probing with its drooped-tip bill — the most abundant wader on UK coasts."},
-  {name:"Knot",sci:"Calidris canutus",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"small",colors:["grey","red"],beh:["ground","water"],hab:["coastal"],learn:"Famous for the vast synchronized flocks — tens of thousands ripple and twist across estuary skies."},
-  {name:"Golden Plover",sci:"Pluvialis apricaria",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"medium",colors:["gold","black","white"],beh:["ground","flying"],hab:["open","coastal"],learn:"Its melancholy whistling call drifting over moorland is one of the most evocative British sounds."},
-  {name:"Snipe",sci:"Gallinago gallinago",rarity:"uncommon",xp:28,endemic:false,regions:["europe"],size:"small",colors:["brown","cream"],beh:["ground","water"],hab:["wetland","open"],learn:"Camouflaged to vanish against reeds. When flushed it flies in explosive zigzag to confuse predators."},
-  {name:"Woodcock",sci:"Scolopax rusticola",rarity:"uncommon",xp:35,endemic:false,regions:["europe"],size:"medium",colors:["brown","cream","black"],beh:["ground","flying"],hab:["forest","wetland"],learn:"Has eyes set so far back it can see a full 360 degrees without turning its head."},
+  {name:"Dunlin",sci:"Calidris alpina",rarity:"common",xp:14,endemic:false,regions:["europe"],size:"tiny",colors:["brown","grey","black","white"],beh:["ground","water"],hab:["coastal","wetland"],learn:"Wades through mud probing with its drooped-tip bill — the most abundant wader on UK coasts."},
+  {name:"Knot",sci:"Calidris canutus",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"small",colors:["grey","orange"],beh:["ground","water"],hab:["coastal"],learn:"Famous for the vast synchronized flocks — tens of thousands ripple and twist across estuary skies."},
+  {name:"Golden Plover",sci:"Pluvialis apricaria",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"medium",colors:["yellow","brown","black","white"],beh:["ground","flying"],hab:["open","coastal"],learn:"Its melancholy whistling call drifting over moorland is one of the most evocative British sounds."},
+  {name:"Snipe",sci:"Gallinago gallinago",rarity:"uncommon",xp:28,endemic:false,regions:["europe"],size:"small",colors:["brown","white"],beh:["ground","water"],hab:["wetland","open"],learn:"Camouflaged to vanish against reeds. When flushed it flies in explosive zigzag to confuse predators."},
+  {name:"Woodcock",sci:"Scolopax rusticola",rarity:"uncommon",xp:35,endemic:false,regions:["europe"],size:"medium",colors:["brown","black"],beh:["ground","flying"],hab:["forest","wetland"],learn:"Has eyes set so far back it can see a full 360 degrees without turning its head."},
   {name:"Stonechat",sci:"Saxicola rubicola",rarity:"common",xp:16,endemic:false,regions:["europe"],size:"tiny",colors:["orange","black","white"],beh:["perched","bush"],hab:["open","coastal"],learn:"Sits conspicuously on top of gorse and fence posts, making a sharp clicking call like two pebbles."},
   {name:"Wheatear",sci:"Oenanthe oenanthe",rarity:"common",xp:18,endemic:false,regions:["europe"],size:"small",colors:["grey","orange","white","black"],beh:["ground","perched"],hab:["open","coastal"],learn:"One of the first spring migrants — arrives from sub-Saharan Africa as early as March."},
   {name:"Whinchat",sci:"Saxicola rubetra",rarity:"uncommon",xp:25,endemic:false,regions:["europe"],size:"tiny",colors:["brown","orange","white"],beh:["perched","bush"],hab:["open"],learn:"A summer visitor that nests in rough grassland — declining as hay meadows disappear."},
@@ -1864,12 +1872,12 @@ const POOL=[
   {name:"Spoonbill",sci:"Platalea leucorodia",rarity:"rare",xp:60,endemic:false,regions:["europe"],size:"large",colors:["white","yellow"],beh:["water","ground"],hab:["wetland","coastal"],learn:"Breeds in the Netherlands and is gradually colonising the UK. Its spatula bill is impossible to miss."},
   {name:"White Stork",sci:"Ciconia ciconia",rarity:"rare",xp:55,endemic:false,regions:["europe"],size:"large",colors:["white","black","red"],beh:["soaring","ground"],hab:["open","wetland"],learn:"Recently reintroduced to the UK after 600 years. Common in the Netherlands — nests on rooftops."},
   {name:"Crane",sci:"Grus grus",rarity:"rare",xp:65,endemic:false,regions:["europe"],size:"large",colors:["grey","white","red"],beh:["soaring","ground"],hab:["wetland","open"],learn:"Recently recolonised the UK after 400 years. A slowly growing population in the Norfolk Broads."},
-  {name:"Bittern",sci:"Botaurus stellaris",rarity:"rare",xp:70,endemic:false,regions:["europe"],size:"large",colors:["brown","cream"],beh:["perched","water"],hab:["wetland"],learn:"Its foghorn boom carries over a kilometre. When alarmed it stretches upright and sways like a reed."},
+  {name:"Bittern",sci:"Botaurus stellaris",rarity:"rare",xp:70,endemic:false,regions:["europe"],size:"large",colors:["brown","orange"],beh:["perched","water"],hab:["wetland"],learn:"Its foghorn boom carries over a kilometre. When alarmed it stretches upright and sways like a reed."},
   {name:"Water Rail",sci:"Rallus aquaticus",rarity:"uncommon",xp:28,endemic:false,regions:["europe"],size:"small",colors:["brown","grey","black","red"],beh:["ground","bush"],hab:["wetland"],learn:"Heard far more often than seen — its pig-like squealing call echoes from dense reedbeds."},
   {name:"Kingfisher",sci:"Alcedo atthis",rarity:"uncommon",xp:42,endemic:false,regions:["europe"],size:"tiny",colors:["blue","orange"],beh:["perched","water"],hab:["river","wetland"],learn:"Dives at up to 40km/h into water. Its dazzling blue back is actually made by light scattering, not pigment."},
   {name:"Little Grebe",sci:"Tachybaptus ruficollis",rarity:"common",xp:14,endemic:false,regions:["europe","asia"],size:"tiny",colors:["brown","red","yellow"],beh:["water"],hab:["wetland","river"],learn:"Disappears beneath the surface for up to 25 seconds and reappears surprisingly far away."},
   {name:"Great Crested Grebe",sci:"Podiceps cristatus",rarity:"common",xp:22,endemic:false,regions:["europe"],size:"medium",colors:["white","brown","black","red"],beh:["water"],hab:["wetland"],learn:"Famous for its elegant head-shaking courtship dance — the pair mirror each other perfectly."},
-  {name:"Bearded Tit",sci:"Panurus biarmicus",rarity:"uncommon",xp:35,endemic:false,regions:["europe"],size:"tiny",colors:["orange","blue","black","white"],beh:["bush","perched"],hab:["wetland"],learn:"Lives almost entirely in reedbeds — a tiny, long-tailed jewel that pings between the stems."},
+  {name:"Bearded Tit",sci:"Panurus biarmicus",rarity:"uncommon",xp:35,endemic:false,regions:["europe"],size:"tiny",colors:["orange","grey","black","white"],beh:["bush","perched"],hab:["wetland"],learn:"Lives almost entirely in reedbeds — a tiny, long-tailed jewel that pings between the stems."},
 
   // ── SRI LANKA ENDEMICS ──
   {name:"Sri Lanka Junglefowl",sci:"Gallus lafayettii",rarity:"uncommon",xp:50,endemic:true,country:"Sri Lanka",regions:["sl","south_asia"],size:"medium",colors:["brown","red","orange"],beh:["ground"],hab:["forest"],learn:"The national bird of Sri Lanka. Its vivid flame-red wattles and golden hackles are unmistakable."},
@@ -1882,7 +1890,7 @@ const POOL=[
   {name:"Sri Lanka Myna",sci:"Gracula ptilogenys",rarity:"uncommon",xp:45,endemic:true,country:"Sri Lanka",regions:["sl","south_asia"],size:"medium",colors:["black","white","yellow","orange"],beh:["tree","perched"],hab:["forest"],learn:"A remarkable mimic — one of the best songbirds in Asia, with a rich, varied repertoire."},
   {name:"Layard's Parakeet",sci:"Psittacula calthrapae",rarity:"uncommon",xp:50,endemic:true,country:"Sri Lanka",regions:["sl","south_asia"],size:"medium",colors:["green","grey","blue"],beh:["tree","flying"],hab:["forest"],learn:"One of only two parakeets endemic to Sri Lanka — found in forests above 1000 metres."},
   {name:"Sri Lanka Wood Pigeon",sci:"Columba torringtoniae",rarity:"rare",xp:70,endemic:true,country:"Sri Lanka",regions:["sl","south_asia"],size:"medium",colors:["grey","purple","black"],beh:["tree"],hab:["forest"],learn:"A scarce highland species found only in Sri Lanka's central mountain forests above 1200m."},
-  {name:"Sri Lanka Swallow",sci:"Cecropis hyperythra",rarity:"common",xp:28,endemic:true,country:"Sri Lanka",regions:["sl","south_asia"],size:"tiny",colors:["blue","brown","white"],beh:["flying","soaring"],hab:["open"],learn:"Sri Lanka's only endemic swallow — a resident throughout the island's lowland and mid-country areas."},
+  {name:"Sri Lanka Swallow",sci:"Cecropis hyperythra",rarity:"common",xp:28,endemic:true,country:"Sri Lanka",regions:["sl","south_asia"],size:"tiny",colors:["blue","orange","white"],beh:["flying","soaring"],hab:["open"],learn:"Sri Lanka's only endemic swallow — a resident throughout the island's lowland and mid-country areas."},
 
   // ── ADDITIONAL SRI LANKA & SOUTH ASIA (commonly seen but previously missing) ──
   {name:"Indian Robin",sci:"Copsychus fulicatus",rarity:"common",xp:12,endemic:false,regions:["sl","south_asia","asia"],size:"tiny",colors:["black","white","brown"],beh:["ground","perched"],hab:["open","garden"],learn:"The male's rich chestnut undertail and bold black plumage make it one of Sri Lanka's most familiar garden birds."},
@@ -1915,10 +1923,10 @@ const POOL=[
   {name:"Red Junglefowl",sci:"Gallus gallus",rarity:"common",xp:20,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["red","brown","black","orange"],beh:["ground"],hab:["forest","open"],learn:"The wild ancestor of all domestic chickens — still found in forests across Sri Lanka."},
   {name:"Indian Cuckoo",sci:"Cuculus micropterus",rarity:"common",xp:20,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["grey","brown"],beh:["tree","perched"],hab:["forest"],learn:"Its four-note call — 'one more bottle' — is one of the most distinctive sounds of Asian forests."},
   {name:"Asian Koel",sci:"Eudynamys scolopaceus",rarity:"common",xp:12,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["black","brown"],beh:["tree","perched"],hab:["garden","forest"],learn:"The male's rising whistle is one of the most familiar sounds of Sri Lankan towns and gardens."},
-  {name:"Green-billed Coucal",sci:"Centropus chlororhynchos",rarity:"rare",xp:70,endemic:true,country:"Sri Lanka",regions:["sl"],size:"large",colors:["black","brown"],beh:["bush","ground"],hab:["forest"],learn:"A vulnerable endemic of Sri Lanka's wet zone — rarely seen but its booming call echoes through forest undergrowth."},
+  {name:"Green-billed Coucal",sci:"Centropus chlororhynchos",rarity:"rare",xp:70,endemic:true,country:"Sri Lanka",regions:["sl"],size:"medium",colors:["black","brown"],beh:["bush","ground"],hab:["forest"],learn:"A vulnerable endemic of Sri Lanka's wet zone — rarely seen but its booming call echoes through forest undergrowth."},
   {name:"Indian Peafowl",sci:"Pavo cristatus",rarity:"common",xp:15,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["blue","green","brown"],beh:["ground"],hab:["forest","open"],learn:"The male's spectacular tail feathers can exceed 1.5m and fan out during courtship."},
   {name:"Crested Serpent Eagle",sci:"Spilornis cheela",rarity:"uncommon",xp:50,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["brown","black","white"],beh:["soaring","flying"],hab:["forest"],learn:"Specialises in hunting snakes, dropping silently through the forest canopy to strike."},
-  {name:"White-throated Kingfisher",sci:"Halcyon smyrnensis",rarity:"common",xp:10,endemic:false,regions:["sl","south_asia","asia"],size:"small",colors:["blue","brown","white","red"],beh:["perched","water"],hab:["wetland","garden","river"],learn:"Despite its name, it often hunts far from water — lizards, frogs and large insects."},
+  {name:"White-throated Kingfisher",sci:"Halcyon smyrnensis",rarity:"common",xp:10,endemic:false,regions:["sl","south_asia","asia"],size:"small",colors:["blue","orange","white","red"],beh:["perched","water"],hab:["wetland","garden","river"],learn:"Despite its name, it often hunts far from water — lizards, frogs and large insects."},
   {name:"Purple-rumped Sunbird",sci:"Leptocoma zeylonica",rarity:"common",xp:18,endemic:false,regions:["sl","south_asia"],size:"tiny",colors:["purple","green","yellow"],beh:["tree","bush","hovering"],hab:["garden","forest"],learn:"The male's plumage shimmers with iridescent purple and green in sunlight."},
   {name:"Indian Roller",sci:"Coracias benghalensis",rarity:"common",xp:15,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["blue","brown"],beh:["perched","flying"],hab:["open"],learn:"In flight its brilliant electric-blue wings flash unexpectedly. It rolls in the air during courtship."},
   {name:"Greater Coucal",sci:"Centropus sinensis",rarity:"common",xp:20,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["black","brown","red"],beh:["bush","ground","tree"],hab:["garden","forest","wetland"],learn:"A large cuckoo relative with a deep booming call — a capable hunter of lizards and frogs."},
@@ -1926,7 +1934,7 @@ const POOL=[
   {name:"Black Kite",sci:"Milvus migrans",rarity:"common",xp:15,endemic:false,regions:["asia","sl"],size:"medium",colors:["brown","black"],beh:["soaring","flying"],hab:["open","forest"],learn:"One of the world's most numerous raptors — a true urban survivor found above cities worldwide."},
   {name:"Pied Kingfisher",sci:"Ceryle rudis",rarity:"uncommon",xp:35,endemic:false,regions:["asia","sl"],size:"medium",colors:["black","white"],beh:["hovering","water","perched"],hab:["wetland","river","coastal"],learn:"One of the few kingfishers that hovers over water before diving — no perch needed."},
   {name:"Oriental Darter",sci:"Anhinga melanogaster",rarity:"uncommon",xp:35,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["black","brown","white"],beh:["water","perched"],hab:["wetland"],learn:"Unlike ducks it has no waterproofing oils — after diving it must spread its wings to dry."},
-  {name:"Red-whiskered Bulbul",sci:"Pycnonotus jocosus",rarity:"common",xp:12,endemic:false,regions:["asia","sl"],size:"small",colors:["black","white","red"],beh:["tree","bush"],hab:["garden","forest"],learn:"Its cheerful bubbling song is one of Asia's most familiar garden sounds."},
+  {name:"Red-whiskered Bulbul",sci:"Pycnonotus jocosus",rarity:"common",xp:12,endemic:false,regions:["asia","sl"],size:"small",colors:["brown","white","black","red"],beh:["tree","bush"],hab:["garden","forest"],learn:"Its cheerful bubbling song is one of Asia's most familiar garden sounds."},
   {name:"Stork-billed Kingfisher",sci:"Pelargopsis capensis",rarity:"uncommon",xp:40,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["blue","orange","red"],beh:["perched","water"],hab:["wetland","river"],learn:"Often heard before it's seen — a loud raucous laughing call echoing across rivers."},
   {name:"Asian Openbill",sci:"Anastomus oscitans",rarity:"common",xp:12,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["white","black"],beh:["soaring","water","ground"],hab:["wetland"],learn:"The gap in its bill is a precision tool for gripping slippery apple snails."},
   {name:"Spot-billed Pelican",sci:"Pelecanus philippensis",rarity:"uncommon",xp:45,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["white","grey"],beh:["soaring","water"],hab:["wetland","coastal"],learn:"Pelicans cooperate when fishing — herding fish into shallow water before plunging together."},
@@ -1936,10 +1944,10 @@ const POOL=[
   {name:"Painted Stork",sci:"Mycteria leucocephala",rarity:"uncommon",xp:35,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["white","pink","black"],beh:["soaring","water"],hab:["wetland"],learn:"Feeds by touch — wades with its open bill and snaps it shut the instant it feels a fish."},
   {name:"Little Cormorant",sci:"Microcarbo niger",rarity:"common",xp:10,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["black"],beh:["water","perched"],hab:["wetland","river"],learn:"The smallest cormorant in Asia — roosts communally and flaps its wings to dry after diving."},
   {name:"Indian Pond Heron",sci:"Ardeola grayii",rarity:"common",xp:8,endemic:false,regions:["sl","south_asia","asia"],size:"small",colors:["brown","white"],beh:["water","ground"],hab:["wetland","garden"],learn:"Looks drab until it flies — then brilliant white wings flash out in a stunning contrast."},
-  {name:"Brahminy Kite",sci:"Haliastur indus",rarity:"common",xp:22,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["white","red","brown"],beh:["soaring","flying"],hab:["coastal","wetland"],learn:"Its snow-white head against chestnut body makes it one of Asia's most striking raptors."},
+  {name:"Brahminy Kite",sci:"Haliastur indus",rarity:"common",xp:22,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["orange","white","brown"],beh:["soaring","flying"],hab:["coastal","wetland"],learn:"Its snow-white head against chestnut body makes it one of Asia's most striking raptors."},
   {name:"Shikra",sci:"Accipiter badius",rarity:"common",xp:22,endemic:false,regions:["sl","south_asia","asia"],size:"small",colors:["grey","white","brown"],beh:["flying","perched"],hab:["forest","garden"],learn:"A bold urban predator — hunts lizards and small birds, even in busy city parks and gardens."},
-  {name:"Oriental Honey Buzzard",sci:"Pernis ptilorhynchus",rarity:"uncommon",xp:32,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["brown","white","black"],beh:["soaring","flying"],hab:["forest"],learn:"Raids wasp and bee nests for larvae — has dense feather-scales on its face as protection."},
-  {name:"Crested Hawk-Eagle",sci:"Nisaetus cirrhatus",rarity:"rare",xp:65,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["brown","white","black"],beh:["soaring","perched"],hab:["forest"],learn:"A powerful forest eagle that hunts monkeys and large lizards from perches in the canopy."},
+  {name:"Oriental Honey Buzzard",sci:"Pernis ptilorhynchus",rarity:"uncommon",xp:32,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["brown","white"],beh:["soaring","flying"],hab:["forest"],learn:"Raids wasp and bee nests for larvae — has dense feather-scales on its face as protection."},
+  {name:"Crested Hawk-Eagle",sci:"Nisaetus cirrhatus",rarity:"rare",xp:65,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["brown","white"],beh:["soaring","perched"],hab:["forest"],learn:"A powerful forest eagle that hunts monkeys and large lizards from perches in the canopy."},
   {name:"Asian Palm Swift",sci:"Cypsiurus balasiensis",rarity:"common",xp:10,endemic:false,regions:["sl","south_asia","asia"],size:"tiny",colors:["brown","grey"],beh:["soaring","flying"],hab:["open"],learn:"Glues its tiny nest to the underside of palm leaves with saliva — it even incubates eggs while clinging to it."},
   {name:"Common Hoopoe",sci:"Upupa epops",rarity:"uncommon",xp:30,endemic:false,regions:["sl","asia","europe"],size:"medium",colors:["orange","black","white"],beh:["ground","perched"],hab:["open","garden"],learn:"Its striking crest and zebra-striped wings make it completely unmistakable wherever it appears."},
   {name:"Malabar Pied Hornbill",sci:"Anthracoceros coronatus",rarity:"uncommon",xp:45,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["black","white"],beh:["tree","flying"],hab:["forest"],learn:"The male seals the female inside a hollow tree to incubate eggs — feeding her through a narrow slit."},
@@ -1953,17 +1961,17 @@ const POOL=[
   {name:"Plum-headed Parakeet",sci:"Psittacula cyanocephala",rarity:"uncommon",xp:35,endemic:false,regions:["sl","south_asia"],size:"medium",colors:["green","red","blue","purple"],beh:["tree","flying"],hab:["forest","garden"],learn:"The male's vivid plum-red head makes it one of South Asia's most striking parakeets."},
   {name:"Sri Lanka Thrush",sci:"Zoothera imbricata",rarity:"rare",xp:70,endemic:true,country:"Sri Lanka",regions:["sl"],size:"medium",colors:["brown","white"],beh:["ground","bush"],hab:["forest"],learn:"A shy endemic of Sri Lanka's wet zone forests — its flute-like song carries far through the understorey."},
   {name:"Brown Fish Owl",sci:"Ketupa zeylonensis",rarity:"rare",xp:65,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["brown","white"],beh:["perched"],hab:["forest","wetland"],learn:"Hunts fish by perching low over waterways at night — its deep booming call is unmistakable after dark."},
-  {name:"Chestnut-backed Owlet",sci:"Glaucidium castanotum",rarity:"rare",xp:75,endemic:true,country:"Sri Lanka",regions:["sl"],size:"tiny",colors:["brown","white","chestnut"],beh:["perched","tree"],hab:["forest"],learn:"One of Sri Lanka's smallest owls — partly diurnal and frequently mobbed by other birds."},
+  {name:"Chestnut-backed Owlet",sci:"Glaucidium castanotum",rarity:"rare",xp:75,endemic:true,country:"Sri Lanka",regions:["sl"],size:"tiny",colors:["brown","white"],beh:["perched","tree"],hab:["forest"],learn:"One of Sri Lanka's smallest owls — partly diurnal and frequently mobbed by other birds."},
   {name:"Small Minivet",sci:"Pericrocotus cinnamomeus",rarity:"common",xp:14,endemic:false,regions:["sl","south_asia","asia"],size:"tiny",colors:["orange","grey","black"],beh:["tree","flying"],hab:["forest","garden"],learn:"Travels in restless flocks through the canopy — the male's bright orange patches flash against grey plumage."},
   {name:"Black-rumped Flameback",sci:"Dinopium benghalense",rarity:"common",xp:18,endemic:false,regions:["sl","south_asia"],size:"medium",colors:["red","black","white","yellow"],beh:["tree","perched"],hab:["forest","garden"],learn:"Sri Lanka's most common woodpecker — its loud rattling call and bright red crest are unmistakable."},
   {name:"Brown-headed Barbet",sci:"Psilopogon zeylanicus",rarity:"common",xp:16,endemic:false,regions:["sl","south_asia"],size:"small",colors:["green","brown","yellow"],beh:["tree"],hab:["forest","garden"],learn:"A stocky barbet whose repetitive kutroo call is one of Sri Lanka's most familiar sounds."},
   {name:"Yellow-fronted Barbet",sci:"Psilopogon flavifrons",rarity:"uncommon",xp:40,endemic:true,country:"Sri Lanka",regions:["sl"],size:"small",colors:["green","yellow","blue"],beh:["tree"],hab:["forest"],learn:"A brightly coloured endemic barbet of Sri Lanka's wet zone — its call echoes through humid forests."},
   {name:"Pied Cuckoo",sci:"Clamator jacobinus",rarity:"uncommon",xp:30,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["black","white"],beh:["tree","flying"],hab:["open","forest"],learn:"A boldly pied cuckoo that arrives in Sri Lanka with the monsoon — a herald of the rains."},
   {name:"Indian Swiftlet",sci:"Aerodramus unicolor",rarity:"common",xp:10,endemic:false,regions:["sl","south_asia"],size:"tiny",colors:["brown","grey"],beh:["flying","soaring"],hab:["open"],learn:"A tiny swift that nests in caves using saliva — found from sea level to the hill country."},
-  {name:"Changeable Hawk-Eagle",sci:"Nisaetus cirrhatus",rarity:"rare",xp:65,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["brown","white","black"],beh:["soaring","perched"],hab:["forest"],learn:"A powerful crested eagle of lowland forests — hunts monkeys, large lizards and birds from the canopy."},
+  {name:"Changeable Hawk-Eagle",sci:"Nisaetus cirrhatus",rarity:"rare",xp:65,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["brown","white"],beh:["soaring","perched"],hab:["forest"],learn:"A powerful crested eagle of lowland forests — hunts monkeys, large lizards and birds from the canopy."},
   {name:"Common Iora",sci:"Aegithina tiphia",rarity:"common",xp:12,endemic:false,regions:["sl","south_asia","asia"],size:"tiny",colors:["yellow","black","green"],beh:["tree","bush"],hab:["garden","forest"],learn:"A small but loud garden bird — the male performs an acrobatic display, puffing its white rump feathers."},
   {name:"Black-naped Monarch",sci:"Hypothymis azurea",rarity:"common",xp:15,endemic:false,regions:["sl","south_asia","asia"],size:"tiny",colors:["blue","black","white"],beh:["tree","flying"],hab:["forest"],learn:"A vivid sky-blue flycatcher of forest edges — the male's azure plumage and dark nape patch are distinctive."},
-  {name:"Chestnut-headed Bee-eater",sci:"Merops leschenaulti",rarity:"common",xp:22,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["green","brown","yellow","blue"],beh:["perched","flying"],hab:["forest","open"],learn:"Nests in sandy banks — a flash of colour when it sallies out to catch a passing dragonfly."},
+  {name:"Chestnut-headed Bee-eater",sci:"Merops leschenaulti",rarity:"common",xp:22,endemic:false,regions:["sl","south_asia","asia"],size:"small",colors:["green","orange","yellow","blue"],beh:["perched","flying"],hab:["forest","open"],learn:"Nests in sandy banks — a flash of colour when it sallies out to catch a passing dragonfly."},
   {name:"Sri Lanka Green Pigeon",sci:"Treron pompadora",rarity:"common",xp:18,endemic:false,regions:["sl","south_asia"],size:"medium",colors:["green","purple","yellow"],beh:["tree"],hab:["forest"],learn:"Feeds on fruit high in the forest canopy — its green plumage makes it nearly invisible among leaves."},
   {name:"Rose-ringed Parakeet",sci:"Psittacula krameri",rarity:"common",xp:8,endemic:false,regions:["sl","asia","europe"],size:"medium",colors:["green","red"],beh:["tree","flying"],hab:["garden","forest","open"],learn:"Has naturalised across Europe — London's wild flock is estimated at over 50,000 birds."},
   {name:"Alexandrine Parakeet",sci:"Psittacula eupatria",rarity:"uncommon",xp:25,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["green","red"],beh:["tree","flying"],hab:["forest","garden"],learn:"The largest parakeet in Asia — named after Alexander the Great, who had them shipped to Europe."},
@@ -2131,6 +2139,7 @@ const TRAIT_HINTS={
   "Ardea cinerea":{size:"large",colors:["grey","white","black"],beh:["water","flying"],hab:["wetland","river"]},              // Grey Heron
   "Ardea purpurea":{size:"large",colors:["purple","brown","grey"],beh:["water","flying"],hab:["wetland"]},                    // Purple Heron
   "Haliaeetus leucogaster":{size:"large",colors:["white","grey","black"],beh:["soaring","perched","flying"],hab:["coastal","river"]}, // White-bellied Sea-Eagle
+  "Icthyophaga leucogaster":{size:"large",colors:["white","grey","black"],beh:["soaring","perched","flying"],hab:["coastal","river"]}, // same bird, current eBird name
   "Haliastur indus":{size:"medium",colors:["brown","orange","white"],beh:["soaring","flying"],hab:["coastal","river","open"]}, // Brahminy Kite
   "Elanus caeruleus":{size:"small",colors:["white","grey","black"],beh:["hovering","perched","flying"],hab:["open"]},          // Black-winged Kite
   "Anthracoceros albirostris":{size:"large",colors:["black","white","yellow"],beh:["tree","flying"],hab:["forest","garden"]},   // Oriental Pied-Hornbill
@@ -2145,6 +2154,8 @@ function _familySize(name){
   if(/\b(swallow|martin|swift|bunting|pipit|sandpiper|plover|shrike|sunbird|minivet|oriole|drongo|barbet|tailor|magpie-robin|shama|robin|chat|stonechat)\b/.test(n))return "small";
   if(/\b(thrush|blackbird|starling|robin|bulbul|myna|mynah|dove|lark|pipit|flycatcher|bee-eater)\b/.test(n))return "small";
   if(/\b(crow|magpie|jay|jackdaw|pigeon|gull|duck|parakeet|parrot|kingfisher|woodpecker|kestrel|falcon|hoopoe|koel)\b/.test(n))return "medium";
+  if(/\b(willet|dowitcher|tattler|yellowlegs)\b/.test(n))return "small";
+  if(/\b(goshawk|sparrowhawk|shearwater|petrel|hawk|harrier|kite)\b/.test(n))return "medium";
   if(/\b(heron|egret|goose|swan|buzzard|eagle|stork|cormorant|crane|peacock|peafowl|pelican|ibis|openbill|adjutant|spoonbill|hornbill|bustard|vulture|flamingo|darter|frigatebird|albatross|jabiru|curlew)\b/.test(n))return "large";
   if(/\b(eagle-owl|sea-eagle|serpent-eagle|night-heron|pond-heron|cattle-egret)\b/.test(n))return n.includes("pond-heron")||n.includes("cattle-egret")?"medium":"large";
   return undefined;
@@ -2169,16 +2180,52 @@ function _nameColours(name){
 }
 // Fill missing size/colours and AUGMENT behaviour/habitat from the hint table
 // (and a family size fallback). Never removes existing POOL data.
+// ── v85 SPECIES DATA ──
+// data/avonet-mass.json — body mass in grams for every eBird species (AVONET,
+// Tobias et al. 2022, CC BY 4.0). data/traits.json — plumage colours (c), colours
+// seen in flight/from below (f) and habitats (h) for ~5,000 species on the eBird
+// lists of the countries Birden covers. Both are bundled and cached by the service
+// worker; until they load, Describe falls back to the old name-based guesses.
+let _MASS=null,_TRAITS=null;
+function _sizeFromMass(g){if(!(g>0))return undefined;return g<30?"tiny":g<250?"small":g<800?"medium":"large";}
+function _massOf(b){return _MASS&&b&&b.sci?_MASS[b.sci]:undefined;}
+async function _loadSpeciesData(){
+  const get=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null;}catch(_){return null;}};
+  const [m,t]=await Promise.all([_MASS?null:get("data/avonet-mass.json"),_TRAITS?null:get("data/traits.json")]);
+  if(m)_MASS=m; if(t&&t.sp)_TRAITS=t.sp;
+  if(m||t){
+    _auditPoolSizes();
+    try{if(typeof buildRender==="function"&&(loc||allB.length))buildRender();}catch(_){}
+  }
+}
+// Log POOL sizes that sit 2+ steps from the AVONET-mass size, so we can fix them by hand.
+function _auditPoolSizes(){
+  if(!_MASS||window._poolSizeAudited)return;window._poolSizeAudited=true;
+  const order=["tiny","small","medium","large"],bad=[];
+  POOL.forEach(b=>{const m=_MASS[b.sci],ms=_sizeFromMass(m);if(!b.size||!ms)return;
+    if(Math.abs(order.indexOf(b.size)-order.indexOf(ms))>=2)bad.push(`${b.name}: POOL ${b.size}, mass ${m} g → ${ms}`);});
+  if(bad.length)console.info("[Birden] POOL sizes 2+ steps from AVONET mass:\n"+bad.join("\n"));
+  window._poolSizeMismatch=bad;
+}
 function enrichTraits(b){
   const hint=TRAIT_HINTS[b.sci];
   const out={...b};
+  const tr=_TRAITS&&b.sci?_TRAITS[b.sci]:null;
   if(hint){
     if(!out.size)out.size=hint.size;
     if(!out.colors||!out.colors.length)out.colors=(hint.colors||[]).slice();
     out.beh=Array.from(new Set([...(out.beh||[]),...(hint.beh||[])]));
     out.hab=Array.from(new Set([...(out.hab||[]),...(hint.hab||[])]));
   }
-  if(!out.size)out.size=_familySize(out.name); // may remain undefined (neutral)
+  // traits.json (v85) beats the name guesses below; POOL and TRAIT_HINTS stay on top.
+  if(tr){
+    if(!out.colors||!out.colors.length)out.colors=(tr.c||[]).slice();
+    if(tr.f&&tr.f.length)out.fcol=tr.f.slice();
+    if(tr.h)out.hab=Array.from(new Set([...(out.hab||[]),...tr.h]));
+  }
+  const g=_massOf(out);
+  if(g)out.mass=g;
+  if(!out.size)out.size=_sizeFromMass(g)||_familySize(out.name); // may remain undefined (neutral)
   if(!out.colors||!out.colors.length){const nc=_nameColours(out.name);if(nc.length){out.colors=nc;out._guessColours=true;}}
   return out;
 }
@@ -3863,7 +3910,7 @@ function haversineKm(lat1,lng1,lat2,lng2){
 // Restore last-known location first so an offline launch (and the moment before
 // geo resolves) still shows a place. IP/GPS below refine it when online.
 const _hadSavedLoc=restoreLoc();
-if(_hadSavedLoc&&loc&&loc.label){setLocUI(loc.label);if(navigator.onLine&&loc.lat!=null)setTimeout(()=>fetchEB(),0);} // defer: fetchEB touches `let _ebRaw` declared later (avoid TDZ at eval time)
+if(_hadSavedLoc&&loc&&loc.label){setLocUI(loc.label);if(loc.lat!=null)setTimeout(()=>fetchEB(),0);} // v85: fetchEB is offline-safe (shows the calm offline card, no spinner) // defer: fetchEB touches `let _ebRaw` declared later (avoid TDZ at eval time)
 // Fire both in parallel — IP is fast, GPS is accurate.
 // Offline: both no-op gracefully and the restored location stands.
 if(navigator.onLine){if(!_hadSavedLoc)ipLocate();gpsLocate();}
@@ -3892,11 +3939,35 @@ function updateRadarSummary(count){
   el.innerText=count+" species spotted nearby";
 }
 
+// v85: last good radar list, kept 48 h so offline still shows something real.
+const _RADAR_LAST_KEY="birden_radar_last",_RADAR_LAST_MAX=48*3600*1000;
+function _radarSaveLast(d){try{if(Array.isArray(d)&&d.length&&loc)localStorage.setItem(_RADAR_LAST_KEY,JSON.stringify({t:Date.now(),lat:loc.lat,lng:loc.lng,d:d.slice(0,80)}));}catch(_){}}
+function _radarLastGood(){
+  try{const c=JSON.parse(localStorage.getItem(_RADAR_LAST_KEY)||"null");
+    if(!c||!Array.isArray(c.d)||Date.now()-c.t>_RADAR_LAST_MAX)return null;
+    if(loc&&c.lat!=null&&radarDistKm(c.lat,c.lng)>30)return null; // a different place
+    return c;}catch(_){return null;}
+}
+function _agoText(ms){const m=Math.round(ms/60000);if(m<2)return "just now";if(m<60)return `${m} minutes ago`;const h=Math.round(m/60);return h===1?"an hour ago":`${h} hours ago`;}
+function _haveAreaListCached(){try{for(let i=0;i<localStorage.length;i++){if((localStorage.key(i)||"").startsWith("birden_cl_"))return true;}}catch(_){}return false;}
+function _radarOfflineMsg(){
+  const extra=(!_haveAreaListCached()&&!(typeof _packHaveAny==="function"&&_packHaveAny()))?` <span class="radar-off-tip">Save this area in Offline packs for fuller ID offline.</span>`:"";
+  return `<div class="radar-offline" id="radar-offline"><strong>You're offline for now.</strong> Recent sightings will be back when you are. You can still log birds, add sightings, and describe a bird to identify it.${extra}</div>`;
+}
+function _radarSetLive(on){
+  document.querySelectorAll(".radar-live,.radar-legend").forEach(x=>{x.style.display=on?"":"none";});
+}
 function buildRadarFromCache(){
   const el=document.getElementById("radar-list");
   if(!loc){el.innerHTML=`<div class="radar-empty">Set your location to see what's been spotted nearby.</div>`;return;}
-  if(!navigator.onLine){el.innerHTML=`<div class="radar-empty">${_offlineLine()}</div>`;return;}
-  const d=_ebRaw;
+  const live=navigator.onLine&&!window._radarFailed;
+  _radarSetLive(live);
+  let d=_ebRaw,stale=null;
+  if(!live){
+    stale=_radarLastGood();
+    if(!stale){el.innerHTML=_radarOfflineMsg();document.getElementById("rare-alert")?.classList.remove("show");return;}
+    d=stale.d;
+  }
   try{
     if(!Array.isArray(d)||!d.length){el.innerHTML=`<div class="radar-empty">You're near birds — keep looking.<br><span style="color:var(--text3);font-weight:400">No recent sightings logged nearby yet.</span></div>`;return;}
     // Dedupe by species, keep closest
@@ -3916,7 +3987,8 @@ function buildRadarFromCache(){
       window._rareAlertBird=poolM||{name:rareNearby.comName,sci:rareNearby.sciName,rarity:"rare",xp:50,endemic:false,size:"medium",colors:[],beh:[],hab:[],learn:`Rare sighting ${distStr} away.`,lat:rareNearby.lat,lng:rareNearby.lng,fromEbird:true};
     }else{rareEl.classList.remove("show");}
     el.innerHTML="";
-    const wrap=document.createElement("div");wrap.className="radar-list";
+    if(stale){const n=document.createElement("div");n.className="radar-stale-note";n.id="radar-stale";n.textContent=`From your last check, ${_agoText(Date.now()-stale.t)}`;el.appendChild(n);}
+    const wrap=document.createElement("div");wrap.className="radar-list"+(stale?" radar-stale":"");
     sorted.forEach(s=>{
       const poolMatch=POOL.find(b=>b.sci===s.sciName);
       // Rarity: always use POOL value if available, else obsReviewed → rare, else "spotted"
@@ -3956,7 +4028,7 @@ function buildRadarFromCache(){
       body.innerHTML=`<div class="radar-name">${escapeHTML(s.comName)}</div>
         <div class="radar-pills"><span class="rpill ${rarClass}">${rarLabel}</span></div>
         <div class="radar-seen-row"><span class="r-fresh-dot ${dotCls}"></span>Seen ${seenLabel}</div>
-        ${(()=>{const allObs=(_ebRaw||[]).filter(x=>x.sciName===s.sciName);const total=allObs.reduce((acc,x)=>acc+(x.howMany||1),0);const isToday=daysAgo<1;return (isToday&&total>1)?`<div style="font-size:10px;color:var(--text3);margin-top:2px">${total} spotted today nearby</div>`:""})()}`;
+        ${(()=>{const allObs=(d||[]).filter(x=>x.sciName===s.sciName);const total=allObs.reduce((acc,x)=>acc+(x.howMany||1),0);const isToday=daysAgo<1;return (isToday&&total>1)?`<div style="font-size:10px;color:var(--text3);margin-top:2px">${total} spotted today nearby</div>`:""})()}`;
       card.appendChild(body);
       // Right: distance
       const right=document.createElement("div");right.className="radar-right";
@@ -3971,7 +4043,7 @@ function buildRadarFromCache(){
     // FIX 2 — update radar summary box
     updateRadarSummary(sorted.length);
     // After radar loads: update local activity count
-    const todaySightings=_ebRaw.filter(s=>{
+    const todaySightings=stale?[]:d.filter(s=>{
       if(!s.obsDt)return false;
       const dt=new Date(s.obsDt.replace(" ","T"));
       return (Date.now()-dt.getTime())<86400000;
@@ -3987,7 +4059,7 @@ function buildRadarFromCache(){
 
     // After radar loads, update walking nudge
     buildWalkingNudge(sorted);
-  }catch(e){document.getElementById("radar-list").innerHTML=`<div class="radar-empty">Couldn't load live sightings.</div>`;}
+  }catch(e){document.getElementById("radar-list").innerHTML=_radarOfflineMsg();_radarSetLive(false);}
 }
 
 function rareAlertClick(){if(window._rareAlertBird)openDet(window._rareAlertBird);}
@@ -4003,16 +4075,18 @@ function radarDistKm(lat2,lng2){
 // Single shared eBird data store — one fetch, used by both radar and bird list
 let _ebRaw=[];
 
-async function fetchEB(){
+async function fetchEB(opts){
   if(!loc)return;
+  const quiet=!!(opts&&opts.quiet);
   // Clear stale eBird data from previous location immediately
   ebBirds=[];
   _ebRaw=[];
   document.getElementById("bcount").textContent="loading…";
-  // Show radar scanning state immediately
+  // Show radar scanning state — only when we're online and not refreshing quietly.
   const radarEl=document.getElementById("radar-list");
-  if(radarEl)radarEl.innerHTML=`<div class="radar-loading"><div class="s"></div>Scanning for birds…</div>`;
-  try{
+  if(radarEl&&navigator.onLine&&!quiet)radarEl.innerHTML=`<div class="radar-loading"><div class="s"></div>Scanning for birds…</div>`;
+  window._radarFailed=!navigator.onLine;
+  if(navigator.onLine)try{
     const d=await fetchJSON(
       `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&maxResults=80&dist=30&back=7`,
       {timeout:9000,label:"Nearby sightings (eBird)",fetchOpts:{headers:{"X-eBirdApiToken":EBIRD_KEY}}}
@@ -4048,8 +4122,10 @@ async function fetchEB(){
         document.getElementById("rare-strip").style.display="block";
         document.getElementById("rare-content").innerHTML=rare.map(a=>`<div class="rare-item">★ ${escapeHTML(a.comName)}${a.locName?" — "+escapeHTML(a.locName.slice(0,28)):""}</div>`).join("");
       }
-    }else{_ebRaw=[];}
-}catch(_){_ebRaw=[];}
+      window._radarFailed=false;
+      _radarSaveLast(d);
+    }else{_ebRaw=[];window._radarFailed=true;}
+}catch(_){_ebRaw=[];window._radarFailed=true;}
 
 if (!window._ebRenderedOnce) {
   buildRender();
@@ -4213,11 +4289,12 @@ function _sizeDist(a,b){const i=_SIZE_ORDER.indexOf(a),j=_SIZE_ORDER.indexOf(b);
 // bird (storks, adjutants, pelicans, cranes, swans, vultures…). Beginners say
 // "huge" about these; Merlin asks the same way.
 const _HUGE_RE=/\b(stork|adjutant|pelican|crane|swan|vulture|bustard|flamingo|albatross|jabiru|condor|cassowary|ostrich|emu|rhea)\b/i;
-function _isHuge(b){return b.size==="large"&&_HUGE_RE.test(b.name||"");}
+// v85: "huge" = 2 kg or more (AVONET mass); the name test is only a fallback.
+function _isHuge(b){const g=b.mass||_massOf(b);if(g)return g>=2000;return b.size==="large"&&_HUGE_RE.test(b.name||"");}
 
 // Score a bird against the current describe chips. Higher = more likely.
 // Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
-function scoreBird(b){
+function _matchScore(b){
   let s=0;
   // Size: exact +3, one step away +1, else 0. Unknown size: +0.5 (not punished,
   // but never level with a real match). "Huge" = large + big-bodied family.
@@ -4237,18 +4314,33 @@ function scoreBird(b){
   // is how grey herons beat white storks in Melaka before v84).
   if(filt.colors.length){
     if(b.colors&&b.colors.length){
-      let hit=0;filt.colors.forEach(c=>{if(b.colors.includes(c))hit++;});
+      // Seen flying/soaring? Also match the colours shown from below/in flight.
+      const flying=filt.beh.includes("flying")||filt.beh.includes("soaring");
+      const cs=flying&&b.fcol?new Set([...b.colors,...b.fcol]):new Set(b.colors);
+      let hit=0;filt.colors.forEach(c=>{if(cs.has(c))hit++;});
       s+= hit>0 ? 2*hit+(hit===filt.colors.length&&hit>1?1:0) : -1;
+      // v85: a closer fit wins ties — the bird's main colour was picked (+0.3), and
+      // more of the bird is what you described (up to +0.4).
+      if(hit>0){const own=flying&&b.fcol?b.fcol:b.colors;
+        if(filt.colors.includes(own[0]))s+=0.3;
+        s+=0.4*Math.min(1,hit/own.length);}
     } else s-=0.5;
   }
   // Behaviour: +1 per match (the vague "only saw it flying" is weighted low). Never excludes.
-  if(filt.beh.length&&b.beh&&b.beh.length){
-    filt.beh.forEach(v=>{if(b.beh.includes(v))s+=(v==="flying"?0.4:1);});
+  // v85: birds mostly seen overhead (they have in-flight colours) count as flying/soaring.
+  const bb=b.fcol?new Set([...(b.beh||[]),"flying","soaring"]):new Set(b.beh||[]);
+  if(filt.beh.length&&bb.size){
+    filt.beh.forEach(v=>{if(bb.has(v))s+=(v==="flying"?0.4:1);});
   }
   // Habitat: +1 per match.
   if(filt.hab.length&&b.hab&&b.hab.length){
     filt.hab.forEach(v=>{if(b.hab.includes(v))s+=1;});
   }
+  return s;
+}
+// Likelihood only — a tie-breaker INSIDE a band, never between bands (v85).
+function _likeScore(b){
+  let s=0;
   // Likelihood (like Merlin's "seen here at this time of year"): reported nearby
   // this week > reported within ~50 km this month > on the area's eBird checklist.
   // Kept smaller than a size/colour match so what you SAW leads the ranking.
@@ -4263,13 +4355,28 @@ function scoreBird(b){
   if(rar==="common")s+=0.25;else if(rar==="rare")s-=0.25;else if(rar==="epic")s-=0.5;
   return s;
 }
+function scoreBird(b){return _matchScore(b)+_likeScore(b);}
+// Split scored birds into "Best matches" (within 1 point of the top MATCH score,
+// up to 25) and "Also possible" (the next 15). Likelihood only orders birds
+// inside a band. Exposed for tests.
+const BEST_MAX=25,ALSO_MAX=15;
+function bandBirds(list){
+  const sc=list.map(b=>({b,m:_matchScore(b),l:_likeScore(b)}));
+  if(!sc.length)return {bestAll:[],best:[],also:[],crowded:false};
+  const top=Math.max(...sc.map(x=>x.m));
+  const ord=(x,y)=>(y.m+y.l-(x.m+x.l))||((y.b.count||0)-(x.b.count||0));
+  const inBest=sc.filter(x=>x.m>=top-1-1e-9).sort(ord),rest=sc.filter(x=>x.m<top-1-1e-9).sort(ord);
+  return {bestAll:inBest.map(x=>x.b),best:inBest.slice(0,BEST_MAX).map(x=>x.b),also:[...inBest.slice(BEST_MAX),...rest].slice(0,ALSO_MAX).map(x=>x.b),crowded:inBest.length>BEST_MAX,bestTotal:inBest.length};
+}
+window.bandBirds=bandBirds;
 
 // One calm line under each ranked card — no numbers, no "confidence".
 function _whyMatch(b){
   const bits=[];
   if(b.size)bits.push(b.size.charAt(0).toUpperCase()+b.size.slice(1));
   if(filt.colors.length&&b.colors&&b.colors.length){
-    const m=filt.colors.filter(c=>b.colors.includes(c));
+    const fl=(filt.beh.includes("flying")||filt.beh.includes("soaring"))&&b.fcol?b.fcol:[];
+    const m=filt.colors.filter(c=>b.colors.includes(c)||fl.includes(c));
     if(m.length)bits.push(m.join(" & "));
   }else if(b.colors&&b.colors.length){
     bits.push(b.colors.slice(0,2).join(" & "));
@@ -4347,9 +4454,8 @@ function renderBirds(){
   const seenSci=new Set();
   const uniq=birds.filter(b=>{const k=b.sci||b.name;if(!k||seenSci.has(k))return false;seenSci.add(k);return true;});
 
-  document.getElementById("bcount").textContent = scoredMode
-    ? `${Math.min(uniq.length,10)} shown`
-    : `${uniq.length} species`;
+  const bands=scoredMode?bandBirds(uniq):null;
+  document.getElementById("bcount").textContent = scoredMode ? "" : `${uniq.length} species`;
   const sb=document.getElementById("sort-btn");
   if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=window._sortRareFirst!==false?"Rare first ✓":"Common first ✓";}
 
@@ -4401,16 +4507,21 @@ function renderBirds(){
   };
 
   if(scoredMode){
+    // v85: every strong match is shown — no hard cap of ten.
     const showAll=!!window._describeShowAll;
-    const top=uniq.slice(0,10),rest=uniq.slice(10);
-    top.forEach(b=>el.appendChild(makeCard(b)));
-    if(showAll)rest.forEach(b=>el.appendChild(makeCard(b)));
-    if(rest.length){
-      const more=document.createElement("div");
-      more.className="show-more-link";
-      more.textContent=showAll?"Show fewer":`Show ${rest.length} more`;
+    const head=(t,id)=>{const h=document.createElement("div");h.className="band-head";h.id=id;h.textContent=t;el.appendChild(h);};
+    head(`Best matches (${bands.best.length})`,"band-best");
+    if(bands.crowded){const n=document.createElement("div");n.className="band-note";n.id="band-crowded";
+      n.textContent="Lots of birds fit. Add a colour or what it was doing to narrow it down.";el.appendChild(n);}
+    bands.best.forEach(b=>{const c=makeCard(b);c.dataset.band="best";el.appendChild(c);});
+    if(bands.also.length){
+      const more=document.createElement("button");
+      more.className="show-more-link band-toggle";more.id="band-also-toggle";
+      more.textContent=showAll?"Hide the other possibilities":`Also possible (${bands.also.length})`;
       more.onclick=()=>{window._describeShowAll=!window._describeShowAll;renderBirds();};
       el.appendChild(more);
+      if(showAll){head(`Also possible (${bands.also.length})`,"band-also");
+        bands.also.forEach(b=>{const c=makeCard(b);c.dataset.band="also";el.appendChild(c);});}
     }
   }else{
     uniq.forEach(b=>el.appendChild(makeCard(b)));
@@ -6377,12 +6488,14 @@ setTimeout(async()=>{
 },500);
 
 // ── OFFLINE DETECTION ──
+// v85: Spotted Nearby says it itself once a place is set, so the yellow banner
+// only shows when there's no location (nothing else on Discover would explain).
 function updateOnlineStatus(){
   const banner=document.getElementById("offline-banner");
-  if(banner)banner.classList.toggle("show",!navigator.onLine);
+  if(banner)banner.classList.toggle("show",!navigator.onLine&&!loc);
 }
-window.addEventListener("online",()=>{updateOnlineStatus();window._ebRenderedOnce = false;fetchEB();});
-window.addEventListener("offline",updateOnlineStatus);
+window.addEventListener("online",()=>{updateOnlineStatus();window._ebRenderedOnce = false;fetchEB({quiet:true});});
+window.addEventListener("offline",()=>{updateOnlineStatus();window._radarFailed=true;if(loc)buildRadarFromCache();});
 updateOnlineStatus();
 // Cache your own life-list bird photos for offline viewing (background, idle).
 if(navigator.onLine&&LL.length){setTimeout(()=>proactivelyCacheBirds(LL.slice(0,60)),3500);}
@@ -7900,6 +8013,7 @@ function toggleMoreFilters(){
 
 document.addEventListener('DOMContentLoaded',()=>{
   console.log("[Birden] DOMContentLoaded");
+  _loadSpeciesData(); // v85: AVONET mass + traits.json for Describe
 
   // Init Supabase auth + update UI (deferred so all const/let are initialized)
   initSupabase();

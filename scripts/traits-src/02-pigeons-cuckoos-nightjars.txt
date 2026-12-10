@@ -1,0 +1,163 @@
+@Columbidae
+*: g b
+Rock Pigeon: g p n / g w
+Hill Pigeon: g w
+Snow Pigeon: w g k
+Speckled Pigeon: b g w
+Stock Dove: g p n
+Common Wood-Pigeon: g w p / g w
+Speckled Wood-Pigeon: b g
+Ashy Wood-Pigeon: g
+Nilgiri Wood-Pigeon: g b
+Sri Lanka Wood-Pigeon: g p k
+Pale-capped Pigeon: p b
+Metallic Pigeon: g n
+White-headed Pigeon: w k
+Pale-vented Pigeon: p g
+White-crowned Pigeon: g w
+Red-billed Pigeon: p g
+Band-tailed Pigeon: g p
+European Turtle-Dove: b o g k
+Oriental Turtle-Dove: b o g k
+Sunda Collared-Dove: g b k
+Eurasian Collared-Dove: g b k / g w
+African Collared-Dove: g b k
+Ring-necked Dove: g b k
+Red Collared-Dove: r g k
+Spotted Dove: b g w k
+Laughing Dove: b g i
+Namaqua Dove: g k b
+Asian Emerald Dove: n p g
+Pacific Emerald Dove: n p g
+Common Bronzewing: b g
+Crested Pigeon: g b
+Spinifex Pigeon: b o
+Diamond Dove: g w
+Zebra Dove: g b k
+Peaceful Dove: g b k
+Bar-shouldered Dove: g b
+Inca Dove: g b
+Common Ground Dove: g b
+Ruddy Ground Dove: o b
+White-tipped Dove: g b w
+White-winged Dove: b g w / g w k
+Mourning Dove: b g
+Zenaida Dove: b g w
+Nicobar Pigeon: n k
+Victoria Crowned-Pigeon: u g r
+Western Crowned-Pigeon: u
+Little Green-Pigeon: n g y
+Pink-necked Green-Pigeon: n i o g
+Cinnamon-headed Green-Pigeon: n o
+Orange-breasted Green-Pigeon: n o p
+Sri Lanka Green-Pigeon: n g y
+Gray-fronted Green-Pigeon: n g
+Thick-billed Green-Pigeon: n g y
+Large Green-Pigeon: n
+Yellow-footed Green-Pigeon: n y g
+Yellow-vented Green-Pigeon: n y
+Pin-tailed Green-Pigeon: n o
+Wedge-tailed Green-Pigeon: n o
+White-bellied Green-Pigeon: n w
+Wompoo Fruit-Dove: n p y
+Jambu Fruit-Dove: n r w
+Superb Fruit-Dove: n p o
+Rose-crowned Fruit-Dove: n i o
+Black-naped Fruit-Dove: n y k
+Orange-bellied Fruit-Dove: n o
+Green Imperial-Pigeon: n g
+Mountain Imperial-Pigeon: g p
+Pied Imperial-Pigeon: w k / w k
+Torresian Imperial-Pigeon: w k
+Gray Imperial-Pigeon: g
+Topknot Pigeon: g
+@Pteroclidae
+*: b o g
+@Otididae
+*: b w g
+Great Bustard: b g w o / w b k
+Little Bustard: b w k
+Australian Bustard: b w g
+Great Indian Bustard: b w k
+Bengal Florican: k w b
+Lesser Florican: k b w
+@Musophagidae
+*: n r
+Gray Go-away-bird: g
+Western Plantain-eater: g b
+Violet Turaco: p r y
+@Cuculidae
+*: g b
+Guira Cuckoo: b w
+Smooth-billed Ani: k
+Groove-billed Ani: k
+Greater Roadrunner: b w
+Lesser Roadrunner: b w
+Greater Coucal: k b
+Lesser Coucal: k b
+Green-billed Coucal: k n
+Pheasant Coucal: b k
+Sunda Coucal: k b
+Raffles's Malkoha: b g
+Sirkeer Malkoha: b g
+Red-billed Malkoha: g r
+Chestnut-breasted Malkoha: g o n
+Chestnut-bellied Malkoha: g o
+Red-faced Malkoha: n w r
+Blue-faced Malkoha: g n u
+Black-bellied Malkoha: g k
+Green-billed Malkoha: g n
+Yellow-billed Malkoha: g y
+Chestnut-winged Cuckoo: k o w
+Great Spotted Cuckoo: g w y
+Pied Cuckoo: k w
+Common Squirrel-Cuckoo: o g
+Yellow-billed Cuckoo: b w y
+Black-billed Cuckoo: b w
+Mangrove Cuckoo: b o w
+Asian Koel: k b
+Pacific Koel: k b
+Channel-billed Cuckoo: g k
+Asian Emerald Cuckoo: n w
+Violet Cuckoo: p w
+Horsfield's Bronze-Cuckoo: n b w
+Shining Bronze-Cuckoo: n w
+Pallid Cuckoo: g
+Fan-tailed Cuckoo: g o
+Banded Bay Cuckoo: o b w
+Plaintive Cuckoo: g o
+Gray-bellied Cuckoo: g
+Fork-tailed Drongo-Cuckoo: k
+Square-tailed Drongo-Cuckoo: k
+Large Hawk-Cuckoo: g b
+Common Hawk-Cuckoo: g b
+Indian Cuckoo: g b
+Himalayan Cuckoo: g w
+Common Cuckoo: g w / g w
+Oriental Cuckoo: g w
+Lesser Cuckoo: g w
+@Caprimulgidae
+*: b g
+@Nyctibiidae
+*: b g
+@Podargidae
+*: b g
+@Aegothelidae
+*: b g
+@Apodidae
+*: b k
+Black Swift: k
+White-collared Swift: k w
+White-throated Needletail: b w / k w
+Brown-backed Needletail: b w
+Silver-backed Needletail: b w
+Chimney Swift: g b
+Vaux's Swift: g b
+Alpine Swift: b w / b w
+Common Swift: b k / k
+Pallid Swift: b
+Pacific Swift: b w
+Little Swift: k w
+Asian Palm Swift: b
+Fork-tailed Palm Swift: b
+White-throated Swift: k w

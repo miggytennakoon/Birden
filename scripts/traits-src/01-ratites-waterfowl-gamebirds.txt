@@ -1,0 +1,258 @@
+# Codes: w white, k black, g grey, b brown, r red, o orange, y yellow, n green, u blue, p purple, i pink
+# Line: Common Name: colours [/ colours seen in flight or from below]   "*" = family default
+@Struthionidae
+*: k w g
+@Casuariidae
+*: k u r
+Emu: b g
+@Rheidae
+*: g b w
+@Tinamidae
+*: b g
+@Anseranatidae
+Magpie Goose: k w o / k w
+@Anatidae
+*: b g w
+Spotted Whistling-Duck: b w
+Plumed Whistling-Duck: b y w
+White-faced Whistling-Duck: b w k
+Black-bellied Whistling-Duck: b k r g
+West Indian Whistling-Duck: b w k
+Fulvous Whistling-Duck: o b k
+Wandering Whistling-Duck: o b k
+Lesser Whistling-Duck: b o
+Bar-headed Goose: g w k o / g w k
+Emperor Goose: g w k o / g w
+Snow Goose: w k i / w k
+Ross's Goose: w k i / w k
+Graylag Goose: g b o / g w
+Swan Goose: b w g
+Greater White-fronted Goose: g b w o / g b
+Lesser White-fronted Goose: g b w o / g b
+Taiga Bean-Goose: b g o / b g
+Tundra Bean-Goose: b g o / b g
+Pink-footed Goose: g b i / g b
+Brant: k g w / k w
+Barnacle Goose: g k w / g w k
+Cackling Goose: b k w / b k w
+Canada Goose: b k w / b k w
+Hawaiian Goose: b k w
+Red-breasted Goose: k r w / k w
+Cape Barren Goose: g y k
+Freckled Duck: b g
+Blue-winged Goose: g u b
+Mute Swan: w o / w
+Black Swan: k r w / k w
+Black-necked Swan: w k r / w k
+Trumpeter Swan: w k / w
+Tundra Swan: w k y / w
+Whooper Swan: w y k / w
+Coscoroba Swan: w r / w k
+Knob-billed Duck: w k g
+Comb Duck: w k g
+Orinoco Goose: b w o
+Andean Goose: w k / w k
+Upland Goose: w g b
+Ashy-headed Goose: g b w
+Ruddy-headed Goose: b g o
+Radjah Shelduck: w b k
+Egyptian Goose: b g w o / w b k
+Ruddy Shelduck: o b w k / o w k
+South African Shelduck: o g b
+Australian Shelduck: k o w n / k w
+Paradise Shelduck: k w o
+Common Shelduck: w k o r / w k
+Spur-winged Goose: k w r
+Crested Duck: b g
+Muscovy Duck: k w r / k w
+Green Pygmy-Goose: n w
+Cotton Pygmy-Goose: w n k
+Ringed Teal: b g k
+Wood Duck: n p w b r
+Mandarin Duck: o w p n b
+Maned Duck: g b w
+Brazilian Teal: b n
+Salvadori's Teal: b k w
+Baikal Teal: n y b w
+Garganey: b w g
+Blue-billed Teal: b u
+Silver Teal: g k y
+Puna Teal: k w u
+Blue-winged Teal: b g u w
+Cinnamon Teal: o b u
+Red Shoveler: b o
+Australasian Shoveler: b g u
+Northern Shoveler: n w o / n w o u
+Gadwall: g b k / g w
+Falcated Duck: g n b
+Eurasian Wigeon: o g i w / g w
+American Wigeon: g n w b / w g
+Chiloe Wigeon: k w o n
+African Black Duck: k b
+Yellow-billed Duck: b y
+Meller's Duck: b
+Pacific Black Duck: b w y
+Laysan Duck: b w
+Hawaiian Duck: b
+Philippine Duck: b o
+Indian Spot-billed Duck: b g y
+Eastern Spot-billed Duck: b g y
+Mallard: n g b y / g b w u
+Mexican Duck: b y
+American Black Duck: b k y
+Mottled Duck: b y
+Cape Teal: g i
+White-cheeked Pintail: b w r
+Red-billed Teal: b r w
+Northern Pintail: g w b / g w b
+Yellow-billed Pintail: b y
+Green-winged Teal: g o n
+Yellow-billed Teal: b y
+Andaman Teal: b w
+Sunda Teal: b w
+Gray Teal: g b
+Pink-eared Duck: b w k i
+Marbled Duck: b w
+Pink-headed Duck: b i
+White-winged Duck: k w / k w
+Red-crested Pochard: o b w r / w k
+Southern Pochard: b
+Rosy-billed Pochard: k g i
+Canvasback: o w k / w k
+Redhead: o g k / g k
+Common Pochard: o g k / g k
+Ring-necked Duck: k w g
+Ferruginous Duck: b w
+Baer's Pochard: n b w
+Hardhead: b w
+Tufted Duck: k w / k w
+New Zealand Scaup: k b
+Greater Scaup: k w g n / w k
+Lesser Scaup: k w g p / w k
+Steller's Eider: w o k
+Labrador Duck: k w
+Spectacled Eider: w k n
+King Eider: w k o
+Common Eider: w k b n / w k
+Harlequin Duck: u o w
+Surf Scoter: k w o
+Velvet Scoter: k w / k w
+White-winged Scoter: k w / k w
+Stejneger's Scoter: k w
+Common Scoter: k y / k
+Black Scoter: k y / k
+Long-tailed Duck: w k b
+Bufflehead: w k p
+Common Goldeneye: w k n y / w k
+Barrow's Goldeneye: w k p
+Smew: w k / w k
+Hooded Merganser: k w b
+Common Merganser: w k n r / w k
+Red-breasted Merganser: g n w o r / w k
+Scaly-sided Merganser: n o w
+Black-headed Duck: b k
+Masked Duck: o k
+Ruddy Duck: o w u k
+White-headed Duck: o w u
+Maccoa Duck: o k u
+Lake Duck: o b u
+Blue-billed Duck: o k u
+Musk Duck: k g
+@Megapodiidae
+*: b k
+Australian Brushturkey: k r y
+Orange-footed Megapode: b o
+Maleo: k w i
+Malleefowl: g b w
+@Cracidae
+*: b g k
+Great Curassow: k w y
+@Numididae
+Helmeted Guineafowl: g w b
+@Odontophoridae
+*: b g w
+Northern Bobwhite: b w k
+Scaled Quail: g b w
+California Quail: g b w k
+Gambel's Quail: g b o k
+Montezuma Quail: b k w
+Mountain Quail: g b w
+@Phasianidae
+*: b g o
+Snow Partridge: w b k
+Blood Pheasant: g r n
+Western Tragopan: k r w
+Satyr Tragopan: r b w
+Blyth's Tragopan: r b k
+Temminck's Tragopan: r o u
+Himalayan Monal: n p u b
+Sclater's Monal: n u b
+Koklass Pheasant: g k n
+Wild Turkey: b k r / b w
+Ocellated Turkey: u n r
+Ruffed Grouse: b g
+Hazel Grouse: g b w
+Greater Sage-Grouse: g b w k
+Gunnison Sage-Grouse: g b w k
+Dusky Grouse: g b
+Sooty Grouse: g b
+Sharp-tailed Grouse: b w
+Greater Prairie-Chicken: b w
+Lesser Prairie-Chicken: b w
+White-tailed Ptarmigan: w b g
+Red Grouse: b r
+Willow Ptarmigan: b w r
+Rock Ptarmigan: w g b
+Spruce Grouse: g k r
+Western Capercaillie: k n r b
+Black Grouse: k u w r
+Gray Partridge: g b o
+Reeves's Pheasant: y w k
+Mrs. Hume's Pheasant: b w u
+Golden Pheasant: r y o
+Lady Amherst's Pheasant: w g n r
+Ring-necked Pheasant: b o n r
+Green Pheasant: n p r
+Cheer Pheasant: b g
+Brown Eared-Pheasant: b w
+Edwards's Pheasant: u k
+Swinhoe's Pheasant: u w r
+Bulwer's Pheasant: u w
+Kalij Pheasant: k u w
+Silver Pheasant: w k r
+Malayan Crestless Fireback: k o
+Bornean Crestless Fireback: k o
+Siamese Fireback: g r k
+Salvadori's Pheasant: k u
+Malayan Crested Fireback: k u o
+Bornean Crested Fireback: k u o
+Malaysian Crested Argus: b
+Great Argus: b u
+Indian Peafowl: u n b
+Green Peafowl: n u
+Red Spurfowl: r b
+Painted Spurfowl: b w k
+Sri Lanka Spurfowl: r b k w
+Green Junglefowl: n o k
+Red Junglefowl: r o k n
+Gray Junglefowl: g k o
+Sri Lanka Junglefowl: o y k p
+Gray Francolin: b g
+Swamp Francolin: b
+Chinese Francolin: k w b
+Black Francolin: k w b
+Painted Francolin: k w b
+Tibetan Snowcock: g w b
+Himalayan Snowcock: g w b
+Common Quail: b
+Japanese Quail: b
+Rain Quail: b k
+Blue-breasted Quail: u b r
+Barbary Partridge: g b r
+Red-legged Partridge: g b r w
+Chukar: g b r k
+Rock Partridge: g b r
+Jungle Bush-Quail: b w
+Rock Bush-Quail: b w
+Painted Bush-Quail: b w k
+Erckel's Spurfowl: b g

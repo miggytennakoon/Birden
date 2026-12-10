@@ -14,7 +14,7 @@
 // Run: node tests/pack-offline.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v84.html';
+const BASE = 'http://localhost:8777/birden_v85.html';
 // A real (tiny, solid green) PNG so the saved photo actually renders.
 const IMG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAIAAABqVuVZAAAAeklEQVR4nO3QMQ0AIADAMISiASGoxgEPBzuaTMDSMffSpfH9IB4gQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQG8dFGLh0i5ikDQAAAAASUVORK5CYII=', 'base64');
 
@@ -117,6 +117,10 @@ const run = async () => {
     // E2 — a listed bird with no saved photo gets the offline silhouette, not a blank
     try { closeDet(); } catch (_) {}
     go('discover');
+    // v85: offline boot now loads the saved area checklist, which (with this
+    // 8-bird test pack) trims POOL to the pack. Clear it so built-in birds with
+    // no saved photo are listed again, as they are with a real country pack.
+    idChecklist = null; buildRender();
     const cardImgs = () => [...document.querySelectorAll('#blist img, .bcard img')];
     document.getElementById('blist-title')?.scrollIntoView({ block: 'start' });
     await until(() => cardImgs().some(i => i.src.startsWith('data:image/svg+xml') && i.src.includes('EAF3EE')), 6000);
@@ -146,7 +150,7 @@ const run = async () => {
     D_detailSavedText: r.detail.text,
     D_detailTextCredit: r.detail.textCredit,
     E_thumbFromPack: r.thumb.blob,
-    F_radarCalmLine: r.radar === 'This needs a connection. Your downloaded birds are still here.',
+    F_radarCalmLine: /^You're offline for now. Recent sightings will be back when you are./.test(r.radar) && !/photo/i.test(r.radar) && !/Offline packs/.test(r.radar), // v85 card (pack saved → no tip)
     F_photoIdCalmLine: /Photo ID needs a connection/.test(r.photoId) && /Your downloaded birds are still here/.test(r.photoId),
     G_noPageErrors: errors.length === 0,
   };
