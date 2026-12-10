@@ -349,6 +349,22 @@ Recently fixed/shipped:
 - **iOS project (v83):** native geolocation shim moved into `<head>` (no WKWebView
   "localhost" prompt), status bar text dark on cream, `ios/` committed with icon and splash.
 
+- **ID + eBird (v84, PR from `claude/project-thread-qhqpcs`):**
+  - Identify button opens the photo sheet (photo ID finally reachable), with
+    "No photo? Describe what you saw" under it. Photo ID says so when iNaturalist refuses.
+  - Describe ranks against three tiers: eBird last 7 days / 30 km (as before), eBird last
+    30 days / 50 km, and the area's eBird checklist (`product/spplist/{state or country}`,
+    cached 30 days in `birden_cl_{code}`). The checklist also drops POOL birds never
+    recorded there (no Mallard in Malaysia). New "Huge (stork)" size chip. Colours are
+    guessed from names/families when unknown; a real colour match now outweighs
+    "seen nearby". Tests: `tests/melaka-id.spec.mjs`.
+  - eBird: one "eBird" sheet in My Birds. Import takes eBird's emailed .zip directly
+    (or the csv), real CSV parsing, spuhs/hybrids skipped, subspecies folded. Export
+    writes eBird Record Format (Extended), only sightings eBird doesn't have (ledgers
+    `birden_ebird_ledger` / `birden_ebird_in`), via the iOS share sheet
+    (`@capacitor/filesystem` + `@capacitor/share`; run `npm install && npm run cap:sync`).
+    Tests: `tests/ebird-io.spec.mjs`.
+
 Live now: **v83** (`index.html`, sw cache `birden-shell-v83`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
@@ -356,9 +372,8 @@ Open / pending (mostly for the human):
 - **Try Delete account once end-to-end** with a throwaway username (the SQL is applied;
   it hasn't been exercised on a real account yet).
 - Contact on `/privacy/` and `/support/` is the owner's Hotmail for now. Swap it for a dedicated Birden address (planned Gmail) once it exists.
-- **Photo ID has no way in:** the binoculars button scrolls to the size filters, and nothing
-  opens the photo sheet (`#ai-modal`). This predates v79. Needs a decision on where the
-  button should go.
+- **Photo ID relies on iNaturalist's unofficial `score_image`** (fixed entry point in v84).
+  Check on the phone that it answers without an iNat login; if it 401s, it needs a plan.
 - **Xcode signing:** choose a Team in Signing & Capabilities. Then Apple Developer
   enrolment, App Store Connect listing, TestFlight.
 - **On a real iPhone:** check the permission prompts, that a dawn/dusk notification fires,

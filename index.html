@@ -383,6 +383,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .handle{width:34px;height:4px;background:var(--bg3);border-radius:99px;margin:0 auto 16px;}
 .sheet-title{font-family:'Lora',serif;font-size:17px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.3;padding:0 18px;}
 .sheet-sub{font-size:12px;color:var(--text3);margin-bottom:14px;line-height:1.5;padding:0 18px;}
+/* v84: the eBird + Identify sheets get side padding so buttons don't run edge to edge */
+#ebird-import-modal .sheet,#ai-modal .sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;}
+#ebird-import-modal .sheet-title,#ebird-import-modal .sheet-sub,#ai-modal .sheet-title,#ai-modal .sheet-sub{padding:0 2px;}
 .ghost-btn{width:100%;padding:12px;border:none;background:var(--bg2);border-radius:13px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;margin-top:8px;}
 .ghost-btn:active{background:var(--bg3);}
 
@@ -1084,6 +1087,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         <button class="chip" data-cat="size" data-val="small" onclick="tog(this)">Small <span style="font-size:10px;opacity:.55">pigeon</span></button>
         <button class="chip" data-cat="size" data-val="medium" onclick="tog(this)">Medium <span style="font-size:10px;opacity:.55">crow</span></button>
         <button class="chip" data-cat="size" data-val="large" onclick="tog(this)">Large <span style="font-size:10px;opacity:.55">heron</span></button>
+        <button class="chip" data-cat="size" data-val="huge" onclick="tog(this)">Huge <span style="font-size:10px;opacity:.55">stork</span></button>
       </div>
       <!-- MORE FILTERS toggle -->
       <button id="more-filters-btn" onclick="toggleMoreFilters()" style="font-size:11px;color:var(--green);font-weight:600;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;margin-bottom:8px">
@@ -1176,13 +1180,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         <option value="name">A – Z</option>
       </select>
       <div style="margin-left:auto;display:flex;gap:5px;flex-shrink:0;">
-        <button class="sec-action" onclick="exportToEbird()" title="Export life list as eBird CSV" style="padding:3px 8px;font-size:10px;gap:3px;">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export
-        </button>
-        <button class="sec-action" onclick="openEbirdImport()" style="padding:3px 8px;font-size:10px;gap:3px;">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Import
+        <button class="sec-action" onclick="openEbirdSheet()" title="Import from or send to eBird" style="padding:3px 8px;font-size:10px;gap:3px;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          eBird
         </button>
       </div>
     </div>
@@ -1342,21 +1342,33 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 <div id="ebird-import-modal" class="overlay" onclick="if(event.target===this)closeEbirdImport()">
   <div class="sheet">
     <div class="handle"></div>
-    <div class="sheet-title">Import from eBird</div>
-    <div class="sheet-sub">Download your data from My eBird → Download My Data, then select the CSV file.</div>
-    <div id="ebird-upload-area" onclick="document.getElementById('ebird-file-input').click()"
-      style="border:1.5px dashed var(--border2);background:var(--bg);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;margin:4px 0 12px;transition:border-color .15s;">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      <div style="font-size:13px;font-weight:600;color:var(--text2);font-family:'DM Sans',sans-serif;">Tap to select MyEBirdData.csv</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:'DM Sans',sans-serif;">CSV file from eBird export</div>
+    <div class="sheet-title">eBird</div>
+    <div class="sheet-sub">Keep Birden and eBird in step. Nothing is sent anywhere until you choose to.</div>
+
+    <div class="step-q" style="margin:6px 0 6px">Bring in your eBird list</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px;font-family:'DM Sans',sans-serif;">
+      1. Ask eBird for your data. It emails you a .zip, usually within minutes.<br>
+      2. Pick that .zip (or the .csv inside it) below.
     </div>
-    <input type="file" id="ebird-file-input" accept=".csv" style="display:none" onchange="handleEbirdFile(this)">
+    <button class="ai-handoff-btn" style="width:100%;margin-bottom:8px" onclick="_openExternal(EBIRD_LINKS.download)">Ask eBird for my data ↗</button>
+    <div id="ebird-upload-area" onclick="document.getElementById('ebird-file-input').click()"
+      style="border:1.5px dashed var(--border2);background:var(--bg);border-radius:14px;padding:18px 16px;text-align:center;cursor:pointer;margin:0 0 10px;transition:border-color .15s;">
+      <div style="font-size:13px;font-weight:600;color:var(--text2);font-family:'DM Sans',sans-serif;">Pick the eBird file</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:'DM Sans',sans-serif;">.zip from the email, or MyEBirdData.csv</div>
+    </div>
+    <input type="file" id="ebird-file-input" accept=".csv,.zip,text/csv,application/zip,application/x-zip-compressed" style="display:none" onchange="handleEbirdFile(this)">
     <div id="ebird-error" style="display:none;font-size:12px;color:#c0392b;background:#fde8e8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-family:'DM Sans',sans-serif;"></div>
     <div id="ebird-preview" style="display:none;background:var(--green-lt);border:1px solid var(--green-md);border-radius:12px;padding:11px 14px;margin-bottom:12px;">
       <div id="ebird-preview-txt" style="font-size:13px;font-weight:600;color:var(--green);font-family:'DM Sans',sans-serif;"></div>
     </div>
     <button id="ebird-confirm-btn" class="log-btn" style="display:none;width:100%;margin-bottom:8px;" onclick="importEbirdSightings()">Import</button>
-    <button class="ghost-btn" onclick="closeEbirdImport()">Cancel</button>
+
+    <div class="step-q" style="margin:14px 0 6px">Send Birden sightings to eBird</div>
+    <div id="ebird-out-status" style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px;font-family:'DM Sans',sans-serif;"></div>
+    <button id="ebird-out-btn" class="log-btn" style="width:100%;margin-bottom:8px;" onclick="exportToEbird(false)">Share for eBird</button>
+    <button id="ebird-out-open" class="ai-handoff-btn" style="display:none;width:100%;margin-bottom:8px" onclick="_openExternal(EBIRD_LINKS.import)">Open eBird Import ↗</button>
+    <div style="font-size:10.5px;color:var(--text3);margin-bottom:12px;font-family:'DM Sans',sans-serif;">Sent as incidental sightings. Sightings that came from eBird are never sent back. <span style="text-decoration:underline;cursor:pointer" onclick="exportToEbird(true)">Export everything instead</span></div>
+    <button class="ghost-btn" onclick="closeEbirdImport()">Close</button>
   </div>
 </div>
 
@@ -1494,6 +1506,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
           Upload photo
         </button>
       </div>
+      <button class="ai-handoff-btn" onclick="goDescribe()" style="margin-top:12px;width:100%">No photo? Describe what you saw →</button>
       <button class="ghost-btn" onclick="closeAI()" style="margin-top:10px;width:100%">Close</button>
     </div>
 
@@ -2102,15 +2115,57 @@ const TRAIT_HINTS={
   "Pycnonotus cafer":{size:"small",colors:["black","brown","white"],beh:["tree","bush","flying"],hab:["garden"]},       // Red-vented Bulbul
   "Copsychus saularis":{size:"tiny",colors:["black","white"],beh:["ground","perched","bush"],hab:["garden"]},           // Oriental Magpie-Robin
   "Psittacula krameri":{size:"small",colors:["green"],beh:["tree","flying"],hab:["garden","open"]},                     // Rose-ringed Parakeet
+  // South & South-east Asia — big pale waterbirds that beginners confuse (v84).
+  // "Huge white bird with black wing tips" in Melaka should surface all of these.
+  "Mycteria cinerea":{size:"large",colors:["white","black","pink"],beh:["soaring","water","flying"],hab:["wetland","coastal"]},   // Milky Stork
+  "Mycteria leucocephala":{size:"large",colors:["white","black","pink"],beh:["soaring","water","flying"],hab:["wetland"]},       // Painted Stork
+  "Anastomus oscitans":{size:"large",colors:["white","black","grey"],beh:["soaring","water","ground","flying"],hab:["wetland","open"]}, // Asian Openbill
+  "Leptoptilos javanicus":{size:"large",colors:["black","grey","white"],beh:["soaring","water","flying"],hab:["wetland","coastal"]},  // Lesser Adjutant
+  "Ciconia episcopus":{size:"large",colors:["black","white"],beh:["soaring","ground","flying"],hab:["wetland","open"]},          // Woolly-necked Stork
+  "Threskiornis melanocephalus":{size:"large",colors:["white","black"],beh:["water","flying"],hab:["wetland"]},               // Black-headed Ibis
+  "Ardea alba":{size:"large",colors:["white","yellow"],beh:["water","flying"],hab:["wetland","river"]},                       // Great Egret
+  "Ardea intermedia":{size:"large",colors:["white","yellow"],beh:["water","flying"],hab:["wetland","open"]},                  // Intermediate Egret
+  "Egretta garzetta":{size:"medium",colors:["white","black","yellow"],beh:["water","flying"],hab:["wetland","river","coastal"]}, // Little Egret
+  "Ardea coromanda":{size:"medium",colors:["white","orange"],beh:["ground","flying"],hab:["open","wetland"]},                  // Eastern Cattle-Egret
+  "Bubulcus ibis":{size:"medium",colors:["white","orange"],beh:["ground","flying"],hab:["open","wetland"]},                    // Cattle Egret
+  "Ardea cinerea":{size:"large",colors:["grey","white","black"],beh:["water","flying"],hab:["wetland","river"]},              // Grey Heron
+  "Ardea purpurea":{size:"large",colors:["purple","brown","grey"],beh:["water","flying"],hab:["wetland"]},                    // Purple Heron
+  "Haliaeetus leucogaster":{size:"large",colors:["white","grey","black"],beh:["soaring","perched","flying"],hab:["coastal","river"]}, // White-bellied Sea-Eagle
+  "Haliastur indus":{size:"medium",colors:["brown","orange","white"],beh:["soaring","flying"],hab:["coastal","river","open"]}, // Brahminy Kite
+  "Elanus caeruleus":{size:"small",colors:["white","grey","black"],beh:["hovering","perched","flying"],hab:["open"]},          // Black-winged Kite
+  "Anthracoceros albirostris":{size:"large",colors:["black","white","yellow"],beh:["tree","flying"],hab:["forest","garden"]},   // Oriental Pied-Hornbill
+  "Pelecanus philippensis":{size:"large",colors:["white","grey"],beh:["water","soaring","flying"],hab:["wetland","coastal"]},   // Spot-billed Pelican
+  "Platalea leucorodia":{size:"large",colors:["white"],beh:["water","flying"],hab:["wetland","coastal"]},                     // Eurasian Spoonbill
+  "Ciconia ciconia":{size:"large",colors:["white","black","red"],beh:["soaring","ground","flying"],hab:["open","wetland"]},     // White Stork
 };
 // Rough size by common-name family — last-resort hint when no traits exist.
 function _familySize(name){
   const n=(name||"").toLowerCase();
-  if(/\b(finch|tit|sparrow|wren|warbler|wagtail|siskin|redpoll|goldcrest|tailorbird|sunbird|silverbill|munia)\b/.test(n))return "tiny";
+  if(/\b(finch|tit|sparrow|wren|warbler|wagtail|siskin|redpoll|goldcrest|tailorbird|sunbird|silverbill|munia|fantail|white-eye|flowerpecker|prinia|cisticola|swiftlet|iora|spiderhunter|weaver|chiffchaff|kinglet|hummingbird)\b/.test(n))return "tiny";
+  if(/\b(swallow|martin|swift|bunting|pipit|sandpiper|plover|shrike|sunbird|minivet|oriole|drongo|barbet|tailor|magpie-robin|shama|robin|chat|stonechat)\b/.test(n))return "small";
   if(/\b(thrush|blackbird|starling|robin|bulbul|myna|mynah|dove|lark|pipit|flycatcher|bee-eater)\b/.test(n))return "small";
   if(/\b(crow|magpie|jay|jackdaw|pigeon|gull|duck|parakeet|parrot|kingfisher|woodpecker|kestrel|falcon|hoopoe|koel)\b/.test(n))return "medium";
-  if(/\b(heron|egret|goose|swan|buzzard|eagle|stork|cormorant|crane|peacock|pelican|ibis)\b/.test(n))return "large";
+  if(/\b(heron|egret|goose|swan|buzzard|eagle|stork|cormorant|crane|peacock|peafowl|pelican|ibis|openbill|adjutant|spoonbill|hornbill|bustard|vulture|flamingo|darter|frigatebird|albatross|jabiru|curlew)\b/.test(n))return "large";
+  if(/\b(eagle-owl|sea-eagle|serpent-eagle|night-heron|pond-heron|cattle-egret)\b/.test(n))return n.includes("pond-heron")||n.includes("cattle-egret")?"medium":"large";
   return undefined;
+}
+// Colours we can read straight from a name ("Black-headed Ibis", "White-bellied
+// Sea-Eagle", "Milky Stork") plus a few family defaults. Last resort, only used
+// when we know nothing else about a bird's colours. Rough, but far better than
+// "unknown", which let grey herons outrank white storks.
+const _NAME_COLOURS=[[/\b(white|milky|snowy|pied|egret)\b/,"white"],[/\b(black|pied|raven|crow|drongo)\b/,"black"],
+  [/\b(grey|gray|ashy|slaty)\b/,"grey"],[/\b(brown|chestnut|rufous|cinnamon)\b/,"brown"],[/\b(red|crimson|scarlet|vermilion)\b/,"red"],
+  [/\b(orange)\b/,"orange"],[/\b(yellow|golden|gold)\b/,"yellow"],[/\b(green|olive)\b/,"green"],[/\b(blue|azure|cobalt)\b/,"blue"],
+  [/\b(purple|violet)\b/,"purple"],[/\b(pink|rosy|painted)\b/,"pink"]];
+const _FAMILY_COLOURS=[[/\begret\b/,["white"]],[/\b(stork|openbill)\b/,["white","black"]],[/\bspoonbill\b/,["white"]],
+  [/\bpelican\b/,["white","grey"]],[/\bheron\b/,["grey"]],[/\badjutant\b/,["black","grey","white"]],[/\bcormorant\b/,["black"]],
+  [/\bgull\b/,["white","grey"]],[/\btern\b/,["white","grey","black"]],[/\bswan\b/,["white"]],[/\bkingfisher\b/,["blue","orange"]],
+  [/\b(munia|sparrow|lark|pipit)\b/,["brown"]],[/\bsunbird\b/,["yellow","green"]],[/\bbulbul\b/,["brown","yellow"]]];
+function _nameColours(name){
+  const n=(name||"").toLowerCase(),out=new Set();
+  _NAME_COLOURS.forEach(([re,c])=>{if(re.test(n))out.add(c);});
+  _FAMILY_COLOURS.forEach(([re,cs])=>{if(re.test(n))cs.forEach(c=>out.add(c));});
+  return [...out];
 }
 // Fill missing size/colours and AUGMENT behaviour/habitat from the hint table
 // (and a family size fallback). Never removes existing POOL data.
@@ -2124,6 +2179,7 @@ function enrichTraits(b){
     out.hab=Array.from(new Set([...(out.hab||[]),...(hint.hab||[])]));
   }
   if(!out.size)out.size=_familySize(out.name); // may remain undefined (neutral)
+  if(!out.colors||!out.colors.length){const nc=_nameColours(out.name);if(nc.length){out.colors=nc;out._guessColours=true;}}
   return out;
 }
 
@@ -4005,6 +4061,61 @@ if (!window._ebRenderedOnce) {
 }
 
 buildRadarFromCache(); // use already-fetched data — no second API call
+_idLoadExtras();       // 30-day + area checklist for Describe (non-blocking)
+}
+
+// ── ID CANDIDATES (v84) ──
+// Merlin ranks against everything recorded in your area at this time of year.
+// We approximate that with two cheap eBird calls, both cached:
+//   • data/obs/geo/recent — 50 km, last 30 days (one row per species)
+//   • product/spplist/{state or country} + taxonomy — the area's full checklist,
+//     cached 30 days per region in localStorage so it also works offline.
+let ebMonth=[],idChecklist=null,_idExtrasFor=null;
+const _ID_CL_TTL=30*86400000;
+function _idRegionCodes(){
+  const out=[];
+  const sub=String((loc&&loc.subdivisionCode)||"").toUpperCase();
+  // eBird state codes match ISO 3166-2 in most countries. GB is stored at county
+  // level for Regions, which eBird doesn't use, so UK falls back to the country.
+  if(/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(sub)&&!sub.startsWith("GB-"))out.push(sub);
+  const cc=_packCurrentCountry();
+  if(cc&&!out.includes(cc))out.push(cc);
+  return out;
+}
+function _idReadChecklist(code){
+  try{const d=JSON.parse(localStorage.getItem("birden_cl_"+code)||"null");
+    if(d&&Array.isArray(d.b)&&d.b.length)return{code,at:d.t||0,birds:d.b.map(([sci,name])=>({sci,name}))};}catch(_){}
+  return null;
+}
+async function _idLoadChecklist(){
+  let codes=_idRegionCodes();
+  if(!codes.length&&navigator.onLine){const cc=await _packResolveCountry();if(cc)codes=[cc];}
+  for(const code of codes){
+    const cached=_idReadChecklist(code);
+    if(cached&&(Date.now()-cached.at<_ID_CL_TTL||!navigator.onLine))return cached;
+    if(!navigator.onLine)continue;
+    const list=await _packFetchSpeciesList(code);
+    if(list&&list.length){
+      try{localStorage.setItem("birden_cl_"+code,JSON.stringify({t:Date.now(),b:list.map(r=>[r.sci,r.name])}));}catch(_){}
+      return{code,at:Date.now(),birds:list.map(r=>({sci:r.sci,name:r.name}))};
+    }
+    if(cached)return cached;
+  }
+  return null;
+}
+async function _idLoadExtras(){
+  if(!loc||loc.lat==null)return;
+  const key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
+  if(_idExtrasFor===key)return;
+  _idExtrasFor=key;ebMonth=[];idChecklist=null;
+  const month=navigator.onLine?fetchJSON(
+    `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&dist=50&back=30`,
+    {timeout:10000,label:"Nearby sightings (eBird)",fetchOpts:_EBIRD_HDRS}):Promise.resolve(null);
+  const [m,cl]=await Promise.all([month,_idLoadChecklist().catch(()=>null)]);
+  if(_idExtrasFor!==key)return; // location changed while we waited
+  ebMonth=Array.isArray(m)?m:[];
+  idChecklist=cl;
+  buildRender();
 }
 
 function distLabel(b){
@@ -4033,8 +4144,12 @@ function buildRender(){
   // 2. Add POOL birds not already covered by eBird, filtered to current region
   // Strict region check: once locRegion is a real region (not "global"),
   // exclude birds that don't belong to that region OR global.
+  // The area's eBird checklist (when loaded) also vetoes POOL birds that have
+  // never been recorded here — e.g. "global" Mallard / Canada Goose in Malaysia.
+  const clSet=idChecklist&&idChecklist.birds.length?new Set(idChecklist.birds.map(r=>r.sci)):null;
   const regionPool=POOL.filter(b=>{
     if(ebSciSet.has(b.sci))return false; // already in eBird results — skip to avoid duplication
+    if(clSet&&!clSet.has(b.sci))return false;
     const r=b.regions||["global"];
     // If locRegion is unknown or global, include global birds only (no region-specific lists)
     // If locRegion is specific (e.g. "europe","uk","sl"), strictly require matching region or global tag
@@ -4055,11 +4170,23 @@ function buildRender(){
   const have=new Set([...taggedEB,...taggedPool].map(b=>b.sci));
   const taggedPack=ebBirds.length?[]:_packBirdsForHere()
     .filter(r=>!have.has(r.sci)).map(r=>({..._packBirdObj(r),_tag:"saved"}));
+  taggedPack.forEach(b=>have.add(b.sci));
+
+  // 4. ID-only tiers (v84) — used by Describe + search, hidden from the plain
+  // "All Birds Near You" list: reported within ~50 km in the last 30 days, then
+  // everything on the area's eBird checklist. This is what lets a bird nobody
+  // logged this week (a Milky Stork in Melaka) still show up as a candidate.
+  const _idObj=(name,sci,tag)=>{const p=POOL.find(x=>x.sci===sci);
+    return p?{...p,_tag:tag}:{name,sci,rarity:"common",xp:20,endemic:false,size:undefined,colors:[],beh:[],hab:[],learn:null,regions:[],_tag:tag,_idOnly:true};};
+  const taggedMonth=[];
+  ebMonth.forEach(o=>{if(!o||!o.sciName||have.has(o.sciName))return;have.add(o.sciName);taggedMonth.push(_idObj(o.comName,o.sciName,"month"));});
+  const taggedRegion=[];
+  if(idChecklist)idChecklist.birds.forEach(r=>{if(have.has(r.sci))return;have.add(r.sci);taggedRegion.push(_idObj(r.name,r.sci,"region"));});
 
   // Master list: eBird first (nearby, real observations), then regional pool.
   // enrichTraits fills missing size/colours + augments behaviour from the hint
   // table so eBird-only birds (and thin POOL tags) can still rank in Describe.
-  allB=[...taggedEB,...taggedPool,...taggedPack].map(enrichTraits);
+  allB=[...taggedEB,...taggedPool,...taggedPack,...taggedMonth,...taggedRegion].map(enrichTraits);
   window.allB=allB;
   window._radarSciSet=new Set(ebBirds.map(b=>b.sci));
   renderBirds();
@@ -4082,26 +4209,37 @@ function getFiltered(){
 
 const _SIZE_ORDER=["tiny","small","medium","large"];
 function _sizeDist(a,b){const i=_SIZE_ORDER.indexOf(a),j=_SIZE_ORDER.indexOf(b);if(i<0||j<0)return null;return Math.abs(i-j);}
+// "Huge" is a describe answer, not a stored size: it means a big-bodied LARGE
+// bird (storks, adjutants, pelicans, cranes, swans, vultures…). Beginners say
+// "huge" about these; Merlin asks the same way.
+const _HUGE_RE=/\b(stork|adjutant|pelican|crane|swan|vulture|bustard|flamingo|albatross|jabiru|condor|cassowary|ostrich|emu|rhea)\b/i;
+function _isHuge(b){return b.size==="large"&&_HUGE_RE.test(b.name||"");}
 
 // Score a bird against the current describe chips. Higher = more likely.
 // Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
 function scoreBird(b){
   let s=0;
-  // Size: exact +3, one step away +1, else 0. Unknown size: +1 (neutral, not punished).
+  // Size: exact +3, one step away +1, else 0. Unknown size: +0.5 (not punished,
+  // but never level with a real match). "Huge" = large + big-bodied family.
   if(filt.size.length){
-    if(!b.size)s+=1;
+    if(!b.size)s+=0.5;
     else{
       let best=0;
-      filt.size.forEach(sz=>{const d=_sizeDist(sz,b.size);if(d===0)best=Math.max(best,3);else if(d===1)best=Math.max(best,1);});
+      filt.size.forEach(sz=>{
+        if(sz==="huge"){best=Math.max(best,_isHuge(b)?3:b.size==="large"?1.5:b.size==="medium"?0.5:0);return;}
+        const d=_sizeDist(sz,b.size);if(d===0)best=Math.max(best,3);else if(d===1)best=Math.max(best,1);});
       s+=best;
     }
   }
-  // Colours: +2 per selected colour the bird has; −1 if it has known colours but matches none.
+  // Colours: +2 per selected colour the bird has, +1 more if it has ALL of them;
+  // −1 if its colours are known but match none. Unknown colours get a small
+  // −0.5 so a "maybe" never outranks a bird whose colours actually match (that
+  // is how grey herons beat white storks in Melaka before v84).
   if(filt.colors.length){
     if(b.colors&&b.colors.length){
       let hit=0;filt.colors.forEach(c=>{if(b.colors.includes(c))hit++;});
-      s+= hit>0 ? 2*hit : -1;
-    } // unknown colours: neutral
+      s+= hit>0 ? 2*hit+(hit===filt.colors.length&&hit>1?1:0) : -1;
+    } else s-=0.5;
   }
   // Behaviour: +1 per match (the vague "only saw it flying" is weighted low). Never excludes.
   if(filt.beh.length&&b.beh&&b.beh.length){
@@ -4111,13 +4249,18 @@ function scoreBird(b){
   if(filt.hab.length&&b.hab&&b.hab.length){
     filt.hab.forEach(v=>{if(b.hab.includes(v))s+=1;});
   }
-  // Likelihood: birds actually reported nearby win ties; commons edge out rarities.
+  // Likelihood (like Merlin's "seen here at this time of year"): reported nearby
+  // this week > reported within ~50 km this month > on the area's eBird checklist.
+  // Kept smaller than a size/colour match so what you SAW leads the ranking.
+  // Total likelihood stays under 2 (one colour match), so it reorders birds
+  // that match equally well but can't lift a poor match over a good one.
   if(b.fromEbird){
-    s+=3;
-    s+=Math.min(2,Math.log2((b.count||1)+1)*0.6); // scaled by how many were reported, capped
-  }
+    s+=1;
+    s+=Math.min(0.5,Math.log2((b.count||1)+1)*0.2); // scaled by how many were reported, capped
+  }else if(b._tag==="month")s+=0.5;
+  if(b._tag==="region")return s; // checklist-only: we don't know how common it is here
   const rar=b.rarity||"common";
-  if(rar==="common")s+=0.5;else if(rar==="rare")s-=0.5;else if(rar==="epic")s-=1;
+  if(rar==="common")s+=0.25;else if(rar==="rare")s-=0.25;else if(rar==="epic")s-=0.5;
   return s;
 }
 
@@ -4132,6 +4275,8 @@ function _whyMatch(b){
     bits.push(b.colors.slice(0,2).join(" & "));
   }
   if(b.fromEbird)bits.push("seen nearby recently");
+  else if(b._tag==="month")bits.push("seen in the area this month");
+  else if(b._tag==="region")bits.push("recorded in this area");
   return bits.slice(0,3).join(" · ");
 }
 
@@ -4176,6 +4321,8 @@ function renderBirds(){
   // "Scored mode" = at least one describe chip is on → rank instead of filter.
   const scoredMode=!!(filt.size.length||filt.colors.length||filt.beh.length||filt.hab.length);
   let birds=getFiltered(); // text query (if any) already applied as a hard filter
+  // Month/checklist tiers are for identifying, not for the everyday list.
+  if(!scoredMode&&!window._describeQ)birds=birds.filter(b=>b._tag!=="month"&&b._tag!=="region");
   const rarityRank={common:0,uncommon:1,rare:2,epic:3};
 
   const titleEl=document.getElementById("blist-title");
@@ -4227,7 +4374,7 @@ function renderBirds(){
   const makeCard=(bRaw)=>{
     const b=getBirdSafe(bRaw);
     const key=b.sci||b.name;
-    const rc=RC[b.rarity]||RC.common;
+    const rc=b._tag==="region"?{l:"Area list",c:"rc-common"}:b._tag==="month"?{l:"This month",c:"rc-common"}:(RC[b.rarity]||RC.common);
     const llEntry=key?LL.find(x=>{const k=x.sci||x.name;return k&&k===key;}):null;
     const isRare=b.rarity==="rare";const isSpecial=b.rarity==="epic";
     const card=document.createElement("div");
@@ -4967,7 +5114,10 @@ async function handleImg(inp){
       const inatUrl=loc
         ? `${API.inat}/computervision/score_image?lat=${loc.lat}&lng=${loc.lng}&locale=en`
         : `${API.inat}/computervision/score_image?locale=en`;
-      const res=await fetch(inatUrl,{method:"POST",body:formData});
+      const res=await fetch(inatUrl,{method:"POST",body:formData,signal:AbortSignal.timeout(20000)});
+      // iNaturalist's vision endpoint isn't a public API: it can refuse (401/403/429).
+      // Say so honestly instead of "no bird detected".
+      if(!res.ok)throw Object.assign(new Error("HTTP "+res.status),{_unavailable:true});
       const data=await res.json();
       const results=data.results||[];
       // Filter to birds (taxon rank species, iconic_taxon_name Aves)
@@ -4997,7 +5147,10 @@ async function handleImg(inp){
       } else {
         parsed={identified:false,reason:"No bird detected in this photo. Try a clearer, closer shot.",alternatives:[]};
       }
-    }catch(_){parsed={identified:false,reason:"Something went wrong. Please try again.",alternatives:[]};}
+    }catch(e){
+      console.warn("[Birden] photo ID failed:",e&&(e.message||e));
+      parsed={identified:false,reason:e&&e._unavailable?"Photo ID isn't answering just now.":"Something went wrong. Please try again.",alternatives:[]};
+    }
     showAIStep("id-spin",false);
     if(parsed?.identified===true){showAIResult(parsed);FL.usedAI=true;save();}
     else showAIFail(parsed);
@@ -5096,7 +5249,16 @@ function handoffToDescribe(){
 }
 
 // ── TABS ──
+// The Identify button opens the photo sheet (v84). Before this it only scrolled
+// to the size chips, so photo ID had no way in at all. "Describe what you saw"
+// sits right under the photo options in that sheet → goDescribe().
 function goIdentify(){
+  go('discover');
+  resetAI();
+  document.getElementById("ai-modal").classList.add("open");
+}
+function goDescribe(){
+  closeAI();
   // Always go to Discover pane first
   go('discover');
   // Collapse more-filters panel if open
@@ -7834,92 +7996,193 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   });
 });
-// ── eBIRD EXPORT ──
-function exportToEbird(){
-  if(!LL.length){toast('Nothing to export yet.');return;}
-  // eBird "My Data" CSV format
-  const cols=['Submission ID','Common Name','Scientific Name','Taxonomic Order','Count',
-    'State/Province','County','Location ID','Location','Latitude','Longitude',
-    'Date','Time','Protocol','Duration (Min)','All Obs Reported',
-    'Distance Traveled (km)','Area Covered (ha)','Number of Observers',
-    'Breeding Code','Observation Details','Checklist Comments','ML Catalog Numbers'];
-  const esc=v=>{
-    if(v==null||v===undefined)return'';
-    const s=String(v);
-    return s.includes(',')||s.includes('"')||s.includes('\n')?`"${s.replace(/"/g,'""')}"`:s;
-  };
-  const fmtDate=d=>{
-    if(!d)return'';
-    const dt=new Date(d);
-    if(isNaN(dt))return d;
-    const mm=String(dt.getMonth()+1).padStart(2,'0');
-    const dd2=String(dt.getDate()).padStart(2,'0');
-    return`${dt.getFullYear()}-${mm}-${dd2}`;
-  };
-  const rows=[cols.join(',')];
-  let sid=1;
+// ── eBIRD IMPORT / EXPORT (v84) ──
+// One sheet, both directions, works on the phone:
+//   IN  — eBird emails "Download My Data" as a .zip. Pick the zip (or the csv
+//         inside it) straight from Mail/Files; we unzip it here. Only true
+//         species come in (no "gull sp.", slashes or hybrids); subspecies and
+//         groups fold into their species.
+//   OUT — eBird's importer only takes "eBird Record Format (Extended)": no header
+//         row, MM/DD/YYYY dates, no quotes or line breaks. The old export used
+//         the My-Data download layout, which eBird can't import. We now write
+//         the record format, only for sightings eBird doesn't already have
+//         (a ledger of imported + exported sightings), and hand it to the iOS
+//         share sheet (Save to Files / AirDrop / Mail) instead of a download
+//         link, which does nothing inside the app.
+const EBIRD_LINKS={
+  download:"https://ebird.org/downloadMyData",
+  import:"https://ebird.org/import/upload.form?theme=ebird",
+};
+// Two ledgers of "sci|date" keys: sightings that came FROM eBird, and ones
+// already exported TO eBird. Neither is sent again (unless "everything" is
+// asked for, which still never sends eBird's own sightings back).
+const _EB_LEDGER_KEY="birden_ebird_ledger",_EB_IN_KEY="birden_ebird_in";
+const _ebKey=(sci,name,date)=>`${String(sci||name||"").toLowerCase().trim()}|${String(date||"").slice(0,10)}`;
+function _ebLedger(key){
+  key=key||_EB_LEDGER_KEY;
+  let raw=null;try{raw=localStorage.getItem(key);}catch(_){}
+  if(raw){try{return new Set(JSON.parse(raw));}catch(_){}}
+  // First run after v84: anything brought in by an older import counts as
+  // "already in eBird" (imported history rows carry a subdivisionLabel key;
+  // sightings logged in Birden don't), so it isn't sent straight back.
+  const seed=new Set();
+  (typeof LL!=="undefined"?LL:[]).forEach(b=>{if(b.source!=="ebird")return;
+    (b.history||[]).forEach(h=>{if(h&&("subdivisionLabel" in h))seed.add(_ebKey(b.sci,b.name,h.date));});});
+  _ebLedgerSave(seed,key);
+  return seed;
+}
+function _ebLedgerSave(set,key){try{localStorage.setItem(key||_EB_LEDGER_KEY,JSON.stringify([...set]));}catch(_){}}
+
+// Every Birden sighting as a flat row (one per history entry).
+function _ebSightings(){
+  const out=[];
   LL.forEach(b=>{
-    // Emit one row per sighting in history[], or one row if no history
-    const sightings=(b.history&&b.history.length)?b.history:[{date:b.date,city:b.city,lat:b.lat,lng:b.lng,isoSubdivision:b.isoSubdivision}];
-    sightings.forEach(s=>{
-      const iso=s.isoSubdivision||b.isoSubdivision||'';
-      const state=iso?iso.split('-').slice(1).join('-'):'';
-      const row=[
-        `S${String(sid++).padStart(8,'0')}`,// Submission ID
-        b.name,                              // Common Name
-        b.sci||'',                           // Scientific Name
-        '',                                  // Taxonomic Order
-        '1',                                 // Count
-        iso,                                 // State/Province
-        '',                                  // County
-        '',                                  // Location ID
-        s.city||b.city||'',                  // Location
-        s.lat!=null?s.lat:'',                // Latitude
-        s.lng!=null?s.lng:'',                // Longitude
-        fmtDate(s.date||b.date),             // Date
-        '',                                  // Time
-        'Incidental',                        // Protocol
-        '',                                  // Duration
-        'N',                                 // All Obs Reported
-        '','','1','','','','',               // remaining cols
-      ];
-      rows.push(row.map(esc).join(','));
-    });
+    const hs=(b.history&&b.history.length)?b.history:[{date:b.date,city:b.city,lat:b.lat,lng:b.lng,isoSubdivision:b.isoSubdivision}];
+    hs.forEach(h=>{if(!h||!(h.date||b.date))return;out.push({b,h,date:String(h.date||b.date).slice(0,10)});});
   });
-  const csv=rows.join('\r\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download='BirdenExport_eBird.csv';
-  document.body.appendChild(a);a.click();
-  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
-  toast(`Exported ${LL.length} species to eBird CSV ✓`);
+  return out;
+}
+function _ebPending(all){
+  const led=_ebLedger(all?_EB_IN_KEY:_EB_LEDGER_KEY);
+  return _ebSightings().filter(r=>!led.has(_ebKey(r.b.sci,r.b.name,r.date)));
+}
+// eBird Record Format (Extended) — 19 columns, no header.
+function _ebRecordCSV(rows){
+  const clean=v=>String(v==null?"":v).replace(/[",\r\n]+/g," ").replace(/\s{2,}/g," ").trim();
+  const mdY=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?`${m[2]}/${m[3]}/${m[1]}`:"";};
+  return rows.map(({b,h,date})=>{
+    const sci=(b.sci||"").trim().split(/\s+/);
+    const iso=String(h.isoSubdivision||b.isoSubdivision||"");
+    const [cc,st]=iso.includes("-")?[iso.split("-")[0],iso.split("-").slice(1).join("-")]:[iso.slice(0,2),""];
+    const state=/^[A-Z0-9]{1,3}$/.test(st)?st:"";   // GB counties aren't eBird state codes
+    const lat=h.lat??b.lat, lng=h.lng??b.lng;
+    const place=[h.subLocation,h.city||b.city].filter(Boolean).join(" - ")||"Birden sighting";
+    return [
+      clean(b.name),                 // Common Name
+      clean(sci[0]||""),             // Genus
+      clean(sci[1]||""),             // Species
+      "X",                           // Number (present, not counted)
+      "",                            // Species Comments
+      clean(place),                  // Location Name
+      lat!=null&&lat!==""?Number(lat).toFixed(5):"",   // Latitude
+      lng!=null&&lng!==""?Number(lng).toFixed(5):"",   // Longitude
+      mdY(date),                     // Date MM/DD/YYYY
+      "",                            // Start Time
+      state,                         // State/Province
+      /^[A-Z]{2}$/.test(cc)?cc:"",   // Country Code
+      "incidental",                  // Protocol
+      "1",                           // Number of Observers
+      "",                            // Duration (min)
+      "N",                           // All observations reported?
+      "","",                         // Effort Distance Miles, Effort area acres
+      "Logged with Birden",          // Submission Comments
+    ].join(",");
+  }).join("\r\n");
 }
 
-// ── eBIRD IMPORT ──
-let _ebirdParsed=[];
+// Hand a file to the user: iOS share sheet in the app, Web Share where
+// supported, plain download on desktop.
+async function _shareFile(name,text,mime){
+  const N=window.BirdenNative;
+  const FS=N?.on&&N.plugin("Filesystem"),SH=N?.on&&N.plugin("Share");
+  if(FS&&SH){
+    try{
+      const w=await FS.writeFile({path:name,data:text,directory:"CACHE",encoding:"utf8"});
+      await SH.share({title:name,files:[w.uri]});
+      return "shared";
+    }catch(e){if(/cancel/i.test(String(e?.message||e)))return "cancelled";console.warn("[Birden] native share failed",e);}
+  }
+  try{
+    const file=new File([text],name,{type:mime});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:name});return "shared";
+    }
+  }catch(e){if(e&&e.name==="AbortError")return "cancelled";}
+  const url=URL.createObjectURL(new Blob([text],{type:mime}));
+  const a=document.createElement("a");a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},1000);
+  return "downloaded";
+}
 
+async function exportToEbird(all){
+  if(!LL.length){toast("Nothing to export yet.");return;}
+  const rows=_ebPending(!!all);
+  if(!rows.length){toast("eBird already has all your Birden sightings.");_ebRenderSheet();return;}
+  const d=new Date().toISOString().slice(0,10);
+  const res=await _shareFile(`Birden-for-eBird-${d}.csv`,_ebRecordCSV(rows),"text/csv");
+  if(res==="cancelled")return;
+  const led=_ebLedger();rows.forEach(r=>led.add(_ebKey(r.b.sci,r.b.name,r.date)));_ebLedgerSave(led);
+  window._ebLastExport=rows.length;
+  _ebRenderSheet();
+  toast(`${rows.length} sighting${rows.length===1?"":"s"} ready for eBird`);
+}
+function _openExternal(url){try{window.open(url,"_blank","noopener");}catch(_){location.href=url;}}
+
+let _ebirdParsed=[];
+function _ebRenderSheet(){
+  const el=document.getElementById("ebird-out-status");if(!el)return;
+  const n=_ebPending(false).length;
+  const done=window._ebLastExport;
+  el.innerHTML=done
+    ? `File ready with ${done} sighting${done===1?"":"s"}. Now open eBird Import, choose <b>eBird Record Format (Extended)</b>, and upload it.`
+    : n ? `${n} sighting${n===1?" you logged in Birden isn't":"s you logged in Birden aren't"} in eBird yet.`
+        : `eBird has everything you've logged here.`;
+  const btn=document.getElementById("ebird-out-btn");
+  if(btn){btn.disabled=!n&&!done;btn.textContent=n?`Share ${n} sighting${n===1?"":"s"} for eBird`:"Nothing new to send";}
+  const go2=document.getElementById("ebird-out-open");if(go2)go2.style.display=done?"block":"none";
+}
 function openEbirdImport(){
   _ebirdParsed=[];
+  window._ebLastExport=0;
   document.getElementById('ebird-preview').style.display='none';
   document.getElementById('ebird-error').style.display='none';
   document.getElementById('ebird-confirm-btn').style.display='none';
   document.getElementById('ebird-file-input').value='';
   document.getElementById('ebird-upload-area').style.borderColor='';
+  _ebRenderSheet();
   document.getElementById('ebird-import-modal').classList.add('open');
 }
+const openEbirdSheet=openEbirdImport;
 function closeEbirdImport(){
   document.getElementById('ebird-import-modal').classList.remove('open');
   _ebirdParsed=[];
 }
 
+// RFC 4180 CSV → array of arrays. Handles quoted commas, "" escapes and the
+// line breaks eBird leaves inside checklist comments.
+function _csvRows(text,delim){
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){
+      if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}
+      else cur+=ch;
+    }else if(ch==='"')q=true;
+    else if(ch===delim){row.push(cur);cur="";}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&text[i+1]==="\n")i++;
+      row.push(cur);cur="";if(row.some(f=>f.trim()))rows.push(row);row=[];
+    }else cur+=ch;
+  }
+  row.push(cur);if(row.some(f=>f.trim()))rows.push(row);
+  return rows;
+}
+// "Yellow Wagtail (Western)" / "Motacilla flava [flava Group]" → the species.
+// Returns null for spuhs, slashes, hybrids and domestics.
+function _ebSpecies(name,sci){
+  const n=(name||"").trim(),s=(sci||"").trim();
+  if(/\bsp\.|\/|\s+x\s+|\(hybrid\)|domestic/i.test(n+" "+s))return null;
+  const t=s.replace(/\[.*?\]|\(.*?\)/g," ").trim().split(/\s+/);
+  return{name:n.replace(/\s*\(.*\)\s*$/,"").trim()||n,sci:t.length>=2?`${t[0]} ${t[1]}`:s};
+}
 function _parseEbirdCSV(text){
-  const lines=text.split(/\r?\n/).filter(l=>l.trim());
-  if(lines.length<2)return null;
-  // Detect delimiter: count tabs vs commas in header
-  const header=lines[0];
-  const delim=(header.split('\t').length>header.split(',').length)?'\t':',';
-  const cols=header.split(delim).map(c=>c.trim().replace(/^"|"$/g,''));
+  text=String(text||"").replace(/^﻿/,"");
+  const first=text.slice(0,text.search(/\r?\n/)>0?text.search(/\r?\n/):undefined);
+  const delim=(first.split('\t').length>first.split(',').length)?'\t':',';
+  const all=_csvRows(text,delim);
+  if(all.length<2)return null;
+  const cols=all[0].map(c=>c.trim());
   const idx={
     name:cols.findIndex(c=>/^common.?name$/i.test(c)),
     sci:cols.findIndex(c=>/^scientific.?name$/i.test(c)),
@@ -7932,29 +8195,16 @@ function _parseEbirdCSV(text){
     count:cols.findIndex(c=>/^count$/i.test(c)),
   };
   if(idx.name===-1||idx.date===-1)return null;
-  const rows=[];
-  for(let i=1;i<lines.length;i++){
-    const raw=lines[i];
-    if(!raw.trim())continue;
-    // Handle quoted fields with commas inside
-    const fields=[];
-    if(delim===','){
-      let cur='',inQ=false;
-      for(let ci=0;ci<raw.length;ci++){
-        const ch=raw[ci];
-        if(ch==='"'){inQ=!inQ;}
-        else if(ch===','&&!inQ){fields.push(cur);cur='';}
-        else{cur+=ch;}
-      }
-      fields.push(cur);
-    }else{
-      raw.split('\t').forEach(f=>fields.push(f));
-    }
-    const get=i=>i>=0?(fields[i]||'').trim().replace(/^"|"$/g,''):'';
-    const name=get(idx.name);
-    if(!name)continue;
-    const sci=get(idx.sci);
-    const date=get(idx.date);
+  const rows=[];let skipped=0;
+  for(let i=1;i<all.length;i++){
+    const fields=all[i];
+    const get=k=>k>=0?(fields[k]||'').trim():'';
+    const sp=_ebSpecies(get(idx.name),get(idx.sci));
+    if(!get(idx.name))continue;
+    if(!sp){skipped++;continue;}
+    let date=get(idx.date);
+    const us=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(date);   // tolerate MM/DD/YYYY
+    if(us)date=`${us[3]}-${us[1].padStart(2,"0")}-${us[2].padStart(2,"0")}`;
     const stateCode=get(idx.state)||null;
     const county=get(idx.county)||'';
     // GB: use the County column so "Regions Birded" is county-level, not England/Scotland.
@@ -7963,13 +8213,39 @@ function _parseEbirdCSV(text){
       isoSubdivision='GB-'+county;subdivisionLabel=county;
     }
     const city=get(idx.location)||null;
-    const lat=idx.lat>=0&&get(idx.lat)?parseFloat(get(idx.lat)):null;
-    const lng=idx.lng>=0&&get(idx.lng)?parseFloat(get(idx.lng)):null;
+    const lat=get(idx.lat)?parseFloat(get(idx.lat)):null;
+    const lng=get(idx.lng)?parseFloat(get(idx.lng)):null;
     const rawCount=get(idx.count);
     const count=(rawCount==='X'||rawCount==='')?1:(parseInt(rawCount)||1);
-    rows.push({name,sci,date,isoSubdivision,subdivisionLabel,city,lat:isNaN(lat)?null:lat,lng:isNaN(lng)?null:lng,count});
+    rows.push({name:sp.name,sci:sp.sci,date,isoSubdivision,subdivisionLabel,city,lat:isNaN(lat)?null:lat,lng:isNaN(lng)?null:lng,count});
   }
+  rows.skipped=skipped;
   return rows;
+}
+
+// Smallest possible unzip: find the first .csv in a zip and inflate it with the
+// browser's DecompressionStream (iOS 16.4+). eBird's download is one csv.
+async function _unzipFirstCsv(buf){
+  const v=new DataView(buf),u8=new Uint8Array(buf);
+  let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(v.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+  if(eocd<0)throw new Error("not a zip");
+  let p=v.getUint32(eocd+16,true);const n=v.getUint16(eocd+10,true);
+  for(let k=0;k<n;k++){
+    if(v.getUint32(p,true)!==0x02014b50)break;
+    const method=v.getUint16(p+10,true),csize=v.getUint32(p+20,true);
+    const nlen=v.getUint16(p+28,true),xlen=v.getUint16(p+30,true),clen=v.getUint16(p+32,true),lho=v.getUint32(p+42,true);
+    const fname=new TextDecoder().decode(u8.subarray(p+46,p+46+nlen));
+    p+=46+nlen+xlen+clen;
+    if(!/\.csv$/i.test(fname)||/^__MACOSX\//.test(fname))continue;
+    const start=lho+30+v.getUint16(lho+26,true)+v.getUint16(lho+28,true);
+    const data=u8.subarray(start,start+csize);
+    if(method===0)return new TextDecoder().decode(data);
+    if(method!==8||typeof DecompressionStream==="undefined")throw new Error("cannot inflate");
+    const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(stream).text();
+  }
+  throw new Error("no csv in zip");
 }
 
 function handleEbirdFile(input){
@@ -7983,24 +8259,24 @@ function handleEbirdFile(input){
   errEl.style.display='none';
   previewEl.style.display='none';
   confirmBtn.style.display='none';
-  const reader=new FileReader();
-  reader.onload=e=>{
-    const text=e.target.result;
+  const fail=msg=>{errEl.textContent=msg||"Couldn't read this file. Pick the .zip eBird emailed you, or the MyEBirdData.csv inside it.";
+    errEl.style.display='block';uploadArea.style.borderColor='#c0392b';};
+  (async()=>{
+    let text;
+    try{
+      const buf=await file.arrayBuffer();
+      const isZip=buf.byteLength>4&&new DataView(buf).getUint32(0,true)===0x04034b50;
+      text=isZip?await _unzipFirstCsv(buf):new TextDecoder().decode(buf);
+    }catch(e){
+      return fail(/inflate/.test(String(e?.message))?"This phone can't open the zip here. Tap it in the Files app to unzip, then pick MyEBirdData.csv.":null);
+    }
     let rows;
     try{rows=_parseEbirdCSV(text);}catch(_){rows=null;}
-    if(!rows||rows.length===0){
-      errEl.textContent="Couldn't read this file. Make sure it's the MyEBirdData.csv from eBird.";
-      errEl.style.display='block';
-      uploadArea.style.borderColor='#c0392b';
-      return;
-    }
+    if(!rows||rows.length===0)return fail();
     // Deduplicate: filter sightings already in LL by sci+date
-    const newRows=rows.filter(r=>{
-      const key=(r.sci||r.name||'').toLowerCase().trim();
-      return!LL.some(e=>(e.sci||e.name||'').toLowerCase()===key&&e.date===r.date)&&
-             !LL.some(e=>(e.sci||e.name||'').toLowerCase()===key&&
-               (e.history||[]).some(h=>h.date===r.date));
-    });
+    const have=new Set();
+    LL.forEach(e=>{const k=(e.sci||e.name||'').toLowerCase();have.add(k+'|'+e.date);(e.history||[]).forEach(h=>have.add(k+'|'+h.date));});
+    const newRows=rows.filter(r=>!have.has((r.sci||r.name||'').toLowerCase().trim()+'|'+r.date));
     _ebirdParsed=newRows;
     if(newRows.length===0){
       errEl.textContent=`All ${rows.length} sighting${rows.length===1?'':'s'} are already in your list.`;
@@ -8009,22 +8285,19 @@ function handleEbirdFile(input){
       return;
     }
     uploadArea.style.borderColor='var(--green)';
-    const newSpeciesCount=new Set(newRows.map(r=>(r.sci||r.name||'').toLowerCase())).size;
-    const existingUpdated=new Set(newRows.filter(r=>LL.some(e=>(e.sci||e.name||'').toLowerCase()===(r.sci||r.name||'').toLowerCase())).map(r=>(r.sci||r.name||'').toLowerCase())).size;
+    const keyOf=r=>(r.sci||r.name||'').toLowerCase();
+    const newSpeciesCount=new Set(newRows.map(keyOf)).size;
+    const existingUpdated=new Set(newRows.filter(r=>LL.some(e=>(e.sci||e.name||'').toLowerCase()===keyOf(r))).map(keyOf)).size;
     const brandNew=newSpeciesCount-existingUpdated;
     const parts=[];
     if(brandNew>0)parts.push(`${brandNew} new species`);
-    if(existingUpdated>0)parts.push(`${existingUpdated} existing updated`);
-    previewTxt.textContent=`Found ${rows.length} sightings · ${parts.join(', ')}`;
+    if(existingUpdated>0)parts.push(`${existingUpdated} already in My Birds`);
+    previewTxt.textContent=`Found ${newRows.length} new sighting${newRows.length===1?'':'s'} · ${parts.join(', ')}`+
+      (rows.skipped?` · ${rows.skipped} "sp." or hybrid record${rows.skipped===1?'':'s'} left out`:'');
     previewEl.style.display='block';
     confirmBtn.textContent=`Import ${newRows.length} sighting${newRows.length===1?'':'s'}`;
     confirmBtn.style.display='block';
-  };
-  reader.onerror=()=>{
-    errEl.textContent="Couldn't read this file. Make sure it's the MyEBirdData.csv from eBird.";
-    errEl.style.display='block';
-  };
-  reader.readAsText(file);
+  })();
 }
 
 function importEbirdSightings(){
@@ -8090,6 +8363,8 @@ function importEbirdSightings(){
       added++;
     }
   });
+  // Everything that came from eBird is "already in eBird" — never export it back.
+  [_EB_LEDGER_KEY,_EB_IN_KEY].forEach(k=>{const led=_ebLedger(k);_ebirdParsed.forEach(r=>led.add(_ebKey(r.sci,r.name,r.date)));_ebLedgerSave(led,k);});
   save();
   updateUI();
   if(sbUser) syncSightingsToCloud();
