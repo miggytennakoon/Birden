@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v83**). Last refreshed 10 Dec 2026 (iOS on device).
+> to the newest `birden_vNN.html`, currently **v84**). Last refreshed 10 Dec 2026 (iOS on device).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v83.html` (~8,700 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v84.html` (~8,700 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -208,7 +208,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 17 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 19 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
   (service worker, at site root for correct scope on Netlify).
@@ -349,7 +349,18 @@ Recently fixed/shipped:
 - **iOS project (v83):** native geolocation shim moved into `<head>` (no WKWebView
   "localhost" prompt), status bar text dark on cream, `ios/` committed with icon and splash.
 
-Live now: **v83** (`index.html`, sw cache `birden-shell-v83`). `APP_VER` is still "78",
+- **Describe + eBird (v84):** Describe now also draws on eBird's last 30 days within 50 km and
+  the area's eBird checklist (`birden_cl_{code}`, cached 30 days). The checklist also drops POOL
+  birds that don't live there. New "Huge" size chip (storks, pelicans, cranes…). Colours are
+  guessed from names when unknown, and what you saw outweighs how likely a bird is. Built from
+  a real miss in Melaka (a White-bellied Sea-Eagle; storks were missing too);
+  `tests/melaka-id.spec.mjs`. My Birds has one **eBird** sheet: import the emailed .zip
+  directly (or Share → Birden from Mail/Files on iOS), and export in eBird Record Format
+  (Extended) via the share sheet. Ledgers `birden_ebird_in` / `birden_ebird_ledger` stop
+  anything going back to eBird twice. `tests/ebird-io.spec.mjs`. The photo-ID entry point is
+  still missing (the binoculars button scrolls to the size chips).
+
+Live now: **v84** (`index.html`, sw cache `birden-shell-v84`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):

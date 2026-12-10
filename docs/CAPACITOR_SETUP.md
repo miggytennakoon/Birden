@@ -110,3 +110,19 @@ To test whether packs get cleared:
 Once `ios/` exists and builds, a Claude Code session on a Mac with Xcode can launch it
 in the Simulator and screenshot to confirm native location/camera prompts appear —
 that's the BLUEPRINT 4a "done when" bar.
+
+## Testing "Share → Birden" for eBird data (v84)
+
+Birden registers as an *Alternate* handler for zip/csv files (`CFBundleDocumentTypes` in
+`ios/App/App/Info.plist`, `LSSupportsOpeningDocumentsInPlace = NO`, so iOS copies the file
+into the app's Inbox).
+
+1. Get a MyEBirdData zip onto the phone: AirDrop it, or save it to Files (or use the real
+   eBird email: *Get my eBird data* → eBird emails a link → download the zip).
+2. In Files (or Mail), long-press the zip → **Share** → **Birden**.
+3. Birden opens on My Birds with the eBird sheet and the import preview. Nothing is imported
+   until you tap **Import**. A non-eBird file shows "That file doesn't look like eBird data."
+
+The handler (`_nativeOpenSharedFile` in the `BirdenNative` block) listens for `appUrlOpen`
+and checks `App.getLaunchUrl()` for a cold start, reads the file with
+`@capacitor/filesystem`, passes it to `_ebImportBuffer`, then deletes the Inbox copy.
