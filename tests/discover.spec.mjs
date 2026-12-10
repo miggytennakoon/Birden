@@ -95,6 +95,7 @@ const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
 
   // Only real JS errors fail the test — network aborts (the external resources we
   // deliberately block below) and CORS noise are expected and ignored.

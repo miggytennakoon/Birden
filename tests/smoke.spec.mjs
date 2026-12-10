@@ -22,6 +22,7 @@ const JS_ERROR = /is not defined|Uncaught|ReferenceError|TypeError|SyntaxError|i
 const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const page = await browser.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const pageErrors = [];
   const consoleJsErrors = [];
   page.on('pageerror', e => pageErrors.push(String(e)));

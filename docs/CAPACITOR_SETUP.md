@@ -26,6 +26,15 @@ Swift Package Manager (`ios/App/CapApp-SPM`), so there is no CocoaPods step and 
   + a `navigator.geolocation` shim) — **dormant on web, active only in the native
   webview**. Verified it doesn't change the web/PWA behaviour.
 
+## After changing `capacitor.config.json`
+
+Native settings (for example the SplashScreen plugin: since v86 `launchAutoHide: false`,
+`launchFadeOutDuration: 400`) are copied into the iOS project only by a sync. Run
+`npx cap sync ios` (or `npm run cap:sync`) before building in Xcode, or the old values stay.
+Because auto-hide is off, the web app must call `SplashScreen.hide()`: `BirdenNative.boot()`
+does it once the intro overlay has painted. `launchShowDuration` does not apply while
+auto-hide is off, so if the page ever fails to load the splash would stay up.
+
 ## One-time prerequisites (your Mac)
 
 ```bash

@@ -9,13 +9,14 @@
 // Run: node tests/pack-ui.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v85.html';
+const BASE = 'http://localhost:8777/birden_v86.html';
 const IMG = Buffer.from([0xff, 0xd8, 0xff, 0xdb, 0, 1, 2, 3, 0xff, 0xd9]);
 
 const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('dialog', d => d.accept());           // v79: Remove used window.confirm()

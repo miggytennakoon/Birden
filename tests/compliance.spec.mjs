@@ -5,7 +5,7 @@
 import pkg from 'playwright';
 import { readFileSync } from 'fs';
 const { chromium } = pkg;
-const FILE = 'birden_v85.html';
+const FILE = 'birden_v86.html';
 const BASE = 'http://localhost:8777/' + FILE;
 
 const run = async () => {
@@ -13,6 +13,7 @@ const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   let nativeConfirmCalled = false;

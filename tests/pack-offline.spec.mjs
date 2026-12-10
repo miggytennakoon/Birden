@@ -14,7 +14,7 @@
 // Run: node tests/pack-offline.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v85.html';
+const BASE = 'http://localhost:8777/birden_v86.html';
 // A real (tiny, solid green) PNG so the saved photo actually renders.
 const IMG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAIAAABqVuVZAAAAeklEQVR4nO3QMQ0AIADAMISiASGoxgEPBzuaTMDSMffSpfH9IB4gQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQG8dFGLh0i5ikDQAAAAASUVORK5CYII=', 'base64');
 
@@ -29,6 +29,7 @@ const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
 

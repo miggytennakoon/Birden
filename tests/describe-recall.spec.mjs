@@ -18,6 +18,7 @@ const fx = (n) => JSON.parse(fs.readFileSync(new URL(`./fixtures/recall-${n}.jso
 const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const page = await (await browser.newContext()).newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const errs = [];
   page.on('pageerror', e => errs.push(String(e)));
   await page.route('**://**', r => (r.request().url().includes('localhost') ? r.continue() : r.abort().catch(() => {})));

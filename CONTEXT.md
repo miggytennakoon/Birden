@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v85**). Last refreshed 10 Dec 2026 (v85: Describe data + offline Spotted Nearby).
+> to the newest `birden_vNN.html`, currently **v86**). Last refreshed 10 Dec 2026 (v86: mindful launch intro).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v85.html` (~8,800 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v86.html` (~8,850 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -208,7 +208,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 20 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 21 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
   (service worker, at site root for correct scope on Netlify).
@@ -403,7 +403,17 @@ Recently fixed/shipped:
   - **Profile order:** your stats sit right under the header; Offline regions moved to the
     end of Profile, just above Delete account and the Privacy · Support footer.
 
-Live now: **v85** (`index.html`, sw cache `birden-shell-v85`). `APP_VER` is still "78",
+- **Mindful launch (v86):** the iOS splash no longer auto-hides; `BirdenNative.boot()` hides
+  it (300 ms fade) once `#intro` (first in `<body>`) has painted. The intro logo is cropped
+  from the splash image and sized like it (36.6vmax, centred) so the swap is invisible.
+  About 2.4 s: one slow breath on the logo, "Notice more. Worry less." fades in at 0.5 s,
+  crossfade out at 1.9 s. Tap to skip (200 ms). Reduced motion: no scaling, one 400 ms fade
+  at 1.2 s. The app loads underneath the whole time. Native: cold launch only; opening a
+  shared eBird file dismisses it. Web: once per browser session. Never under webdriver,
+  `?nointro` or `localStorage.birden_nointro` (all specs set it); `?intro` forces it.
+  `tests/intro.spec.mjs`. Run `npx cap sync ios` after changing `capacitor.config.json`.
+
+Live now: **v86** (`index.html`, sw cache `birden-shell-v86`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):

@@ -52,6 +52,7 @@ const json = (route, body) => route.fulfill({ status: 200, contentType: 'applica
 const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const page = await (await browser.newContext()).newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const NET_NOISE = /Failed to load resource|ERR_FAILED|ERR_INTERNET|net::|CORS|Access-Control|favicon/i;
   const errs = [];
   page.on('console', m => { if (m.type() === 'error' && !NET_NOISE.test(m.text())) errs.push(m.text()); });

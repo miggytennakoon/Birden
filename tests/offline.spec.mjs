@@ -13,6 +13,7 @@ const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
 
   // 1) First online visit — register the SW and seed a life list + saved location.
   // Seed BEFORE the app boots (once only): if we seed after load, the app's own

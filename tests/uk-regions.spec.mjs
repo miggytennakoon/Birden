@@ -24,6 +24,7 @@ const NET_NOISE = /Failed to load resource|ERR_FAILED|ERR_INTERNET|net::|CORS|Ac
 async function newCtx(browser, { nominatim = false } = {}) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const errors = [];
   page.on('console', m => { if (m.type() === 'error' && !NET_NOISE.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', e => { if (!NET_NOISE.test(String(e))) errors.push(String(e)); });

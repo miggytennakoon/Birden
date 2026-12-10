@@ -34,6 +34,7 @@ function zipOf(name, text) {
 const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const page = await (await browser.newContext()).newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const errs = [];
   page.on('pageerror', e => errs.push(String(e)));
   await page.route('**://**', r => r.request().url().includes('localhost') ? r.continue() : r.abort().catch(() => {}));
@@ -89,6 +90,7 @@ const run = async () => {
   // 4) "Share → Birden" path: the native handler hands the zip straight to
   //    _ebImportBuffer. Fresh page, empty list → preview ready, nothing imported yet.
   const p2 = await (await browser.newContext()).newPage();
+  await p2.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   p2.on('pageerror', e => errs.push(String(e)));
   await p2.route('**://**', r => r.request().url().includes('localhost') ? r.continue() : r.abort().catch(() => {}));
   await p2.addInitScript(() => localStorage.setItem('birden_ob_v', '77'));

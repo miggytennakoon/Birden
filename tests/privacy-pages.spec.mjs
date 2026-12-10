@@ -35,6 +35,7 @@ const run = async () => {
   const ctx = await browser.newContext();
   await ctx.route(u => !/^http:\/\/localhost:8777\//.test(u.href), r => r.abort());
   const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("birden_nointro", "1"); } catch (_) {} }); // v86: skip the launch intro
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   for (const path of ['privacy', 'support']) {
