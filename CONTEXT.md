@@ -367,9 +367,14 @@ Open / pending (mostly for the human):
 - **Try Delete account once end-to-end** with a throwaway username (the SQL is applied;
   it hasn't been exercised on a real account yet).
 - Contact on `/privacy/` and `/support/` is the owner's Hotmail for now. Swap it for a dedicated Birden address (planned Gmail) once it exists.
-- **Photo ID has no way in:** the binoculars button scrolls to the size filters, and nothing
-  opens the photo sheet (`#ai-modal`). This predates v79. Needs a decision on where the
-  button should go.
+- **Photo ID is switched off on purpose (checked 10 Dec 2026):** nothing opens `#ai-modal`
+  (the binoculars button scrolls to the size chips). The sheet calls iNaturalist's
+  `computervision/score_image`, which now returns **401 Unauthorized** without a login and is
+  only open to approved partners, so it would always fail. Don't re-expose it as is. Best
+  option: a Supabase Edge Function that sends the photo, location and the area's eBird
+  checklist to a Claude vision model, with the API key kept on the server. Costs a fraction of
+  a penny per photo and needs the owner's OK and API key. Then show the top 3 with an
+  "is it one of these?" confirm.
 - **Running on the owner's iPhone (10 Dec 2026):** signed with the free Personal Team
   (bundle id `app.birden.mobile`, device "MIGGY (2)", iPhone 16 Pro Max, iOS 26.5.2) and
   launching fine. Personal Team builds expire after 7 days: plug in and press ▶ to refresh.
