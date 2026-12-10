@@ -400,6 +400,8 @@ Recently fixed/shipped:
     under "From your last check, N hours ago", or a calm "You're offline for now…" message
     (adds "Save this area in Offline packs…" when nothing is saved). Refetches quietly on
     `online`. Checked in `tests/offline.spec.mjs`.
+  - **Profile order:** your stats sit right under the header; Offline regions moved to the
+    end of Profile, just above Delete account and the Privacy · Support footer.
 
 Live now: **v85** (`index.html`, sw cache `birden-shell-v85`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.

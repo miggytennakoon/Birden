@@ -1227,12 +1227,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     </div>
     <div id="prof-thismonth" style="text-align:center;font-size:12px;color:var(--text3);margin-top:8px;min-height:15px;"></div>
 
-    <!-- Offline regions (Phase 5) -->
-    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Offline regions</div></div>
-    <div class="offr-intro">Save a country's birds to this device so you can browse them without signal.</div>
-    <div class="offr-list" id="offr-list"></div>
-    <div class="offr-store" id="offr-store"></div>
-
     <!-- Community Stats -->
     <div style="padding:10px 16px 0;font-size:11px;color:var(--text3);font-style:italic;line-height:1.5;">The figures below reflect the whole Birden community, not just your own sightings.</div>
     <div class="comm-stats" id="comm-stats">
@@ -1247,6 +1241,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Community Sightings</div><button class="sec-action" onclick="loadCommunitySightings()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh</button></div>
     <div id="comm-feed"><div class="comm-loading"><div class="s"></div>Loading birders…</div></div>
     </div>
+
+    <!-- Offline regions (Phase 5; last on Profile since v85) -->
+    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Offline regions</div></div>
+    <div class="offr-intro">Save a country's birds to this device so you can browse them without signal.</div>
+    <div class="offr-list" id="offr-list"></div>
+    <div class="offr-store" id="offr-store"></div>
 
     <!-- Account deletion (signed in only; Apple guideline 5.1.1(v)) -->
     <div id="prof-delete-wrap" style="display:none;padding:28px 16px 8px;text-align:center">
