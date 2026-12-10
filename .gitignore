@@ -11,3 +11,4 @@ www/
 # ios/ is committed (native config: Info.plist strings, icons, splash). Build output,
 # Pods, the copied web assets (App/App/public) and generated config stay ignored via
 # ios/.gitignore. Recreate web assets with `npm run cap:sync`.
+photo-eval/
