@@ -37,19 +37,16 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/html2canvas.min.js"></script>
 <style>
-/* v86 — mindful launch intro. The logo is cropped from the iOS splash image and
-   sized the same way (splash = aspect-fill square → logo is 36.6% of the long side),
-   so the native splash hands off to it invisibly. */
+/* v87 — simple launch intro: the logo (cropped from the iOS splash, same size and
+   place: 18.3vmax, centred) and the tagline; the logo takes one slow breath, then one fade. */
 #intro{position:fixed;inset:0;z-index:100000;background:#F7F4EF;transition:opacity .5s ease;-webkit-tap-highlight-color:transparent;}
 #intro.out{opacity:0;pointer-events:none;}
-#intro-logo{position:absolute;left:50%;top:50%;width:36.6vmax;height:auto;transform:translate(-50%,-50%);will-change:transform,opacity;}
-#intro-line{position:absolute;left:0;right:0;top:calc(50% + 6.5vmax);text-align:center;font-family:'Lora',serif;font-style:italic;font-size:17px;color:var(--text2);opacity:0;}
+#intro-logo{position:absolute;left:50%;top:50%;width:18.3vmax;height:auto;transform:translate(-50%,-50%);}
+#intro-line{position:absolute;left:0;right:0;top:calc(50% + 3.6vmax);text-align:center;font-family:'Lora',serif;font-style:italic;font-size:15px;color:var(--text2);opacity:0;transition:opacity .5s ease;}
+#intro.go #intro-line,#intro.rm #intro-line{opacity:1;}
 #intro.go #intro-logo{animation:introBreath 1.6s ease-in-out both;}
-#intro.go #intro-line{animation:introLine .6s ease .5s both;}
-#intro.rm #intro-line{opacity:1;}
 @keyframes introBreath{0%{transform:translate(-50%,-50%) scale(1);opacity:.85}50%{transform:translate(-50%,-50%) scale(1.04);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
-@keyframes introLine{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion: reduce){#intro.go #intro-logo{animation:none}#intro.go #intro-line{animation:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){#intro-line{transition:none;}#intro.go #intro-logo{animation:none;}}
 :root{--bg:#F7F4EF;--bg2:#EFEBE3;--bg3:#E5DFD5;--surface:#FFFFFF;--border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.11);--text:#1C1A17;--text2:#6B6355;--text3:#9C9286;--green:#3D7A5C;--green-lt:#EAF3EE;--green-md:#C2DDD0;--amber:#967550;--amber-lt:#F5EEE4;--blue:#5B7EA8;--blue-lt:#ECF0F6;--red:#C04040;--red-lt:#FDE8E8;--shadow:0 2px 12px rgba(0,0,0,0.05);--shadow-lg:0 6px 28px rgba(0,0,0,0.09);}
 *{box-sizing:border-box;margin:0;padding:0;}
 ::-webkit-scrollbar{width:0;}
@@ -988,7 +985,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   function start(){
     if(started||gone)return;started=true;
     el.classList.add(reduce?"rm":"go");
-    timers.push(setTimeout(function(){out(reduce?400:500);},reduce?1200:1900));
+    timers.push(setTimeout(function(){out(reduce?400:500);},1900));
   }
   el.addEventListener("pointerdown",function(){out(200);});
   window.BirdenIntro={start:start,dismiss:function(){out(200);},shown:true};

@@ -25,6 +25,7 @@ const run = async () => {
   R.lineText = await p.evaluate(() => document.getElementById('intro-line')?.textContent);
   await p.waitForTimeout(800);
   R.breathing = await p.evaluate(() => getComputedStyle(document.getElementById('intro-logo')).animationName === 'introBreath');
+  R.lineShown = await p.evaluate(() => getComputedStyle(document.getElementById('intro-line')).opacity === '1');
   await p.waitForTimeout(2200);
   R.goneBy3s = !(await present(p));
   // Same browser session → not shown again on reload.
@@ -45,7 +46,7 @@ const run = async () => {
   await p.waitForTimeout(500);
   R.reducedNoTransform = await p.evaluate(() => { const l = getComputedStyle(document.getElementById('intro-logo')); return l.animationName === 'none' && !/matrix\([^)]*1\.0[1-4]/.test(l.transform); });
   R.reducedLineShown = await p.evaluate(() => getComputedStyle(document.getElementById('intro-line')).opacity === '1');
-  await p.waitForTimeout(1400);
+  await p.waitForTimeout(2100);
   R.reducedGone = !(await present(p));
 
   // 4. birden_nointro set → never appears, even when forced.

@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v86**). Last refreshed 10 Dec 2026 (v86: mindful launch intro).
+> to the newest `birden_vNN.html`, currently **v87**). Last refreshed 10 Dec 2026 (v87: simpler launch intro).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v86.html` (~8,850 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v87.html` (~8,850 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -413,7 +413,12 @@ Recently fixed/shipped:
   `?nointro` or `localStorage.birden_nointro` (all specs set it); `?intro` forces it.
   `tests/intro.spec.mjs`. Run `npx cap sync ios` after changing `capacitor.config.json`.
 
-Live now: **v86** (`index.html`, sw cache `birden-shell-v86`). `APP_VER` is still "78",
+- **Simpler launch (v87):** the logo is half the size (18.3vmax)
+  with "Notice more. Worry less." under it; one slow breath (reduced motion: none), then one 500 ms fade at 1.9 s. The iOS
+  splash images (`Splash.imageset/Default@*`) were regenerated with the logo at half size
+  so the handoff still matches.
+
+Live now: **v87** (`index.html`, sw cache `birden-shell-v87`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
