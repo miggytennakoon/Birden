@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v87**). Last refreshed 10 Dec 2026 (v87: simpler launch intro).
+> to the newest `birden_vNN.html`, currently **v88**). Last refreshed 10 Dec 2026 (v88: launch logo lined up).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v87.html` (~8,850 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v88.html` (~8,850 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -418,7 +418,15 @@ Recently fixed/shipped:
   splash images (`Splash.imageset/Default@*`) were regenerated with the logo at half size
   so the handoff still matches.
 
-Live now: **v87** (`index.html`, sw cache `birden-shell-v87`). `APP_VER` is still "78",
+- **Launch logo lined up (v88):** fixed the logo "dropping" ~12 pt at the splash → intro
+  handoff (the web view is inset to the safe area; the old splash centred on the screen).
+  Storyboard now = cream view + `Splash-logo` (from `birden_logo_transparent.png`), 200 pt,
+  centred on the Safe Area; the web intro uses the same PNG at 200 px, grid-centred. Tagline
+  is absolute so it can't move the logo; breath scales only about the centre. Splash hides
+  (250 ms) after the logo has decoded + 2 frames. Exit: logo + line fade 300 ms, then cream
+  300 ms. `tests/intro.spec.mjs` checks centre ±1 px and width 200.
+
+Live now: **v88** (`index.html`, sw cache `birden-shell-v88`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
