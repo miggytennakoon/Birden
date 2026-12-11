@@ -11,16 +11,17 @@ window.supabase = { createClient() {
       window.__net.push({ table, op: q.op, n: Array.isArray(q.rows) ? q.rows.length : undefined });
       if (window.__fail[table + ':' + q.op]) return { data: null, error: { message: 'fake failure' } };
       const T = window.__db[table]; if (!T) return { data: null, error: { message: 'relation does not exist' } };
-      const hit = T.filter(x => q.f.every(([k, v]) => x[k] === v));
-      if (q.op === 'insert') { [].concat(q.rows).forEach(x => T.push({ id: T.length + 1, ...x })); return { data: null, error: null }; }
+      const hit = T.filter(x => q.f.every(([k, v]) => Array.isArray(v) ? v.includes(x[k]) : x[k] === v));
+      if (q.op === 'delete') { hit.forEach(x => T.splice(T.indexOf(x), 1)); return { data: null, error: null }; }
+      if (q.op === 'insert') { [].concat(q.rows).forEach(x => T.push({ id: (window.__nid = (window.__nid || 1000) + 1), ...x })); return { data: null, error: null }; }
       if (q.op === 'upsert') { const ks = (q.o?.onConflict || 'id').split(','); [].concat(q.rows).forEach(x => { const e = T.find(y => ks.every(k => y[k] === x[k])); e ? Object.assign(e, x) : T.push({ ...x }); }); return { data: q.one ? [].concat(q.rows)[0] : null, error: null }; }
       if (q.op === 'update') { hit.forEach(x => Object.assign(x, q.rows)); return { data: null, error: null }; }
       let d = JSON.parse(JSON.stringify(hit)); d = q.r ? d.slice(q.r[0], q.r[1] + 1) : d; d = d.slice(0, 1000);
       return { data: q.one ? d[0] || null : d, error: null, count: hit.length };
     };
     const b = { then: (a, c) => run().then(a, c) };
-    for (const m of ['order', 'limit', 'not', 'gte', 'neq', 'in']) b[m] = () => b;
-    b.select = () => b; b.eq = (k, v) => { q.f.push([k, v]); return b; }; b.range = (a, c) => { q.r = [a, c]; return b; };
+    for (const m of ['order', 'limit', 'not', 'gte', 'neq']) b[m] = () => b;
+    b.select = () => b; b.eq = (k, v) => { q.f.push([k, v]); return b; }; b.in = (k, v) => { q.f.push([k, v]); return b; }; b.range = (a, c) => { q.r = [a, c]; return b; };
     b.single = b.maybeSingle = () => { q.one = true; return b; };
     for (const op of ['insert', 'upsert', 'update', 'delete']) b[op] = (rows, o) => { q.op = op; q.rows = rows; q.o = o; return b; };
     return b;

@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v89**). Last refreshed 11 Dec 2026 (v89: optional accounts, haptics, the nudge).
+> to the newest `birden_vNN.html`, currently **v90**). Last refreshed 11 Dec 2026 (v90: place picker, local-day dates, readable text).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v89.html` (~9,200 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v90.html` (~9,200 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -208,7 +208,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 23 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 24 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
   (service worker, at site root for correct scope on Netlify).
@@ -243,7 +243,8 @@ Each can break independently (CARTO already did — it started requiring an API 
 - **iNaturalist** — photos (taxa API) AND photo ID (computer vision).
 - **Wikipedia** — bird info + photo fallback.
 - **Xeno-canto** — reference audio.
-- **Nominatim (OSM)** — reverse geocoding / place names.
+- **Photon (komoot)** — place search as you type (`API.photon`). Never use Nominatim for type-ahead: its policy forbids it.
+- **Nominatim (OSM)** — one-off reverse geocoding / place names / regions.
 - **IP geolocation** — ipwho.is → ipapi.co (ip-api.com dropped in v80: no HTTPS on its free plan, and commercial use isn't allowed).
 - **sunrise-sunset.org** — dawn/dusk nudge timing.
 - **OpenStreetMap tiles** — map base layer (replaced CARTO).
@@ -436,8 +437,8 @@ Recently fixed/shipped:
     account can't be read nothing is uploaded; nothing local is deleted. Don't await
     Supabase calls inside `onAuthStateChange` (deadlock).
   - **Notes and typed spots are private:** `sightings` is world-readable, so they go to
-    `sighting_private` (owner-only). `docs/migrations/sighting_private.sql` is **NOT APPLIED**;
-    until it is, they stay on the phone.
+    `sighting_private` (owner-only). `docs/migrations/sighting_private.sql` is **applied** (11 Dec 2026);
+    signed-out people keep them on the phone.
 - **Haptics vocabulary (v89):** `BirdenNative.feel(kind)`: `first` (new species: MEDIUM, then
   LIGHT 120 ms later), `log` (repeat: MEDIUM), `tap` (chips, sheet buttons: selection). Never on
   scroll, toasts or errors. Switch `birden_haptics`; a missing plugin warns once.
@@ -445,10 +446,19 @@ Recently fixed/shipped:
   asked only when it's turned on. Rescheduled on launch, resume and a real move; last known sun
   times (`birden_sun`) are used offline. Profile shows the real pending time. The weekly "birds
   near you" idea was left out on purpose: it breaks the one-nudge rule and would be stale.
+- **One place picker (v90):** `createPlacePicker(host,{…})` is the only place search: the header
+  location, the log form's "Change" (that sighting only, `_logPlace`) and editing a sighting. Typed
+  text is never saved as a place; a row must be picked. Edits are drafts until Done.
+- **Days are local (v90):** `_localDay()` for "today", `_parseDay()` to show a stored `YYYY-MM-DD`.
+  Never `toISOString().slice(0,10)` or `new Date("YYYY-MM-DD")` for a sighting's day.
+- **Edited sightings and the cloud (v90):** `_markCloudStale` remembers the old species+day; the next
+  sync deletes that row and uploads the new one. `sightings` has no UPDATE policy, so never update.
+- **Text floor (v90):** 12px minimum (photo credits 11px), fields 16px, `--text3` is `#70675A` (AA on
+  `--bg` and `--bg2`). `tests/place-picker.spec.mjs` walks the screens and enforces it.
 - **Fixed (v89):** the "Your first bird!" card never opened (crash on a missing element).
   Tests: `gentle-signup`, `feel-notify` (fake Supabase in `tests/fixtures/fake-supabase.js`).
 
-Live now: **v89** (`index.html`, sw cache `birden-shell-v89`). `APP_VER` is still "78",
+Live now: **v90** (`index.html`, sw cache `birden-shell-v90`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):

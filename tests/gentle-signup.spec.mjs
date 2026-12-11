@@ -107,6 +107,16 @@ const run = async () => {
   R.mergeUnion = m.robin === '2025-03-01,2025-03-02,2025-03-04' && m.robinHome && m.note === 'mine' && m.magpie && m.gull && m.crow === 1100;
   R.mergeNoDuplicates = m.cloud === 1105 && m.uniq === m.cloud; // 1103 + robin 03-04 + gull
   // Can't read the account → upload nothing rather than duplicate, and keep everything local.
+  // v90: editing a sighting's day replaces its row in the account, and the old day never comes back
+  const ed = await p.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms)), b = LL.find(x => x.sci === 'Erithacus rubecula'), i = b.history.findIndex(h => h.date === '2025-03-02'), n = __db.sightings.length, days = b.history.length;
+    openDet({ ...b }); await w(300); const row = document.querySelector(`#dp-cta .sh-item[data-h="${i}"]`); openSightingEdit(b.sci, i, row);
+    const d = row.querySelector('.sh-date-in'); d.value = '2025-03-09'; d.dispatchEvent(new Event('input')); row.querySelector('.sh-done').click(); await w(900);
+    await loadProfile(); await syncSightingsToCloud(); closeDet();
+    const rows = __db.sightings.filter(s => s.bird_sci === b.sci).map(s => s.logged_at.slice(0, 10)), hs = LL.find(x => x.sci === b.sci).history;
+    return { same: __db.sightings.length === n && hs.length === days, cloud: rows.includes('2025-03-09') && !rows.includes('2025-03-02'), phone: !hs.some(h => h.date === '2025-03-02'), stale: localStorage.getItem('birden_cloud_stale') };
+  });
+  R.editReplacesCloudRow = ed.same && ed.cloud && ed.phone && ed.stale === '[]'; if (!R.editReplacesCloudRow) console.log(ed);
   const f = await p.evaluate(async () => { const before = __db.sightings.length, ll = LL.length; __fail['sightings:select'] = 1; const ok = await syncSightingsToCloud(); const ok2 = await loadProfile(); delete __fail['sightings:select']; return { ok, ok2, same: __db.sightings.length === before && LL.length === ll }; });
   R.readFailureIsSafe = f.ok === false && f.ok2 === false && f.same;
   // Private table missing (migration not run): birds still sync.

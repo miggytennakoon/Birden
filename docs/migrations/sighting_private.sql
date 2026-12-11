@@ -1,8 +1,8 @@
 -- Birden v89 — personal notes and exact spots, readable only by their owner.
--- NOT APPLIED YET. Run once in the Supabase SQL editor (project lkbwrphnwanvwgcjkmjd).
+-- APPLIED 11 Dec 2026 (project lkbwrphnwanvwgcjkmjd, migration "sighting_private").
 -- Why a separate table: public.sightings has a "Public sightings" policy (using true),
--- so anything stored there can be read by anyone. Until this is run, the app keeps
--- notes and sub-locations on the phone.
+-- so anything stored there can be read by anyone. Notes and sub-locations
+-- live here instead, for signed-in people only.
 create table if not exists public.sighting_private (
   user_id      uuid not null references public.profiles(id) on delete cascade,
   bird_key     text not null,             -- lower-case scientific name (or common name)
