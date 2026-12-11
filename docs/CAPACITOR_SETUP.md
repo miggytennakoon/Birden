@@ -42,6 +42,19 @@ image set stays in the catalogue but is unused. **After editing the storyboard, 
 Birden from the phone once before reinstalling** (iOS caches launch screens), then
 `npx cap sync ios` and build.
 
+## Checking vibration and notifications on the phone (v89)
+
+1. `npx cap sync ios`, then build from Xcode. The Simulator has no haptics; use the phone.
+2. **Profile → Test vibration** plays two soft taps, even if Gentle vibrations is off. If the
+   app says it sent them and you felt nothing, check iOS Settings → Sounds & Haptics →
+   System Haptics. "Vibration isn't available here" means the plugin isn't in the build.
+3. Turn on **Profile → Notifications**. iOS asks for permission only at this point. The row
+   shows the next time iOS really has scheduled (`LocalNotifications.getPending()`).
+4. **Send a test notification**, then go to the Home Screen within 5 seconds. **Birden must be
+   in the background to see the banner.**
+5. If it was refused, the row says "Blocked in iOS Settings" with a button to open them
+   (`app-settings:`; the App plugin has no `openUrl` in Capacitor 9).
+
 ## One-time prerequisites (your Mac)
 
 ```bash

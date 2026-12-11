@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v88**). Last refreshed 10 Dec 2026 (v88: launch logo lined up).
+> to the newest `birden_vNN.html`, currently **v89**). Last refreshed 11 Dec 2026 (v89: optional accounts, haptics, the nudge).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v88.html` (~8,850 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v89.html` (~9,200 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -208,7 +208,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 21 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 23 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
   (service worker, at site root for correct scope on Netlify).
@@ -426,7 +426,29 @@ Recently fixed/shipped:
   (250 ms) after the logo has decoded + 2 frames. Exit: logo + line fade 300 ms, then cream
   300 ms. `tests/intro.spec.mjs` checks centre ±1 px and width 200.
 
-Live now: **v88** (`index.html`, sw cache `birden-shell-v88`). `APP_VER` is still "78",
+- **Accounts are optional: decided, don't revisit (v89).** Birden never requires an account to
+  log. It's against the ethos, and Apple 5.1.1(v) disallows it when the features work without
+  one. Instead: one invitation after a logged bird (waits for the celebration to close), at
+  most one reminder (after "Not now", 10+ species AND 14+ days), then never again
+  (`birden_invite_v1`). Signing in retires it for good. No badges, no scare copy.
+  - **Sync:** same species + same day = same sighting. Pull then push, single-flight
+    (`loadProfile`, `syncSightingsToCloud`), paged past Supabase's 1000-row limit; if the
+    account can't be read nothing is uploaded; nothing local is deleted. Don't await
+    Supabase calls inside `onAuthStateChange` (deadlock).
+  - **Notes and typed spots are private:** `sightings` is world-readable, so they go to
+    `sighting_private` (owner-only). `docs/migrations/sighting_private.sql` is **NOT APPLIED**;
+    until it is, they stay on the phone.
+- **Haptics vocabulary (v89):** `BirdenNative.feel(kind)`: `first` (new species: MEDIUM, then
+  LIGHT 120 ms later), `log` (repeat: MEDIUM), `tap` (chips, sheet buttons: selection). Never on
+  scroll, toasts or errors. Switch `birden_haptics`; a missing plugin warns once.
+- **Notification rules (v89):** only the dawn/dusk nudge, opt-in (`birden_nudge`); permission is
+  asked only when it's turned on. Rescheduled on launch, resume and a real move; last known sun
+  times (`birden_sun`) are used offline. Profile shows the real pending time. The weekly "birds
+  near you" idea was left out on purpose: it breaks the one-nudge rule and would be stale.
+- **Fixed (v89):** the "Your first bird!" card never opened (crash on a missing element).
+  Tests: `gentle-signup`, `feel-notify` (fake Supabase in `tests/fixtures/fake-supabase.js`).
+
+Live now: **v89** (`index.html`, sw cache `birden-shell-v89`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):

@@ -522,7 +522,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .ob-dots{display:flex;gap:6px;margin-bottom:10px;}
 .ob-dot{width:7px;height:7px;border-radius:50%;background:var(--bg3);}
 .ob-dot.on{background:var(--green);}
-.ob-skip{font-size:12px;color:var(--text3);text-decoration:underline;cursor:pointer;}
+.ob-skip{font-size:13px;color:var(--text2);text-decoration:underline;cursor:pointer;}
 
 /* ── TOAST ── */
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:700;display:none;}
@@ -830,6 +830,18 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .auth-toggle-row{text-align:center;margin-top:4px;}
 .auth-toggle-btn{background:none;border:none;font-family:"DM Sans",sans-serif;font-size:13px;color:var(--green);cursor:pointer;font-weight:500;}
 .auth-privacy-note{font-size:10px;color:var(--text3);text-align:center;margin-top:6px;line-height:1.5;padding:0 8px;}
+.quiet-link{background:none;border:none;padding:0;font:inherit;color:var(--green);font-weight:600;cursor:pointer;}
+.quiet-line{padding:14px 24px 4px;text-align:center;font-size:12px;color:var(--text3);line-height:1.5;}
+.set-card{margin:6px 16px 0;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:4px 14px 12px;}
+.set-row{display:flex;align-items:center;gap:14px;padding:12px 0 8px;}
+.set-txt{flex:1;min-width:0;}
+.set-t{font-size:14px;font-weight:600;color:var(--text);}
+.set-s{font-size:12px;color:var(--text2);line-height:1.45;margin-top:2px;}
+.set-sw{flex-shrink:0;width:46px;height:28px;border-radius:99px;border:none;background:var(--bg3);position:relative;cursor:pointer;transition:background .2s;}
+.set-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;}
+.set-sw[aria-checked="true"]{background:var(--green);}
+.set-sw[aria-checked="true"]::after{transform:translateX(18px);}
+.set-btn{padding:8px 14px;margin:0 6px 6px 0;border:none;border-radius:99px;background:var(--bg2);font-family:"DM Sans",sans-serif;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;}
 .prof-footer{display:flex;justify-content:center;gap:10px;padding:6px 16px calc(110px + env(safe-area-inset-bottom));font-size:12px;color:var(--text3);}
 .prof-footer a{color:var(--text3);text-decoration:none;}
 .prof-footer a:active{color:var(--green);}
@@ -955,7 +967,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         if(session?.user){sbUser=session.user;await loadProfile();}
         supa.auth.onAuthStateChange(async(event,session)=>{
           sbUser=session?.user||null;
-          if(sbUser)await loadProfile();
+          // Deferred: awaiting Supabase calls inside this callback can deadlock its auth lock.
+          if(sbUser)setTimeout(()=>loadProfile(),0);
           else{sbProfile=null;updateAuthUI();}
         });
       }catch(e){console.warn("Supabase init failed",e);}
@@ -1092,10 +1105,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="notif-prompt" id="notif-prompt" style="display:none">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <div class="notif-prompt-body">
-        <div class="notif-prompt-title">Get notified about nearby birds</div>
-        <div class="notif-prompt-sub">We'll let you know when birds are spotted nearby.</div>
+        <div class="notif-prompt-title">A gentle nudge outside?</div>
+        <div class="notif-prompt-sub">A quiet note around dawn and dusk. Nothing else.</div>
       </div>
-      <button class="notif-prompt-btn" onclick="requestNotifPermission()">Allow</button>
+      <button class="notif-prompt-btn" onclick="requestNotifPermission()">Turn on</button>
     </div>
     <div class="notif-prompt-dismiss" id="notif-dismiss" style="display:none" onclick="dismissNotifPrompt()">Not now</div>
 
@@ -1253,6 +1266,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     </div>
     <div id="ll-cards"></div>
     <div id="ll-grid" class="ll-grid" style="display:none"></div>
+    <div id="ll-account-line" class="quiet-line" style="display:none">This list lives on this phone. <button class="quiet-link" onclick="openSignUp()">Create a free account</button> to have it elsewhere too.</div>
     <div id="ll-empty" class="empty"><div class="empty-t">No birds logged yet</div><div class="empty-b">Head to Discover and tap a bird you've spotted — it'll appear here with a pin on your map.</div><button class="ghost-btn" style="margin-top:12px;width:auto;padding:8px 20px" onclick="go('discover')">Find your first bird →</button></div>
   </div>
 
@@ -1274,8 +1288,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         <svg viewBox="0 0 100 100" width="42" height="42" fill="none"><path d="M28 68 Q34 56 46 52 Q70 40 76 44 Q80 47 77 51 Q65 51 52 60 Q46 66 44 68 Z" fill="white" opacity=".9"/><circle cx="76" cy="43" r="6" fill="white" opacity=".9"/></svg>
       </div>
       <div class="prof-name" id="prof-name-el">Guest</div>
-      <div class="prof-sub" id="prof-sub-el">Join the birding community</div>
-      <button class="prof-auth-cta" id="prof-auth-cta-btn" onclick="openAuth()" style="margin-top:8px;">Sign in / Join</button>
+      <div class="prof-sub" id="prof-sub-el"></div>
+      <button class="prof-auth-cta" id="prof-auth-cta-btn" onclick="openAuth()" style="margin-top:8px;">Sign in</button>
     </div>
     <div class="stats-row" style="margin-bottom:0">
       <div class="stat-box"><div id="ps-days" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Days outside</div></div>
@@ -1299,6 +1313,18 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div id="comm-feed"><div class="comm-loading"><div class="s"></div>Loading birders…</div></div>
     </div>
 
+    <!-- Settings (v89) -->
+    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Settings</div></div>
+    <div class="set-card">
+      <div class="set-row"><div class="set-txt"><div class="set-t">Notifications</div><div class="set-s" id="set-notif-sub">Off</div><div class="set-s">A gentle nudge at dawn and dusk. Nothing else.</div></div>
+        <button class="set-sw" id="set-notif-sw" role="switch" aria-checked="false" aria-label="Dawn and dusk nudge" onclick="toggleNudge()"></button></div>
+      <button class="set-btn" id="set-notif-open" style="display:none" onclick="openIosSettings()">Open iOS Settings</button>
+      <button class="set-btn" id="set-notif-test" style="display:none" onclick="sendTestNotif()">Send a test notification</button>
+      <div class="set-row"><div class="set-txt"><div class="set-t">Gentle vibrations</div><div class="set-s">A soft tap when you log a bird. Your phone's own System Haptics setting (Settings → Sounds &amp; Haptics) needs to be on too.</div></div>
+        <button class="set-sw" id="set-hap-sw" role="switch" aria-checked="true" aria-label="Gentle vibrations" onclick="toggleHaptics()"></button></div>
+      <button class="set-btn" id="set-hap-test" onclick="testVibration()">Test vibration</button>
+    </div>
+
     <!-- Offline regions (Phase 5; last on Profile since v85) -->
     <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Offline regions</div></div>
     <div class="offr-intro">Save a country's birds to this device so you can browse them without signal.</div>
@@ -1316,6 +1342,17 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <span aria-hidden="true">·</span>
       <a href="https://birden-app.netlify.app/support/" target="_blank" rel="noopener">Support</a>
     </div>
+  </div>
+</div>
+
+<!-- ACCOUNT INVITATION (v89) — shown once, one reminder at most -->
+<div id="invite-sheet" class="overlay" onclick="if(event.target===this)inviteAnswer(false)">
+  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="invite-title">Keep your birds safe</div>
+    <div class="bconfirm-body"><span id="invite-lead"></span> A free account keeps it safe if you change phones, and lets you see it on the web too. Username only, no email needed.</div>
+    <button class="bconfirm-yes" id="invite-yes" onclick="inviteAnswer(true)">Create a free account</button>
+    <button class="ghost-btn" id="invite-no" onclick="inviteAnswer(false)">Not now</button>
   </div>
 </div>
 
@@ -2311,7 +2348,8 @@ function detectRegion(p){
 const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(LL));localStorage.setItem("birden_fl",JSON.stringify(FL));};
 
 // ── LAST LOCATION (persist so an offline launch still has a place) ──
-function saveLoc(){try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}}
+function saveLoc(){try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}
+  clearTimeout(window._nudgeLocT);window._nudgeLocT=setTimeout(()=>{const a=window._nudgeAt;if(a&&loc&&Math.abs(a.lat-loc.lat)<0.2&&Math.abs(a.lng-loc.lng)<0.2)return;try{_nudgeRefresh();}catch(_){}},1500);} // sunrise depends on where you are
 function restoreLoc(){try{const raw=localStorage.getItem("birden_loc");if(!raw)return false;const d=JSON.parse(raw);if(d&&d.loc){loc=d.loc;if(d.locRegion)locRegion=d.locRegion;return true;}}catch(e){}return false;}
 
 // ── ONBOARDING ──
@@ -4589,6 +4627,7 @@ function renderBirds(){
 function tog(btn){
   // Clear text search when using chip filters
   const di=document.getElementById("describe-input");if(di&&di.value){di.value="";window._describeQ="";}
+  _feel("tap");
   const cat=btn.dataset.cat,val=btn.dataset.val;
   const arr=filt[cat];const i=arr.indexOf(val);
   if(i===-1){arr.push(val);btn.classList.add("on");}
@@ -4617,6 +4656,7 @@ function buildColors(){
     b.style.cssText=`background:${h};width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;`;
     b.title=n;
     b.onclick=()=>{
+      _feel("tap");
       const i=filt.colors.indexOf(n);
       if(i===-1){
         filt.colors.push(n);b.classList.add("on");
@@ -4961,11 +5001,11 @@ function renderCTA(llEntry,bird){
   const sightingForm=`
     <div class="log-loc-row">
       <span>Location: <strong>${logLocLabel}</strong></span>
-      <span class="log-loc-change" onclick="openLoc(true)">Change</span>
+      <span class="log-loc-change" onclick="_feel('tap');openLoc(true)">Change</span>
     </div>
     <div class="log-loc-row" style="border-top:none;padding-top:0;margin-top:0">
       <span style="color:var(--text2);font-size:12px">Date</span>
-      <input type="date" id="log-date-pick" value="${todayVal}"
+      <input type="date" id="log-date-pick" value="${todayVal}" onchange="_feel('tap')"
         style="border:1px solid var(--border2);border-radius:8px;padding:4px 8px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg2);outline:none;cursor:pointer;">
     </div>
     `;
@@ -5038,6 +5078,21 @@ async function getAudio(xid){
 function playAudio(){if(curAudio)new Audio(curAudio).play();}
 function closeDet(){document.getElementById("det-modal").classList.remove("open");restoreScroll();}
 
+// ── HAPTICS ── one small vocabulary, see BirdenNative.feel: first / log / tap.
+function _feel(kind){try{window.BirdenNative?.feel(kind);}catch(_){}}
+function renderHapticsRow(){document.getElementById("set-hap-sw")?.setAttribute("aria-checked",String(localStorage.getItem("birden_haptics")!=="off"));}
+function toggleHaptics(){
+  const on=localStorage.getItem("birden_haptics")==="off";
+  localStorage.setItem("birden_haptics",on?"on":"off");
+  renderHapticsRow(); if(on)_feel("log");
+}
+// Runs even when the switch is off: it's a check of the phone, and it reports what happened.
+async function testVibration(){
+  const r=await window.BirdenNative?.feel("first",true);
+  toast(r==="ok"?"Sent two soft taps. If you felt nothing, check System Haptics in iOS Settings."
+    :r==="error"?"The phone refused the vibration. Try rebuilding the app.":"Vibration isn't available here.");
+}
+
 // ── LOG / RESIGHT / DELETE ──
 function logBird(){
   if(!curBird)return;
@@ -5054,8 +5109,7 @@ function logBird(){
   const entry={...bird,xp:awardedXp,date:today,city,lat:loc?.lat,lng:loc?.lng,id:Date.now(),count:1,history:[{date:today,city,subLocation,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,lat:loc?.lat,lng:loc?.lng}],botd:isBotd||undefined,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,subLocation};
   LL.unshift(entry);
   // MICRO: haptic on log (native Haptics on iOS, web vibrate elsewhere)
-  if(window.BirdenNative?.on)window.BirdenNative.haptic("light");
-  else if(navigator.vibrate)navigator.vibrate(20);
+  _feel("first"); // logBird only ever runs for a species that's new to this person
   // FEATURE 4 — track return visits per bird
   const seenKey="bird_seen_"+(bird.sci||bird.name).replace(/\s/g,"_");
   const seenCount=(parseInt(localStorage.getItem(seenKey)||"0")||0)+1;
@@ -5063,23 +5117,19 @@ function logBird(){
   save();closeDet();closeAI();showLogged(bird,isBotd,awardedXp);updateUI();renderBirds();buildMissions();
   if(isBotd)initBotd();
   // Cloud sync + social
-  if(sbUser&&supa){
-    supa.from("sightings").insert({
-      user_id:sbUser.id,bird_name:bird.name,bird_sci:bird.sci||null,
-      rarity:bird.rarity||"common",xp:awardedXp,endemic:!!bird.endemic,
-      lat:loc?.lat||null,lng:loc?.lng||null,location_name:city,
-      logged_at:new Date().toISOString()
-    }).then(()=>{
-      // checkLoggedTogether(bird.sci,bird.name); // social parked for v1 (BLUEPRINT 2a)
-      // Update profile counts
-      supa.from("profiles").update({
-        total_sightings:LL.reduce((s,b)=>s+(b.count||1),0),
-        life_list_count:LL.length
-      }).eq("id",sbUser.id).then(()=>{});
-    });
-  } else if(!sbUser&&LL.length===1){
-    setTimeout(()=>toast("Sign in to save sightings across devices →",5000),1500);
-  }
+  // One path to the cloud (deduped by species + day), so a backdated bird can't be sent twice.
+  if(sbUser&&supa)syncSightingsToCloud();
+  _inviteAfterLog();
+}
+
+// "Another Common Myna, noted · 3rd time this month" — quiet, no confetti.
+function _ordinal(n){const v=n%100;return n+(["th","st","nd","rd"][(v-20)%10]||["th","st","nd","rd"][v]||"th");}
+function _repeatLine(entry,date){
+  const base=`Another ${entry.name}, noted`;
+  const month=new Date().toISOString().slice(0,7);
+  if(String(date||"").slice(0,7)!==month)return base; // backdated: "this month" wouldn't be true
+  const n=(entry.history||[]).filter(h=>String(h.date||"").slice(0,7)===month).length;
+  return n>1?`${base} · ${_ordinal(n)} time this month`:base;
 }
 
 function addSighting(){
@@ -5091,13 +5141,15 @@ function addSighting(){
   const today=_dp?.value||new Date().toISOString().split("T")[0];
   const city=(window._editingLocation&&window._editingLocation.length>0)?window._editingLocation:(loc?.label||null);
   if(!entry.history)entry.history=[{date:entry.date,city:entry.city}];
-  entry.history.push({date:today,city,lat:loc?.lat||null,lng:loc?.lng||null});
+  entry.history.push({date:today,city,subLocation:document.getElementById("log-subloc")?.value?.trim()||null,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,lat:loc?.lat||null,lng:loc?.lng||null});
+  _feel("log");
   save();renderCTA(entry,curBird);renderBirds();
-  toast(`${curBird.name} spotted again! (${entry.count}×)`);
+  toast(_repeatLine(entry,today));
   // 2f — repeat sightings must reach the account too, or they never sync
   // across devices. syncSightingsToCloud dedups per species+day and updates
   // the profile counters, so the new history entry propagates cleanly.
   if(sbUser&&supa)syncSightingsToCloud();
+  _inviteAfterLog();
 }
 
 function deleteBird(key, immediate){
@@ -5459,6 +5511,7 @@ function go(tab){
   if(tab==="profile"){
     loadCommunitySightings();
     try{ renderOfflineRegions(); }catch(_){}
+    try{ renderNotifRow(); renderHapticsRow(); }catch(_){}
   }
 }
 
@@ -6222,10 +6275,6 @@ if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElemen
   // Quiet current-month-so-far note.
   const _nowD=new Date();const _tm=_monthRecap(_nowD.getFullYear(),_nowD.getMonth());
   _el("prof-thismonth").textContent=_tm.days?`This month: ${_tm.days} day${_tm.days===1?"":"s"} outside`:"";
-  if(!sbUser){
-    const dayNote=daysOutside?`${daysOutside} day${daysOutside===1?"":"s"} outside · `:"";
-    _el("prof-sub-el").textContent=`${dayNote}${LL.length} species noticed`;
-  }
   const pr=document.getElementById("p-recent");if(pr)pr.innerHTML="";
   const pe=document.getElementById("p-empty");if(pe)pe.style.display=LL.length?"none":"block";
   if(pr)LL.slice(0,6).forEach(b=>{
@@ -6247,6 +6296,7 @@ if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElemen
 function updateLL(){
   const fLL=_filteredLL();
   document.getElementById("ll-empty").style.display=fLL.length?"none":"block";
+  try{_updateAccountLine();}catch(_){}
   if(llView==="list"){
     document.getElementById("ll-cards").style.display="block";
     document.getElementById("ll-grid").style.display="none";
@@ -6320,12 +6370,12 @@ function updateLL(){
 
 // ── TOAST ──
 let toastT;
-function toast(msg){
+function toast(msg,hold){ // hold: stays until the next toast (progress lines)
   clearTimeout(toastT);
   const t=document.getElementById("toast");
   document.getElementById("toast-msg").textContent=msg;
   t.className="show";t.style.display="block";
-  toastT=setTimeout(()=>{t.style.display="none";t.className="";},3200);
+  if(!hold)toastT=setTimeout(()=>{t.style.display="none";t.className="";},3200);
 }
 
 
@@ -6359,16 +6409,41 @@ const Notif={
       try{
         await LN.cancel({notifications:[{id}]}).catch(()=>{});
         await LN.schedule({notifications:[{id,title,body,schedule:{at,allowWhileIdle:true}}]});
-      }catch(e){ console.warn("[Birden] schedule notification failed",e); }
-      return;
+        return true;
+      }catch(e){ console.warn("[Birden] schedule notification failed",e); return false; }
     }
-    if(typeof Notification==="undefined"||Notification.permission!=="granted") return;
-    const ms=at.getTime()-Date.now(); if(ms<=0) return;
-    setTimeout(()=>{ try{ new Notification(title,{body,tag}); }catch(_){} }, ms);
+    if(typeof Notification==="undefined"||Notification.permission!=="granted") return false;
+    const ms=at.getTime()-Date.now(); if(ms<=0) return false;
+    clearTimeout(this._web[id]?.t);
+    this._web[id]={at,t:setTimeout(()=>{ delete this._web[id]; try{ new Notification(title,{body,tag}); }catch(_){} }, ms)};
+    return true;
+  },
+  _web:{}, // web timers by id (they only live while the page is open)
+  async cancel(ids){
+    const LN=this._ln();
+    if(LN){ try{ await LN.cancel({notifications:ids.map(id=>({id}))}); }catch(_){} return; }
+    ids.forEach(id=>{ clearTimeout(this._web[id]?.t); delete this._web[id]; });
+  },
+  // What is REALLY scheduled → [{id,at:Date|null}]. On iOS this asks the system.
+  async pending(){
+    const LN=this._ln();
+    if(LN){ try{ const r=await LN.getPending(); return (r.notifications||[]).map(n=>{const d=n.schedule?.at?new Date(n.schedule.at):null;return {id:n.id,at:d&&!isNaN(d)?d:null};}); }catch(_){ return []; } }
+    return Object.entries(this._web).map(([id,w])=>({id:+id,at:w.at}));
   },
 };
 
+// The nudge has its own switch: permission alone doesn't mean "on". People who allowed
+// notifications before v89 had opted in, so an unset switch + permission counts as on.
+const NUDGE_KEY="birden_nudge";
+async function _nudgeOn(){
+  const v=localStorage.getItem(NUDGE_KEY);
+  if(v==="off")return false;
+  const granted=await Notif.permission()==="granted";
+  return granted&&(v==="on"||v===null);
+}
+
 async function showNotifPrompt(){
+  if(!LL.length||localStorage.getItem(NUDGE_KEY))return; // let people find their first bird first
   if(localStorage.getItem(NOTIF_KEY))return; // already asked
   if(!Notif.supported())return; // not supported
   if(await Notif.permission()==="granted")return; // already have it
@@ -6382,14 +6457,66 @@ async function requestNotifPermission(){
   document.getElementById("notif-prompt").style.display="none";
   document.getElementById("notif-dismiss").style.display="none";
   localStorage.setItem(NOTIF_KEY,"asked");
-  const result=await Notif.request();
+  const result=await Notif.permission()==="granted"?"granted":await Notif.request();
+  // Remember the wish even when iOS blocks it, so Profile can say "Blocked" and offer Settings.
+  localStorage.setItem(NUDGE_KEY,"on");
   if(result==="granted"){
     document.getElementById("notif-bell")?.classList.add("active");
-    toast("Notifications on — we'll nudge you outside");
+    toast("Nudge on. A quiet note around dawn and dusk.");
     // Only gentle, nature-timed encouragements (dawn chorus / evening window).
     // No streak-guilt reminders — see BLUEPRINT.md Phase 2a.
-    scheduleBirdingTimeNotifs();
+    await scheduleBirdingTimeNotifs();
   }
+  renderNotifRow();
+}
+
+async function toggleNudge(){
+  _feel("tap");
+  const want=localStorage.getItem(NUDGE_KEY);
+  if(await _nudgeOn()||(want==="on"&&await Notif.permission()==="denied")){
+    localStorage.setItem(NUDGE_KEY,"off");
+    await Notif.cancel([NOTIF_ID_DAWN,NOTIF_ID_DUSK]);
+    toast("Nudge off");
+    return renderNotifRow();
+  }
+  if(!Notif.supported()){toast("Notifications aren't available here");return renderNotifRow();}
+  await requestNotifPermission();
+}
+
+function _whenText(d){
+  const t=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+  const n=Math.round((day(d)-day(new Date()))/86400000);
+  return `${t} ${n===0?"today":n===1?"tomorrow":"on "+d.toLocaleDateString([],{weekday:"long"})}`;
+}
+// Profile → Notifications: the real state, read back from the system each time.
+async function renderNotifRow(){
+  const sub=document.getElementById("set-notif-sub"); if(!sub)return;
+  const sw=document.getElementById("set-notif-sw"),open=document.getElementById("set-notif-open"),test=document.getElementById("set-notif-test");
+  const native=!!window.BirdenNative?.on, perm=await Notif.permission(), on=await _nudgeOn();
+  const blocked=Notif.supported()&&perm==="denied"&&localStorage.getItem(NUDGE_KEY)!=="off";
+  let text="Off";
+  if(!Notif.supported())text="Not available in this browser";
+  else if(blocked)text=native?"Blocked in iOS Settings":"Blocked in your browser settings";
+  else if(on){
+    const next=(await Notif.pending()).filter(n=>(n.id===NOTIF_ID_DAWN||n.id===NOTIF_ID_DUSK)&&n.at&&n.at>new Date()).sort((a,b)=>a.at-b.at)[0];
+    text=next?`On, next one at ${_whenText(next.at)}`:!loc?.lat?"On. Set your location so we know your dawn and dusk":"On, but nothing is scheduled yet";
+    if(next&&!native)text+=" (while Birden is open)";
+  }
+  sub.textContent=text;
+  sw.setAttribute("aria-checked",String(on));
+  open.style.display=blocked&&native?"":"none";
+  test.style.display=on?"":"none";
+}
+function openIosSettings(){
+  // Capacitor hands non-app links to iOS, and "app-settings:" opens Birden's own page there.
+  window.location.href="app-settings:";
+}
+async function sendTestNotif(){
+  _feel("tap");
+  const ok=await Notif.schedule({id:NOTIF_ID_TEST,tag:"birden-test",at:new Date(Date.now()+5000),
+    title:"A quiet hello from Birden",body:"This is what your nudge will look like."});
+  toast(!ok?"That didn't schedule. Check notifications are allowed.":window.BirdenNative?.on?"Coming in 5 seconds. Go to your Home Screen to see it.":"Coming in 5 seconds.");
 }
 
 function dismissNotifPrompt(){
@@ -6422,7 +6549,6 @@ function showFirstModal(bird, xp){
   document.querySelector(".first-title").textContent = isPigeon
     ? "Your first sighting 🕊️"
     : "Your first bird!";
-  document.querySelector(".first-emoji").textContent = isPigeon ? "🐦‍⬛" : "🐦";
   // Spawn confetti — the one place we celebrate, and only if motion is welcome (2h).
   const wrap=document.getElementById("confetti-wrap");
   if(wrap){
@@ -6489,30 +6615,45 @@ function logFirstBird(b){
   const bird={...b,colors:[],beh:[],hab:[],learn:null};
   const existing=LL.find(x=>x.sci===bird.sci);
   const count=(existing?.count||0)+1;
-  const entry={sci:bird.sci,name:bird.name,rarity:bird.rarity||"common",xp:bird.xp||10,endemic:false,count,dates:[new Date().toISOString()],lat:loc?.lat||null,lng:loc?.lng||null,loc:loc?.label||null};
-  if(existing){Object.assign(existing,{count,dates:[...(existing.dates||[]),entry.dates[0]]});}
+  const entry={sci:bird.sci,name:bird.name,rarity:bird.rarity||"common",xp:bird.xp||10,endemic:false,count,date:new Date().toISOString().slice(0,10),city:loc?.label||null,dates:[new Date().toISOString()],history:[{date:new Date().toISOString().slice(0,10),city:loc?.label||null,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,lat:loc?.lat||null,lng:loc?.lng||null}],id:Date.now(),lat:loc?.lat||null,lng:loc?.lng||null,loc:loc?.label||null};
+  if(existing){
+    if(!existing.history)existing.history=[{date:existing.date,city:existing.city}];
+    existing.history.push(entry.history[0]);
+    Object.assign(existing,{count,dates:[...(existing.dates||[]),entry.dates[0]]});
+  }
   else{LL.push(entry);}
   FL.usedAI=false;save();
   const awardedXp=bird.xp||10;
   updateUI();renderBirds();buildMissions();
+  _feel(existing?"log":"first");
+  if(sbUser&&supa)syncSightingsToCloud();
   setTimeout(()=>showLogged(bird,false,awardedXp),300);
+  _inviteAfterLog();
 }
 
 
 // ── DAWN / DUSK BIRDING NOTIFICATIONS ──
-const NOTIF_ID_DAWN=1001, NOTIF_ID_DUSK=1002;
+const NOTIF_ID_DAWN=1001, NOTIF_ID_DUSK=1002, NOTIF_ID_TEST=1099;
 async function scheduleBirdingTimeNotifs(){
-  if(await Notif.permission()!=="granted")return;
+  if(!await _nudgeOn())return;
   if(!loc?.lat)return;
   try{
-    const d=await fetchJSON(`${API.sunrise}?lat=${loc.lat}&lng=${loc.lng}&formatted=0`,{label:"Sunrise times",timeout:6000});
-    if(!d||d.status!=="OK")return;
+    let d=navigator.onLine?await fetchJSON(`${API.sunrise}?lat=${loc.lat}&lng=${loc.lng}&formatted=0`,{timeout:6000}):null;
+    if(d&&d.status==="OK"){
+      localStorage.setItem("birden_sun",JSON.stringify({lat:loc.lat,lng:loc.lng,results:{sunrise:d.results.sunrise,sunset:d.results.sunset}}));
+    }else{
+      // Offline: the last known times for about the same place are close enough.
+      d=JSON.parse(localStorage.getItem("birden_sun")||"null");
+      if(!d||Math.abs(d.lat-loc.lat)>2||Math.abs(d.lng-loc.lng)>2)return;
+    }
     const sunrise=new Date(d.results.sunrise);
     const sunset=new Date(d.results.sunset);
     const now=new Date();
     
     // If today's moment has passed, use tomorrow's (sunrise/sunset shift only
     // a minute or two a day — close enough for a gentle nudge).
+    if(!await _nudgeOn())return; // switched off while we were fetching
+    window._nudgeAt={lat:loc.lat,lng:loc.lng};
     const next=t=>{ const d=new Date(t); while(d<=now) d.setDate(d.getDate()+1); return d; };
     // Dawn: 20 mins before sunrise. Dusk: 45 mins before sunset.
     await Notif.schedule({ id:NOTIF_ID_DAWN, tag:"birden-dawn", at:next(sunrise.getTime()-20*60000),
@@ -6527,6 +6668,7 @@ async function onNotifBellTap(){
   if(!Notif.supported()){ toast("Notifications aren't available here"); return; }
   const perm=await Notif.permission();
   if(perm==="granted"){
+    localStorage.setItem(NUDGE_KEY,"on");
     toast("Notifications are on ✓");
     document.getElementById("notif-bell")?.classList.add("active");
     scheduleBirdingTimeNotifs();
@@ -6537,12 +6679,14 @@ async function onNotifBellTap(){
   }
 }
 // Update bell state on load (and keep the native schedule fresh)
-setTimeout(async()=>{
-  if(await Notif.permission()==="granted"){
+async function _nudgeRefresh(){
+  if(await _nudgeOn()){
     document.getElementById("notif-bell")?.classList.add("active");
-    if(window.BirdenNative?.on) scheduleBirdingTimeNotifs();
+    if(window.BirdenNative?.on) await scheduleBirdingTimeNotifs();
   }
-},500);
+  renderNotifRow();
+}
+setTimeout(_nudgeRefresh,500); // every launch; BirdenNative.boot() also runs it on resume
 
 // ── OFFLINE DETECTION ──
 // v85: Spotted Nearby says it itself once a place is set, so the yellow banner
@@ -6551,7 +6695,7 @@ function updateOnlineStatus(){
   const banner=document.getElementById("offline-banner");
   if(banner)banner.classList.toggle("show",!navigator.onLine&&!loc);
 }
-window.addEventListener("online",()=>{updateOnlineStatus();window._ebRenderedOnce = false;fetchEB({quiet:true});});
+window.addEventListener("online",()=>{updateOnlineStatus();window._ebRenderedOnce = false;fetchEB({quiet:true});if(sbUser&&supa)syncSightingsToCloud();});
 window.addEventListener("offline",()=>{updateOnlineStatus();window._radarFailed=true;if(loc)buildRadarFromCache();});
 updateOnlineStatus();
 // Cache your own life-list bird photos for offline viewing (background, idle).
@@ -6909,6 +7053,63 @@ function openAuth(){
   const modal=document.getElementById("auth-modal");
   if(modal){modal.classList.add("open");showAuthView(sbUser?"profile":"login");}
 }
+function openSignUp(){openAuth();if(supa&&!sbUser)showAuthView("signup");}
+
+// ── ACCOUNT INVITATION ── accounts are optional, always (see CONTEXT.md). We ask once
+// after a bird is logged, at most once more (10+ birds AND 14+ days after "Not now"),
+// and then never again.
+const INVITE_KEY="birden_invite_v1";
+function _inviteState(){try{return JSON.parse(localStorage.getItem(INVITE_KEY)||"null");}catch(_){return null;}}
+function _inviteSave(st){localStorage.setItem(INVITE_KEY,JSON.stringify(st));}
+function _inviteDue(){
+  if(sbUser||!supa||!navigator.onLine||!LL.length)return null; // signing up needs a connection
+  const st=_inviteState();
+  if(!st)return "first";
+  if(!st.declined||st.reminded||LL.length<10)return null;
+  return Date.now()-new Date(st.shown).getTime()>=14*86400000?"reminder":null;
+}
+function _momentOpen(){ // anything on screen we must not interrupt
+  if(document.hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||""))return true;
+  if(document.querySelector(".overlay.open,.modal.open,#first-modal.open,#logged-modal.open,#auth-modal.open,#det-modal.open,#ai-modal.open,#onboarding.show,#search-overlay.open"))return true;
+  return ["levelup-modal"].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=="none";});
+}
+let _inviteT=null;
+function _inviteAfterLog(){
+  clearTimeout(_inviteT);
+  if(!_inviteDue())return;
+  const wait=()=>{
+    const kind=_inviteDue(); if(!kind)return;
+    if(_momentOpen()){_inviteT=setTimeout(wait,400);return;}
+    showInvite(kind);
+  };
+  _inviteT=setTimeout(wait,1800); // showLogged opens its card within 0.8 s; then we wait for it to close
+}
+function showInvite(kind){
+  const now=new Date().toISOString(),st=_inviteState();
+  _inviteSave(kind==="reminder"?{...st,reminded:now}:{shown:now,declined:false});
+  document.getElementById("invite-lead").textContent=kind==="reminder"
+    ?`You've logged ${LL.length} birds so far. Your list lives on this phone for now.`
+    :"Your list lives on this phone for now.";
+  document.getElementById("invite-sheet").classList.add("open");
+}
+function inviteAnswer(yes){
+  _feel("tap");
+  document.getElementById("invite-sheet").classList.remove("open");
+  if(yes){openSignUp();return;}
+  const st=_inviteState(); if(st)_inviteSave({...st,declined:true});
+}
+// Signed in at any point → they've found accounts; never ask, even if they sign out later.
+function _inviteRetire(){_inviteSave({...(_inviteState()||{shown:new Date().toISOString(),declined:false}),reminded:new Date().toISOString()});}
+
+// ── MOVING BIRDS UP ── after sign-in / sign-up. Local birds are never deleted.
+async function _moveBirdsUp(welcome){
+  const n=LL.length;
+  if(n)toast(`Moving your ${n} bird${n===1?"":"s"} to your account…`,true);
+  const [ok]=await Promise.all([loadProfile(),new Promise(r=>setTimeout(r,n?900:0))]);
+  updateAuthUI();
+  toast(!ok?"Your birds are still here on this phone. We'll finish moving them next time you're online."
+    :n?"All your birds are safe now.":welcome);
+}
 function closeAuth(){
   const modal=document.getElementById("auth-modal");
   if(modal)modal.classList.remove("open");
@@ -6950,11 +7151,8 @@ async function doSignIn(){
       else{errEl.textContent=error.message;}
     } else {
       sbUser=data.user;
-      await loadProfile();
       closeAuth();
-      toast("Welcome back, @"+un+" 🐦");
-      syncSightingsToCloud();
-      updateAuthUI();
+      await _moveBirdsUp("Welcome back, @"+un+" 🐦");
     }
   }catch(e){errEl.textContent="Something went wrong. Try again.";}
   btn.disabled=false;btn.textContent="Sign in";
@@ -6983,17 +7181,15 @@ async function doSignUp(){
     const {data,error}=await supa.auth.signUp({email,password:pw,options:{data:{username:un,avatar_color:color}}});
     if(error){errEl.textContent=error.message;btn.disabled=false;btn.textContent="Create account";return;}
     // Create profile row
+    if(data.user&&!data.session){errEl.textContent="We couldn't finish creating your account. Your birds are safe on this phone; please try again later.";btn.disabled=false;btn.textContent="Create account";return;}
     if(data.user){
       await supa.from("profiles").upsert({
         id:data.user.id,username:un,avatar_color:color,
         join_date:new Date().toISOString(),total_sightings:0,life_list_count:0
       });
       sbUser=data.user;
-      await loadProfile();
       closeAuth();
-      toast("Welcome to Birden, @"+un+" 🐦");
-      syncSightingsToCloud();
-      updateAuthUI();
+      await _moveBirdsUp("Welcome to Birden, @"+un+" 🐦");
     }
   }catch(e){errEl.textContent="Something went wrong. Try again.";}
   btn.disabled=false;btn.textContent="Create account";
@@ -7147,10 +7343,21 @@ function onUsernameInput(){
   },400);
 }
 
-async function loadProfile(){
-  if(!sbUser||!supa){return;}
+// One at a time: sign-in and Supabase's own auth event both call this, and two syncs
+// running side by side would each upload the same birds. Resolves true when all is synced.
+let _profileP=null,_profileFor=null;
+function loadProfile(){
+  if(!sbUser||!supa)return Promise.resolve(false);
+  if(_profileP&&_profileFor===sbUser.id)return _profileP;
+  _profileFor=sbUser.id;
+  const p=_loadProfile().finally(()=>{if(_profileP===p)_profileP=null;});
+  return _profileP=p;
+}
+async function _loadProfile(){
   try{
-    const {data}=await supa.from("profiles").select("*").eq("id",sbUser.id).maybeSingle();
+    _inviteRetire();
+    const {data,error}=await supa.from("profiles").select("*").eq("id",sbUser.id).maybeSingle();
+    if(error)throw error;
     if(data){sbProfile=data;}
     else{
       // Create profile row if missing
@@ -7168,50 +7375,60 @@ async function loadProfile(){
     // 2) push local → cloud, so birds only on this device reach the account
     // Dedup on both sides (by species+date) makes this safe and idempotent, so
     // every device ends up with the union of all sightings.
-    await pullSightingsFromCloud();
-    await syncSightingsToCloud();
-  }catch(e){console.warn("loadProfile error",e);}
+    if(!await pullSightingsFromCloud())return false; // can't compare → don't risk duplicates
+    return await syncSightingsToCloud();
+  }catch(e){console.warn("loadProfile error",e);return false;}
 }
 
 // ── CLOUD PULL — restore full life-list on any device after login ──
 // Fetches every sighting row for this user and merges into local LL.
 // Strategy: union (never delete local entries, add cloud entries that are missing locally).
 // Conflict on count: take the larger value (avoids losing sightings if two devices diverged).
+// Same species + same day = same sighting, everywhere in sync.
+const _day=d=>String(d||"").slice(0,10);
+const _sciOrName=(sci,name)=>String(sci||name||"").trim().toLowerCase();
+const _entryHistory=b=>{const h=b.history?.length?b.history:[{date:b.date||b.dates?.[0],city:b.city}];return h;};
+// Supabase returns at most 1000 rows a time, so page through. Returns null on error.
+async function _cloudRows(cols){
+  const all=[],uid=sbUser.id;
+  for(let from=0;;from+=1000){
+    const {data,error}=await supa.from("sightings").select(cols).eq("user_id",uid)
+      .order("logged_at",{ascending:true}).order("id",{ascending:true}).range(from,from+999);
+    if(error){console.error("[Birden] couldn't read account sightings",error);return null;}
+    all.push(...(data||[]));
+    if(!data||data.length<1000)return all;
+  }
+}
 async function pullSightingsFromCloud(){
-  if(!sbUser||!supa)return;
+  if(!sbUser||!supa)return false;
   try{
-    const {data,error}=await supa.from("sightings")
-      .select("*")
-      .eq("user_id",sbUser.id)
-      .order("logged_at",{ascending:true}); // oldest first so history order is natural
-    if(error){console.error("pullSightingsFromCloud failed",error);toast("Couldn't load account birds: "+(error.message||"error"));return;}
-    if(!data?.length)return;
+    const data=await _cloudRows("*"); // oldest first so history order is natural
+    if(!data)return false;
+    if(!data.length)return true;
 
     // Group cloud rows by species key (sci name preferred, common name as fallback)
     const grouped=new Map();
     data.forEach(s=>{
-      const key=(s.bird_sci||s.bird_name||"").trim();
+      const key=_sciOrName(s.bird_sci,s.bird_name);
       if(!key)return;
       if(!grouped.has(key))grouped.set(key,[]);
-      grouped.get(key).push(s);
+      const g=grouped.get(key);
+      if(!g.some(x=>_day(x.logged_at)===_day(s.logged_at)))g.push(s);
     });
 
     let added=0,updated=0;
     grouped.forEach((rows,key)=>{
       const s0=rows[0];
-      const existing=LL.find(e=>{
-        const eKey=(e.sci||e.name||"").trim();
-        return eKey&&eKey.toLowerCase()===key.toLowerCase();
-      });
+      const existing=LL.find(e=>_sciOrName(e.sci,e.name)===key);
       if(existing){
         // Merge: add cloud sightings whose date is absent from local history
-        const localDates=new Set((existing.history||[]).map(h=>h.date||"").filter(Boolean));
+        const localDates=new Set(_entryHistory(existing).map(h=>_day(h.date)).filter(Boolean));
         const toAdd=rows.filter(s=>{
           const d=(s.logged_at||"").substring(0,10);
           return d&&!localDates.has(d);
         });
         if(toAdd.length){
-          if(!existing.history)existing.history=[{date:existing.date,city:existing.city}];
+          existing.history=_entryHistory(existing);
           toAdd.forEach(s=>existing.history.push({
             date:(s.logged_at||"").substring(0,10)||null,
             city:s.location_name||null,
@@ -7220,7 +7437,7 @@ async function pullSightingsFromCloud(){
             isoSubdivision:s.iso_subdivision||null,
             subdivisionLabel:s.subdivision_label||null
           }));
-          existing.count=Math.max(existing.count||1,rows.length);
+          existing.count=Math.max(existing.count||1,existing.history.length);
           if(!existing.isoSubdivision&&s0.iso_subdivision){existing.isoSubdivision=s0.iso_subdivision;existing.subdivisionLabel=s0.subdivision_label||null;}
           updated++;
         }
@@ -7239,7 +7456,7 @@ async function pullSightingsFromCloud(){
         }));
         const _firstRegion=rows.find(s=>s.iso_subdivision)||{};
         LL.push({
-          name:s0.bird_name||key,
+          name:s0.bird_name||s0.bird_sci,
           sci:s0.bird_sci||"",
           date:history[0]?.date||null,
           city:history[0]?.city||null,
@@ -7269,17 +7486,19 @@ async function pullSightingsFromCloud(){
       updateUI();
       renderBirds?.();
       buildMissions?.();
-      const msg=[];
-      if(added)msg.push(`${added} species`);
-      if(updated)msg.push(`${updated} updated`);
-      toast(`Synced from account: ${msg.join(", ")}`);
     }
     // Cloud rows may lack region fields (older DB schema) — backfill in the background.
     if(navigator.onLine)setTimeout(()=>{try{_backfillRegions();}catch(_){}},800);
-  }catch(e){console.warn("pullSightingsFromCloud error",e);}
+    return true;
+  }catch(e){console.warn("pullSightingsFromCloud error",e);return false;}
 }
 
+const _PROF_INVITE=`Keep your list safe across devices · <button class="quiet-link" id="prof-invite" onclick="openSignUp()">Create a free account</button>`;
+function _updateAccountLine(){ // My Birds footer: signed out, with at least one bird
+  const e=document.getElementById("ll-account-line"); if(e)e.style.display=!sbUser&&LL.length?"block":"none";
+}
 function updateAuthUI(){
+  try{_updateAccountLine();}catch(_){}
   try{_updateDeleteAccountUI();}catch(_){}
   const nameEl=document.getElementById("prof-name-el");
   const subEl=document.getElementById("prof-sub-el");
@@ -7294,9 +7513,9 @@ function updateAuthUI(){
     if(lvBadge)lvBadge.textContent=sbProfile.username;
   }else{
     if(nameEl)nameEl.textContent="Guest";
-    if(subEl)subEl.textContent="Join the birding community";
+    if(subEl)subEl.innerHTML=_PROF_INVITE;
     if(avEl){avEl.style.background="none";avEl.innerHTML=generateBirdAvatar('guest');}
-    if(ctaBtn){ctaBtn.textContent="Sign in / Join";ctaBtn.onclick=openAuth;}
+    if(ctaBtn){ctaBtn.textContent="Sign in";ctaBtn.onclick=openAuth;}
     if(lvBadge){
       const _d=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
       lvBadge.textContent=_d?`${_d} day${_d===1?"":"s"} out`:"New here";
@@ -7342,52 +7561,87 @@ function doGuestMode(){closeAuth();}
 //   b) whether to show a "Sync now" button vs silent background sync
 //   c) whether guests (no account) can opt in to local-export/import as a workaround
 //
-async function syncSightingsToCloud(){
-  if(!sbUser||!supa||!LL.length)return;
+let _syncP=null,_syncAgain=false;
+// Quiet and single-flight: a call during a sync runs once more afterwards. → true if all landed.
+function syncSightingsToCloud(){
+  if(!sbUser||!supa)return Promise.resolve(false);
+  if(_syncP){_syncAgain=true;return _syncP;}
+  _syncP=(async()=>{
+    let ok;
+    do{_syncAgain=false;ok=await _pushSightings();}while(_syncAgain&&ok);
+    return ok;
+  })().finally(()=>{_syncP=null;});
+  return _syncP;
+}
+async function _pushSightings(){
+  if(!sbUser)return false;
+  if(!LL.length)return true;
+  if(!navigator.onLine)return false; // the "online" event tries again
+  const uid=sbUser.id;
   try{
-    // Get existing cloud sightings to avoid duplicates
-    const {data:existing}=await supa.from("sightings").select("bird_sci,logged_at").eq("user_id",sbUser.id);
-    const existingKeys=new Set((existing||[]).map(s=>`${s.bird_sci}|${s.logged_at?.substring(0,10)}`));
+    const existing=await _cloudRows("bird_sci,bird_name,logged_at");
+    if(!existing)return false; // never guess: inserting blind would duplicate everything
+    const seen=new Set(existing.map(s=>`${_sciOrName(s.bird_sci,s.bird_name)}|${_day(s.logged_at)}`));
     const toInsert=[];
-    LL.forEach(bird=>{
-      const history=bird.history||[{date:bird.date,city:bird.city}];
-      history.forEach(h=>{
-        const key=`${bird.sci||bird.name}|${h.date||""}`;
-        if(!existingKeys.has(key)){
-          toInsert.push({
-            user_id:sbUser.id,bird_name:bird.name,bird_sci:bird.sci||null,
-            rarity:bird.rarity||"common",xp:bird.xp||20,endemic:!!bird.endemic,
-            lat:h.lat||bird.lat||null,lng:h.lng||bird.lng||null,
-            location_name:h.city||bird.city||null,
-            iso_subdivision:h.isoSubdivision||bird.isoSubdivision||null,
-            subdivision_label:h.subdivisionLabel||bird.subdivisionLabel||null,
-            logged_at:h.date?new Date(h.date).toISOString():new Date().toISOString()
-          });
-        }
+    LL.forEach(bird=>_entryHistory(bird).forEach(h=>{
+      let day=_day(h.date||bird.date);
+      if(!day||isNaN(new Date(day))){ // undated: give it a day once, so it never uploads twice
+        day=new Date(typeof bird.id==="number"&&bird.id>1e12?bird.id:Date.now()).toISOString().slice(0,10);
+        h.date=day;
+        if(!bird.history)bird.history=[h];
+      }
+      const key=`${_sciOrName(bird.sci,bird.name)}|${day}`;
+      if(seen.has(key))return;
+      seen.add(key);
+      toInsert.push({
+        user_id:uid,bird_name:bird.name,bird_sci:bird.sci||null,
+        rarity:bird.rarity||"common",xp:bird.xp||20,endemic:!!bird.endemic,
+        lat:h.lat??bird.lat??null,lng:h.lng??bird.lng??null,
+        location_name:h.city||bird.city||null,
+        iso_subdivision:h.isoSubdivision||bird.isoSubdivision||null,
+        subdivision_label:h.subdivisionLabel||bird.subdivisionLabel||null,
+        logged_at:new Date(day).toISOString()
       });
-    });
-    if(toInsert.length){
-      let {error:insErr}=await supa.from("sightings").insert(toInsert);
-      // Graceful fallback: if the region columns don't exist yet (migration not run),
-      // retry without them so sync still works. Local _backfillRegions keeps regions.
-      if(insErr&&/iso_subdivision|subdivision_label|column|schema/i.test(insErr.message||"")){
-        const stripped=toInsert.map(({iso_subdivision,subdivision_label,...rest})=>rest);
-        ({error:insErr}=await supa.from("sightings").insert(stripped));
-      }
-      if(insErr){
-        console.error("syncSightingsToCloud insert failed",insErr);
-        toast("Sync failed: "+(insErr.message||"couldn't save to account"));
-        return; // do NOT bump profile counters if the rows didn't land
-      }
+    }));
+    for(let i=0;i<toInsert.length;i+=500){
+      const {error}=await supa.from("sightings").insert(toInsert.slice(i,i+500));
+      if(error){console.error("[Birden] sync insert failed",error);return false;}
     }
-    // Only update counters after we know the rows are in (or there was nothing to add).
+    if(toInsert.length)save();
     const {error:updErr}=await supa.from("profiles").update({
       total_sightings:LL.reduce((s,b)=>s+(b.count||1),0),
       life_list_count:LL.length
-    }).eq("id",sbUser.id);
+    }).eq("id",uid);
     if(updErr)console.warn("profile count update failed",updErr);
-    if(toInsert.length)toast(`Synced ${toInsert.length} sighting${toInsert.length===1?"":"s"} to your account`);
-  }catch(e){console.error("syncSightingsToCloud error",e);toast("Sync error: "+(e.message||e));}
+    await _syncPrivate(uid);
+    return true;
+  }catch(e){console.warn("[Birden] sync error",e);return false;}
+}
+
+// Notes and exact spots are personal, and the sightings table can be read by anyone, so
+// they live in their own owner-only table (docs/migrations/sighting_private.sql). Until
+// that table exists they simply stay on this phone. day "" = the bird's own note.
+async function _syncPrivate(uid){
+  try{
+    const {data,error}=await supa.from("sighting_private").select("bird_key,day,sub_location,note").eq("user_id",uid).limit(1000);
+    if(error)return;
+    const cloud=new Map((data||[]).map(r=>[r.bird_key+"|"+r.day,r]));
+    const up=[];let changed=false;
+    LL.forEach(b=>{
+      const k=_sciOrName(b.sci,b.name),n=cloud.get(k+"|");
+      if(b.note){if(n?.note!==b.note)up.push({user_id:uid,bird_key:k,day:"",sub_location:null,note:b.note});}
+      else if(n?.note){b.note=n.note;changed=true;}
+      const days=new Set();
+      _entryHistory(b).forEach(h=>{
+        const d=_day(h.date); if(!d||days.has(d))return;
+        const c=cloud.get(k+"|"+d);
+        if(h.subLocation){days.add(d);if(c?.sub_location!==h.subLocation)up.push({user_id:uid,bird_key:k,day:d,sub_location:h.subLocation,note:null});}
+        else if(c?.sub_location){days.add(d);h.subLocation=c.sub_location;changed=true;}
+      });
+    });
+    if(up.length){const {error:e2}=await supa.from("sighting_private").upsert(up,{onConflict:"user_id,bird_key,day"});if(e2)console.warn("[Birden] notes sync failed",e2);}
+    if(changed){save();updateUI();}
+  }catch(e){console.warn("[Birden] notes sync failed",e);}
 }
 
 async function syncLifeListToCloud(){await syncSightingsToCloud();}
@@ -8975,6 +9229,7 @@ function buildColorRow(containerId){
     b.style.cssText=`background:${h};width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;`;
     b.title=n;
     b.onclick=()=>{
+      _feel("tap");
       const i=filt.colors.indexOf(n);
       if(i===-1){
         filt.colors.push(n);b.classList.add("on");
@@ -9120,10 +9375,33 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
     };
   }
 
+  let _hapWarned=false;
+  function warnHaptics(why){if(_hapWarned)return;_hapWarned=true;console.warn("[Birden] haptics unavailable:",why);}
+
   const BirdenNative={
     get on(){return isNative();},
     plugin,
-    async haptic(style){const H=plugin("Haptics");if(!H)return;try{await H.impact({style:(style||"light").toUpperCase()});}catch(e){}},
+    // first = a species new to this person: MEDIUM, then a LIGHT 120 ms later. Chosen over
+    // notification SUCCESS, which is the pattern iOS uses for payments and unlocks: brisker
+    // and more "task done" than a quiet noticing. log = a repeat sighting. tap = a chip.
+    // Returns "ok" | "off" | "missing" | "error" so Test vibration can say what happened.
+    async feel(kind,force){
+      if(!force&&localStorage.getItem("birden_haptics")==="off")return "off";
+      if(!isNative()){ // Android browsers only; iOS Safari has no vibrate
+        if(!navigator.vibrate)return "missing";
+        return navigator.vibrate(kind==="first"?[20,120,10]:kind==="log"?20:5)?"ok":"missing";
+      }
+      const H=plugin("Haptics");
+      if(!H){warnHaptics("plugin missing: run npx cap sync ios and rebuild");return "missing";}
+      try{
+        if(kind==="tap"){await H.selectionStart();await H.selectionChanged();await H.selectionEnd();}
+        else{
+          await H.impact({style:"MEDIUM"});
+          if(kind==="first"){await new Promise(r=>setTimeout(r,120));await H.impact({style:"LIGHT"});}
+        }
+        return "ok";
+      }catch(e){warnHaptics((e&&e.message)||e);return "error";}
+    },
     async boot(){
       if(!isNative())return;
       if(!window.__birdenGeoShim){try{installNativeGeolocation();}catch(e){console.warn("[Birden] native geo shim failed",e);}}
@@ -9141,6 +9419,8 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
       // start → getLaunchUrl. Other URLs (e.g. auth) are ignored here.
       const AppP=plugin("App");
       if(AppP){
+        // iOS drops schedules after a reinstall and sunrise moves, so refresh on every resume.
+        try{AppP.addListener("appStateChange",st=>{if(st&&st.isActive)_nudgeRefresh();});}catch(e){}
         try{AppP.addListener("appUrlOpen",ev=>_nativeOpenSharedFile(ev&&ev.url));}catch(e){}
         try{const l=await AppP.getLaunchUrl();if(l&&l.url)_nativeOpenSharedFile(l.url);}catch(e){}
       }
