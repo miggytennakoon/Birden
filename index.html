@@ -538,6 +538,33 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .ob-dots{display:flex;gap:6px;margin-bottom:10px;}
 .ob-dot{width:7px;height:7px;border-radius:50%;background:var(--bg3);}
 .ob-dot.on{background:var(--green);}
+.ob-choices{display:flex;flex-direction:column;gap:10px;width:100%;margin:6px 0 18px;}
+.ob-choice{width:100%;min-height:48px;border:1.5px solid var(--border2);border-radius:14px;background:var(--surface);font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;color:var(--text);cursor:pointer;}
+.ob-choice:active{background:var(--green-lt);border-color:var(--green);}
+.ob-choice-quiet{border-color:transparent;background:none;color:var(--text2);font-weight:500;}
+#ob-first-break{margin-top:4px;min-height:44px;}
+.step-card{margin:10px 16px 0;padding:14px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);}
+.step-btn{width:100%;min-height:52px;border:none;border-radius:14px;background:var(--green);color:#fff;font-family:'DM Sans',sans-serif;font-size:17px;font-weight:600;cursor:pointer;}
+.step-btn:active{opacity:.9;}
+.step-line{font-size:14px;color:var(--text2);line-height:1.45;margin-top:9px;text-align:center;}
+#step-sheet{z-index:460;align-items:stretch;background:var(--bg);backdrop-filter:none;}
+.step-inner{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:430px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 28px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;width:100%;}
+.step-kicker{font-size:13px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;}
+.step-prompt{font-family:'Lora',serif;font-size:26px;line-height:1.35;color:var(--text);min-height:3.5em;transition:opacity .8s ease;}
+.step-prompt.fading{opacity:0;}
+.step-acts{margin-top:40px;}
+.step-bird{min-height:54px;font-size:16px;}
+.step-birds{font-size:16px;color:var(--text2);line-height:1.5;margin:10px 0 28px;}
+.step-feel-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;}
+.step-feel-btn{flex:1 1 30%;min-height:46px;border:1.5px solid var(--border2);border-radius:12px;background:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);cursor:pointer;}
+.step-feel-btn.on{border-color:var(--green);background:var(--green-lt);color:var(--green);font-weight:600;}
+#step-pill{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:240;border:none;border-radius:99px;background:var(--green);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:10px 16px;min-height:44px;box-shadow:var(--shadow);cursor:pointer;white-space:nowrap;}
+.nudge-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;}
+.nudge-opt{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid var(--border2);border-radius:14px;cursor:pointer;min-height:48px;box-sizing:border-box;}
+.nudge-opt:has(input[type=radio]:checked){border-color:var(--green);background:var(--green-lt);}
+.nudge-opt input[type=radio]{font-size:16px;accent-color:var(--green);width:20px;height:20px;margin:0;}
+.nudge-name{flex:1;font-size:16px;color:var(--text);}
+.nudge-time{font-family:'DM Sans',sans-serif;font-size:16px;border:1px solid var(--border2);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--text);}
 .ob-skip{font-size:14px;color:var(--text2);text-decoration:underline;cursor:pointer;}
 
 /* ── TOAST ── */
@@ -624,12 +651,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 #offline-banner.show{display:block;}
 
 /* ── NOTIFICATION PROMPT ── */
-.notif-prompt{margin:10px 16px 0;padding:11px 13px;background:var(--surface);border-radius:13px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;}
-.notif-prompt-body{flex:1;min-width:0;}
-.notif-prompt-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;}
-.notif-prompt-sub{font-size:13px;color:var(--text3);line-height:1.4;}
-.notif-prompt-btn{padding:6px 12px;background:var(--green);color:#fff;border-radius:99px;font-size:13px;font-weight:600;font-family:"DM Sans",sans-serif;border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;}
-.notif-prompt-dismiss{font-size:12px;color:var(--text3);cursor:pointer;padding:2px 0;text-align:center;margin-top:6px;}
 
 /* ── LOCAL ACTIVITY ── */
 .local-activity{display:none;margin:0 16px 8px;padding:8px 12px;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);font-size:13px;color:var(--text2);align-items:center;gap:8px;}
@@ -1061,10 +1082,14 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="ob-skip" onclick="obFinish()">Skip</div>
   </div>
   <div class="ob-slide" id="ob2">
-    <div class="ob-icon" style="width:80px;height:80px;background:var(--green-lt);border-radius:50%;display:flex;align-items:center;justify-content:center;"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
-    <div class="ob-title">Birds near you, globally</div>
-    <div class="ob-body">Set your location to see real nearby sightings from eBird — the world's largest bird database. Works anywhere on Earth.</div>
-    <button class="ob-btn" onclick="obNext()">Let's go birden →</button>
+    <div class="ob-title">When could you step outside most days?</div>
+    <div class="ob-body">Even ten minutes counts. We won't send anything unless you ask later.</div>
+    <div class="ob-choices">
+      <button class="ob-choice" onclick="obWhen('08:30')">Morning</button>
+      <button class="ob-choice" onclick="obWhen('12:30')">Lunchtime</button>
+      <button class="ob-choice" onclick="obWhen('17:30')">After work</button>
+      <button class="ob-choice ob-choice-quiet" onclick="obWhen(null)">Not sure yet</button>
+    </div>
     <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div></div>
   </div>
   <!-- SLIDE 3: First bird -->
@@ -1074,6 +1099,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="ob-first-grid" id="ob-first-grid">
       <!-- populated by JS -->
     </div>
+    <button class="ob-choice ob-choice-quiet" id="ob-first-break" onclick="obFinish();setTimeout(openStep,350)">or start your first break</button>
     <div class="ob-skip-small" onclick="obFinish()">I'll find one myself →</div>
   </div>
 </div>
@@ -1111,6 +1137,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="app-tagline">Notice more. Worry less.</div><div id="personal-insight" style="font-size:13px;font-style:italic;color:var(--text3);padding:2px 16px 0;"></div>
     <div id="offline-banner">You're offline — radar unavailable. <strong>Your bird list still works.</strong></div>
 
+    <!-- 0. STEP OUTSIDE (v91): something to do with ten minutes -->
+    <div class="step-card" id="step-card">
+      <button type="button" class="step-btn" id="step-btn" onclick="openStep()">Step outside</button>
+      <div class="step-line" id="step-line">Even a few minutes by a window or a doorstep counts.</div>
+    </div>
+
     <!-- 1. BIRD OF THE DAY -->
     <div class="botd" id="botd" onclick="botdClick()" style="margin-top:10px;">
       <div id="botd-sil" class="botd-sil"></div>
@@ -1118,17 +1150,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="botd-ov"></div>
       <div class="botd-c"><div class="botd-lbl">Bird of the day · tap to explore</div><div id="botd-name" class="botd-name">…</div><div id="botd-fact" class="botd-fact"></div></div>
     </div>
-
-    <!-- NOTIFICATION PROMPT — shown once, dismissed permanently -->
-    <div class="notif-prompt" id="notif-prompt" style="display:none">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      <div class="notif-prompt-body">
-        <div class="notif-prompt-title">A gentle nudge outside?</div>
-        <div class="notif-prompt-sub">A quiet note around dawn and dusk. Nothing else.</div>
-      </div>
-      <button class="notif-prompt-btn" onclick="requestNotifPermission()">Turn on</button>
-    </div>
-    <div class="notif-prompt-dismiss" id="notif-dismiss" style="display:none" onclick="dismissNotifPrompt()">Not now</div>
 
     <!-- 2. BIRD RADAR — first after BOTD, most alive feature -->
     <div class="radar-section">
@@ -1292,6 +1313,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <div id="p-achievements" class="pane">
     <div class="sec-hd"><div class="sec-title">Reflections</div><div id="ach-sub" class="sec-sub"></div></div>
     <div id="reflect-empty"></div>
+    <div id="reflect-week"></div>
     <div id="reflect-recap"></div>
     <div id="reflect-onthisday"></div>
     <div id="reflect-regulars"></div>
@@ -1334,8 +1356,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <!-- Settings (v89) -->
     <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Settings</div></div>
     <div class="set-card">
-      <div class="set-row"><div class="set-txt"><div class="set-t">Notifications</div><div class="set-s" id="set-notif-sub">Off</div><div class="set-s">A gentle nudge at dawn and dusk. Nothing else.</div></div>
-        <button class="set-sw" id="set-notif-sw" role="switch" aria-checked="false" aria-label="Dawn and dusk nudge" onclick="toggleNudge()"></button></div>
+      <div class="set-row"><div class="set-txt"><div class="set-t">Reminder</div><div class="set-s" id="set-notif-sub">Off</div><div class="set-s">One gentle note a day to step outside. Nothing else.</div></div>
+        <button class="set-sw" id="set-notif-sw" role="switch" aria-checked="false" aria-label="Daily reminder to step outside" onclick="toggleNudge()"></button></div>
+      <button class="set-btn" id="set-notif-change" style="display:none" onclick="openNudgeSheet()">Change the time</button>
+      <button class="set-btn" id="set-notif-cal" style="display:none" onclick="addNudgeToCalendar()">Add to my calendar</button>
       <button class="set-btn" id="set-notif-open" style="display:none" onclick="openIosSettings()">Open iOS Settings</button>
       <button class="set-btn" id="set-notif-test" style="display:none" onclick="sendTestNotif()">Send a test notification</button>
       <div class="set-row"><div class="set-txt"><div class="set-t">Gentle vibrations</div><div class="set-s">A soft tap when you log a bird. Your phone's own System Haptics setting (Settings → Sounds &amp; Haptics) needs to be on too.</div></div>
@@ -1373,6 +1397,49 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <button class="ghost-btn" id="invite-no" onclick="inviteAnswer(false)">Not now</button>
   </div>
 </div>
+
+<!-- REMINDER PICKER (v91) -->
+<div id="nudge-sheet" class="overlay" onclick="if(event.target===this)nudgeNotNow()">
+  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="nudge-title">Want a gentle reminder to step outside?</div>
+    <div class="bconfirm-body">One quiet note a day, at a time that suits you. Never between 9 pm and 7 am.</div>
+    <div class="nudge-opts" role="radiogroup" aria-label="When">
+      <label class="nudge-opt"><input type="radio" name="nudge-when" value="morning"><span class="nudge-name">Morning</span><input type="time" class="nudge-time" id="nudge-t-morning" value="08:30" min="07:00" max="20:59" aria-label="Morning time"></label>
+      <label class="nudge-opt"><input type="radio" name="nudge-when" value="lunch"><span class="nudge-name">Lunchtime</span><input type="time" class="nudge-time" id="nudge-t-lunch" value="12:30" min="07:00" max="20:59" aria-label="Lunchtime time"></label>
+      <label class="nudge-opt"><input type="radio" name="nudge-when" value="after"><span class="nudge-name">After work</span><input type="time" class="nudge-time" id="nudge-t-after" value="17:30" min="07:00" max="20:59" aria-label="After work time"></label>
+    </div>
+    <div class="set-row"><div class="set-txt"><div class="set-t">Weekdays only</div></div>
+      <button class="set-sw" id="nudge-wd" role="switch" aria-checked="true" aria-label="Weekdays only" onclick="this.setAttribute('aria-checked',String(this.getAttribute('aria-checked')!=='true'))"></button></div>
+    <button class="bconfirm-yes" id="nudge-yes" onclick="nudgeSave()">Turn on</button>
+    <button class="ghost-btn" id="nudge-off" style="display:none" onclick="nudgeOff()">Turn the reminder off</button>
+    <button class="ghost-btn" id="nudge-no" onclick="nudgeNotNow()">Not now</button>
+  </div>
+</div>
+
+<!-- STEP OUTSIDE (v91): a break that counts without naming a bird -->
+<div id="step-sheet" class="overlay" role="dialog" aria-modal="true" aria-labelledby="step-prompt">
+  <div class="step-inner">
+    <div id="step-walk">
+      <div class="step-kicker">You're outside</div>
+      <div class="step-prompt" id="step-prompt" aria-live="polite">Stand still and listen for thirty seconds.</div>
+      <div class="step-acts">
+        <button type="button" class="bconfirm-yes step-bird" id="step-bird" onclick="stepLogBird()">I saw or heard a bird</button>
+        <button type="button" class="ghost-btn" id="step-end" onclick="stepEnd()">I'm back inside</button>
+      </div>
+    </div>
+    <div id="step-done" style="display:none">
+      <div class="step-prompt" id="step-mins"></div>
+      <div class="step-birds" id="step-birds"></div>
+      <div class="step-feel" id="step-feel">
+        <div class="step-kicker">How do you feel?</div>
+        <div class="step-feel-row"><button type="button" class="step-feel-btn" data-feel="Tense" onclick="stepFeel('Tense')">Tense</button><button type="button" class="step-feel-btn" data-feel="Flat" onclick="stepFeel('Flat')">Flat</button><button type="button" class="step-feel-btn" data-feel="Okay" onclick="stepFeel('Okay')">Okay</button><button type="button" class="step-feel-btn" data-feel="Calmer" onclick="stepFeel('Calmer')">Calmer</button><button type="button" class="step-feel-btn" data-feel="Good" onclick="stepFeel('Good')">Good</button></div>
+        <button type="button" class="ghost-btn" id="step-skip" onclick="stepFeel(null)">Skip</button>
+      </div>
+    </div>
+  </div>
+</div>
+<button type="button" id="step-pill" style="display:none" onclick="openStep()">You're outside · back to your break</button>
 
 <!-- CONFIRM SHEET — one calm in-app confirm (replaces window.confirm) -->
 <div id="bconfirm" class="overlay" onclick="if(event.target===this)_bconfirmDone(false)">
@@ -1788,8 +1855,10 @@ const API={
 const _serviceDownNotified=new Set();
 function _serviceDownOnce(label){
   if(!label||_serviceDownNotified.has(label))return;
+  if(/^[a-z0-9]+(-[a-z0-9]+)+$/.test(label))return; // an internal slug is never shown to a person
+  if(document.getElementById("onboarding")?.classList.contains("show"))return; // not now; a later failure can still say so
   _serviceDownNotified.add(label);
-  try{if(typeof toast==="function")toast(`${label} is taking a break — the rest of Birden still works.`);}catch(e){}
+  try{if(typeof toast==="function")toast(`${label} aren't loading right now. The rest of Birden still works.`);}catch(e){}
 }
 // Resilient JSON GET: always times out, never throws to the caller (returns null
 // on any failure), and shows one calm notice per service. Pass {label} to name
@@ -1857,10 +1926,10 @@ function _shortNudgeQuote(){
 const CHALLENGES=[
   {text:"Notice a bird you haven't seen before",xp:20,type:"new_species"},
   {text:"See if you can spot three different birds today",xp:25,type:"log_count",target:3},
-  {text:"Keep an eye out for something uncommon",xp:30,type:"rare_bird"},
+  {text:"Take a break outside, even for five minutes",xp:20,type:"break"},
   {text:"Head outside and notice two birds, however briefly",xp:20,type:"log_count",target:2},
   {text:"Find a bird near water — a pond, stream, or puddle counts",xp:15,type:"log_any"},
-  {text:"Check the radar for a bird spotted nearby and look for it yourself",xp:20,type:"log_any"},
+  {text:"Pick one bird from Spotted Nearby and see if you can find it",xp:20,type:"log_any"},
   {text:"Just notice one bird today. That's enough.",xp:15,type:"log_any"}
 ];
 
@@ -2119,9 +2188,9 @@ const ACH=[
   {id:24,name:"Island Specialist",desc:"Log 10 endemic species",icon:"▲▲",fam:"endemics",n:10,chk:(b)=>b.filter(x=>x.endemic).length>=10},
   {id:25,name:"Endemic Expert",desc:"Log 20 endemic species",icon:"▲▲▲",fam:"endemics",n:20,chk:(b)=>b.filter(x=>x.endemic).length>=20},
   // ── DAYS OUTSIDE LADDER (fam:days) ──
-  {id:64,name:"Back Again",desc:"Log on 3 different days",icon:"3d",fam:"days",n:3,chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=3},
-  {id:65,name:"Regular",desc:"Log on 7 different days",icon:"7d",fam:"days",n:7,chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=7},
-  {id:66,name:"Devoted",desc:"Log birds on 30 different days",icon:"30d",fam:"days",n:30,chk:(b)=>new Set(b.map(x=>x.date?x.date.slice(0,10):"")).size>=30},
+  {id:64,name:"Back Again",desc:"Log on 3 different days",icon:"3d",fam:"days",n:3,chk:()=>_daysOutsideSet().size>=3},
+  {id:65,name:"Regular",desc:"Log on 7 different days",icon:"7d",fam:"days",n:7,chk:()=>_daysOutsideSet().size>=7},
+  {id:66,name:"Devoted",desc:"Log birds on 30 different days",icon:"30d",fam:"days",n:30,chk:()=>_daysOutsideSet().size>=30},
   // ── PLACES LADDER (fam:places) ──
   {id:54,name:"Local Explorer",desc:"Log birds at 3 different locations",icon:"3·",fam:"places",n:3,chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=3},
   {id:55,name:"Wanderer",desc:"Log birds at 10 different locations",icon:"10·",fam:"places",n:10,chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=10},
@@ -2365,6 +2434,11 @@ function restoreLoc(){try{const raw=localStorage.getItem("birden_loc");if(!raw)r
 // ── ONBOARDING ──
 let obIdx=0;
 function obNext(){obIdx++;document.querySelectorAll(".ob-slide").forEach((s,i)=>s.classList.toggle("active",i===obIdx));if(obIdx===3)buildFirstBirdGrid();}
+function obWhen(t){
+  _feel("tap");
+  if(t)localStorage.setItem("birden_nudge_pref",t);else localStorage.removeItem("birden_nudge_pref");
+  obNext(); // no permission asked here: that waits until after a first break or bird
+}
 function obFinish(){
   const ob=document.getElementById("onboarding");
   if(ob) ob.classList.remove("show");
@@ -2680,7 +2754,7 @@ async function _packResolvePhoto(species, {allowNC=false, timeout=7000}={}){
 
   // 1 — iNaturalist: match the taxon, then scan its full taxon_photos list.
   try{
-    const s=await fetchJSON(`${API.inat}/taxa?q=${encodeURIComponent(sci||name)}&rank=species&per_page=5`,{timeout,label:"inat-taxa"});
+    const s=await fetchJSON(`${API.inat}/taxa?q=${encodeURIComponent(sci||name)}&rank=species&per_page=5`,{timeout,label:"Bird photos"});
     const sciLc=sci.toLowerCase(), nameLc=name.toLowerCase();
     let tx=null;
     for(const t of (s?.results||[])){
@@ -2691,7 +2765,7 @@ async function _packResolvePhoto(species, {allowNC=false, timeout=7000}={}){
     if(!tx) tx=(s?.results||[])[0]||null;
     if(tx&&tx.id){
       // The taxa-search result truncates taxon_photos; fetch the full record.
-      const full=await fetchJSON(`${API.inat}/taxa/${tx.id}`,{timeout,label:"inat-taxon"});
+      const full=await fetchJSON(`${API.inat}/taxa/${tx.id}`,{timeout,label:"Bird photos"});
       const tf=full?.results?.[0];
       const photos=(tf?.taxon_photos||[]).map(tp=>tp.photo).filter(Boolean);
       for(const p of photos){
@@ -2709,7 +2783,7 @@ async function _packResolvePhoto(species, {allowNC=false, timeout=7000}={}){
   // never bundle a non-free/fair-use image under a false CC-BY-SA claim.
   try{
     for(const title of [sci,name].filter(Boolean)){
-      const d=await fetchJSON(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=thumbnail|name&pithumbsize=500&format=json&origin=*`,{timeout,label:"wiki-img"});
+      const d=await fetchJSON(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=thumbnail|name&pithumbsize=500&format=json&origin=*`,{timeout,label:"Bird photos"});
       const pg=Object.values(d?.query?.pages||{})[0];
       const url=pg?.thumbnail?.source, file=pg?.pageimage;
       if(!url||!_isGoodPhoto(url)) continue;
@@ -2728,7 +2802,7 @@ async function _packResolvePhoto(species, {allowNC=false, timeout=7000}={}){
 // text to our lowercase codes; anything not clearly CC0/BY/BY-SA returns null.
 async function _packWikiImageLicense(fileName, timeout=6000){
   try{
-    const d=await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent("File:"+fileName)}&prop=imageinfo&iiprop=extmetadata&format=json&origin=*`,{timeout,label:"commons-lic"});
+    const d=await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent("File:"+fileName)}&prop=imageinfo&iiprop=extmetadata&format=json&origin=*`,{timeout,label:"Bird photos"});
     const pg=Object.values(d?.query?.pages||{})[0];
     const em=pg?.imageinfo?.[0]?.extmetadata||{};
     const short=(em.LicenseShortName?.value||"").toLowerCase();
@@ -2966,7 +3040,7 @@ async function _packFetchSpeciesList(country){
   if(!cc) return null;
   // 1 — species codes for the country
   const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,
-    { timeout:12000, label:'eBird', fetchOpts:_EBIRD_HDRS });
+    { timeout:12000, label:'Bird lists', fetchOpts:_EBIRD_HDRS });
   if(!Array.isArray(codes)||!codes.length) return null;
 
   // 2 — resolve names via taxonomy, chunked to keep each URL short
@@ -2974,7 +3048,7 @@ async function _packFetchSpeciesList(country){
   for(let i=0;i<codes.length;i+=CHUNK){
     const slice=codes.slice(i,i+CHUNK);
     const tax=await fetchJSON(`${API.ebird}/ref/taxonomy/ebird?species=${slice.join(',')}&fmt=json`,
-      { timeout:12000, label:'ebird-taxonomy', fetchOpts:_EBIRD_HDRS });
+      { timeout:12000, label:'Bird lists', fetchOpts:_EBIRD_HDRS });
     for(const t of (tax||[])){
       if(t.category!=='species') continue;              // hybrids/slashes/spuhs/forms out
       const sci=(t.sciName||'').trim();
@@ -3023,7 +3097,7 @@ async function _packFetchOne(country, sp, { allowNC=false }={}){
   // 1 — Wikipedia summary text (same source the detail sheet uses)
   try{
     const query=sp.sci||((sp.name||'')+' bird');
-    const j=await fetchJSON(`${API.wikiRest}/page/summary/${encodeURIComponent(query.replace(/ /g,'_'))}`,{timeout:7000,label:'wiki-sum'});
+    const j=await fetchJSON(`${API.wikiRest}/page/summary/${encodeURIComponent(query.replace(/ /g,'_'))}`,{timeout:7000,label:'Bird descriptions'});
     if(j&&j.extract&&j.type!=='disambiguation') info=processWikiSummary(j, sp);
   }catch(_){}
   // 2 — one licence-clean photo → store the bytes as a Blob (gated)
@@ -3144,7 +3218,7 @@ async function _packResolveCountry(){
   if(!_packCcLookup){
     const at={lat:loc.lat,lng:loc.lng};
     _packCcLookup=fetchJSON(`${API.nominatim}/reverse?lat=${at.lat}&lon=${at.lng}&format=json&zoom=3&addressdetails=1`,
-      {timeout:6000,label:'country lookup',fetchOpts:{headers:{'Accept-Language':'en','User-Agent':'BirdenApp/1.0'}}})
+      {timeout:6000,label:'Place names',fetchOpts:{headers:{'Accept-Language':'en','User-Agent':'BirdenApp/1.0'}}})
       .then(d=>{
         const cc=d&&d.address&&d.address.country_code;
         if(cc&&loc&&loc.lat===at.lat&&loc.lng===at.lng){ loc.cc=cc.toUpperCase(); try{saveLoc();}catch(_){} }
@@ -3165,7 +3239,7 @@ async function _offrSpeciesCount(cc){
   const cache=_offrCountCache(), hit=cache[cc];
   if(hit&&Date.now()-hit.ts<30*864e5) return hit.n;
   if(!navigator.onLine) return null;
-  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,{timeout:9000,label:'eBird',fetchOpts:_EBIRD_HDRS});
+  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,{timeout:9000,label:'Bird lists',fetchOpts:_EBIRD_HDRS});
   if(!Array.isArray(codes)) return null;
   cache[cc]={n:codes.length,ts:Date.now()};
   try{ localStorage.setItem('birden_spp_count',JSON.stringify(cache)); }catch{}
@@ -3862,7 +3936,6 @@ async function tryGPS(){
       locRegion=await detectRegionFromCoords(lat,lng);
       setLocUI(loc.label);
       fetchEB();
-      scheduleBirdingTimeNotifs?.();
       toast("Location set to "+loc.label);
       // Refresh bird card CTA if a bird detail is open
       if(curBird){
@@ -4045,6 +4118,9 @@ function _radarOfflineMsg(){
   const extra=(!_haveAreaListCached()&&!(typeof _packHaveAny==="function"&&_packHaveAny()))?` <span class="radar-off-tip">Save this area in Offline packs for fuller ID offline.</span>`:"";
   return `<div class="radar-offline" id="radar-offline"><strong>You're offline for now.</strong> Recent sightings will be back when you are. You can still log birds, add sightings, and describe a bird to identify it.${extra}</div>`;
 }
+function _radarFailMsg(){
+  return `<div class="radar-offline" id="radar-failed">Nearby sightings aren't loading right now. Your birds and Describe still work. <button type="button" class="quiet-link" onclick="fetchEB()">Try again</button></div>`;
+}
 function _radarSetLive(on){
   document.querySelectorAll(".radar-live,.radar-legend").forEach(x=>{x.style.display=on?"":"none";});
 }
@@ -4056,7 +4132,7 @@ function buildRadarFromCache(){
   let d=_ebRaw,stale=null;
   if(!live){
     stale=_radarLastGood();
-    if(!stale){el.innerHTML=_radarOfflineMsg();document.getElementById("rare-alert")?.classList.remove("show");return;}
+    if(!stale){el.innerHTML=navigator.onLine?_radarFailMsg():_radarOfflineMsg();document.getElementById("rare-alert")?.classList.remove("show");return;}
     d=stale.d;
   }
   try{
@@ -4078,9 +4154,11 @@ function buildRadarFromCache(){
       window._rareAlertBird=poolM||{name:rareNearby.comName,sci:rareNearby.sciName,rarity:"rare",xp:50,endemic:false,size:"medium",colors:[],beh:[],hab:[],learn:`Rare sighting ${distStr} away.`,lat:rareNearby.lat,lng:rareNearby.lng,fromEbird:true};
     }else{rareEl.classList.remove("show");}
     el.innerHTML="";
-    if(stale){const n=document.createElement("div");n.className="radar-stale-note";n.id="radar-stale";n.textContent=`From your last check, ${_agoText(Date.now()-stale.t)}`;el.appendChild(n);}
+    if(stale){const n=document.createElement("div");n.className="radar-stale-note";n.id="radar-stale";
+      n.innerHTML=navigator.onLine?`Nearby sightings aren't loading right now. These are from your last check, ${_agoText(Date.now()-stale.t)}. <button type="button" class="quiet-link" onclick="fetchEB()">Try again</button>`:`From your last check, ${_agoText(Date.now()-stale.t)}`;
+      el.appendChild(n);}
     const wrap=document.createElement("div");wrap.className="radar-list"+(stale?" radar-stale":"");
-    sorted.forEach(s=>{
+    sorted.forEach((s,ri)=>{
       const poolMatch=POOL.find(b=>b.sci===s.sciName);
       // Rarity: always use POOL value if available, else obsReviewed → rare, else "spotted"
       const rarity=poolMatch?.rarity||(s.obsReviewed?"rare":"common");
@@ -4128,9 +4206,14 @@ function buildRadarFromCache(){
       card.appendChild(right);
       const birdObj=poolMatch?{...poolMatch,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true}:{name:s.comName,sci:s.sciName,rarity,xp:xpAmt,endemic:false,size:undefined,colors:[],beh:[],hab:[],learn:null,locName:s.locName,obsDt:s.obsDt,lat:s.lat,lng:s.lng,fromEbird:true};
       card.onclick=()=>openDet(birdObj);
+      if(ri>=5&&!window._radarAll)card.style.display="none"; // a quick visit sees five; the rest are one tap away
       wrap.appendChild(card);
     });
     el.appendChild(wrap);
+    if(sorted.length>5){const more=document.createElement("button");more.type="button";more.className="show-more-link";more.id="radar-all";
+      more.style.cssText="display:block;width:100%;background:none;border:none;font-family:inherit;";
+      more.textContent=window._radarAll?"Show fewer":`Show all ${sorted.length}`;
+      more.onclick=()=>{window._radarAll=!window._radarAll;buildRadarFromCache();};el.appendChild(more);}
     // FIX 2 — update radar summary box
     updateRadarSummary(sorted.length);
     // After radar loads: update local activity count
@@ -4180,7 +4263,7 @@ async function fetchEB(opts){
   if(navigator.onLine)try{
     const d=await fetchJSON(
       `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&maxResults=80&dist=30&back=7`,
-      {timeout:9000,label:"Nearby sightings (eBird)",fetchOpts:{headers:{"X-eBirdApiToken":EBIRD_KEY}}}
+      {timeout:9000,label:"Nearby sightings",fetchOpts:{headers:{"X-eBirdApiToken":EBIRD_KEY}}}
     );
     if(Array.isArray(d)){
       _ebRaw=d; // store raw for radar
@@ -4228,6 +4311,7 @@ if (!window._ebRenderedOnce) {
 }
 
 buildRadarFromCache(); // use already-fetched data — no second API call
+try{_stepUI();}catch(_){}
 _idLoadExtras();       // 30-day + area checklist for Describe (non-blocking)
 }
 
@@ -4277,7 +4361,7 @@ async function _idLoadExtras(){
   _idExtrasFor=key;ebMonth=[];idChecklist=null;
   const month=navigator.onLine?fetchJSON(
     `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&dist=50&back=30`,
-    {timeout:10000,label:"Nearby sightings (eBird)",fetchOpts:_EBIRD_HDRS}):Promise.resolve(null);
+    {timeout:10000,label:"Nearby sightings",fetchOpts:_EBIRD_HDRS}):Promise.resolve(null);
   const [m,cl]=await Promise.all([month,_idLoadChecklist().catch(()=>null)]);
   if(_idExtrasFor!==key)return; // location changed while we waited
   ebMonth=Array.isArray(m)?m:[];
@@ -4357,7 +4441,7 @@ function buildRender(){
   window.allB=allB;
   window._radarSciSet=new Set(ebBirds.map(b=>b.sci));
   renderBirds();
-  if(locRegion&&window._botdRegion!==locRegion){initBotd();}
+  initBotd(); // cheap; picks up real nearby data as it arrives (and stays put for the day)
 }
 
 // ── RENDER BIRDS ──
@@ -4533,10 +4617,10 @@ function renderBirds(){
     if(titleEl)titleEl.textContent="Closest matches";
     if(descEl)descEl.textContent="Best guesses for what you described — tap any to compare photos";
   }else{
-    if(window._sortRareFirst!==false) birds.sort((a,b)=>(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0));
-    else birds.sort((a,b)=>(rarityRank[a.rarity]||0)-(rarityRank[b.rarity]||0));
+    const dir=window._sortRareFirst===true?-1:1;
+    birds.sort((a,b)=>dir*((rarityRank[a.rarity]||0)-(rarityRank[b.rarity]||0)));
     if(titleEl)titleEl.textContent="All Birds Near You";
-    if(descEl)descEl.textContent="Ordered by common → rare · based on your region";
+    if(descEl)descEl.textContent=_recentSciSet()?"Reported near you this month first, common birds first":"Ordered by common → rare · based on your region";
   }
 
   const el=document.getElementById("blist");
@@ -4546,9 +4630,13 @@ function renderBirds(){
   const uniq=birds.filter(b=>{const k=b.sci||b.name;if(!k||seenSci.has(k))return false;seenSci.add(k);return true;});
 
   const bands=scoredMode?bandBirds(uniq):null;
-  document.getElementById("bcount").textContent = scoredMode ? "" : `${uniq.length} species`;
+  // Plain list: birds reported nearby in the last month lead; the rest wait behind one quiet row.
+  const recent=scoredMode?null:_recentSciSet();
+  const mainB=recent?uniq.filter(b=>recent.has(b.sci)||LL.some(x=>x.sci&&x.sci===b.sci)):uniq;
+  const offB=recent?uniq.filter(b=>!mainB.includes(b)):[];
+  document.getElementById("bcount").textContent = scoredMode ? "" : `${mainB.length} species`;
   const sb=document.getElementById("sort-btn");
-  if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=window._sortRareFirst!==false?"Rare first ✓":"Common first ✓";}
+  if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=window._sortRareFirst===true?"Rare first ✓":"Common first ✓";}
 
   el.innerHTML="";
   const ff=document.getElementById("filter-foot");
@@ -4615,8 +4703,22 @@ function renderBirds(){
         bands.also.forEach(b=>{const c=makeCard(b);c.dataset.band="also";el.appendChild(c);});}
     }
   }else{
-    uniq.forEach(b=>el.appendChild(makeCard(b)));
+    mainB.forEach(b=>el.appendChild(makeCard(b)));
+    if(offB.length){
+      const open=!!window._showOffSeason;
+      const t=document.createElement("button");t.type="button";t.className="show-more-link band-toggle";t.id="offseason-toggle";
+      t.setAttribute("aria-expanded",String(open));
+      t.textContent=`Not usually here this time of year · ${offB.length}`;
+      t.onclick=()=>{window._showOffSeason=!window._showOffSeason;renderBirds();};
+      el.appendChild(t);
+      if(open)offB.forEach(b=>{const c=makeCard(b);c.dataset.band="offseason";el.appendChild(c);});
+    }
   }
+}
+// Species reported within ~50 km in the last month (or this week), or null if we don't know.
+function _recentSciSet(){
+  const s=new Set([...(ebBirds||[]).map(b=>b.sci),...(ebMonth||[]).map(o=>o.sciName)].filter(Boolean));
+  return s.size?s:null;
 }
 
 // ── FILTERS ──
@@ -4682,26 +4784,77 @@ function pickSearch(key){
 function hideSearch(){const sr=document.getElementById("search-results");if(sr)sr.style.display="none";}
 
 // ── BIRD OF THE DAY ──
+// Birds that only pass through in one season (temperate north). Used only when there's
+// no live data, so a fallback never sends someone looking for a swallow in December.
+const _SUMMER_ONLY=new Set(["Hirundo rustica","Apus apus","Sterna hirundo","Acrocephalus scirpaceus","Acrocephalus schoenobaenus","Phylloscopus trochilus","Curruca communis","Delichon urbicum","Riparia riparia","Oenanthe oenanthe"]);
+const _WINTER_ONLY=new Set(["Turdus iliacus","Turdus pilaris"]);
+function _inSeasonHere(sci){
+  if(!loc||loc.lat==null||loc.lat<30)return true; // tropics / south / unknown: don't guess
+  const m=new Date().getMonth()+1;
+  if(_SUMMER_ONLY.has(sci))return m>=4&&m<=9;
+  if(_WINTER_ONLY.has(sci))return m>=10||m<=3;
+  return true;
+}
+// Recent reports → one entry per species {sci,name,km,ageDays,locName}; rarities left out.
+function _recentSpecies(rows){
+  const by=new Map();
+  (rows||[]).forEach(o=>{
+    if(!o||!o.sciName)return;
+    const p=POOL.find(b=>b.sci===o.sciName);
+    if(p&&(p.rarity==="rare"||p.rarity==="epic"))return;
+    const km=o.lat!=null?radarDistKm(o.lat,o.lng):99,age=o.obsDt?(Date.now()-new Date(o.obsDt.replace(" ","T")).getTime())/86400000:99;
+    const cur=by.get(o.sciName)||{sci:o.sciName,name:o.comName,km:99,ageDays:99,reviewedOnly:true};
+    if(km<cur.km){cur.km=km;cur.locName=o.locName;}
+    cur.ageDays=Math.min(cur.ageDays,age);
+    if(!o.obsReviewed)cur.reviewedOnly=false;
+    by.set(o.sciName,cur);
+  });
+  return [...by.values()].filter(x=>!x.reviewedOnly);
+}
+// Best list we have right now, and how good it is (lower tier = better).
+function _botdCandidates(){
+  const region=locRegion||"global";
+  const known=list=>{const withFacts=list.filter(x=>POOL.find(b=>b.sci===x.sci&&b.learn));return withFacts.length>=3?withFacts:list;};
+  const live=_recentSpecies([...(_ebRaw||[]),...(ebMonth||[])]);
+  if(live.length)return {tier:1,list:known(live)};
+  const last=_radarLastGood();
+  const prev=last?_recentSpecies(last.d):[];
+  if(prev.length)return {tier:2,list:known(prev)};
+  const cl=idChecklist&&idChecklist.birds.length?new Set(idChecklist.birds.map(r=>r.sci)):null;
+  let pool=POOL.filter(b=>b.learn&&b.rarity==="common"&&(b.regions.includes(region)||b.regions.includes("global"))&&(!cl||cl.has(b.sci))&&_inSeasonHere(b.sci));
+  if(!pool.length)pool=POOL.filter(b=>b.learn&&b.rarity==="common"&&_inSeasonHere(b.sci));
+  return {tier:3,list:pool.map(b=>({sci:b.sci,name:b.name}))};
+}
 function initBotd(){
-  // Pick from region-appropriate birds so BOTD is always local to user
   const region=locRegion||"global";
   window._botdRegion=region; // track to avoid redundant re-runs
-  const candidates=POOL.filter(b=>b.learn&&(b.regions.includes(region)||b.regions.includes("global")));
-  const pool=candidates.length?candidates:POOL.filter(b=>b.learn);
-  // Stable daily rotation — same bird all day, changes at midnight
-  const dayKey=_localDay();
-  const hash=dayKey.split("").reduce((a,c)=>a+c.charCodeAt(0),0);
-  const bird=pool[hash%pool.length];
+  const {tier,list}=_botdCandidates();
+  if(!list.length)return;
+  // Same bird all day (local date). It can only get better as real data arrives, never change sideways.
+  const dayKey=_localDay(),area=loc&&loc.lat!=null?`${loc.lat.toFixed(1)},${loc.lng.toFixed(1)}`:region;
+  let pick=null;
+  try{const st=JSON.parse(localStorage.getItem("birden_botd")||"null");
+    if(st&&st.day===dayKey&&st.area===area&&st.tier<=tier)pick=list.find(x=>x.sci===st.sci)||(st.tier<tier?{sci:st.sci,name:st.name}:null);}catch(_){}
+  if(!pick){
+    const sorted=list.slice().sort((a,b)=>a.sci<b.sci?-1:1);
+    const hash=dayKey.split("").reduce((a,c)=>a+c.charCodeAt(0),0);
+    pick=sorted[hash%sorted.length];
+    try{localStorage.setItem("birden_botd",JSON.stringify({day:dayKey,area,tier,sci:pick.sci,name:pick.name}));}catch(_){}
+  }
+  const poolB=POOL.find(b=>b.sci===pick.sci);
+  const bird=poolB||{name:pick.name,sci:pick.sci,rarity:"common",xp:20,endemic:false,size:undefined,colors:[],beh:[],hab:[],learn:null,regions:[]};
+  // "Look out for it" only when someone saw it close by, recently.
+  const near=_recentSpecies([...(_ebRaw||[]),...(ebMonth||[])]).find(x=>x.sci===bird.sci);
+  const lookOut=!!near&&near.km<=10&&near.ageDays<=14;
+  const changed=window._botdKey!==(bird.sci||bird.name);
   window._botdKey=bird.sci||bird.name;
   window._botdBird=bird;
   const alreadyLogged=LL.some(b=>(b.sci||b.name)===window._botdKey);
   document.getElementById("botd-name").textContent=bird.name;
-  document.getElementById("botd-fact").textContent=(bird.learn||"").split(".")[0]+".";
+  document.getElementById("botd-fact").textContent=bird.learn?(bird.learn||"").split(".")[0]+".":(near?.locName?`Seen near ${near.locName.replace(/--.*$/,"").slice(0,40)} recently.`:"Seen near you recently.");
   document.getElementById("botd-sil").innerHTML=""; // no silhouette
-  // Show a gentle "look out for it" nudge if not yet noticed today
-  const existingBadge=document.getElementById("botd-xp-badge");
-  if(existingBadge)existingBadge.remove();
-  if(!alreadyLogged){
+  document.getElementById("botd-xp-badge")?.remove();
+  if(!alreadyLogged&&lookOut){
     const badge=document.createElement("div");
     badge.id="botd-xp-badge";
     badge.style.cssText="position:absolute;top:9px;right:9px;background:rgba(61,122,92,.9);color:#fff;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;letter-spacing:.4px;z-index:5;backdrop-filter:blur(4px)";
@@ -4709,12 +4862,13 @@ function initBotd(){
     document.getElementById("botd").appendChild(badge);
   }
   const _botdImg=document.getElementById("botd-img");
-  if(_botdImg){
+  if(_botdImg&&changed){
+    _botdImg.style.display="none";
     _botdImg.onload=()=>_botdImg.style.display="block";
     _botdImg.onerror=()=>{_botdImg.onerror=null;_botdImg.src=FALLBACK_BIRD_SVG;_botdImg.style.display="block";};
     setImgAsync(_botdImg, bird);
     getPhotosAsync(bird).then(urls=>{
-      if(urls&&urls.length){_botdImg.src=urls[0];}
+      if(urls&&urls.length&&window._botdKey===(bird.sci||bird.name)){_botdImg.src=urls[0];}
     });
   }
 }
@@ -5101,7 +5255,7 @@ function renderCTA(llEntry,bird){
 }
 
 async function getAudio(xid){
-  try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Xeno-canto",timeout:6000});const rec=d&&d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
+  try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Bird calls",timeout:6000});const rec=d&&d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
 }
 function playAudio(){if(curAudio)new Audio(curAudio).play();}
 function closeDet(){if(_shPicker){_shPicker.destroy();_shPicker=null;}if(_logPicker){_logPicker.destroy();_logPicker=null;}document.getElementById("det-modal").classList.remove("open");restoreScroll();}
@@ -5135,7 +5289,7 @@ function logBird(){
   const isBotd=window._botdKey&&window._botdKey===key;
   const awardedXp=isBotd?(bird.xp||20)*2:(bird.xp||20);
   const subLocation=document.getElementById('log-subloc')?.value?.trim()||null;
-  const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,...at,subLocation}],botd:isBotd||undefined,subLocation};
+  const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,...at,subLocation,..._stepTag(key)}],botd:isBotd||undefined,subLocation};
   _logPlace=null;
   if(place&&!place.region)_placeRegion(place).then(r=>{ // the region can arrive after you've tapped the button
     if(!r)return;const h=entry.history[0];
@@ -5155,6 +5309,7 @@ function logBird(){
   // One path to the cloud (deduped by species + day), so a backdated bird can't be sent twice.
   if(sbUser&&supa)syncSightingsToCloud();
   _inviteAfterLog();
+  _maybeAskNudge();
 }
 
 // "Another Common Myna, noted · 3rd time this month" — quiet, no confetti.
@@ -5175,7 +5330,7 @@ function addSighting(){
   const _dp=document.getElementById("log-date-pick");
   const today=_dp?.value||_localDay();
   _ensureHistory(entry);
-  entry.history.push({date:today,..._sightingPlace(null),subLocation:document.getElementById("log-subloc")?.value?.trim()||null});
+  entry.history.push({date:today,..._sightingPlace(null),subLocation:document.getElementById("log-subloc")?.value?.trim()||null,..._stepTag(key)});
   _syncLatest(entry);
   _feel("log");
   save();renderCTA(entry,curBird);renderBirds();
@@ -5185,6 +5340,7 @@ function addSighting(){
   // the profile counters, so the new history entry propagates cleanly.
   if(sbUser&&supa)syncSightingsToCloud();
   _inviteAfterLog();
+  _maybeAskNudge();
 }
 
 function deleteBird(key, immediate){
@@ -5581,7 +5737,7 @@ const MISSION_DEFS=[
   {id:"rare",title:"Explore something uncommon",desc:"Find a bird rated Uncommon or rarer",bg:"var(--green-lt)",check:today=>today.some(b=>["uncommon","rare","epic"].includes(b.rarity))},
 ];
 let _missionPrev=0;
-window._sortRareFirst=true;// default: rare first
+window._sortRareFirst=false;// default: common first (v91)
 // Restore mission prev from yesterday's count
 (function(){
   try{
@@ -5624,6 +5780,7 @@ function buildMissions(){
 function buildWalkingNudge(radarData){
   const el=document.getElementById("walking-nudge");
   if(!el)return;
+  el.innerHTML="";el.style.display="none";return; // v91: the Step outside card says this once, at the top
   // Birds spotted today within 800m (≈10-min walk)
   const nearbyToday=radarData.filter(s=>{
     const km=s._km||9999;
@@ -6114,6 +6271,11 @@ function toggleDiscoveries(){
   buildReflections();
 }
 window.toggleDiscoveries=toggleDiscoveries;
+function _famNow(fam){
+  const subs=LL.map(x=>x.isoSubdivision).filter(Boolean);
+  return {species:LL.length,days:_daysOutsideSet().size,places:new Set(LL.map(x=>x.city).filter(Boolean)).size,
+    regions:new Set(subs).size,countries:new Set(subs.map(c=>c.split("-")[0])).size}[fam]??null;
+}
 function _mchip(a,label){
   return `<div class="milestone-chip" onclick="_milestoneTap(${a.id})" style="display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:13px;color:var(--text);cursor:pointer;">
     <span style="color:var(--green);display:flex;">${getAchSVG(a.id)}</span>${label}</div>`;
@@ -6149,6 +6311,7 @@ function _monthRecap(year,mi){
     });
     if(earliest&&_dateInMonth(earliest,year,mi))newBirds.push(b.name||"a bird");
   });
+  _sessionDays().forEach(d=>{if(_dateInMonth(d,year,mi))dayset.add(d);}); // a break outside is a day outside
   // Companion = the bird noticed on the most distinct days (only if 2+ days).
   let companion=null,best=1;
   perBirdDays.forEach((set,nm)=>{if(set.size>best){best=set.size;companion=nm;}});
@@ -6175,6 +6338,8 @@ function dismissRecap(){
 
 function buildReflections(){
   const earned=ACH.filter(a=>a.chk(LL,FL));
+  const wk=_weekBreaksHTML(),wkEl=document.getElementById("reflect-week");
+  if(wkEl)wkEl.innerHTML=wk;
   // Monthly recap — previous month, shown only during the first 7 days of a new month.
   const rcEl=document.getElementById("reflect-recap");
   if(rcEl){
@@ -6221,7 +6386,8 @@ function buildReflections(){
       if(!inFam.length)return null;
       const top=inFam.reduce((best,a)=>((a.n||0)>(best.n||0)?a:best));
       const unit=_FAM_UNIT[fam];
-      const label=unit?`${top.n} ${unit} · ${top.name}`:top.name;
+      const now=_famNow(fam); // the real count, so it matches the header and Profile
+      const label=unit?`${now!=null?Math.max(now,top.n):top.n} ${unit} · ${top.name}`:top.name;
       return {a:top,label};
     }).filter(Boolean);
     discoveries=earned.filter(a=>a.fam==="discoveries");
@@ -6249,7 +6415,7 @@ function buildReflections(){
   // Empty state (step 5)
   const emptyEl=document.getElementById("reflect-empty");
   if(emptyEl){
-    const hasAny=o||regCount||famChips.length||discoveries.length;
+    const hasAny=o||regCount||famChips.length||discoveries.length||wk;
     emptyEl.innerHTML=hasAny?"":`<div style="padding:28px 16px;text-align:center;color:var(--text3);font-size:14px;line-height:1.5;">Your reflections will gather here as you notice birds.</div>`;
   }
 }
@@ -6276,7 +6442,7 @@ function buildRegulars(){
 function updateUI(){const _el=id=>{const e=document.getElementById(id);return e||{textContent:null,innerHTML:null,style:{},classList:{add:()=>{},remove:()=>{},toggle:()=>{}}};};
   const xp=LL.reduce((s,b)=>s+(b.xp||20),0);
   const lv=Math.floor(xp/100)+1,xi=xp%100;
-  const _daysOut=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
+  const _daysOut=_daysOutsideSet().size;
   _el("xp-lbl").textContent="";
   _el("xp-count").textContent=LL.length;
   _el("xp-pts").textContent=_daysOut;
@@ -6302,7 +6468,7 @@ if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElemen
   const totalSightings=LL.reduce((s,b)=>s+(b.count||1),0);
   // 2b — profile leads with presence (days outside) and exploration (places),
   // not XP or rank. Days outside = distinct calendar days with a sighting.
-  const daysOutside=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
+  const daysOutside=_daysOutsideSet().size;
   const placesCount=new Set(LL.map(b=>b.isoSubdivision).filter(v=>v!=null&&v!=="")).size;
   _el("ps-days").textContent=daysOutside;
   _el("ps-b").textContent=LL.length;
@@ -6415,6 +6581,121 @@ function toast(msg,hold){ // hold: stays until the next toast (progress lines)
 
 
 
+// ── STEP OUTSIDE (v91) ── a short break that counts, whether or not a bird gets a name.
+// No timer on screen; the start time is kept quietly. Device-local for now (like notes).
+const SESS_KEY="birden_sessions",SESS_NOW="birden_session_now";
+const STEP_PROMPTS=["Stand still and listen for thirty seconds.","Look up at the rooftops and treetops.","Find the nearest tree. Is anything moving?",
+  "Count the different sounds, not the birds.","Let your shoulders drop, and breathe out slowly.","Look for movement at the edges of what you can see.",
+  "Listen for the furthest sound you can hear.","Check the sky. Is anything flying over?","Watch one patch of ground for a little while.",
+  "Notice where the light is falling.","Look along a hedge, a wall or a gutter. Birds like edges.","Feel the air on your face. Is it still, or moving?",
+  "There's nothing to get right. Just look around."];
+const _sessions=()=>{try{const v=JSON.parse(localStorage.getItem(SESS_KEY)||"[]");return Array.isArray(v)?v:[];}catch(_){return [];}};
+const _sessionNow=()=>{try{return JSON.parse(localStorage.getItem(SESS_NOW)||"null");}catch(_){return null;}};
+// Breaks of 3+ minutes are days outside. Shorter ones are kept, quietly, and don't count.
+function _sessionDays(){return new Set(_sessions().filter(x=>x.minutes>=3).map(x=>_localDay(new Date(x.start))));}
+function _daysOutsideSet(){const d=_sessionDays();LL.forEach(b=>_allSightingDates(b).forEach(x=>d.add(x)));return d;}
+function _stepPromptAt(s){return STEP_PROMPTS[((s.p||0)+Math.floor((Date.now()-s.start)/60000))%STEP_PROMPTS.length];}
+function _stepPromptTick(now){
+  const s=_sessionNow(),el=document.getElementById("step-prompt");if(!s||!el)return;
+  const t=_stepPromptAt(s);if(el.textContent===t)return;
+  if(now){el.textContent=t;return;}
+  el.classList.add("fading");setTimeout(()=>{el.textContent=t;el.classList.remove("fading");},800);
+}
+function _stepUI(){
+  const s=_sessionNow(),open=document.getElementById("step-sheet").classList.contains("open");
+  document.getElementById("step-pill").style.display=s&&!open?"":"none";
+  document.getElementById("step-btn").textContent=s?"Back to your break":"Step outside";
+  const line=document.getElementById("step-line"),sp=_nearestSpot();
+  line.textContent=s?"You're outside now. Take your time.":sp?_spotLine(sp):"Even a few minutes by a window or a doorstep counts.";
+}
+function openStep(){
+  _feel("tap");
+  let s=_sessionNow();
+  if(!s){
+    s={id:"s"+Date.now(),start:Date.now(),lat:loc?.lat??null,lng:loc?.lng??null,label:loc?.label||null,birds:[],p:Math.floor(Math.random()*STEP_PROMPTS.length)};
+    localStorage.setItem(SESS_NOW,JSON.stringify(s));
+  }
+  window._stepReturn=false;
+  document.getElementById("step-walk").style.display="";
+  document.getElementById("step-done").style.display="none";
+  document.getElementById("step-sheet").classList.add("open");
+  _stepPromptTick(true);
+  clearInterval(window._stepIv);window._stepIv=setInterval(()=>_stepPromptTick(false),60000);
+  _stepUI();
+}
+// "I saw or heard a bird": the usual search + Describe, then straight back to the break.
+function stepLogBird(){
+  _feel("tap");
+  document.getElementById("step-sheet").classList.remove("open");
+  window._stepReturn=true;_stepUI();
+  openSearch();
+  clearTimeout(window._stepBackT);
+  const back=()=>{
+    if(!window._stepReturn||!_sessionNow())return;
+    if(_momentOpen()){window._stepBackT=setTimeout(back,400);return;}
+    openStep();
+  };
+  window._stepBackT=setTimeout(back,600);
+}
+// A bird logged during a break carries the break's id.
+function _stepTag(sci){
+  const s=_sessionNow();if(!s)return {};
+  s.birds=[...new Set([...(s.birds||[]),sci].filter(Boolean))];localStorage.setItem(SESS_NOW,JSON.stringify(s));
+  return {session:s.id};
+}
+function stepEnd(forgot){
+  const s=_sessionNow();if(!s)return null;
+  clearInterval(window._stepIv);window._stepReturn=false;
+  const minutes=forgot?30:Math.max(0,Math.round((Date.now()-s.start)/60000)); // forgot: count a fair half hour, not hours
+  const rec={id:s.id,start:s.start,end:forgot?s.start+30*60000:Date.now(),minutes,lat:s.lat,lng:s.lng,label:s.label,birds:s.birds||[],feeling:null};
+  localStorage.setItem(SESS_KEY,JSON.stringify([..._sessions(),rec].slice(-1000)));
+  localStorage.removeItem(SESS_NOW);
+  if(minutes>=3)checkDailyChallenge("break");
+  try{updateUI();}catch(_){}
+  _stepUI();
+  if(forgot)return rec;
+  _feel("log");
+  document.getElementById("step-mins").textContent=minutes<=1?"You spent about a minute outside.":`You spent about ${minutes} minutes outside.`;
+  const names=rec.birds.map(sci=>LL.find(b=>b.sci===sci)?.name||POOL.find(b=>b.sci===sci)?.name).filter(Boolean);
+  document.getElementById("step-birds").textContent=names.length?`You noticed ${names.length===1?"a "+names[0]:names.slice(0,-1).join(", ")+" and "+names.at(-1)}.`:"No names needed. You went outside, and that's the point.";
+  document.querySelectorAll(".step-feel-btn").forEach(b=>b.classList.remove("on"));
+  document.getElementById("step-walk").style.display="none";
+  document.getElementById("step-done").style.display="";
+  window._stepLast=rec.id;
+  return rec;
+}
+function stepFeel(word){
+  if(word){
+    _feel("tap");
+    const all=_sessions(),r=all.find(x=>x.id===window._stepLast);
+    if(r){r.feeling=word.toLowerCase();localStorage.setItem(SESS_KEY,JSON.stringify(all));}
+    document.querySelector(`.step-feel-btn[data-feel="${word}"]`)?.classList.add("on");
+  }
+  setTimeout(()=>{document.getElementById("step-sheet").classList.remove("open");_stepUI();try{buildReflections();}catch(_){}_maybeAskNudge();},word?450:0);
+}
+// Left running for hours and you've clearly moved on: close it as a half-hour break.
+function _stepCheckForgot(){
+  const s=_sessionNow();if(!s)return;
+  const age=Date.now()-s.start;
+  if(age<3*3600e3)return;
+  const moved=loc&&loc.lat!=null&&s.lat!=null&&haversineKm(loc.lat,loc.lng,s.lat,s.lng)>2;
+  if(moved||age>12*3600e3){stepEnd(true);if(document.getElementById("step-sheet").classList.contains("open"))document.getElementById("step-sheet").classList.remove("open");_stepUI();}
+}
+// Reflections: this week, plainly. No streaks, no comparisons, no charts.
+function _weekBreaksHTML(){
+  const now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
+  const all=_sessions().filter(x=>x.minutes>=3),wk=all.filter(x=>x.start>=mon.getTime());
+  if(!wk.length)return "";
+  const mins=wk.reduce((a,x)=>a+x.minutes,0);
+  const felt=all.filter(x=>x.feeling);
+  const calmer=felt.length>=5&&felt.filter(x=>x.feeling==="calmer"||x.feeling==="good").length>felt.length/2;
+  return `<div style="margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--green-lt);">
+    <div style="font-size:12px;font-weight:700;color:var(--green);letter-spacing:.3px;text-transform:uppercase;margin-bottom:3px;">This week</div>
+    <div style="font-size:14px;color:var(--text);line-height:1.45;" id="reflect-week-line">${wk.length} break${wk.length===1?"":"s"} outside, about ${mins} minute${mins===1?"":"s"}.</div>
+    ${calmer?`<div style="font-size:14px;color:var(--text2);line-height:1.45;margin-top:4px;" id="reflect-felt">After most of your breaks you felt calmer.</div>`:""}
+  </div>`;
+}
+
 // ── NOTIFICATIONS ──
 const NOTIF_KEY="birden_notif_asked";
 
@@ -6467,55 +6748,143 @@ const Notif={
   },
 };
 
-// The nudge has its own switch: permission alone doesn't mean "on". People who allowed
-// notifications before v89 had opted in, so an unset switch + permission counts as on.
-const NUDGE_KEY="birden_nudge";
-async function _nudgeOn(){
+// ── THE DAILY REMINDER (v91) ── one note a day at a time the person picks, never 21:00–07:00.
+// birden_nudge = {time:"12:30",weekdays:true} when on, "off" when off. Older values ("on", or
+// permission from the dawn/dusk days) become a morning reminder once.
+const NUDGE_KEY="birden_nudge",NUDGE_IDS=[1101,1102,1103,1104,1105,1106,1107],NUDGE_DEFAULTS={morning:"08:30",lunch:"12:30",after:"17:30"};
+function _nudgeCfg(){
+  try{const v=JSON.parse(localStorage.getItem(NUDGE_KEY)||"null");if(v&&typeof v==="object"&&/^\d\d:\d\d$/.test(v.time||""))return v;}catch(_){}
+  return null;
+}
+async function _nudgeMigrate(){
   const v=localStorage.getItem(NUDGE_KEY);
-  if(v==="off")return false;
-  const granted=await Notif.permission()==="granted";
-  return granted&&(v==="on"||v===null);
+  if(v==="on"||(v===null&&localStorage.getItem(NOTIF_KEY)&&await Notif.permission()==="granted"))
+    localStorage.setItem(NUDGE_KEY,JSON.stringify({time:"08:30",weekdays:false}));
 }
-
-async function showNotifPrompt(){
-  if(!LL.length||localStorage.getItem(NUDGE_KEY))return; // let people find their first bird first
-  if(localStorage.getItem(NOTIF_KEY))return; // already asked
-  if(!Notif.supported())return; // not supported
-  if(await Notif.permission()==="granted")return; // already have it
-  setTimeout(()=>{
-    document.getElementById("notif-prompt").style.display="flex";
-    document.getElementById("notif-dismiss").style.display="block";
-  }, 4000); // show after 4s so user has time to see the app first
+async function _nudgeOn(){return !!_nudgeCfg()&&await Notif.permission()==="granted";}
+const _clockText=t=>{const [h,m]=t.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});};
+const _nudgeDesc=c=>`${_clockText(c.time)} ${c.weekdays?"on weekdays":"every day"}`;
+// "Hyde Park is 1.8 km away. 14 kinds of bird there this week." — public eBird hotspots only.
+function _nearestSpot(){
+  if(!loc||loc.lat==null||!(_ebRaw||[]).length)return null;
+  const by=new Map();
+  _ebRaw.forEach(o=>{
+    if(!o.locName||o.locationPrivate||o.lat==null)return;
+    const km=radarDistKm(o.lat,o.lng);if(km>3)return;
+    const e=by.get(o.locName)||{name:o.locName.replace(/--.*$/,"").replace(/\s*\(.*\)\s*$/,"").trim(),km,sp:new Set()};
+    e.km=Math.min(e.km,km);e.sp.add(o.sciName);by.set(o.locName,e);
+  });
+  const best=[...by.values()].filter(e=>e.name&&e.sp.size>=2).sort((a,b)=>a.km-b.km)[0];
+  return best?{name:best.name,km:best.km,n:best.sp.size}:null;
 }
-
-async function requestNotifPermission(){
-  document.getElementById("notif-prompt").style.display="none";
-  document.getElementById("notif-dismiss").style.display="none";
-  localStorage.setItem(NOTIF_KEY,"asked");
-  const result=await Notif.permission()==="granted"?"granted":await Notif.request();
-  // Remember the wish even when iOS blocks it, so Profile can say "Blocked" and offer Settings.
-  localStorage.setItem(NUDGE_KEY,"on");
-  if(result==="granted"){
-    document.getElementById("notif-bell")?.classList.add("active");
-    toast("Nudge on. A quiet note around dawn and dusk.");
-    // Only gentle, nature-timed encouragements (dawn chorus / evening window).
-    // No streak-guilt reminders — see BLUEPRINT.md Phase 2a.
-    await scheduleBirdingTimeNotifs();
+function _spotLine(sp){
+  const d=sp.km<1?`${Math.max(100,Math.round(sp.km*10)*100)} m`:`${sp.km.toFixed(1)} km`;
+  return `${sp.name} is ${d} away. ${sp.n} kinds of bird there this week.`;
+}
+function _nudgeBody(at,i){
+  const sp=_nearestSpot();
+  const lines=["Ten minutes outside? See what's about.","A short break outside. Even a pigeon counts.",sp?`${sp.name} had ${sp.n} kinds of bird this week.`:null,_shortNudgeQuote()].filter(Boolean);
+  let body=lines[(at.getDate()+i)%lines.length];
+  try{ // winter afternoons: say when the light goes, from the last sunrise/sunset we fetched for here
+    const sun=JSON.parse(localStorage.getItem("birden_sun")||"null");
+    if(sun&&loc&&Math.abs(sun.lat-loc.lat)<2&&Math.abs(sun.lng-loc.lng)<2){
+      const ss=new Date(sun.results.sunset),set=new Date(at);set.setHours(ss.getHours(),ss.getMinutes(),0,0);
+      if(set.getHours()<18&&at<set&&set-at<4*3600e3)body+=` Light until ${set.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} today.`;
+    }
+  }catch(_){}
+  return body;
+}
+// The next 7 days at the chosen time (weekdays only if asked). Topped up on every launch, so it
+// carries on for a few days without the app being opened, and then stops on its own.
+async function scheduleNudges(){
+  await Notif.cancel([...NUDGE_IDS,1001,1002]); // 1001/1002: the old dawn/dusk nudges
+  const cfg=_nudgeCfg();
+  if(!cfg||await Notif.permission()!=="granted")return [];
+  if(navigator.onLine&&loc?.lat!=null){ // only for the "Light until…" line
+    const d=await fetchJSON(`${API.sunrise}?lat=${loc.lat}&lng=${loc.lng}&formatted=0`,{timeout:6000});
+    if(d&&d.status==="OK")try{localStorage.setItem("birden_sun",JSON.stringify({lat:loc.lat,lng:loc.lng,results:{sunrise:d.results.sunrise,sunset:d.results.sunset}}));}catch(_){}
+    if(!_nudgeCfg())return [];
   }
+  const [h,m]=cfg.time.split(":").map(Number);
+  if(h<7||h>=21)return [];
+  const now=new Date(),days=[];
+  for(let i=0;days.length<7&&i<8;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);if(d>now)days.push(d);}
+  const when=days.filter(d=>!cfg.weekdays||(d.getDay()>0&&d.getDay()<6));
+  for(let i=0;i<when.length;i++)
+    await Notif.schedule({id:NUDGE_IDS[i],tag:"birden-nudge-"+i,at:when[i],title:"Birden",body:_nudgeBody(when[i],i)});
+  window._nudgeAt=loc?{lat:loc.lat,lng:loc.lng}:null;
+  return when;
+}
+function openNudgeSheet(){
+  const cfg=_nudgeCfg(),pref=localStorage.getItem("birden_nudge_pref");
+  const t=cfg?.time||pref||"12:30";
+  const slot=t<"11:00"?"morning":t<"15:00"?"lunch":"after";
+  Object.keys(NUDGE_DEFAULTS).forEach(k=>{document.getElementById("nudge-t-"+k).value=k===slot?t:NUDGE_DEFAULTS[k];});
+  document.querySelector(`input[name=nudge-when][value=${slot}]`).checked=true;
+  document.getElementById("nudge-wd").setAttribute("aria-checked",String(cfg?cfg.weekdays:true));
+  document.getElementById("nudge-yes").textContent=cfg?"Save":"Turn on";
+  document.getElementById("nudge-off").style.display=cfg?"":"none";
+  document.getElementById("nudge-title").textContent=cfg?"Your reminder":"Want a gentle reminder to step outside?";
+  document.getElementById("nudge-sheet").classList.add("open");
+}
+document.addEventListener("input",e=>{const o=e.target.closest?.(".nudge-opt");if(o&&e.target.type==="time")o.querySelector("input[type=radio]").checked=true;});
+function nudgeNotNow(){document.getElementById("nudge-sheet").classList.remove("open");renderNotifRow();}
+async function nudgeSave(){
+  _feel("tap");
+  const slot=document.querySelector("input[name=nudge-when]:checked")?.value||"lunch";
+  let t=document.getElementById("nudge-t-"+slot).value||NUDGE_DEFAULTS[slot],note="";
+  if(t<"07:00"){t="07:00";note=" Reminders stay between 7 am and 9 pm.";}
+  if(t>="21:00"){t="20:45";note=" Reminders stay between 7 am and 9 pm.";}
+  const cfg={time:t,weekdays:document.getElementById("nudge-wd").getAttribute("aria-checked")==="true"};
+  localStorage.setItem(NUDGE_KEY,JSON.stringify(cfg)); // remembered even if iOS says no, so Profile can say "Blocked"
+  localStorage.setItem(NOTIF_KEY,"asked");
+  document.getElementById("nudge-sheet").classList.remove("open");
+  const perm=await Notif.permission()==="granted"?"granted":await Notif.request();
+  if(perm==="granted"){await scheduleNudges();toast(`Reminder on: ${_nudgeDesc(cfg)}.${note}`);}
+  else toast(window.BirdenNative?.on?"Notifications are off for Birden. You can turn them on in iOS Settings.":"Notifications are blocked in this browser.");
   renderNotifRow();
 }
-
+async function nudgeOff(){
+  localStorage.setItem(NUDGE_KEY,"off");
+  document.getElementById("nudge-sheet").classList.remove("open");
+  await Notif.cancel([...NUDGE_IDS,1001,1002]);
+  toast("Reminder off");renderNotifRow();
+}
 async function toggleNudge(){
   _feel("tap");
-  const want=localStorage.getItem(NUDGE_KEY);
-  if(await _nudgeOn()||(want==="on"&&await Notif.permission()==="denied")){
-    localStorage.setItem(NUDGE_KEY,"off");
-    await Notif.cancel([NOTIF_ID_DAWN,NOTIF_ID_DUSK]);
-    toast("Nudge off");
-    return renderNotifRow();
-  }
+  if(_nudgeCfg())return nudgeOff();
   if(!Notif.supported()){toast("Notifications aren't available here");return renderNotifRow();}
-  await requestNotifPermission();
+  openNudgeSheet();
+}
+// Asked once, after a first break or a logged bird, never on top of another sheet.
+let _nudgeAskT=null;
+function _maybeAskNudge(){
+  if(localStorage.getItem("birden_nudge_asked")||localStorage.getItem(NUDGE_KEY)||!Notif.supported())return;
+  if(_inviteDue())return; // the account invitation goes first; this can wait for another moment
+  clearTimeout(_nudgeAskT);let tries=0;
+  const wait=()=>{
+    if(window._inviteShownNow)return; // one sheet after a moment is plenty; ask another time
+    if(_momentOpen()){if(++tries<150)_nudgeAskT=setTimeout(wait,400);return;}
+    localStorage.setItem("birden_nudge_asked",new Date().toISOString());
+    openNudgeSheet();
+  };
+  _nudgeAskT=setTimeout(wait,2200); // after the invitation (1.8 s) has had its chance
+}
+// A weekly calendar block: remote workers live in their calendars.
+async function addNudgeToCalendar(){
+  _feel("tap");
+  const cfg=_nudgeCfg()||{time:"12:30",weekdays:true};
+  const [h,m]=cfg.time.split(":").map(Number),now=new Date();
+  let d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m);
+  while(d<=now||(cfg.weekdays&&(d.getDay()===0||d.getDay()===6)))d.setDate(d.getDate()+1);
+  const p=n=>String(n).padStart(2,"0"),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Birden//Step outside//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT",
+    "UID:step-outside-"+Date.now()+"@birden.app","DTSTAMP:"+stamp,
+    `DTSTART:${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}${p(m)}00`,"DURATION:PT15M",
+    cfg.weekdays?"RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR":"RRULE:FREQ=DAILY",
+    "SUMMARY:Step outside · Birden","DESCRIPTION:A short break outside. Even a pigeon counts.","TRANSP:TRANSPARENT","END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n";
+  const r=await _shareFile("Birden-step-outside.ics",ics,"text/calendar");
+  if(r==="downloaded")toast("Saved. Open the file to add it to your calendar.");
 }
 
 function _whenText(d){
@@ -6524,24 +6893,26 @@ function _whenText(d){
   const n=Math.round((day(d)-day(new Date()))/86400000);
   return `${t} ${n===0?"today":n===1?"tomorrow":"on "+d.toLocaleDateString([],{weekday:"long"})}`;
 }
-// Profile → Notifications: the real state, read back from the system each time.
+// Profile → Reminder: the real state, read back from the system each time.
 async function renderNotifRow(){
   const sub=document.getElementById("set-notif-sub"); if(!sub)return;
   const sw=document.getElementById("set-notif-sw"),open=document.getElementById("set-notif-open"),test=document.getElementById("set-notif-test");
-  const native=!!window.BirdenNative?.on, perm=await Notif.permission(), on=await _nudgeOn();
-  const blocked=Notif.supported()&&perm==="denied"&&localStorage.getItem(NUDGE_KEY)!=="off";
+  const native=!!window.BirdenNative?.on,cfg=_nudgeCfg(),perm=await Notif.permission(),on=!!cfg&&perm==="granted";
+  const blocked=Notif.supported()&&!!cfg&&perm==="denied";
   let text="Off";
   if(!Notif.supported())text="Not available in this browser";
   else if(blocked)text=native?"Blocked in iOS Settings":"Blocked in your browser settings";
   else if(on){
-    const next=(await Notif.pending()).filter(n=>(n.id===NOTIF_ID_DAWN||n.id===NOTIF_ID_DUSK)&&n.at&&n.at>new Date()).sort((a,b)=>a.at-b.at)[0];
-    text=next?`On, next one at ${_whenText(next.at)}`:!loc?.lat?"On. Set your location so we know your dawn and dusk":"On, but nothing is scheduled yet";
+    const next=(await Notif.pending()).filter(n=>NUDGE_IDS.includes(n.id)&&n.at&&n.at>new Date()).sort((a,b)=>a.at-b.at)[0];
+    text=`${_nudgeDesc(cfg)}`.replace(/^./,c=>c.toUpperCase())+(next?`. Next: ${_whenText(next.at)}`:"");
     if(next&&!native)text+=" (while Birden is open)";
   }
   sub.textContent=text;
   sw.setAttribute("aria-checked",String(on));
   open.style.display=blocked&&native?"":"none";
   test.style.display=on?"":"none";
+  document.getElementById("set-notif-change").style.display=cfg?"":"none";
+  document.getElementById("set-notif-cal").style.display=cfg?"":"none";
 }
 function openIosSettings(){
   // Capacitor hands non-app links to iOS, and "app-settings:" opens Birden's own page there.
@@ -6550,14 +6921,8 @@ function openIosSettings(){
 async function sendTestNotif(){
   _feel("tap");
   const ok=await Notif.schedule({id:NOTIF_ID_TEST,tag:"birden-test",at:new Date(Date.now()+5000),
-    title:"A quiet hello from Birden",body:"This is what your nudge will look like."});
+    title:"Birden",body:"Ten minutes outside? See what's about. (This is what your reminder will look like.)"});
   toast(!ok?"That didn't schedule. Check notifications are allowed.":window.BirdenNative?.on?"Coming in 5 seconds. Go to your Home Screen to see it.":"Coming in 5 seconds.");
-}
-
-function dismissNotifPrompt(){
-  document.getElementById("notif-prompt").style.display="none";
-  document.getElementById("notif-dismiss").style.display="none";
-  localStorage.setItem(NOTIF_KEY,"dismissed");
 }
 
 // Streak-reminder notifications removed (BLUEPRINT.md Phase 2a):
@@ -6575,7 +6940,7 @@ function showFirstModal(bird, xp){
   window._lastLoggedBirdForShare=bird; // store for share action
   const m=document.getElementById("first-modal");
   document.getElementById("first-bird-name").textContent=bird.name;
-  document.getElementById("first-xp").textContent=`+${xp} moments noticed · ${bird.rarity||"common"}`;
+  document.getElementById("first-xp").textContent=`Your first bird · ${(bird.rarity||"common").replace(/^./,c=>c.toUpperCase())}`;
   // Special pigeon celebration 🎉
   const isPigeon = bird.sci==="Columba livia" || bird.name.toLowerCase().includes("pigeon");
   document.getElementById("first-body").innerHTML = isPigeon
@@ -6664,62 +7029,25 @@ function logFirstBird(b){
   if(sbUser&&supa)syncSightingsToCloud();
   setTimeout(()=>showLogged(bird,false,awardedXp),300);
   _inviteAfterLog();
+  _maybeAskNudge();
 }
 
 
-// ── DAWN / DUSK BIRDING NOTIFICATIONS ──
-const NOTIF_ID_DAWN=1001, NOTIF_ID_DUSK=1002, NOTIF_ID_TEST=1099;
-async function scheduleBirdingTimeNotifs(){
-  if(!await _nudgeOn())return;
-  if(!loc?.lat)return;
-  try{
-    let d=navigator.onLine?await fetchJSON(`${API.sunrise}?lat=${loc.lat}&lng=${loc.lng}&formatted=0`,{timeout:6000}):null;
-    if(d&&d.status==="OK"){
-      localStorage.setItem("birden_sun",JSON.stringify({lat:loc.lat,lng:loc.lng,results:{sunrise:d.results.sunrise,sunset:d.results.sunset}}));
-    }else{
-      // Offline: the last known times for about the same place are close enough.
-      d=JSON.parse(localStorage.getItem("birden_sun")||"null");
-      if(!d||Math.abs(d.lat-loc.lat)>2||Math.abs(d.lng-loc.lng)>2)return;
-    }
-    const sunrise=new Date(d.results.sunrise);
-    const sunset=new Date(d.results.sunset);
-    const now=new Date();
-    
-    // If today's moment has passed, use tomorrow's (sunrise/sunset shift only
-    // a minute or two a day — close enough for a gentle nudge).
-    if(!await _nudgeOn())return; // switched off while we were fetching
-    window._nudgeAt={lat:loc.lat,lng:loc.lng};
-    const next=t=>{ const d=new Date(t); while(d<=now) d.setDate(d.getDate()+1); return d; };
-    // Dawn: 20 mins before sunrise. Dusk: 45 mins before sunset.
-    await Notif.schedule({ id:NOTIF_ID_DAWN, tag:"birden-dawn", at:next(sunrise.getTime()-20*60000),
-      title:"🌅 Dawn chorus starting", body:`The best birding of the day begins now. ${_shortNudgeQuote()}` });
-    await Notif.schedule({ id:NOTIF_ID_DUSK, tag:"birden-dusk", at:next(sunset.getTime()-45*60000),
-      title:"🌇 Evening birding window", body:`A good time to step outside. ${_shortNudgeQuote()}` });
-  }catch(_){}
-}
-
-
+// ── NOTIFICATION IDS ── 1101–1107: the daily reminder (v91). 1001/1002 were dawn/dusk (removed in v91).
+const NOTIF_ID_TEST=1099;
+// Kept as a name so older callers keep working: the reminder doesn't depend on place any more.
+async function scheduleBirdingTimeNotifs(){return scheduleNudges();}
 async function onNotifBellTap(){
   if(!Notif.supported()){ toast("Notifications aren't available here"); return; }
-  const perm=await Notif.permission();
-  if(perm==="granted"){
-    localStorage.setItem(NUDGE_KEY,"on");
-    toast("Notifications are on ✓");
-    document.getElementById("notif-bell")?.classList.add("active");
-    scheduleBirdingTimeNotifs();
-  } else if(perm==="denied"){
-    toast(window.BirdenNative?.on ? "You can turn notifications on in Settings → Birden" : "You can turn notifications on in your browser settings");
-  } else {
-    requestNotifPermission();
-  }
+  openNudgeSheet();
 }
-// Update bell state on load (and keep the native schedule fresh)
+// On every launch and resume: migrate, then keep the next 7 days topped up.
 async function _nudgeRefresh(){
-  if(await _nudgeOn()){
-    document.getElementById("notif-bell")?.classList.add("active");
-    if(window.BirdenNative?.on) await scheduleBirdingTimeNotifs();
-  }
+  await _nudgeMigrate();
+  if(await _nudgeOn())await scheduleNudges();
+  else await Notif.cancel([1001,1002]);
   renderNotifRow();
+  _stepCheckForgot();
 }
 setTimeout(_nudgeRefresh,500); // every launch; BirdenNative.boot() also runs it on resume
 
@@ -6779,23 +7107,25 @@ function checkDailyChallenge(type){
   if(!window._todayChallenge||window._challengeDone)return;
   const ch=window._todayChallenge;
   let done=false;
-  if(ch.type==="log_any")done=true;
+  if(ch.type==="break")done=type==="break"; // a 3+ minute break outside
+  else if(type==="break")return; // a break isn't a bird
+  else if(ch.type==="log_any")done=true;
   else if(ch.type==="new_species"&&type==="new_species")done=true;
   else if(ch.type==="rare_bird"&&type==="rare_bird")done=true;
   else if(ch.type==="log_count"){window._todayLogCount++;done=window._todayLogCount>=(ch.target||2);}
   if(done){
     window._challengeDone=true;
     const xpEl=document.getElementById("daily-xp");
-    if(xpEl){xpEl.textContent="+"+ch.xp+" moments noticed";xpEl.style.display="block";}
+    if(xpEl){xpEl.textContent="✓ Done for today";xpEl.style.display="block";}
     addXP(ch.xp||15);
-    toast("Lovely — +"+ch.xp+" moments");
+    toast("Lovely. That's today's invitation.");
     const card=document.querySelector(".duo-card.challenge");
     if(card)card.style.opacity="0.65";
   }
 }
 buildColors();
 initBotd();
-showNotifPrompt(); // run immediately with global region — re-runs when location resolves
+setTimeout(()=>{try{_stepUI();}catch(_){}},0);
 buildRender();
 const LEVEL_NAMES=["Fledgling","Observer","Spotter","Watcher","Field Birder","Lister","Twitcher","Naturalist","Ornithologist","Master Birder"];
 updateUI();
@@ -7120,6 +7450,7 @@ function _inviteAfterLog(){
   _inviteT=setTimeout(wait,1800); // showLogged opens its card within 0.8 s; then we wait for it to close
 }
 function showInvite(kind){
+  window._inviteShownNow=true;
   const now=new Date().toISOString(),st=_inviteState();
   _inviteSave(kind==="reminder"?{...st,reminded:now}:{shown:now,declined:false});
   document.getElementById("invite-lead").textContent=kind==="reminder"

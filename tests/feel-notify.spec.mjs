@@ -1,4 +1,4 @@
-// v89: haptics vocabulary, calm repeat confirmation, and the one dawn/dusk nudge.
+// v89: haptics vocabulary, calm repeat confirmation. v91: one daily reminder at a chosen time.
 //   python3 -m http.server 8777 & node tests/feel-notify.spec.mjs
 import pkg from 'playwright';
 const { chromium } = pkg;
@@ -18,8 +18,10 @@ const run = async () => {
     await page.addInitScript((o) => {
       localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_ob_v', '78');
       localStorage.setItem('birden_invite_v1', '{"shown":"2026-01-01","reminded":"2026-01-02"}');
+      if (!o.ask) localStorage.setItem('birden_nudge_asked', '1');
+      if (o.oldOptIn) { localStorage.setItem('birden_notif_asked', 'asked'); }
       localStorage.setItem('birden_loc', JSON.stringify({ loc: { lat: 51.45, lng: -2.59, label: 'Bristol', cc: 'GB' }, locRegion: 'uk' }));
-      window.__h = []; window.__ln = { perm: o.perm || 'prompt', asks: 0, sched: [], pend: {} }; window.__app = {};
+      window.__h = []; window.__ln = { perm: o.perm || 'prompt', asks: 0, sched: [], pend: o.oldOptIn ? { 1001: { id: 1001, schedule: { at: new Date(Date.now() + 864e5) } } } : {} }; window.__app = {};
       const H = {}; for (const m of ['impact', 'selectionStart', 'selectionChanged', 'selectionEnd', 'notification']) H[m] = async a => { __h.push(a?.style || m); };
       window.Capacitor = { isNativePlatform: () => true, Plugins: {
         ...(o.noHaptics ? {} : { Haptics: H }),
@@ -56,35 +58,63 @@ const run = async () => {
   R.switchOffSilent = (await hits(p)) === '' && await p.evaluate(() => localStorage.getItem('birden_haptics') === 'off');
   await p.evaluate(() => { closeLogged(); document.getElementById('levelup-modal').style.display = 'none'; go('profile'); });
 
-  // Notifications
+  // Notifications: one reminder a day, chosen in a small sheet. Nothing asked at launch.
+  const ids = p => p.evaluate(() => Object.keys(__ln.pend).map(Number).sort());
+  const okSet = p => p.evaluate(() => { const ns = Object.values(__ln.pend); return ns.length > 0 && ns.every(n => { const d = new Date(n.schedule.at); return n.id >= 1101 && n.id <= 1107 && d > new Date() && d.getHours() >= 7 && d.getHours() < 21; }); });
   R.neverAskedAtLaunch = await p.evaluate(() => __ln.asks === 0 && __ln.sched.length === 0);
   R.startsOff = (await sub(p)) === 'Off' && !(await p.locator('#set-notif-test').isVisible());
-  await p.click('#set-notif-sw'); await p.waitForTimeout(500);
-  R.asksOnceSchedulesBoth = await p.evaluate(() => __ln.asks === 1 && Object.keys(__ln.pend).sort().join() === '1001,1002' && Object.values(__ln.pend).every(n => new Date(n.schedule.at) > new Date()));
+  await p.click('#set-notif-sw'); await p.waitForTimeout(200);
+  R.switchOpensPicker = await p.locator('#nudge-sheet').isVisible() && await p.evaluate(() => __ln.asks === 0 && document.querySelector('input[name=nudge-when]:checked').value === 'lunch');
+  if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + '/reminder-picker.png' });
+  await p.click('#nudge-yes'); await p.waitForTimeout(600);
+  const exp = await p.evaluate(() => { const n = new Date(), out = []; for (let i = 0; out.length < 7 && i < 8; i++) { const d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + i, 12, 30); if (d > n) out.push(d); } return out.filter(d => d.getDay() > 0 && d.getDay() < 6).length; });
+  R.weekdaysAt1230 = await p.evaluate(e => { const ns = Object.values(__ln.pend); return __ln.asks === 1 && ns.length === e && ns.every(n => { const d = new Date(n.schedule.at); return d.getHours() === 12 && d.getMinutes() === 30 && d.getDay() > 0 && d.getDay() < 6; }); }, exp) && await okSet(p);
+  R.stored = await p.evaluate(() => localStorage.getItem('birden_nudge') === '{"time":"12:30","weekdays":true}');
   const want = await p.evaluate(() => _whenText(new Date(Math.min(...Object.values(__ln.pend).map(n => +new Date(n.schedule.at))))));
-  R.rowShowsNext = (await sub(p)) === 'On, next one at ' + want;
-  if (process.env.SHOT_DIR) { await p.locator('.set-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(3300); await p.screenshot({ path: process.env.SHOT_DIR + '/settings.png' }); await p.evaluate(() => { document.getElementById('p-profile').scrollTop = 0; document.querySelector('.prof-hero').scrollIntoView(); }); await p.screenshot({ path: process.env.SHOT_DIR + '/profile.png' }); }
+  const desc = await p.evaluate(() => _nudgeDesc(_nudgeCfg()).replace(/^./, c => c.toUpperCase()));
+  R.rowShowsNext = (await sub(p)) === `${desc}. Next: ${want}` && await p.locator('#set-notif-cal').isVisible();
+  if (process.env.SHOT_DIR) { await p.locator('.set-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(3300); await p.screenshot({ path: process.env.SHOT_DIR + '/settings.png' }); }
   await p.click('#set-notif-test'); await p.waitForTimeout(200);
   R.testInFiveSeconds = await p.evaluate(() => { const n = __ln.sched.find(n => n.id === 1099); const ms = n && +new Date(n.schedule.at) - n.when; return ms > 4000 && ms <= 5100; });
-  R.onlyOneKindOfNudge = await p.evaluate(() => Object.keys(__ln.pend).every(i => ['1001', '1002', '1099'].includes(i)) && !/near you this week/i.test(document.getElementById('p-profile').textContent));
+  R.noDawnDusk = await p.evaluate(() => !__ln.pend[1001] && !__ln.pend[1002] && !/dawn|dusk/i.test(document.getElementById('p-profile').textContent));
+  // Calendar: a weekly 15-minute block on weekdays
+  const ics = await p.evaluate(async () => { let got = null; const real = _shareFile; _shareFile = async (n, t) => { got = t; return 'downloaded'; }; await addNudgeToCalendar(); _shareFile = real; return got; });
+  R.calendarFile = /RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR/.test(ics) && /DTSTART:\d{8}T123000/.test(ics) && /DURATION:PT15M/.test(ics) && /SUMMARY:Step outside · Birden/.test(ics);
   // Resume: iOS dropped the schedules → put back without asking again.
   await p.evaluate(() => { __ln.pend = {}; __app.appStateChange({ isActive: true }); }); await p.waitForTimeout(500);
-  R.rescheduledOnResume = await p.evaluate(() => Object.keys(__ln.pend).sort().join() === '1001,1002' && __ln.asks === 1);
+  R.rescheduledOnResume = (await ids(p)).length === exp && await p.evaluate(() => __ln.asks === 1);
+  // Quiet hours: never 21:00–07:00, whatever is stored or typed.
+  R.quietHours = await p.evaluate(async () => { localStorage.setItem('birden_nudge', '{"time":"22:15","weekdays":false}'); const a = await scheduleNudges(); return a.length === 0 && Object.keys(__ln.pend).length === 0; });
+  await p.evaluate(() => { openNudgeSheet(); document.getElementById('nudge-t-morning').value = '05:00'; document.querySelector('input[value=morning]').checked = true; });
+  await p.click('#nudge-yes'); await p.waitForTimeout(500);
+  R.earlyClamped = await p.evaluate(() => JSON.parse(localStorage.getItem('birden_nudge')).time === '07:00') && await okSet(p);
   await p.click('#set-notif-sw'); await p.waitForTimeout(300);
   await p.evaluate(() => __app.appStateChange({ isActive: true })); await p.waitForTimeout(400);
-  R.offStaysOff = (await sub(p)) === 'Off' && await p.evaluate(() => !__ln.pend[1001] && !__ln.pend[1002]);
+  R.offStaysOff = (await sub(p)) === 'Off' && (await ids(p)).length === 0;
   await p.context().close();
 
-  // Opted in before v89 (permission granted, no switch stored) → still on at launch.
-  p = await open({ perm: 'granted' }); await p.waitForTimeout(500);
-  R.oldOptInKept = await p.evaluate(() => Object.keys(__ln.pend).sort().join() === '1001,1002' && __ln.asks === 0);
+  // Opted in to dawn/dusk before v91 → becomes a morning reminder; the old ones are cancelled.
+  p = await open({ perm: 'granted', oldOptIn: true }); await p.waitForTimeout(500);
+  R.oldOptInMigrated = await p.evaluate(() => JSON.parse(localStorage.getItem('birden_nudge')).time === '08:30' && !__ln.pend[1001] && __ln.asks === 0) && (await ids(p)).length === 7 && await okSet(p);
+  await p.context().close();
+
+  // Asked once, after a first bird (not at launch), and "Not now" sticks.
+  p = await open({ ask: true });
+  R.notAtLaunch = !(await p.locator('#nudge-sheet').isVisible());
+  await p.evaluate(() => { curBird = { ...POOL[0] }; logBird(); });
+  for (let k = 0; k < 10; k++) { await p.waitForTimeout(500); await p.evaluate(() => { closeFirstModal(); closeLogged(); document.getElementById('levelup-modal').style.display = 'none'; }); }
+  R.askedAfterFirstBird = await p.locator('#nudge-sheet').isVisible();
+  await p.click('#nudge-no');
+  await p.evaluate(() => { curBird = { ...POOL[1] }; logBird(); }); await p.waitForTimeout(3000);
+  await p.evaluate(() => { closeLogged(); }); await p.waitForTimeout(2500);
+  R.askedOnlyOnce = !(await p.locator('#nudge-sheet').isVisible()) && await p.evaluate(() => __ln.asks === 0 && localStorage.getItem('birden_nudge') === null);
   await p.context().close();
 
   // Refused → says so, offers Settings, schedules nothing. Missing haptics plugin → one warning.
   p = await open({ deny: true, noHaptics: true });
   await p.evaluate(() => { curBird = { ...POOL[0] }; logBird(); addSighting(); closeFirstModal(); go('profile'); }); await p.waitForTimeout(700);
   await p.evaluate(() => closeFirstModal());
-  await p.click('#set-notif-sw'); await p.waitForTimeout(400);
+  await p.click('#set-notif-sw'); await p.waitForTimeout(200); await p.click('#nudge-yes'); await p.waitForTimeout(400);
   R.blockedState = (await sub(p)) === 'Blocked in iOS Settings' && await p.locator('#set-notif-open').isVisible() && await p.evaluate(() => __ln.sched.length === 0);
   R.warnsOnce = warns.length === 1;
   await p.click('#set-hap-test'); await p.waitForTimeout(100);

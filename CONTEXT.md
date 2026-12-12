@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v90**). Last refreshed 11 Dec 2026 (v90: place picker, local-day dates, readable text).
+> to the newest `birden_vNN.html`, currently **v91**). Last refreshed 12 Dec 2026 (v91: Step outside, a daily reminder at a chosen time, Bird of the Day in season).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v90.html` (~9,200 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v91.html` (~9,200 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -208,7 +208,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 24 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 25 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
   (service worker, at site root for correct scope on Netlify).
@@ -442,10 +442,24 @@ Recently fixed/shipped:
 - **Haptics vocabulary (v89):** `BirdenNative.feel(kind)`: `first` (new species: MEDIUM, then
   LIGHT 120 ms later), `log` (repeat: MEDIUM), `tap` (chips, sheet buttons: selection). Never on
   scroll, toasts or errors. Switch `birden_haptics`; a missing plugin warns once.
-- **Notification rules (v89):** only the dawn/dusk nudge, opt-in (`birden_nudge`); permission is
-  asked only when it's turned on. Rescheduled on launch, resume and a real move; last known sun
-  times (`birden_sun`) are used offline. Profile shows the real pending time. The weekly "birds
-  near you" idea was left out on purpose: it breaks the one-nudge rule and would be stale.
+- **Notification rules (v91, replaces v89 dawn/dusk):** one reminder a day at a time the person
+  picks (`birden_nudge` = `{time,weekdays}` or `"off"`), never 21:00–07:00. Native schedules the next
+  7 days (ids 1101–1107) and tops up on launch/resume, so it stops by itself for a lapsed user. Asked
+  once (`birden_nudge_asked`) after a first break or bird, never at launch, never over another sheet;
+  onboarding only stores a preferred time (`birden_nudge_pref`). Old dawn/dusk opt-ins became an 8:30
+  daily reminder once. Profile → Reminder: change time, "Add to my calendar" (.ics, weekly 15 min).
+  Sun times (`birden_sun`) only add "Light until…" to the copy.
+- **Step outside (v91):** a break counts without naming a bird. `birden_session_now` (running) →
+  `birden_sessions` `{id,start,end,minutes,lat,lng,label,birds,feeling}`. 3+ minutes = a day outside
+  everywhere (`_daysOutsideSet()` = sighting days ∪ break days). No timer on screen, no streaks, no
+  charts; the feeling is optional and only ever summarised as one true sentence. Left running 3h+ after
+  moving 2 km away (or 12h) → saved as 30 minutes. Device-local for now: a Supabase `sessions` table
+  is a later step.
+- **Discover order (v91):** Step outside → Bird of the Day → Spotted Nearby (5 rows) → thought /
+  invitation → Describe → All Birds Near You (common first; birds not reported nearby this month sit
+  under "Not usually here this time of year"). BOTD comes from what's been reported nearby (then the
+  last good radar, then in-season common POOL birds), stays the same all day, and only says "Look out
+  for it" if seen within ~10 km in 14 days. Service notices use human names ("Bird lists"), never slugs.
 - **One place picker (v90):** `createPlacePicker(host,{…})` is the only place search: the header
   location, the log form's "Change" (that sighting only, `_logPlace`) and editing a sighting. Typed
   text is never saved as a place; a row must be picked. Edits are drafts until Done.
@@ -458,7 +472,7 @@ Recently fixed/shipped:
 - **Fixed (v89):** the "Your first bird!" card never opened (crash on a missing element).
   Tests: `gentle-signup`, `feel-notify` (fake Supabase in `tests/fixtures/fake-supabase.js`).
 
-Live now: **v90** (`index.html`, sw cache `birden-shell-v90`). `APP_VER` is still "78",
+Live now: **v91** (`index.html`, sw cache `birden-shell-v91`). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):

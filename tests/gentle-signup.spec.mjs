@@ -16,7 +16,7 @@ const run = async () => {
     await page.route('**/*', r => { const u = r.request().url();
       if (u.includes('vendor/supabase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE });
       return u.includes('localhost') || u.startsWith('data:') ? r.continue() : r.abort().catch(() => {}); });
-    await page.addInitScript(() => { localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_ob_v', '78');
+    await page.addInitScript(() => { localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_ob_v', '78'); localStorage.setItem('birden_nudge_asked', '1'); // v91: the reminder question is tested in feel-notify
       const real = Date.now.bind(Date), RD = Date; const skew = () => +(localStorage.getItem('test_skew') || 0);
       window.Date = class extends RD { constructor(...a) { a.length ? super(...a) : super(real() + skew()); } static now() { return real() + skew(); } }; });
     if (init) await page.addInitScript(init, arg);
