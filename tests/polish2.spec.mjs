@@ -64,12 +64,13 @@ const run = async () => {
       };
     });
 
-    // 2. Search rows — seed a mocked photo URL on POOL (spread into matches), then search.
-    results.search = await page.evaluate((png) => {
-      POOL.forEach(b => { b._photoUrl = png; });
+    // 2. Search rows — seed the saved thumbnail cache, then search (v92: rows fill in as they're seen).
+    results.search = await page.evaluate(async (png) => {
+      POOL.forEach(b => _thumbCacheSet(b.sci, png));
       openSearch(); soSearch('robin');
       const row = [...document.querySelectorAll('#so-results .so-item')].find(r => /Robin/.test(r.querySelector('.so-name')?.textContent || ''));
       const img = row?.querySelector('.so-thumb img');
+      for (let i = 0; i < 40 && img?.getAttribute('src') !== png; i++) await new Promise(r => setTimeout(r, 50));
       const desc = row?.querySelector('.so-desc')?.textContent || '';
       const out = {
         photoShown: img?.getAttribute('src') === png,

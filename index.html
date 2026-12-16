@@ -2,12 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Photo hosts: open the connections early so the first pictures arrive sooner. -->
+<link rel="preconnect" href="https://static.inaturalist.org">
+<link rel="preconnect" href="https://inaturalist-open-data.s3.amazonaws.com">
+<link rel="preconnect" href="https://thumb.wikimedia.org">
+<link rel="preconnect" href="https://upload.wikimedia.org">
+<link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
+<link rel="preconnect" href="https://api.inaturalist.org" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Birden">
 <meta name="theme-color" content="#F7F4EF">
-<title>Birden</title><!-- v72 -->
+<title>Birden</title><!-- v92 -->
 <!-- Third-party files are served locally from vendor/ (see vendor/README.md) so the
      iOS app — which has no service worker — and the web app both work offline. -->
 <script>
@@ -20,6 +27,9 @@
   try{
     var C=window.Capacitor;
     if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return;
+    // v92: the app shell already insets the page to the safe area (contentInset "always"),
+    // so "cover" would count the bottom inset twice and lift the tab bar into the button.
+    var vp=document.querySelector('meta[name=viewport]'); if(vp)vp.content=vp.content.replace(/,\s*viewport-fit=cover/,'');
     var G=C.Plugins&&C.Plugins.Geolocation; if(!G||!navigator.geolocation) return;
     var toWeb=function(p){return{coords:{latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy,altitude:p.coords.altitude==null?null:p.coords.altitude,altitudeAccuracy:p.coords.altitudeAccuracy==null?null:p.coords.altitudeAccuracy,heading:p.coords.heading==null?null:p.coords.heading,speed:p.coords.speed==null?null:p.coords.speed},timestamp:p.timestamp};};
     navigator.geolocation.getCurrentPosition=function(ok,err,opts){
@@ -53,11 +63,15 @@
 :root{--bg:#F7F4EF;--bg2:#EFEBE3;--bg3:#E5DFD5;--surface:#FFFFFF;--border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.11);--text:#1C1A17;--text2:#6B6355;--text3:#70675A;--green:#3D7A5C;--green-lt:#EAF3EE;--green-md:#C2DDD0;--amber:#967550;--amber-lt:#F5EEE4;--blue:#5B7EA8;--blue-lt:#ECF0F6;--red:#C04040;--red-lt:#FDE8E8;--shadow:0 2px 12px rgba(0,0,0,0.05);--shadow-lg:0 6px 28px rgba(0,0,0,0.09);}
 *{box-sizing:border-box;margin:0;padding:0;}
 ::-webkit-scrollbar{width:0;}
+/* v92 — the page never zooms (no double-tap or focus zoom); the map still does. */
+html,body,a,button,input,select,textarea,label,[onclick]{touch-action:manipulation;}
+input,select,textarea{font-size:16px;}
+#ll-map,#ll-map.leaflet-container{touch-action:none;}
 html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);-webkit-font-smoothing:antialiased;}
 #app{height:100dvh;overflow:hidden;max-width:430px;margin:0 auto;background:var(--bg);position:relative;}
 
 /* ── ID FAB ── */
-#id-fab{position:fixed;bottom:90px;right:24px;z-index:260;background:var(--green);border-radius:50%;width:52px;height:52px;border:none;box-shadow:0 4px 20px rgba(61,122,92,.55),0 2px 8px rgba(0,0,0,.18),0 0 0 3px rgba(61,122,92,.12);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .14s,box-shadow .14s;}
+#id-fab{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom,0px));right:24px;z-index:260;background:var(--green);border-radius:50%;width:52px;height:52px;border:none;box-shadow:0 4px 20px rgba(61,122,92,.55),0 2px 8px rgba(0,0,0,.18),0 0 0 3px rgba(61,122,92,.12);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .14s,box-shadow .14s;}
 @media(min-width:430px){#id-fab{right:calc(50% - 191px);}}
 
 #id-fab:active{transform:scale(.9);box-shadow:0 2px 10px rgba(61,122,92,.3);}
@@ -319,6 +333,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .gc-name{font-size:15px;font-weight:600;padding:0 0 2px;color:var(--text);}
 .gc-sub{font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .gc-meta{font-size:12px;color:var(--text3);padding:0 9px 8px;}
+.gc-del{position:absolute;top:0;right:0;width:44px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;}
+.gc-del::before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.42);}
+.gc-del svg{position:relative;}
 .gc-x{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;}
 
 /* ── PROFILE ── */
@@ -568,8 +585,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .ob-skip{font-size:14px;color:var(--text2);text-decoration:underline;cursor:pointer;}
 
 /* ── TOAST ── */
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:700;display:none;}
+#toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:700;display:none;}
 #toast.show{display:block;animation:fade-up .2s ease;}
+#undo-bar{position:fixed;bottom:calc(152px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:701;display:none;align-items:center;gap:4px;background:var(--text);color:#fff;border-radius:24px;padding:2px 6px 2px 18px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);}
+#undo-bar.show{display:flex;animation:fade-up .2s ease;}
+#undo-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#undo-btn{min-height:44px;padding:0 14px;border:none;background:none;color:#9AD9BA;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;}
 .toast-inner{background:var(--text);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;display:flex;align-items:center;gap:6px;width:max-content;max-width:min(390px,calc(100vw - 32px));line-height:1.35;box-sizing:border-box;}
 
 /* ── FULLSCREEN PHOTO ── */
@@ -744,6 +765,17 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 /* ── YEAR PILL FILTER ── */
 .yr-pill-row{display:flex;gap:6px;}
 .yr-pill{flex:1;padding:7px 0;border-radius:99px;border:1.5px solid var(--green);background:transparent;color:var(--green);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .15s,color .15s;}
+.where-row{display:flex;align-items:center;gap:6px;padding:8px 16px 0;}
+.where-chip{display:flex;align-items:center;gap:6px;min-width:0;min-height:36px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.where-chip svg{flex-shrink:0;}
+.where-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.where-chip.on{background:var(--green);border-color:var(--green);color:#fff;}
+.where-clear{min-height:36px;padding:0 10px;font-size:13px;flex-shrink:0;}
+#where-list{overflow-y:auto;padding:0 0 calc(16px + env(safe-area-inset-bottom));}
+.where-item{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 20px;border:none;border-top:1px solid var(--border);background:none;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);text-align:left;cursor:pointer;}
+.where-item .n{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--text3);}
+.where-item.on{color:var(--green);font-weight:600;}
+.where-flag{font-size:20px;width:24px;flex-shrink:0;text-align:center;}
 .yr-pill-sm{padding:5px 0;font-size:13px;}
 .yr-pill.active{background:var(--green);color:#fff;}
 
@@ -1274,6 +1306,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <button class="yr-pill active" id="ll-pill-all" onclick="_setLLYr('all')">Overall</button>
       <button class="yr-pill" id="ll-pill-year" onclick="_setLLYr('year')">This Year</button>
     </div>
+    <div class="where-row">
+      <button type="button" class="where-chip" id="where-chip" aria-haspopup="dialog" onclick="openWhere()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span id="where-lbl">Where</span></button>
+      <button type="button" class="quiet-link where-clear" id="where-clear" style="display:none" onclick="setWhere(null)">Clear</button>
+    </div>
     <div class="stats-row">
       <div class="stat-box"><div id="s-log" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Spotted</div></div>
       <div class="stat-box click" onclick="openEndemics()"><div id="s-end" class="stat-val" style="color:var(--amber)">0</div><div class="stat-lbl">Endemic ↗</div></div>
@@ -1306,6 +1342,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div id="ll-cards"></div>
     <div id="ll-grid" class="ll-grid" style="display:none"></div>
     <div id="ll-account-line" class="quiet-line" style="display:none">This list lives on this phone. <button class="quiet-link" onclick="openSignUp()">Create a free account</button> to have it elsewhere too.</div>
+    <div id="ll-none" class="empty" style="display:none"><div class="empty-t">Nothing here for that choice</div><div class="empty-b">Try Overall, or clear the place.</div></div>
     <div id="ll-empty" class="empty"><div class="empty-t">No birds logged yet</div><div class="empty-b">Head to Discover and tap a bird you've spotted — it'll appear here with a pin on your map.</div><button class="ghost-btn" style="margin-top:12px;width:auto;padding:8px 20px" onclick="go('discover')">Find your first bird →</button></div>
   </div>
 
@@ -1440,6 +1477,15 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   </div>
 </div>
 <button type="button" id="step-pill" style="display:none" onclick="openStep()">You're outside · back to your break</button>
+
+<!-- WHERE — filter My Birds by country, then region -->
+<div id="where-modal" class="overlay" onclick="if(event.target===this)closeWhere()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="where-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="where-title">Where</div>
+    <div id="where-list"></div>
+  </div>
+</div>
 
 <!-- CONFIRM SHEET — one calm in-app confirm (replaces window.confirm) -->
 <div id="bconfirm" class="overlay" onclick="if(event.target===this)_bconfirmDone(false)">
@@ -1747,6 +1793,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <div id="fs-scroll"></div>
   <div id="fs-dots"></div>
 </div>
+<div id="undo-bar" role="status"><span id="undo-txt"></span><button type="button" id="undo-btn" onclick="_undoRemoval()">Undo</button></div>
 <div id="toast"><div class="toast-inner"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10"/></svg><span id="toast-msg"></span></div></div>
 </div>
 
@@ -2402,6 +2449,8 @@ function enrichTraits(b){
 // ── STATE ──
 let LL=(()=>{try{const v=JSON.parse(localStorage.getItem("birden_ll")||"[]");return Array.isArray(v)?v:[];}catch{return [];}})();
 let FL=(()=>{try{const v=JSON.parse(localStorage.getItem("birden_fl")||"{}");return v&&typeof v==="object"?v:{};}catch{return {};}})();
+let _where=null; // My Birds place filter: {cc, region?, label}, or null for everywhere
+let _pendDel=null; // a removal that can still be undone (see _removeWithUndo)
 let loc=null,ebBirds=[],allB=[],filt={size:[],colors:[],beh:[],hab:[]};
 let photoCache={},curBird=null,curAudio=null,llView="list",locRegion="global";
 // Expose globals so any code path can reliably read them
@@ -2424,7 +2473,7 @@ function detectRegion(p){
 function _localDay(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 // "2026-12-10" → local midnight that day (new Date("2026-12-10") is UTC: the 9th in the Americas).
 function _parseDay(v){const m=/^(\d{4})-(\d{2})-(\d{2})(?!T|\d)/.exec(String(v||""));return m?new Date(+m[1],m[2]-1,+m[3]):new Date(v);}
-const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(LL));localStorage.setItem("birden_fl",JSON.stringify(FL));};
+const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(_pendDel?_pendDel.stored():LL));localStorage.setItem("birden_fl",JSON.stringify(FL));};
 
 // ── LAST LOCATION (persist so an offline launch still has a place) ──
 function saveLoc(){try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}
@@ -2586,7 +2635,7 @@ async function proactivelyCacheBirds(birds) {
     if (existing) continue;
     // Ensure photo URL is loaded
     if (!_photoCache.has(b.sci)) {
-      await getPhotosAsync(b).catch(() => {});
+      await _resolveThumb(b).catch(() => {});
     }
     const url = _getThumbnailUrl(b);
     if (!url) continue;
@@ -2634,15 +2683,16 @@ const _photoPromise  = new Map();  // sci → Promise (in-flight dedup)
 // Firing all those fetches simultaneously gets the app rate-limited by
 // iNaturalist/Wikipedia, so most come back empty and cards stay blank.
 // This semaphore caps concurrent photo loads; the rest queue and run as slots free up.
-const _PHOTO_MAX_CONCURRENT = 5;
+// v92: pictures someone is looking at go first; background work (packs, caching) waits.
+const _PHOTO_MAX_CONCURRENT = 6;
 let _photoActive = 0;
-const _photoWaiters = [];
-function _acquirePhotoSlot(){
+const _photoWaiters = [], _photoWaitersLow = [];
+function _acquirePhotoSlot(low){
   if(_photoActive < _PHOTO_MAX_CONCURRENT){ _photoActive++; return Promise.resolve(); }
-  return new Promise(res=>_photoWaiters.push(res));
+  return new Promise(res=>(low?_photoWaitersLow:_photoWaiters).push(res));
 }
 function _releasePhotoSlot(){
-  const next=_photoWaiters.shift();
+  const next=_photoWaiters.shift()||_photoWaitersLow.shift();
   if(next) next();            // hand the slot straight to the next waiter
   else _photoActive--;        // no one waiting — free the slot
 }
@@ -2692,21 +2742,82 @@ async function _fetchOneThumb(b){
   return null;
 }
 
-// Resolve one thumbnail URL for a bird: memory cache → localStorage → one network
-// request (concurrency-gated). Always resolves (null on total miss).
-async function _resolveThumb(b){
+// ── BATCH LOOKUP (v92) ── one Wikipedia request answers up to 50 birds at once, so a
+// page of search results no longer waits on a separate slow lookup per bird.
+let _wikiQ=[],_wikiT=null;
+function _wikiThumb(sci){
+  return new Promise(res=>{_wikiQ.push({sci,res});clearTimeout(_wikiT);_wikiT=setTimeout(_wikiFlush,_wikiQ.length>=50?0:30);});
+}
+async function _wikiFlush(){
+  const job=_wikiQ.splice(0,50); if(_wikiQ.length)_wikiT=setTimeout(_wikiFlush,0);
+  if(!job.length)return;
+  const out={};
+  try{
+    const titles=[...new Set(job.map(j=>j.sci))];
+    const r=await fetch(`${API.wikiAction}?action=query&titles=${encodeURIComponent(titles.join("|"))}&redirects=1&prop=pageimages&piprop=thumbnail&pilimit=50&pithumbsize=330&format=json&origin=*`,{signal:AbortSignal.timeout(4000)});
+    const q=(await r.json())?.query||{},to={},img={};
+    [...(q.normalized||[]),...(q.redirects||[])].forEach(x=>{to[x.from]=x.to;});
+    Object.values(q.pages||{}).forEach(p=>{const u=p.thumbnail?.source;if(u&&_isGoodPhoto(u)&&!/\.(svg|gif|tiff?)\b/i.test(u))img[p.title]=u;});
+    titles.forEach(t=>{let k=t;for(let i=0;i<4&&to[k];i++)k=to[k];out[t]=img[k]||null;});
+  }catch(_){/* each bird falls back to its own lookup */}
+  job.forEach(j=>j.res(out[j.sci]||null));
+}
+
+// Small picture for small places: iNaturalist 240px, Macaulay 320px. Grid tiles use
+// iNaturalist 500px / Macaulay 480px. Other hosts are already stored small.
+function _sizedPhoto(url,size){
+  if(!url||!/^https?:/.test(url))return url;
+  if(/inaturalist/.test(url))return url.replace(/\/(square|small|medium|large|original)\.(jpe?g|png)/i,`/${size==="full"?"large":size==="grid"?"medium":"small"}.$2`);
+  if(url.startsWith(API.macaulayAsset))return url.replace(/\/\d+$/,size==="full"?"/1200":size==="grid"?"/480":"/320");
+  return url;
+}
+
+// Resolve one thumbnail URL for a bird: memory → localStorage → batch → single lookup.
+// Always resolves (null on total miss). `wanted` says whether anyone still needs it: rows
+// that were typed past are skipped instead of holding up the ones on screen.
+const _thumbJobs=new Map();
+async function _resolveThumb(b,wanted){
   if(!b?.sci) return null;
   // Offline: use the saved offline-pack photo first (cached network URLs won't load).
   if(!navigator.onLine){ const pu=await _packPhotoUrlFor(b.sci); if(pu) return pu; }
   if(_photoCache.has(b.sci)){ const v=_photoCache.get(b.sci); if(v) return v; }
   const persisted=_thumbCacheGet(b.sci);
-  if(persisted){ if(!_photoCache.has(b.sci))_photoCache.set(b.sci,persisted); return persisted; }
-  await _acquirePhotoSlot();
-  try{
-    const url=await _fetchOneThumb(b);
-    if(url){ _photoCache.set(b.sci,url); _thumbCacheSet(b.sci,url); }
-    return url || await _packPhotoUrlFor(b.sci);   // request failed/empty → saved photo
-  } finally{ _releasePhotoSlot(); }
+  if(persisted){ if(!_photoCache.get(b.sci))_photoCache.set(b.sci,persisted); return persisted; }
+  let job=_thumbJobs.get(b.sci);
+  if(job){ job.wants.push(wanted||(()=>true)); return job.p; }
+  job={wants:[wanted||(()=>true)]};
+  _thumbJobs.set(b.sci,job);
+  job.p=(async()=>{
+    const keep=u=>{ _photoCache.set(b.sci,u); _thumbCacheSet(b.sci,u); return u; };
+    try{
+      const w=navigator.onLine?await _wikiThumb(b.sci):null;
+      if(w) return keep(w);
+      await _acquirePhotoSlot();
+      try{
+        if(!job.wants.some(f=>f())) return null;
+        const url=await _fetchOneThumb(b);
+        if(url) return keep(url);
+      } finally{ _releasePhotoSlot(); }
+      return await _packPhotoUrlFor(b.sci);   // request failed/empty → saved photo
+    } finally{ _thumbJobs.delete(b.sci); }
+  })();
+  return job.p;
+}
+// Give an <img> its bird photo when it's about to be seen. size: "list" (default) or "grid".
+function _lazyThumb(img,b,size){
+  img.decoding="async"; img._bird=b; img._size=size||"list";
+  if(_thumbObserver&&b.sci) _thumbObserver.observe(img);
+  else _resolveThumb(b).then(u=>_setThumb(img,u));
+}
+function _setThumb(img,url){
+  if(url){
+    const small=_sizedPhoto(url,img._size);
+    if(small!==url){ const fail=img.onerror; img.onerror=()=>{img.onerror=fail;img.src=url;}; } // no small copy → the original
+    img.src=small;
+  }
+  // null online → leave the placeholder (a photo may still arrive);
+  // null offline → nothing will arrive, so show the built-in bird art.
+  else if(!navigator.onLine){ img.src=OFFLINE_BIRD_ART; img.classList.add("loaded"); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -2820,7 +2931,7 @@ async function _packWikiImageLicense(fileName, timeout=6000){
 // Concurrency-gated wrapper (reuses the thumbnail semaphore) for use inside a
 // pack download loop, so pack fetches respect the same 4–6 in-flight cap.
 async function _packResolvePhotoGated(species, opts){
-  await _acquirePhotoSlot();
+  await _acquirePhotoSlot(true);
   try{ return await _packResolvePhoto(species, opts); }
   finally{ _releasePhotoSlot(); }
 }
@@ -3443,12 +3554,7 @@ const _thumbObserver = ('IntersectionObserver' in window)
         if(!e.isIntersecting) return;
         const img=e.target; obs.unobserve(img);
         const b=img._bird; if(!b) return;
-        _resolveThumb(b).then(url=>{
-          if(url){ b._photoUrl=url; img.src=url; }
-          // null online → leave the placeholder (a photo may still arrive);
-          // null offline → nothing will arrive, so show the built-in bird art.
-          else if(!navigator.onLine){ img.src=OFFLINE_BIRD_ART; img.classList.add("loaded"); }
-        });
+        _resolveThumb(b,()=>img.isConnected).then(url=>_setThumb(img,url));
       });
     },{rootMargin:'300px'})
   : null;
@@ -3525,10 +3631,13 @@ async function _loadPhotoRaw(b) {
   // commit stores both a primary URL and an array for gallery
   const commit = (urls) => {
     const arr = urls.filter(Boolean);
-    const primary = arr[0] || null;
-    _photoCache.set(b.sci, primary);
-    _photoCacheAll.set(b.sci, arr);
-    if (primary) _thumbCacheSet(b.sci, primary); // persist so the list thumbnail is instant next time
+    // v92: keep the thumbnail the lists already show, so nothing is downloaded twice.
+    const thumb = _photoCache.get(b.sci) || _thumbCacheGet(b.sci);
+    const primary = arr[0] || thumb || null;
+    if (!arr.length && thumb) arr.push(thumb);
+    _photoCache.set(b.sci, thumb || primary);
+    if (arr.length) _photoCacheAll.set(b.sci, arr);
+    if (primary && !thumb) _thumbCacheSet(b.sci, primary); // persist so the list thumbnail is instant next time
     return primary;
   };
 
@@ -3646,13 +3755,8 @@ async function getPhotosAsync(b) {
     const pu = await _packPhotoUrlFor(b.sci);
     if (pu) return [pu];
   }
-  if (_photoCache.has(b.sci)) {
-    // Return full array if available, otherwise wrap primary
-    const all = _photoCacheAll.get(b.sci);
-    if (all && all.length) return all;
-    const v = _photoCache.get(b.sci);
-    return v ? [v] : [];
-  }
+  // Only a full gallery counts as loaded: a list thumbnail alone is too small for these.
+  if (_photoCacheAll.has(b.sci)) return _photoCacheAll.get(b.sci);
   // If offline, check IndexedDB field cache first
   if (!navigator.onLine) {
     const cached = await fieldCacheGet(b.sci);
@@ -3682,7 +3786,9 @@ async function getPhotosAllAsync(b) {
   if (!b?.sci) return [];
   // Offline: don't try the network — saved pack photo, then the field cache.
   if (!navigator.onLine) return getPhotosAsync(b);
-  if (!_photoCache.has(b.sci)) {
+  // v92: check the gallery, not the thumbnail. A bird whose thumbnail had loaded in a
+  // list used to open with no photos at all.
+  if (!_photoCacheAll.has(b.sci)) {
     // trigger load if not already running
     if (!_photoPromise.has(b.sci)) {
       const p = _loadPhoto(b);
@@ -4140,9 +4246,9 @@ function buildRadarFromCache(){
     // Dedupe by species, keep closest
     const bySpecies={};
     d.forEach(s=>{const km=radarDistKm(s.lat,s.lng);if(!bySpecies[s.sciName]||km<bySpecies[s.sciName]._km)bySpecies[s.sciName]={...s,_km:km};});
-    const sorted=Object.values(bySpecies).sort((a,b)=>{const ra=a.obsReviewed?10:0,rb=b.obsReviewed?10:0;if(ra!==rb)return rb-ra;return a._km-b._km;}).slice(0,14);
-    // Rare alert: show first reviewed rare within 10km
-    const rareNearby=sorted.find(s=>s.obsReviewed&&s._km<10);
+    const sorted=Object.values(bySpecies).sort((a,b)=>{const ra=_rareHere(a.sciName)?10:0,rb=_rareHere(b.sciName)?10:0;if(ra!==rb)return rb-ra;return a._km-b._km;}).slice(0,14);
+    // Rare alert: the first genuinely rare bird within 10km (see _rareHere)
+    const rareNearby=sorted.find(s=>_rareHere(s.sciName)&&s._km<10);
     const rareEl=document.getElementById("rare-alert");
     window._rareAlertBird=null;
     if(rareNearby){
@@ -4160,42 +4266,37 @@ function buildRadarFromCache(){
     const wrap=document.createElement("div");wrap.className="radar-list"+(stale?" radar-stale":"");
     sorted.forEach((s,ri)=>{
       const poolMatch=POOL.find(b=>b.sci===s.sciName);
-      // Rarity: always use POOL value if available, else obsReviewed → rare, else "spotted"
-      const rarity=poolMatch?.rarity||(s.obsReviewed?"rare":"common");
-      const xpAmt=poolMatch?.xp||(s.obsReviewed?50:20);
-      const isPoolBird=!!poolMatch;
+      const rarity=poolMatch?.rarity||"common";
+      const shown=_rarityNow({sci:s.sciName,rarity}); // null = not sure, so no label
+      const xpAmt=poolMatch?.xp||(shown==="rare"?50:20);
       const dt=new Date(s.obsDt.replace(" ","T"));
       const minsAgo=Math.round((Date.now()-dt.getTime())/60000);
       const daysAgo=minsAgo/1440;
       // Freshness
       let dotCls, seenLabel;
-      const isRarebird=(rarity==="rare"||rarity==="epic"||(!isPoolBird&&s.obsReviewed));
+      const isRarebird=shown==="rare";
       if(isRarebird){dotCls="r-fresh-rare";seenLabel=daysAgo<1?(minsAgo<60?`${minsAgo}m ago`:`${Math.round(minsAgo/60)}h ago`):`${Math.round(daysAgo)}d ago`;}
       else if(daysAgo<1){dotCls="r-fresh-today";seenLabel=minsAgo<60?`${minsAgo}m ago`:`${Math.round(minsAgo/60)}h ago`;}
       else if(daysAgo<7){dotCls="r-fresh-week";seenLabel=`${Math.round(daysAgo)}d ago`;}
       else{dotCls="r-fresh-week";seenLabel=`${Math.round(daysAgo)}d ago`;}
       const distStr=s._km<1?`${Math.round(s._km*1000)}m`:`${s._km.toFixed(1)}km`;
-      // For non-POOL reviewed birds: label as "Rare nearby" to signal rarity without confusion
-      const effectiveRarity=(!isPoolBird&&s.obsReviewed)?"rare":rarity;
-      const rarLabel=(!isPoolBird&&s.obsReviewed)?"Rare sighting":({common:"Common",uncommon:"Uncommon",rare:"Rare",epic:"Very Rare"}[rarity]||"Common");
-      const rarClass={common:"rpill-common",uncommon:"rpill-uncommon",rare:"rpill-rare",epic:"rpill-epic"}[effectiveRarity]||"rpill-common";
+      const rarLabel={common:"Common",uncommon:"Uncommon",rare:"Rare"}[shown];
+      const rarClass="rpill-"+shown;
       const card=document.createElement("div");
-      const radarRareCls=effectiveRarity==="epic"?"radar-card-epic":effectiveRarity==="rare"?"radar-card-rare":"";
+      const radarRareCls=isRarebird?"radar-card-rare":"";
       card.className="radar-card ftb-card-enter"+(radarRareCls?" "+radarRareCls:"");
       // Photo thumb
       const th=document.createElement("div");th.className="radar-thumb";
       const rph=document.createElement("div");rph.className="radar-sil photo-ph";th.appendChild(rph);
       const img=document.createElement("img");img.className="radar-photo";img.alt=s.comName;
-      getPhotosAsync({sci:s.sciName,name:s.comName,photos:[]}).then(urls => {
-        img.src = urls && urls.length ? urls[0] : FALLBACK_BIRD_SVG;
-      });
       img.onload=()=>img.classList.add("loaded");
       img.onerror=()=>{img.onerror=null;img.src=FALLBACK_BIRD_SVG;img.classList.add("loaded");};
+      _lazyThumb(img,{sci:s.sciName,name:s.comName});
       th.appendChild(img);card.appendChild(th);
       // Body: name, rarity pill, XP pill, freshness row
       const body=document.createElement("div");body.className="radar-body";
       body.innerHTML=`<div class="radar-name">${escapeHTML(s.comName)}</div>
-        <div class="radar-pills"><span class="rpill ${rarClass}">${rarLabel}</span></div>
+        ${rarLabel?`<div class="radar-pills"><span class="rpill ${rarClass}">${rarLabel}</span></div>`:""}
         <div class="radar-seen-row"><span class="r-fresh-dot ${dotCls}"></span>Seen ${seenLabel}</div>
         ${(()=>{const allObs=(d||[]).filter(x=>x.sciName===s.sciName);const total=allObs.reduce((acc,x)=>acc+(x.howMany||1),0);const isToday=daysAgo<1;return (isToday&&total>1)?`<div style="font-size:12px;color:var(--text3);margin-top:2px">${total} spotted today nearby</div>`:""})()}`;
       card.appendChild(body);
@@ -4245,6 +4346,70 @@ function radarDistKm(lat2,lng2){
 }
 
 
+// ── WHAT COUNTS AS RARE HERE (v92) ──
+// eBird's "reviewed" flag isn't rarity: Eurasian Moorhen is reviewed, and even on the
+// notable list, in Singapore. So "Rare" needs both: eBird lists the bird as notable nearby
+// right now, AND it was reported on at most 1 of 7 comparable Sundays (last fortnight, and
+// this time of year in the last two years). eBird doesn't share checklist percentages, so
+// days reported stands in for them. Thin data or no answer → we say nothing.
+let _notable=new Set(),_notableDays=null,_rareFor=null;
+const _RARE_TTL=30*86400000;
+const _sp=sci=>String(sci||"").trim().split(/\s+/).slice(0,2).join(" "); // subspecies → species
+function _rareDays(){
+  const out=[];
+  [3,10,358,365,372,726,733].forEach(n=>{const d=new Date();d.setDate(d.getDate()-n);d.setDate(d.getDate()-d.getDay());out.push(_localDay(d));});
+  return [...new Set(out)];
+}
+async function _loadRare(){
+  if(!loc||loc.lat==null||!navigator.onLine)return;
+  const key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
+  if(_rareFor===key)return;
+  _rareFor=key;_notable=new Set();_notableDays=null;
+  const hdr={timeout:10000,fetchOpts:_EBIRD_HDRS};
+  const n=await fetchJSON(`${API.ebird}/data/obs/geo/recent/notable?lat=${loc.lat}&lng=${loc.lng}&dist=30&back=7`,hdr);
+  if(_rareFor!==key)return;
+  if(!Array.isArray(n)){_rareFor=null;return;}
+  if(!n.length)return;
+  let code=_idRegionCodes()[0]; if(!code)code=await _packResolveCountry();
+  if(!code||_rareFor!==key)return;
+  const ck="birden_days_"+code;let c=null;
+  try{c=JSON.parse(localStorage.getItem(ck)||"null");}catch(_){}
+  if(!c||Date.now()-c.t>_RARE_TTL){
+    const rows=await Promise.all(_rareDays().map(d=>{const [y,m,x]=d.split("-").map(Number);
+      return fetchJSON(`${API.ebird}/data/obs/${code}/historic/${y}/${m}/${x}`,hdr);}));
+    const days={};let good=0;
+    rows.forEach(r=>{if(!Array.isArray(r))return;
+      const set=new Set(r.map(o=>_sp(o.sciName)));if(set.size<30)return; // a quiet day tells us nothing
+      good++;set.forEach(k=>{days[k]=(days[k]||0)+1;});});
+    c={t:Date.now(),good,days};
+    if(rows.every(Array.isArray))try{localStorage.setItem(ck,JSON.stringify(c));}catch(_){}
+  }
+  if(_rareFor!==key)return;
+  _notable=new Set(n.map(o=>_sp(o.sciName)));
+  _notableDays=c.good>=5?c.days:null;
+  buildRender();buildRadarFromCache();_rareStrip();
+}
+function _rareHere(sci){const k=_sp(sci);return !!_notableDays&&_notable.has(k)&&(_notableDays[k]||0)<=1;}
+// What to print for a bird near here: a rarity word, or null for "we're not sure".
+function _rarityNow(b){
+  if(_rareHere(b.sci))return "rare";
+  const r=b.rarity||"common";
+  if(r==="rare"||r==="epic")return null;
+  return _notable.has(_sp(b.sci))&&!POOL.some(p=>p.sci===b.sci)?null:r;
+}
+// In My Birds a "Rare" stays only if it was checked when the bird was logged.
+function _rarityLogged(b){
+  if(b.rareOk)return "rare";
+  const r=POOL.find(p=>p.sci&&p.sci===b.sci)?.rarity||b.rarity||"common";
+  return r==="rare"||r==="epic"?null:r;
+}
+function _rareStrip(){
+  const el=document.getElementById("rare-strip");if(!el)return;
+  const seen=new Set(),rare=(_ebRaw||[]).filter(s=>_rareHere(s.sciName)&&!seen.has(s.sciName)&&seen.add(s.sciName)).slice(0,3);
+  el.style.display=rare.length?"block":"none";
+  document.getElementById("rare-content").innerHTML=rare.map(a=>`<div class="rare-item">★ ${escapeHTML(a.comName)}${a.locName?" — "+escapeHTML(a.locName.slice(0,28)):""}</div>`).join("");
+}
+
 // ── eBIRD ──
 // Single shared eBird data store — one fetch, used by both radar and bird list
 let _ebRaw=[];
@@ -4276,7 +4441,7 @@ async function fetchEB(opts){
         const count=d.filter(x=>x.sciName===s.sciName).length;
         ebBirds.push({
           name:s.comName,sci:s.sciName,
-          rarity:poolRef?.rarity||(s.obsReviewed?"rare":"common"),
+          rarity:poolRef?.rarity||"common",
           xp:poolRef?.xp||20,
           endemic:poolRef?.endemic||false,
           size:poolRef?.size, // undefined if unknown — enrichTraits/scoring stays neutral, never defaults to "medium"
@@ -4291,11 +4456,7 @@ async function fetchEB(opts){
           range:poolRef?.regions||getFallbackRange(s.comName),
         });
       });
-      const rare=d.filter(s=>s.obsReviewed).slice(0,3);
-      if(rare.length){
-        document.getElementById("rare-strip").style.display="block";
-        document.getElementById("rare-content").innerHTML=rare.map(a=>`<div class="rare-item">★ ${escapeHTML(a.comName)}${a.locName?" — "+escapeHTML(a.locName.slice(0,28)):""}</div>`).join("");
-      }
+      _rareStrip();
       window._radarFailed=false;
       _radarSaveLast(d);
     }else{_ebRaw=[];window._radarFailed=true;}
@@ -4312,6 +4473,7 @@ if (!window._ebRenderedOnce) {
 
 buildRadarFromCache(); // use already-fetched data — no second API call
 try{_stepUI();}catch(_){}
+_loadRare().catch(()=>{}); // what's genuinely rare here (non-blocking)
 _idLoadExtras();       // 30-day + area checklist for Describe (non-blocking)
 }
 
@@ -4467,22 +4629,32 @@ const _HUGE_RE=/\b(stork|adjutant|pelican|crane|swan|vulture|bustard|flamingo|al
 // v85: "huge" = 2 kg or more (AVONET mass); the name test is only a fallback.
 function _isHuge(b){const g=b.mass||_massOf(b);if(g)return g>=2000;return b.size==="large"&&_HUGE_RE.test(b.name||"");}
 
+// v92: people judge size loosely, and some birds sit between two sizes. A bird counts as
+// every size it could fairly be called: its listed size, its size by weight, and the
+// neighbour when its weight is within 25% of the line between them.
+function _sizesOf(b){
+  const out=new Set(); if(b.size)out.add(b.size);
+  const g=b.mass||_massOf(b);
+  if(g)[g,g*0.8,g*1.25].forEach(x=>out.add(_sizeFromMass(x)));
+  return out;
+}
+// 0 = the size you picked, 1 = one step away, 2+ = further off, null = unknown.
+function _sizeGap(b){
+  if(!b.size)return null;
+  let best=9;
+  _sizesOf(b).forEach(z=>filt.size.forEach(sz=>{
+    const d=sz==="huge"?(_isHuge(b)||(b.mass||_massOf(b)||0)>=1600?0:z==="large"?1:z==="medium"?2:3):_sizeDist(sz,z);
+    if(d!=null)best=Math.min(best,d);}));
+  return best;
+}
+
 // Score a bird against the current describe chips. Higher = more likely.
 // Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
 function _matchScore(b){
   let s=0;
-  // Size: exact +3, one step away +1, else 0. Unknown size: +0.5 (not punished,
+  // Size: exact +3, one step away +2, else 0. Unknown size: +0.5 (not punished,
   // but never level with a real match). "Huge" = large + big-bodied family.
-  if(filt.size.length){
-    if(!b.size)s+=0.5;
-    else{
-      let best=0;
-      filt.size.forEach(sz=>{
-        if(sz==="huge"){best=Math.max(best,_isHuge(b)?3:b.size==="large"?1.5:b.size==="medium"?0.5:0);return;}
-        const d=_sizeDist(sz,b.size);if(d===0)best=Math.max(best,3);else if(d===1)best=Math.max(best,1);});
-      s+=best;
-    }
-  }
+  if(filt.size.length){const d=_sizeGap(b);s+=d===null?0.5:d===0?3:d===1?2:0;}
   // Colours: +2 per selected colour the bird has, +1 more if it has ALL of them;
   // −1 if its colours are known but match none. Unknown colours get a small
   // −0.5 so a "maybe" never outranks a bird whose colours actually match (that
@@ -4532,15 +4704,16 @@ function _likeScore(b){
 }
 function scoreBird(b){return _matchScore(b)+_likeScore(b);}
 // Split scored birds into "Best matches" (within 1 point of the top MATCH score,
-// up to 25) and "Also possible" (the next 15). Likelihood only orders birds
+// up to 25; the size you picked comes first) and "Also possible" (the next 30). Likelihood only orders birds
 // inside a band. Exposed for tests.
-const BEST_MAX=25,ALSO_MAX=15;
+const BEST_MAX=25,ALSO_MAX=30;
 function bandBirds(list){
   const sc=list.map(b=>({b,m:_matchScore(b),l:_likeScore(b)}));
   if(!sc.length)return {bestAll:[],best:[],also:[],crowded:false};
   const top=Math.max(...sc.map(x=>x.m));
   const ord=(x,y)=>(y.m+y.l-(x.m+x.l))||((y.b.count||0)-(x.b.count||0));
-  const inBest=sc.filter(x=>x.m>=top-1-1e-9).sort(ord),rest=sc.filter(x=>x.m<top-1-1e-9).sort(ord);
+  const off=x=>{const d=filt.size.length?_sizeGap(x.b):0;return d?1:0;};
+  const inBest=sc.filter(x=>x.m>=top-1-1e-9).sort((x,y)=>(off(x)-off(y))||ord(x,y)),rest=sc.filter(x=>x.m<top-1-1e-9).sort(ord);
   return {bestAll:inBest.map(x=>x.b),best:inBest.slice(0,BEST_MAX).map(x=>x.b),also:[...inBest.slice(BEST_MAX),...rest].slice(0,ALSO_MAX).map(x=>x.b),crowded:inBest.length>BEST_MAX,bestTotal:inBest.length};
 }
 window.bandBirds=bandBirds;
@@ -4583,17 +4756,7 @@ function makeThumb(b){
   img.onload = () => img.classList.add("loaded");
   img.onerror = () => { img.onerror = null; img.src = FALLBACK_BIRD_SVG; img.classList.add("loaded"); };
 
-  if (b._photoUrl) {
-    img.src = b._photoUrl;
-    if (img.complete) img.classList.add("loaded");
-  } else if (_thumbObserver && b.sci) {
-    // Lazy: fetch only when the card nears the viewport (see _thumbObserver).
-    img._bird = b;
-    _thumbObserver.observe(img);
-  } else {
-    // No IntersectionObserver (or no sci) — resolve immediately via the fast path.
-    _resolveThumb(b).then(url => { if (url) { b._photoUrl = url; img.src = url; } });
-  }
+  _lazyThumb(img, b); // fetched only when the card nears the viewport
 
   th.appendChild(img);
   return th;
@@ -4659,11 +4822,11 @@ function renderBirds(){
   const makeCard=(bRaw)=>{
     const b=getBirdSafe(bRaw);
     const key=b.sci||b.name;
-    const rc=b._tag==="region"?{l:"Area list",c:"rc-common"}:b._tag==="month"?{l:"This month",c:"rc-common"}:(RC[b.rarity]||RC.common);
+    const rc=b._tag==="region"?{l:"Area list",c:"rc-common"}:b._tag==="month"?{l:"This month",c:"rc-common"}:RC[_rarityNow(b)]||null;
     const llEntry=key?LL.find(x=>{const k=x.sci||x.name;return k&&k===key;}):null;
-    const isRare=b.rarity==="rare";const isSpecial=b.rarity==="epic";
+    const isRare=_rareHere(b.sci);
     const card=document.createElement("div");
-    card.className="bcard"+(isRare?" bcard-rare":isSpecial?" bcard-epic":"");
+    card.className="bcard"+(isRare?" bcard-rare":"");
     if(llEntry)card.classList.add("seen");
     if(b.sci)card.dataset.sci=b.sci;
     if(b.name)card.dataset.name=b.name;
@@ -4675,7 +4838,7 @@ function renderBirds(){
     if(b.size)tg.innerHTML+=`<span class="btag">${b.size}</span>`;
     bd.appendChild(tg);card.appendChild(bd);
     const rt=document.createElement("div");rt.className="bcard-right";
-    rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div>${llEntry?`<div class="xppip">✓</div>`:""}${(llEntry?.count||0)>1?`<div class="seen-ct">${llEntry.count}×</div>`:""}`;
+    rt.innerHTML=`${rc?`<div class="rpip ${rc.c}">${rc.l}</div>`:""}${llEntry?`<div class="xppip">✓</div>`:""}${(llEntry?.count||0)>1?`<div class="seen-ct">${llEntry.count}×</div>`:""}`;
     card.appendChild(rt);
     card.onclick=()=>{
       const sci=card.dataset.sci,name=card.dataset.name;
@@ -4893,6 +5056,11 @@ function restoreScroll(){
   }
 }
 
+// Logged birds keep the word they have in My Birds; anything else is judged for here, now.
+function _detRarity(b){
+  const e=LL.find(x=>(x.sci||x.name)===(b.sci||b.name));
+  return _rareHere(b.sci)?"rare":e?_rarityLogged(e):_rarityNow(b);
+}
 async function openDet(bird){
   if(!bird){console.warn("[Birden] openDet called with no bird");return;}
   rememberScroll();
@@ -4903,7 +5071,7 @@ async function openDet(bird){
   window.currentBird=bird;      // globally accessible for debugging
   window._lastOpenedBird=bird;  // alias used by diagnostics
   curAudio=null;
-  const rc=bird._packOnly?{l:"Saved",desc:"On this device",c:"rc-common"}:(RC[bird.rarity]||RC.common);
+  const rc=bird._packOnly?{l:"Saved",desc:"On this device",c:"rc-common"}:RC[_detRarity(bird)]||null;
   const modal=document.getElementById("det-modal");if(!modal)return;
   modal.classList.add("open");
   const dpLoad=document.getElementById("dp-load");if(dpLoad)dpLoad.style.display="flex";
@@ -4912,8 +5080,9 @@ async function openDet(bird){
   const dpScroll=document.getElementById("dp-scroll");if(dpScroll)dpScroll.innerHTML="";
   const dpRar=document.getElementById("dp-rar");
   if(dpRar){
-    dpRar.className=`dp-rar ${rc.c}`;
-    dpRar.innerHTML=`<span style="font-weight:700">${rc.l}</span><span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:12px;color:var(--text3);margin-left:6px">${rc.desc||""}</span>${bird.endemic?` <span style="color:var(--amber);font-weight:600">· Endemic</span>`:""}`;
+    dpRar.className=`dp-rar ${rc?rc.c:"rc-common"}`;
+    dpRar.style.display=rc||bird.endemic?"":"none";
+    dpRar.innerHTML=!rc?(bird.endemic?`<span style="color:var(--amber);font-weight:600">Endemic</span>`:""):`<span style="font-weight:700">${rc.l}</span><span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:12px;color:var(--text3);margin-left:6px">${rc.desc||""}</span>${bird.endemic?` <span style="color:var(--amber);font-weight:600">· Endemic</span>`:""}`;
   }
   const dpName=document.getElementById("dp-name");if(dpName)dpName.textContent=bird.name;
   const dpSci=document.getElementById("dp-sci");if(dpSci)dpSci.textContent=bird.sci||"";
@@ -4970,8 +5139,12 @@ function buildGallery(bird,photos){
   skeleton.style.cssText="position:absolute;inset:0;background:var(--bg2);display:flex;align-items:center;justify-content:center;";
   skeleton.id="dp-gallery-skeleton";
   gallery.appendChild(skeleton);
+  // The list already has a small photo: show it straight away while the full ones load.
+  const quick=_photoCache.get(bird.sci)||_thumbCacheGet(bird.sci);
+  if(quick&&navigator.onLine){const q=document.createElement("img");q.className="dp-img loaded";q.alt="";q.id="dp-quick";q.onerror=()=>q.remove();q.src=_sizedPhoto(quick,"list");skeleton.appendChild(q);}
 
   getPhotosAllAsync(bird).then(resolvedPhotos => {
+  if(!curBird||(curBird.sci||curBird.name)!==(bird.sci||bird.name)||!gallery.contains(skeleton))return; // another bird was opened meanwhile
   const items=resolvedPhotos.length?resolvedPhotos:(photos&&photos.length?photos:[]);
   if(!items.length){
     // Offline + no cached photo → show Key Features identification card
@@ -5003,14 +5176,13 @@ function buildGallery(bird,photos){
     const img=document.createElement("img");
     img.className="dp-img";
     img.alt=bird.name;
-    // Only load first two images immediately; rest load lazily on swipe
-    if(i<=1){
-      img.src=src;
-    } else {
-      img.dataset.lazySrc=src;
-    }
-    img.onload=()=>img.classList.add("loaded");
-    img.onerror=()=>{img.onerror=null;img.classList.add("loaded");};
+    // Full size here. The first loads now, the next once it's in, the rest as you swipe.
+    const full=_sizedPhoto(src,"full");
+    const next=()=>{const n=wrapper.children[i+1]?.querySelector("img[data-lazy-src]");if(i===0&&n){n.src=n.dataset.lazySrc;delete n.dataset.lazySrc;}};
+    if(i===0&&quick){slide.style.backgroundImage=`url("${_sizedPhoto(quick,"list")}")`;slide.style.backgroundSize="cover";slide.style.backgroundPosition="center";}
+    img.onload=()=>{img.classList.add("loaded");next();};
+    img.onerror=()=>{if(full!==src&&img.src!==src){img.src=src;return;}img.onerror=null;img.classList.add("loaded");next();};
+    if(i===0)img.src=full; else img.dataset.lazySrc=full;
     slide.appendChild(img);
     wrapper.appendChild(slide);
   });
@@ -5043,7 +5215,7 @@ function buildGallery(bird,photos){
   credit.style.cssText="position:absolute;bottom:8px;left:8px;font-size:11px;color:rgba(255,255,255,.8);font-family:'DM Sans',sans-serif;z-index:5;letter-spacing:.1px;pointer-events:none;";
   // A saved offline-pack photo carries its own licence → show its own credit.
   const packCredit=_packUrlCredit.get(slideItems[0]);
-  credit.textContent=packCredit?("Photo: "+packCredit):"Photos: iNaturalist · Macaulay Library";
+  credit.textContent=packCredit?("Photo: "+packCredit):/wikimedia/.test(slideItems[0])?"Photo: Wikimedia Commons":"Photos: iNaturalist · Macaulay Library";
   if(packCredit){ credit.style.color="rgba(255,255,255,.75)"; credit.style.right="8px"; credit.style.whiteSpace="nowrap"; credit.style.overflow="hidden"; credit.style.textOverflow="ellipsis"; }
   gallery.appendChild(credit);
 
@@ -5123,7 +5295,7 @@ function openFS(bird,photos){
     if(url==="__sil__"){
       // no silhouette in fullscreen — placeholder bg handled by CSS
     }else{
-      const img=document.createElement("img");img.className="fs-img";img.alt=bird.name;img.src=url;sl.appendChild(img);
+      const img=document.createElement("img");img.className="fs-img";img.alt=bird.name;img.loading=i?"lazy":"eager";const full=_sizedPhoto(url,"full");img.onerror=()=>{img.onerror=null;img.src=url;};img.src=full;sl.appendChild(img);
     }
     sc.appendChild(sl);
     if(photos.length>1){const dot=document.createElement("div");dot.className="fs-dot"+(i===0?" on":"");dt.appendChild(dot);}
@@ -5280,6 +5452,7 @@ function logBird(){
   if(!curBird)return;
   const bird=curBird;
   const key=bird.sci||bird.name;
+  if(_pendDel?.key===key)_commitRemoval();
   if(LL.some(b=>(b.sci||b.name)===key)){toast("Already in My Birds — tap + to add another sighting");return;}
   const _dp=document.getElementById("log-date-pick");
   const today=_dp?.value||_localDay();
@@ -5290,6 +5463,7 @@ function logBird(){
   const awardedXp=isBotd?(bird.xp||20)*2:(bird.xp||20);
   const subLocation=document.getElementById('log-subloc')?.value?.trim()||null;
   const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,...at,subLocation,..._stepTag(key)}],botd:isBotd||undefined,subLocation};
+  if(_rareHere(bird.sci)){entry.rarity="rare";entry.rareOk=true;}
   _logPlace=null;
   if(place&&!place.region)_placeRegion(place).then(r=>{ // the region can arrive after you've tapped the button
     if(!r)return;const h=entry.history[0];
@@ -5326,6 +5500,7 @@ function addSighting(){
   if(!curBird)return;
   const key=curBird.sci||curBird.name;
   const entry=LL.find(x=>(x.sci||x.name)===key);if(!entry)return;
+  if(_pendDel?.key===key)_commitRemoval();
   entry.count=(entry.count||1)+1;
   const _dp=document.getElementById("log-date-pick");
   const today=_dp?.value||_localDay();
@@ -5343,28 +5518,52 @@ function addSighting(){
   _maybeAskNudge();
 }
 
-function deleteBird(key, immediate){
+// ── REMOVING (v92) ── nothing goes in one tap or swipe: a sheet names the bird and date,
+// then there are 6 seconds to undo. Until those pass the saved list still holds it, so
+// closing the app early keeps the bird.
+const _UNDO_MS=6000;
+const _niceDay=d=>d?_parseDay(d).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
+function _afterRemoval(){save();updateUI();renderBirds();if(window._llMap)updateLLMap();}
+// p: {text, stored():the list to keep on disk meanwhile, undo(), commit()}
+function _removeWithUndo(p){
+  _commitRemoval();          // an earlier one still waiting is now final
+  _pendDel=p;
+  _afterRemoval();
+  const el=document.getElementById("undo-bar");
+  document.getElementById("undo-txt").textContent=p.text;
+  el.classList.add("show");
+  p.t=setTimeout(_commitRemoval,_UNDO_MS);
+}
+function _undoRemoval(){
+  const p=_pendDel;if(!p)return;
+  clearTimeout(p.t);_pendDel=null;
+  document.getElementById("undo-bar").classList.remove("show");
+  p.undo();_feel("tap");_afterRemoval();
+  if(curBird&&document.getElementById("det-modal").classList.contains("open"))renderCTA(LL.find(x=>(x.sci||x.name)===(curBird.sci||curBird.name)),curBird);
+}
+function _commitRemoval(){
+  const p=_pendDel;if(!p)return;
+  clearTimeout(p.t);_pendDel=null;
+  document.getElementById("undo-bar").classList.remove("show");
+  p.commit();save();
+  if(sbUser&&supa)syncSightingsToCloud(); // take it out of the account too, or it would come back
+}
+async function deleteBird(key){
   const bird=LL.find(b=>(b.sci||b.name)===key);
-  if(!bird)return;
-  // Snapshot the full list BEFORE deletion so undo restores exact order
-  const snapshot=[...LL];
-  LL=LL.filter(b=>(b.sci||b.name)!==key);
-  save();updateUI();renderBirds();
-  if(window._llMap)updateLLMap();
-  // Show undo toast for 3 s
-  let undone=false;
-  const toastEl=document.getElementById("toast");
-  const msgEl=document.getElementById("toast-msg");
-  if(toastEl&&msgEl){
-    msgEl.innerHTML=`${bird.name} removed. <span style="text-decoration:underline;cursor:pointer;color:#7ec8a4;margin-left:6px;font-weight:600;" onclick="(function(){if(!undone){undone=true;LL=snapshot;save();updateUI();renderBirds();if(window._llMap)updateLLMap();}})()">Undo</span>`;
-    toastEl.classList.add("show");
-    clearTimeout(window._toastT);
-    window._toastT=setTimeout(()=>toastEl.classList.remove("show"),3000);
-  }
-  window._pendingDelete=null;
-  clearTimeout(window._pendingDeleteT);
-  if(false){  // legacy branch kept for reference
-  }
+  if(!bird)return false;
+  const days=[...new Set(_entryHistory(bird).map(h=>_day(h.date)).filter(Boolean))].sort(),n=Math.max(bird.count||1,days.length);
+  const when=!days.length?"":days.length===1?`seen on ${_niceDay(days[0])}`:`${n} sightings, from ${_niceDay(days[0])} to ${_niceDay(days[days.length-1])}`;
+  const ok=await birdenConfirm({title:`Remove ${bird.name}?`,
+    body:`This takes <strong>${escapeHTML(bird.name)}</strong>${when?` (${when})`:""} off your list${bird.note?", with its note":""}.`,
+    yes:"Remove",no:"Keep it",danger:true});
+  if(!ok||!LL.includes(bird))return false;
+  _commitRemoval();
+  const at=LL.indexOf(bird);
+  const back=()=>{const l=[...LL];if(l.some(b=>(b.sci||b.name)===key))return l; // added again meanwhile
+    l.splice(Math.min(at,l.length),0,bird);return l;};
+  LL=LL.filter(b=>b!==bird);
+  _removeWithUndo({key,text:`${bird.name} removed`,stored:back,undo:()=>{LL=back();},commit:()=>days.forEach(d=>_markCloudStale(bird,d))});
+  return true;
 }
 
 let _loggedBird=null;
@@ -5883,10 +6082,11 @@ async function generateMomentImage(){
   ctx.fillText(bird.sci||"",80,690);
   // Pills
   const rc={common:["#EAF3EE","#3D7A5C"],uncommon:["#F5EEE4","#967550"],rare:["#EAF3EE","#2D6B47"],epic:["#ECF0F6","#5B7EA8"]};
-  const [bg,fg]=rc[bird.rarity]||rc.common;
+  const rar=_detRarity(bird);
+  if(rar){const [bg,fg]=rc[rar]||rc.common;
   ctx.fillStyle=bg;roundRect(ctx,80,730,220,70,35);ctx.fill();
   ctx.fillStyle=fg;ctx.font="600 36px sans-serif";
-  ctx.fillText((bird.rarity||"common").charAt(0).toUpperCase()+(bird.rarity||"common").slice(1),110,775);
+  ctx.fillText(rar.charAt(0).toUpperCase()+rar.slice(1),110,775);}
   ctx.fillStyle="#EAF3EE";roundRect(ctx,320,730,200,70,35);ctx.fill();
   // Location
   if(loc?.label){ctx.font="38px sans-serif";ctx.fillStyle="#6B6355";ctx.fillText(loc.label,80,880);}
@@ -5991,10 +6191,13 @@ function updateLLMap(){
     return;
   }
 
-  const geoLL = LL.filter(b=>b.lat && b.lng);
+  // With a place chosen, pins are the sightings in that place.
+  const geoLL = !_where ? LL.filter(b=>b.lat && b.lng)
+    : LL.flatMap(b=>{const x=_sightingPlaces(b).find(x=>_inWhere(x.p)&&x.h.lat&&x.h.lng);return x?[{...b,lat:x.h.lat,lng:x.h.lng,city:x.h.city||b.city,date:x.h.date||b.date}]:[];});
 
   // EMPTY state overlay + Sri Lanka view
   if(!geoLL.length){
+    _llMarkers.forEach(m=>m.remove());_llMarkers=[];
     // Priority: user location → Sri Lanka fallback
     if(loc&&loc.lat){window._llMap.setView([loc.lat,loc.lng],11);}
     else{window._llMap.setView([7.8731,80.7718],7);}
@@ -6037,7 +6240,7 @@ function updateLLMap(){
     const listItems=sorted.slice(0,8).map(b=>{
       const firstDate=b.date?_parseDay(b.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
       const sightCount=b.count||1;
-      const rarC={common:"#6B9E7A",uncommon:"#3D7A5C",rare:"#5B7EA8",epic:"#7A5B9E"}[b.rarity||"common"]||"#6B9E7A";
+      const rarC={common:"#6B9E7A",uncommon:"#3D7A5C",rare:"#5B7EA8",epic:"#7A5B9E"}[_rarityLogged(b)]||"#6B9E7A";
       return `<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.05);cursor:pointer" onclick="window._mapOpenBird('${(b.sci||b.name).replace(/'/g,"\'")}')">
         <div style="width:7px;height:7px;border-radius:50%;background:${rarC};flex-shrink:0"></div>
         <span style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:#1C1A17;flex:1">${escapeHTML(b.name)}</span>
@@ -6454,10 +6657,12 @@ function updateUI(){const _el=id=>{const e=document.getElementById(id);return e|
   const fxp=fLL.reduce((s,b)=>s+(b.xp||20),0);
   const yearSuffix=_llYrFilter==="year"?" this year":"";
   _el("ll-sub").textContent=`${fLL.length} species${yearSuffix}`;
+  _el("ll-sub").title=_where?_where.label:"";
   _el("s-log").textContent=fLL.length;
   _el("s-end").textContent=fLL.filter(b=>b.endemic).length;
   _el("s-xp").textContent=fxp;
-  _el("s-reg").textContent=new Set(fLL.map(b=>b.isoSubdivision).filter(v=>v!=null&&v!==undefined&&v!=="")).size;
+  _el("s-reg").textContent=_where?new Set(fLL.flatMap(b=>_whereHits(b).map(x=>x.p.region)).filter(Boolean)).size
+    :new Set(fLL.map(b=>b.isoSubdivision).filter(v=>v!=null&&v!==undefined&&v!=="")).size;
   updateLL();
   // Reflections (2d) — quiet timeline + earned milestones only
   // Show swipe hint on first visit
@@ -6484,7 +6689,7 @@ if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElemen
     const pph=document.createElement("div");pph.className="photo-ph";pph.style.cssText="position:absolute;inset:0;border-radius:50%;";thumb.appendChild(pph);
     const tImg=document.createElement("img");tImg.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .3s;";
     tImg.onload=()=>tImg.style.opacity="1";
-    getPhotosAsync(b).then(urls=>{if(urls&&urls.length)tImg.src=urls[0];});
+    _lazyThumb(tImg,b);
     thumb.appendChild(tImg);row.appendChild(thumb);
     // Build text content as DOM (not innerHTML+=) so img src binding survives
     const rbody=document.createElement("div");rbody.style.cssText="flex:1;min-width:0;";
@@ -6496,7 +6701,9 @@ if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElemen
 
 function updateLL(){
   const fLL=_filteredLL();
-  document.getElementById("ll-empty").style.display=fLL.length?"none":"block";
+  const emp=document.getElementById("ll-empty"),none=document.getElementById("ll-none");
+  emp.style.display=LL.length?"none":"block";
+  none.style.display=LL.length&&!fLL.length?"block":"none";
   try{_updateAccountLine();}catch(_){}
   if(llView==="list"){
     document.getElementById("ll-cards").style.display="block";
@@ -6504,14 +6711,14 @@ function updateLL(){
     const llc=document.getElementById("ll-cards");llc.innerHTML="";
     fLL.forEach(b=>{
       const key=b.sci||b.name;
-      const rc=RC[b.rarity]||RC.common;
+      const rc=RC[_rarityLogged(b)]||null,at=_shownAt(b);
       const card=document.createElement("div");card.className="bcard";
       card.appendChild(makeThumb(b));
       const bd=document.createElement("div");bd.className="bcard-body";
-      bd.innerHTML=`<div class="bcard-name">${escapeHTML(b.name)}</div><div class="bcard-tags"><span class="btag">${escapeHTML(b.date||"")}</span>${b.city?`<span class="btag">${escapeHTML(b.city)}</span>`:""} ${b.endemic?`<span class="btag">Endemic</span>`:""} ${(b.count||1)>1?`<span class="btag">${b.count}×</span>`:""}</div>${b.note?`<div class="bcard-note" style="font-size:13px;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${_escNote(b.note)}”</div>`:""}`;
+      bd.innerHTML=`<div class="bcard-name">${escapeHTML(b.name)}</div><div class="bcard-tags"><span class="btag">${escapeHTML(at.date||"")}</span>${at.city?`<span class="btag">${escapeHTML(at.city)}</span>`:""} ${b.endemic?`<span class="btag">Endemic</span>`:""} ${(b.count||1)>1?`<span class="btag">${b.count}×</span>`:""}</div>${b.note?`<div class="bcard-note" style="font-size:13px;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${_escNote(b.note)}”</div>`:""}`;
       card.appendChild(bd);
       const rt=document.createElement("div");rt.className="bcard-right";
-      rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div>`;
+      if(rc)rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div>`;
       card.appendChild(rt);
       // Wrap in swipeable container
       const wrap=document.createElement("div");wrap.className="ll-card-wrap";
@@ -6522,21 +6729,18 @@ function updateLL(){
       inner.appendChild(card);
       wrap.appendChild(inner);
       // Swipe gesture
-      let startX=0,dx=0,swiping=false;
-      inner.addEventListener("touchstart",e=>{startX=e.touches[0].clientX;swiping=true;inner.classList.add("swiping");},{passive:true});
+      let startX=0,startY=0,dx=0,swiping=false;
+      inner.addEventListener("touchstart",e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;dx=0;swiping=true;inner.classList.add("swiping");},{passive:true});
       inner.addEventListener("touchmove",e=>{
         if(!swiping)return;
         dx=e.touches[0].clientX-startX;
-        if(dx<0){inner.style.transform=`translateX(${Math.max(dx,-90)}px)`;}
+        if(Math.abs(e.touches[0].clientY-startY)>Math.abs(dx))dx=0; // scrolling, not swiping
+        inner.style.transform=dx<0?`translateX(${Math.max(dx,-80)}px)`:"";
       },{passive:true});
       inner.addEventListener("touchend",()=>{
         inner.classList.remove("swiping");
-        if(dx<-60){
-          inner.style.transform="translateX(-100%)";
-          setTimeout(()=>{
-            deleteBird(key, true);
-          },200);
-        } else {inner.style.transform="";}
+        inner.style.transform="";
+        if(dx<-60)deleteBird(key); // asks first
         dx=0;swiping=false;
       });
       card.onclick=()=>openDet(b);
@@ -6554,19 +6758,21 @@ function updateLL(){
       const img=document.createElement("img");img.className="gc-photo";img.alt=b.name;
       img.onload=()=>img.classList.add("loaded");
       img.onerror=()=>{img.onerror=null;img.src=FALLBACK_BIRD_SVG;img.classList.add("loaded");};
-      getPhotosAsync(b).then(urls=>{if(urls&&urls.length)img.src=urls[0];});
+      _lazyThumb(img,b,"grid");
       th.appendChild(img);
-      const delB=document.createElement("button");delB.className="gc-del";delB.dataset.key=key;
+      const delB=document.createElement("button");delB.className="gc-del";delB.type="button";delB.setAttribute("aria-label",`Remove ${b.name}`);delB.dataset.key=key;
       delB.innerHTML=`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
-      delB.onclick=function(e){e.stopPropagation();deleteBird(this.dataset.key,true);};
+      delB.onclick=function(e){e.stopPropagation();deleteBird(this.dataset.key);};
       th.appendChild(delB);gc.appendChild(th);
+      const at=_shownAt(b);
       const gbody=document.createElement("div");gbody.className="gc-body";
-      gbody.innerHTML=`<div class="gc-name">${escapeHTML(b.name)}</div><div class="gc-sub">${escapeHTML(b.date||"")}${b.city?" · "+escapeHTML(b.city):""}</div>`;
+      gbody.innerHTML=`<div class="gc-name">${escapeHTML(b.name)}</div><div class="gc-sub">${escapeHTML(at.date||"")}${at.city?" · "+escapeHTML(at.city):""}</div>`;
       gc.appendChild(gbody);
       gc.onclick=()=>openDet(b);
       gr.appendChild(gc);
     });
   }
+  const q=document.getElementById("ll-search")?.value;if(q)filterLL(q); // a redraw keeps the search
 }
 
 // ── TOAST ──
@@ -6940,7 +7146,7 @@ function showFirstModal(bird, xp){
   window._lastLoggedBirdForShare=bird; // store for share action
   const m=document.getElementById("first-modal");
   document.getElementById("first-bird-name").textContent=bird.name;
-  document.getElementById("first-xp").textContent=`Your first bird · ${(bird.rarity||"common").replace(/^./,c=>c.toUpperCase())}`;
+  document.getElementById("first-xp").textContent=["Your first bird",(_detRarity(bird)||"").replace(/^./,c=>c.toUpperCase())].filter(Boolean).join(" · ");
   // Special pigeon celebration 🎉
   const isPigeon = bird.sci==="Columba livia" || bird.name.toLowerCase().includes("pigeon");
   document.getElementById("first-body").innerHTML = isPigeon
@@ -7232,7 +7438,7 @@ function soSearch(q){
     const poolRef=POOL.find(p=>p.sci===e.sciName);
     return poolRef ? {...poolRef,fromEbird:true,_nearby:true} : {
       name:e.comName,sci:e.sciName,
-      rarity:e.obsReviewed?"rare":"common",
+      rarity:"common",
       xp:20,size:"medium",colors:[],beh:[],hab:[],regions:[],
       fromEbird:true,_nearby:true
     };
@@ -7310,7 +7516,7 @@ function soSearch(q){
       }
     }
     const row=document.createElement("div");row.className="so-item";
-    const lessCommon=(bird.rarity&&bird.rarity!=="common");
+    const lessCommon=["uncommon","rare"].includes(_rarityNow(bird));
     row.innerHTML=`
       <div class="so-thumb" id="sth-${i}">
         <img alt="${escapeHTML(bird.name||"")}">
@@ -7339,9 +7545,7 @@ function soSearch(q){
     const img=row.querySelector("img");
     img.onload=()=>img.classList.add("loaded");
     img.onerror=()=>{img.onerror=null;img.src=FALLBACK_BIRD_SVG;img.classList.add("loaded");};
-    if(bird._photoUrl){img.src=bird._photoUrl;if(img.complete)img.classList.add("loaded");}
-    else if(_thumbObserver&&bird.sci){img._bird=bird;_thumbObserver.observe(img);}
-    else{_resolveThumb(bird).then(url=>{if(url){bird._photoUrl=url;img.src=url;}else{img.src=FALLBACK_BIRD_SVG;img.classList.add("loaded");}});}
+    _lazyThumb(img,bird);
   });
 }
 
@@ -7778,6 +7982,7 @@ async function pullSightingsFromCloud(){
   try{
     let data=await _cloudRows("*"); // oldest first so history order is natural
     if(!data)return false;
+    _commitRemoval(); // or the bird being removed would be pulled straight back
     const stale=new Set(_staleGet().map(x=>x.k));
     data=data.filter(r=>!stale.has(`${_sciOrName(r.bird_sci,r.bird_name)}|${_day(r.logged_at)}`));
     if(!data.length)return true;
@@ -7951,7 +8156,7 @@ function syncSightingsToCloud(){
 }
 async function _pushSightings(){
   if(!sbUser)return false;
-  if(!LL.length)return true;
+  if(!LL.length&&!_staleGet().length)return true; // an emptied list still has rows to take out
   if(!navigator.onLine)return false; // the "online" event tries again
   const uid=sbUser.id;
   try{
@@ -8455,6 +8660,7 @@ function _regionFromAddr(a){
   }
   const code=a['ISO3166-2-lvl4']||a['ISO3166-2-lvl3']||null;
   const label=a.state||a.county||a.region||null;
+  if(!code&&cc)return{code:cc,label:a.country||label}; // Singapore and friends have no region code
   return{code,label};
 }
 // Map a legacy GB nation code (no coords to re-geocode) to a readable bucket.
@@ -8477,6 +8683,7 @@ function _gbNationBucket(iso){
 let _backfilling=false;
 function _needsRegion(o){
   const iso=o&&o.isoSubdivision||"";
+  if(o&&o.noRegion)return false;                              // looked up before: no country there (at sea)
   if(!iso)return true;                                        // no region at all (e.g. from cloud)
   if(/^GB-(ENG|SCT|WLS|NIR)$/.test(iso))return true;          // GB nation-level → upgrade to county
   if(iso.split('-')[0]==='GB'&&!o.subdivisionLabel)return true; // legacy GB code without a readable label
@@ -8513,14 +8720,15 @@ async function _backfillRegions(){
       if(!navigator.onLine)continue; // offline → leave for a later run
       try{
         const d=await fetchJSON(`${API.nominatim}/reverse?lat=${job.c.lat}&lon=${job.c.lng}&format=json&zoom=10&addressdetails=1`,{timeout:7000,fetchOpts:{headers:{"Accept-Language":"en","User-Agent":"BirdenApp/1.0"}}});
-        res=(d&&d.address)?_regionFromAddr(d.address):null;
+        res=(d&&d.address)?_regionFromAddr(d.address):d?{none:true}:null;
       }catch(_){res=null;}
       cache.set(key,res);
       await _sleep(1100);
     }
     if(res&&res.code){job.o.isoSubdivision=res.code;job.o.subdivisionLabel=res.label||null;changed=true;}
+    else if(res&&res.none){job.o.noRegion=true;changed=true;}
   }
-  if(changed){save();try{updateUI();}catch(_){}if(typeof sbUser!=='undefined'&&sbUser){try{syncSightingsToCloud();}catch(_){}}}
+  if(changed){save();try{updateUI();}catch(_){}if(document.getElementById("where-modal")?.classList.contains("open"))renderWhere(_whereView);if(typeof sbUser!=='undefined'&&sbUser){try{syncSightingsToCloud();}catch(_){}}}
   _backfilling=false;
 }
 
@@ -8539,6 +8747,95 @@ function _setLLSort(v){
   updateUI();
 }
 
+// ── WHERE (v92) ── country → region filter for My Birds. Kept for this visit only.
+const _LONDON=/^((city of )?london|city of westminster|westminster|barking and dagenham|barnet|bexley|brent|bromley|camden|croydon|ealing|enfield|greenwich|hackney|hammersmith and fulham|haringey|harrow|havering|hillingdon|hounslow|islington|kensington and chelsea|kingston upon thames|lambeth|lewisham|merton|newham|redbridge|richmond upon thames|southwark|sutton|tower hamlets|waltham forest|wandsworth)$/i;
+// OpenStreetMap names some English places by council, not county. Shown here under the county.
+const _UK_COUNTY={"bath and north east somerset":"Somerset","north somerset":"Somerset","bedford":"Bedfordshire","central bedfordshire":"Bedfordshire","luton":"Bedfordshire","blackburn with darwen":"Lancashire","blackpool":"Lancashire","bournemouth, christchurch and poole":"Dorset","bracknell forest":"Berkshire","reading":"Berkshire","slough":"Berkshire","west berkshire":"Berkshire","windsor and maidenhead":"Berkshire","wokingham":"Berkshire","brighton and hove":"East Sussex","cheshire east":"Cheshire","cheshire west and chester":"Cheshire","halton":"Cheshire","warrington":"Cheshire","darlington":"County Durham","hartlepool":"County Durham","stockton-on-tees":"County Durham","derby":"Derbyshire","herefordshire, county of":"Herefordshire","leicester":"Leicestershire","medway":"Kent","middlesbrough":"North Yorkshire","redcar and cleveland":"North Yorkshire","york":"North Yorkshire","milton keynes":"Buckinghamshire","north east lincolnshire":"Lincolnshire","north lincolnshire":"Lincolnshire","north northamptonshire":"Northamptonshire","west northamptonshire":"Northamptonshire","nottingham":"Nottinghamshire","peterborough":"Cambridgeshire","plymouth":"Devon","torbay":"Devon","portsmouth":"Hampshire","southampton":"Hampshire","south gloucestershire":"Gloucestershire","southend-on-sea":"Essex","thurrock":"Essex","stoke-on-trent":"Staffordshire","swindon":"Wiltshire","telford and wrekin":"Shropshire","kingston upon hull":"East Riding of Yorkshire","city of kingston upon hull":"East Riding of Yorkshire","westmorland and furness":"Cumbria","cumberland":"Cumbria"};
+function _placeOf(o){
+  const iso=String(o?.isoSubdivision||""),cc=iso.split("-")[0].toUpperCase();
+  if(!/^[A-Z]{2}$/.test(cc))return {cc:"",region:"",label:"Unknown place"};
+  let label=o.subdivisionLabel||_REGION_NAMES[iso]||(iso.includes("-")?iso.slice(3):"");
+  if(cc==="GB"){
+    const bare=label.replace(/^(London|Royal) Borough of /i,"");
+    label=_LONDON.test(bare)?"Greater London":_UK_COUNTY[label.toLowerCase()]||label;
+    return {cc,region:label.toLowerCase(),label:label||"Somewhere in the UK"};
+  }
+  return {cc,region:iso.includes("-")?iso:"",label:label||_countryName(cc)};
+}
+var _dispCC=null;
+function _countryName(cc){
+  if(_COUNTRY_NAMES[cc])return _COUNTRY_NAMES[cc];
+  try{_dispCC=_dispCC||new Intl.DisplayNames(["en"],{type:"region"});return _dispCC.of(cc)||cc;}catch(_){return cc;}
+}
+const _flagOf=cc=>_REGION_FLAGS[cc]||(/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):"");
+// Every sighting of a bird with its place. One without its own region uses the bird's,
+// when it clearly happened in the same spot.
+function _sightingPlaces(b){
+  const hs=b.history?.length?b.history:[b];
+  return hs.map(h=>({h,p:_placeOf(h.isoSubdivision?h:(hs.length===1||(h.city&&h.city===b.city))?b:h)}));
+}
+const _inWhere=p=>!_where||(p.cc===_where.cc&&(_where.region==null||p.region===_where.region));
+const _inYear=h=>_llYrFilter!=="year"||(!!h.date&&_parseDay(h.date).getFullYear()===new Date().getFullYear());
+const _whereHits=b=>_sightingPlaces(b).filter(x=>_inWhere(x.p)&&_inYear(x.h.date?x.h:{date:b.date}));
+// The date and place to print on a card: with a place chosen, the latest sighting there.
+function _shownAt(b){
+  if(!_where)return b;
+  const hs=_whereHits(b).map(x=>x.h).sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+  return hs.length?{date:hs[0].date||b.date,city:hs[0].city||b.city}:b;
+}
+function setWhere(w){
+  _where=w;
+  const chip=document.getElementById("where-chip");
+  chip.classList.toggle("on",!!w);
+  document.getElementById("where-lbl").textContent=w?w.label:"Where";
+  document.getElementById("where-clear").style.display=w?"":"none";
+  closeWhere();_feel("tap");updateUI();
+  if(document.getElementById("ll-map")?.offsetParent)updateLLMap();
+}
+function openWhere(){
+  renderWhere(_where?.cc||null);
+  document.getElementById("where-modal").classList.add("open");
+  // Sightings saved without a region are looked up once from their coordinates, then kept.
+  if(navigator.onLine)_backfillRegions().catch(()=>{});
+}
+function closeWhere(){document.getElementById("where-modal").classList.remove("open");}
+// cc null → countries; otherwise that country's regions. Counts are species, in the chosen year.
+let _whereView=null;
+function renderWhere(cc){
+  _whereView=cc;
+  const list=document.getElementById("where-list"),by=new Map();
+  LL.forEach(b=>{
+    const here=new Map();
+    _sightingPlaces(b).filter(x=>_inYear(x.h.date?x.h:{date:b.date})).forEach(({p})=>{
+      if(cc==null)here.set(p.cc,p.cc?_countryName(p.cc):"Unknown place");
+      else if(p.cc===cc)here.set(p.region,p.region?p.label:"Region not known");
+    });
+    here.forEach((label,k)=>{const e=by.get(k)||{k,label,n:0};e.n++;by.set(k,e);});
+  });
+  const rows=[...by.values()].sort((a,b)=>(!a.k-!b.k)||b.n-a.n||a.label.localeCompare(b.label));
+  const total=cc==null?0:LL.filter(b=>_sightingPlaces(b).some(x=>x.p.cc===cc&&_inYear(x.h.date?x.h:{date:b.date}))).length;
+  document.getElementById("where-title").textContent=cc?_countryName(cc):"Where";
+  list.innerHTML="";
+  const add=(label,n,on,fn,flag)=>{
+    const r=document.createElement("button");r.type="button";r.className="where-item"+(on?" on":"");
+    if(flag!=null)r.innerHTML=`<span class="where-flag" aria-hidden="true">${flag}</span>`;
+    const t=document.createElement("span");t.textContent=label;r.appendChild(t);
+    if(n!=null){const c=document.createElement("span");c.className="n";c.textContent=`${n} species`;r.appendChild(c);}
+    r.onclick=fn;list.appendChild(r);
+  };
+  if(cc==null){
+    add("Everywhere",null,!_where,()=>setWhere(null),"");
+    rows.forEach(r=>add(r.label,r.n,_where?.cc===r.k,()=>r.k?renderWhere(r.k):setWhere({cc:"",label:"Unknown place"}),r.k?_flagOf(r.k):""));
+  }else{
+    add("‹ All countries",null,false,()=>renderWhere(null));
+    const whole=_countryName(cc);
+    add(`All of ${whole}`,total,_where?.cc===cc&&_where.region==null,()=>setWhere({cc,label:whole}));
+    // A country with no regions (Singapore) is complete with the row above.
+    rows.filter(r=>r.k||rows.length>1).forEach(r=>add(r.label,r.n,_where?.cc===cc&&_where.region===r.k,()=>setWhere({cc,region:r.k,label:r.k?r.label:`${whole}, region not known`})));
+  }
+  list.scrollTop=0;
+}
+
 const _RARITY_ORDER={epic:0,rare:1,uncommon:2,common:3};
 
 function _filteredLL(){
@@ -8547,9 +8844,10 @@ function _filteredLL(){
     if(b.history&&b.history.length)return b.history.some(h=>h.date&&_parseDay(h.date).getFullYear()===yr);
     return b.date&&_parseDay(b.date).getFullYear()===yr;
   }):[...LL];
+  if(_where)list=list.filter(b=>_whereHits(b).length);
   // Sort
   if(_llSort==='rarity'){
-    list=list.slice().sort((a,b)=>(_RARITY_ORDER[a.rarity]??3)-(_RARITY_ORDER[b.rarity]??3));
+    list=list.slice().sort((a,b)=>(_RARITY_ORDER[_rarityLogged(a)]??3)-(_RARITY_ORDER[_rarityLogged(b)]??3));
   }else if(_llSort==='frequency'){
     list=list.slice().sort((a,b)=>{
       const ac=(a.count||1)+(a.history?.length||0);
@@ -8581,23 +8879,28 @@ function filterLL(q){
   });
 }
 
-function removeSighting(key, idx){
+async function removeSighting(key, idx){
   const entry=LL.find(b=>(b.sci||b.name)===key);
   if(!entry)return;
-  if(!entry.history||entry.history.length<=1){
-    // Last sighting — remove bird from LL entirely
-    const i=LL.indexOf(entry);
-    if(i>-1)LL.splice(i,1);
-    save();updateUI();renderBirds();closeDet();
-    toast(`${entry.name} removed from My Birds`);
+  if(!entry.history||entry.history.length<=1){ // the last sighting: the bird itself goes
+    if(await deleteBird(key))closeDet();
     return;
   }
-  entry.history.splice(idx,1);
+  const h=entry.history[idx];if(!h)return;
+  const ok=await birdenConfirm({title:`Remove this ${entry.name} sighting?`,
+    body:`${h.date?`<strong>${_niceDay(_day(h.date))}</strong>`:"The undated sighting"}${h.city?" at "+escapeHTML(h.city):""}. Your other ${entry.name.length>28?"":escapeHTML(entry.name)+" "}sightings stay.`,
+    yes:"Remove",no:"Keep it",danger:true});
+  if(!ok||!LL.includes(entry)||!entry.history.includes(h))return;
+  _commitRemoval();
+  const i=entry.history.indexOf(h),extra=(entry.count||1)-entry.history.length;
+  const putBack=e=>{e.history.splice(Math.min(i,e.history.length),0,h);e.count=extra>0?e.history.length+extra:e.history.length;_syncLatest(e);return e;};
+  entry.history.splice(i,1);
   entry.count=entry.history.length;
   _syncLatest(entry);
-  save();
+  _removeWithUndo({key,text:"Sighting removed",
+    stored:()=>LL.map(e=>e===entry?putBack({...e,history:[...e.history]}):e),
+    undo:()=>putBack(entry),commit:()=>_markCloudStale(entry,h.date)});
   renderCTA(entry,curBird);
-  toast("Sighting removed");
 }
 
 // ── EDIT A SIGHTING ── everything is a draft until Done; Cancel or closing the sheet drops it.
@@ -8634,13 +8937,14 @@ function openSightingEdit(key,idx,row){
 }
 async function saveSightingEdit(key,idx,row){
   const entry=LL.find(b=>(b.sci||b.name)===key),picker=_shPicker; if(!entry||!picker)return;
+  if(_pendDel?.key===key)_commitRemoval();
   const place=picker.picked,date=row.querySelector(".sh-date-in").value,done=row.querySelector(".sh-done");
   if(done.disabled)return;
   const h=_ensureHistory(entry)[idx]; if(!h)return;
   done.disabled=true;
   if(place){done.textContent="Saving…";await _placeRegion(place);if(_shPicker!==picker||!LL.includes(entry)||!entry.history.includes(h))return;} // sheet closed meanwhile = cancelled
   _markCloudStale(entry,h.date);
-  if(place)Object.assign(h,_sightingPlace(place)); // no region yet? _backfillRegions finds it later from the coordinates
+  if(place){Object.assign(h,_sightingPlace(place));delete h.noRegion;delete entry.noRegion;} // no region yet? _backfillRegions finds it later from the coordinates
   h.date=date;
   _syncLatest(entry);
   save();updateUI();
@@ -8691,6 +8995,9 @@ function toggleMoreFilters(){
   // Build colour swatches on first open
   if(open){buildColorRow("color-row-inline");}
 }
+
+// iOS Safari ignores user-scalable=no, so refuse page pinches here. The map handles its own.
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest?.(".leaflet-container"))e.preventDefault();},{passive:false}));
 
 document.addEventListener('DOMContentLoaded',()=>{
   console.log("[Birden] DOMContentLoaded");
@@ -9492,7 +9799,7 @@ function _renderRegionsModal(){
     const sortedRegions=[...regionMap.entries()].sort((a,b)=>b[1]-a[1]);
     sortedRegions.forEach(([code,count])=>{
       // Use static lookup first; API names will update asynchronously
-      const humanName=_regionLabels[code]||_REGION_NAMES[code]||code.split('-').slice(1).join('-')||code;
+      const humanName=_regionLabels[code]||_REGION_NAMES[code]||code.split('-').slice(1).join('-')||_countryName(code);
       const rBarId=`rbar-${code.replace(/[^a-z0-9]/gi,'_')}`;
       const rTxtId=`rtxt-${code.replace(/[^a-z0-9]/gi,'_')}`;
       const rNameId=`rname-${code.replace(/[^a-z0-9]/gi,'_')}`;
