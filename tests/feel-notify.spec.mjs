@@ -79,7 +79,7 @@ const run = async () => {
   R.noDawnDusk = await p.evaluate(() => !__ln.pend[1001] && !__ln.pend[1002] && !/dawn|dusk/i.test(document.getElementById('p-profile').textContent));
   // Calendar: a weekly 15-minute block on weekdays
   const ics = await p.evaluate(async () => { let got = null; const real = _shareFile; _shareFile = async (n, t) => { got = t; return 'downloaded'; }; await addNudgeToCalendar(); _shareFile = real; return got; });
-  R.calendarFile = /RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR/.test(ics) && /DTSTART:\d{8}T123000/.test(ics) && /DURATION:PT15M/.test(ics) && /SUMMARY:Step outside · Birden/.test(ics);
+  R.calendarFile = /RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR/.test(ics) && /DTSTART:\d{8}T123000/.test(ics) && /DURATION:PT15M/.test(ics) && /SUMMARY:A few minutes outside · Birden/.test(ics);
   // Resume: iOS dropped the schedules → put back without asking again.
   await p.evaluate(() => { __ln.pend = {}; __app.appStateChange({ isActive: true }); }); await p.waitForTimeout(500);
   R.rescheduledOnResume = (await ids(p)).length === exp && await p.evaluate(() => __ln.asks === 1);

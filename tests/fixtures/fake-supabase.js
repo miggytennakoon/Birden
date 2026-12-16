@@ -1,12 +1,15 @@
 // In-memory stand-in for vendor/supabase.js. window.__db holds the rows; window.__net logs calls.
-window.__db = window.__seedDb || { profiles: [], sightings: [], sighting_private: [] };
+// window.__keepDb = true: the rows survive a reload, like a real account.
+window.__db = (window.__keepDb && JSON.parse(localStorage.getItem('fake_db') || 'null')) || window.__seedDb || { profiles: [], sightings: [], sighting_private: [] };
 window.__net = []; window.__fail = {}; window.__delay = 15;
 window.supabase = { createClient() {
   let session = JSON.parse(localStorage.getItem('fake_session') || 'null'); const subs = [];
   const set = (s, ev) => { session = s; s ? localStorage.setItem('fake_session', JSON.stringify(s)) : localStorage.removeItem('fake_session'); return Promise.all(subs.map(f => f(ev, s))); };
   const from = (table) => {
     const q = { op: 'select', f: [], r: null };
-    const run = async () => {
+    const keep = r => { if (window.__keepDb) localStorage.setItem('fake_db', JSON.stringify(window.__db)); return r; };
+    const run = async () => keep(await run1());
+    const run1 = async () => {
       await new Promise(r => setTimeout(r, window.__delay));
       window.__net.push({ table, op: q.op, n: Array.isArray(q.rows) ? q.rows.length : undefined });
       if (window.__fail[table + ':' + q.op]) return { data: null, error: { message: 'fake failure' } };

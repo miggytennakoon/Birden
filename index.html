@@ -559,23 +559,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .ob-choice{width:100%;min-height:48px;border:1.5px solid var(--border2);border-radius:14px;background:var(--surface);font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;color:var(--text);cursor:pointer;}
 .ob-choice:active{background:var(--green-lt);border-color:var(--green);}
 .ob-choice-quiet{border-color:transparent;background:none;color:var(--text2);font-weight:500;}
-#ob-first-break{margin-top:4px;min-height:44px;}
-.step-card{margin:10px 16px 0;padding:14px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);}
-.step-btn{width:100%;min-height:52px;border:none;border-radius:14px;background:var(--green);color:#fff;font-family:'DM Sans',sans-serif;font-size:17px;font-weight:600;cursor:pointer;}
-.step-btn:active{opacity:.9;}
-.step-line{font-size:14px;color:var(--text2);line-height:1.45;margin-top:9px;text-align:center;}
-#step-sheet{z-index:460;align-items:stretch;background:var(--bg);backdrop-filter:none;}
-.step-inner{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:430px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 28px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;width:100%;}
-.step-kicker{font-size:13px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;}
-.step-prompt{font-family:'Lora',serif;font-size:26px;line-height:1.35;color:var(--text);min-height:3.5em;transition:opacity .8s ease;}
-.step-prompt.fading{opacity:0;}
-.step-acts{margin-top:40px;}
-.step-bird{min-height:54px;font-size:16px;}
-.step-birds{font-size:16px;color:var(--text2);line-height:1.5;margin:10px 0 28px;}
-.step-feel-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;}
-.step-feel-btn{flex:1 1 30%;min-height:46px;border:1.5px solid var(--border2);border-radius:12px;background:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);cursor:pointer;}
-.step-feel-btn.on{border-color:var(--green);background:var(--green-lt);color:var(--green);font-weight:600;}
-#step-pill{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:240;border:none;border-radius:99px;background:var(--green);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:10px 16px;min-height:44px;box-shadow:var(--shadow);cursor:pointer;white-space:nowrap;}
 .nudge-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;}
 .nudge-opt{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid var(--border2);border-radius:14px;cursor:pointer;min-height:48px;box-sizing:border-box;}
 .nudge-opt:has(input[type=radio]:checked){border-color:var(--green);background:var(--green-lt);}
@@ -1114,8 +1097,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="ob-skip" onclick="obFinish()">Skip</div>
   </div>
   <div class="ob-slide" id="ob2">
-    <div class="ob-title">When could you step outside most days?</div>
-    <div class="ob-body">Even ten minutes counts. We won't send anything unless you ask later.</div>
+    <div class="ob-title">When do you usually get outside?</div>
+    <div class="ob-body">Handy if you'd like a daily reminder later. We won't send anything unless you ask.</div>
     <div class="ob-choices">
       <button class="ob-choice" onclick="obWhen('08:30')">Morning</button>
       <button class="ob-choice" onclick="obWhen('12:30')">Lunchtime</button>
@@ -1131,7 +1114,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="ob-first-grid" id="ob-first-grid">
       <!-- populated by JS -->
     </div>
-    <button class="ob-choice ob-choice-quiet" id="ob-first-break" onclick="obFinish();setTimeout(openStep,350)">or start your first break</button>
     <div class="ob-skip-small" onclick="obFinish()">I'll find one myself →</div>
   </div>
 </div>
@@ -1168,12 +1150,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
     <div class="app-tagline">Notice more. Worry less.</div><div id="personal-insight" style="font-size:13px;font-style:italic;color:var(--text3);padding:2px 16px 0;"></div>
     <div id="offline-banner">You're offline — radar unavailable. <strong>Your bird list still works.</strong></div>
-
-    <!-- 0. STEP OUTSIDE (v91): something to do with ten minutes -->
-    <div class="step-card" id="step-card">
-      <button type="button" class="step-btn" id="step-btn" onclick="openStep()">Step outside</button>
-      <div class="step-line" id="step-line">Even a few minutes by a window or a doorstep counts.</div>
-    </div>
 
     <!-- 1. BIRD OF THE DAY -->
     <div class="botd" id="botd" onclick="botdClick()" style="margin-top:10px;">
@@ -1350,7 +1326,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <div id="p-achievements" class="pane">
     <div class="sec-hd"><div class="sec-title">Reflections</div><div id="ach-sub" class="sec-sub"></div></div>
     <div id="reflect-empty"></div>
-    <div id="reflect-week"></div>
     <div id="reflect-recap"></div>
     <div id="reflect-onthisday"></div>
     <div id="reflect-regulars"></div>
@@ -1393,8 +1368,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <!-- Settings (v89) -->
     <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Settings</div></div>
     <div class="set-card">
-      <div class="set-row"><div class="set-txt"><div class="set-t">Reminder</div><div class="set-s" id="set-notif-sub">Off</div><div class="set-s">One gentle note a day to step outside. Nothing else.</div></div>
-        <button class="set-sw" id="set-notif-sw" role="switch" aria-checked="false" aria-label="Daily reminder to step outside" onclick="toggleNudge()"></button></div>
+      <div class="set-row"><div class="set-txt"><div class="set-t">Reminder</div><div class="set-s" id="set-notif-sub">Off</div><div class="set-s">One gentle note a day. Nothing else.</div></div>
+        <button class="set-sw" id="set-notif-sw" role="switch" aria-checked="false" aria-label="Daily reminder" onclick="toggleNudge()"></button></div>
       <button class="set-btn" id="set-notif-change" style="display:none" onclick="openNudgeSheet()">Change the time</button>
       <button class="set-btn" id="set-notif-cal" style="display:none" onclick="addNudgeToCalendar()">Add to my calendar</button>
       <button class="set-btn" id="set-notif-open" style="display:none" onclick="openIosSettings()">Open iOS Settings</button>
@@ -1439,7 +1414,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 <div id="nudge-sheet" class="overlay" onclick="if(event.target===this)nudgeNotNow()">
   <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
     <div class="handle"></div>
-    <div class="sheet-title" id="nudge-title">Want a gentle reminder to step outside?</div>
+    <div class="sheet-title" id="nudge-title">Want a gentle daily reminder?</div>
     <div class="bconfirm-body">One quiet note a day, at a time that suits you. Never between 9 pm and 7 am.</div>
     <div class="nudge-opts" role="radiogroup" aria-label="When">
       <label class="nudge-opt"><input type="radio" name="nudge-when" value="morning"><span class="nudge-name">Morning</span><input type="time" class="nudge-time" id="nudge-t-morning" value="08:30" min="07:00" max="20:59" aria-label="Morning time"></label>
@@ -1454,29 +1429,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   </div>
 </div>
 
-<!-- STEP OUTSIDE (v91): a break that counts without naming a bird -->
-<div id="step-sheet" class="overlay" role="dialog" aria-modal="true" aria-labelledby="step-prompt">
-  <div class="step-inner">
-    <div id="step-walk">
-      <div class="step-kicker">You're outside</div>
-      <div class="step-prompt" id="step-prompt" aria-live="polite">Stand still and listen for thirty seconds.</div>
-      <div class="step-acts">
-        <button type="button" class="bconfirm-yes step-bird" id="step-bird" onclick="stepLogBird()">I saw or heard a bird</button>
-        <button type="button" class="ghost-btn" id="step-end" onclick="stepEnd()">I'm back inside</button>
-      </div>
-    </div>
-    <div id="step-done" style="display:none">
-      <div class="step-prompt" id="step-mins"></div>
-      <div class="step-birds" id="step-birds"></div>
-      <div class="step-feel" id="step-feel">
-        <div class="step-kicker">How do you feel?</div>
-        <div class="step-feel-row"><button type="button" class="step-feel-btn" data-feel="Tense" onclick="stepFeel('Tense')">Tense</button><button type="button" class="step-feel-btn" data-feel="Flat" onclick="stepFeel('Flat')">Flat</button><button type="button" class="step-feel-btn" data-feel="Okay" onclick="stepFeel('Okay')">Okay</button><button type="button" class="step-feel-btn" data-feel="Calmer" onclick="stepFeel('Calmer')">Calmer</button><button type="button" class="step-feel-btn" data-feel="Good" onclick="stepFeel('Good')">Good</button></div>
-        <button type="button" class="ghost-btn" id="step-skip" onclick="stepFeel(null)">Skip</button>
-      </div>
-    </div>
-  </div>
-</div>
-<button type="button" id="step-pill" style="display:none" onclick="openStep()">You're outside · back to your break</button>
 
 <!-- WHERE — filter My Birds by country, then region -->
 <div id="where-modal" class="overlay" onclick="if(event.target===this)closeWhere()">
@@ -1973,7 +1925,7 @@ function _shortNudgeQuote(){
 const CHALLENGES=[
   {text:"Notice a bird you haven't seen before",xp:20,type:"new_species"},
   {text:"See if you can spot three different birds today",xp:25,type:"log_count",target:3},
-  {text:"Take a break outside, even for five minutes",xp:20,type:"break"},
+  {text:"Find a bird on your street, in a garden or in the nearest park",xp:15,type:"log_any"},
   {text:"Head outside and notice two birds, however briefly",xp:20,type:"log_count",target:2},
   {text:"Find a bird near water — a pond, stream, or puddle counts",xp:15,type:"log_any"},
   {text:"Pick one bird from Spotted Nearby and see if you can find it",xp:20,type:"log_any"},
@@ -2486,7 +2438,7 @@ function obNext(){obIdx++;document.querySelectorAll(".ob-slide").forEach((s,i)=>
 function obWhen(t){
   _feel("tap");
   if(t)localStorage.setItem("birden_nudge_pref",t);else localStorage.removeItem("birden_nudge_pref");
-  obNext(); // no permission asked here: that waits until after a first break or bird
+  obNext(); // no permission asked here: that waits until after a first bird
 }
 function obFinish(){
   const ob=document.getElementById("onboarding");
@@ -4472,7 +4424,6 @@ if (!window._ebRenderedOnce) {
 }
 
 buildRadarFromCache(); // use already-fetched data — no second API call
-try{_stepUI();}catch(_){}
 _loadRare().catch(()=>{}); // what's genuinely rare here (non-blocking)
 _idLoadExtras();       // 30-day + area checklist for Describe (non-blocking)
 }
@@ -5462,7 +5413,7 @@ function logBird(){
   const isBotd=window._botdKey&&window._botdKey===key;
   const awardedXp=isBotd?(bird.xp||20)*2:(bird.xp||20);
   const subLocation=document.getElementById('log-subloc')?.value?.trim()||null;
-  const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,...at,subLocation,..._stepTag(key)}],botd:isBotd||undefined,subLocation};
+  const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,...at,subLocation}],botd:isBotd||undefined,subLocation};
   if(_rareHere(bird.sci)){entry.rarity="rare";entry.rareOk=true;}
   _logPlace=null;
   if(place&&!place.region)_placeRegion(place).then(r=>{ // the region can arrive after you've tapped the button
@@ -5470,7 +5421,7 @@ function logBird(){
     if(h.lat!==at.lat||h.lng!==at.lng)return; // moved since
     h.isoSubdivision=r.code;h.subdivisionLabel=r.label;_syncLatest(entry);save();updateUI();
   });
-  LL.unshift(entry);
+  LL.unshift(entry);_loggedAgain(entry);
   // MICRO: haptic on log (native Haptics on iOS, web vibrate elsewhere)
   _feel("first"); // logBird only ever runs for a species that's new to this person
   // FEATURE 4 — track return visits per bird
@@ -5505,7 +5456,7 @@ function addSighting(){
   const _dp=document.getElementById("log-date-pick");
   const today=_dp?.value||_localDay();
   _ensureHistory(entry);
-  entry.history.push({date:today,..._sightingPlace(null),subLocation:document.getElementById("log-subloc")?.value?.trim()||null,..._stepTag(key)});
+  entry.history.push({date:today,..._sightingPlace(null),subLocation:document.getElementById("log-subloc")?.value?.trim()||null});
   _syncLatest(entry);
   _feel("log");
   save();renderCTA(entry,curBird);renderBirds();
@@ -5519,8 +5470,7 @@ function addSighting(){
 }
 
 // ── REMOVING (v92) ── nothing goes in one tap or swipe: a sheet names the bird and date,
-// then there are 6 seconds to undo. Until those pass the saved list still holds it, so
-// closing the app early keeps the bird.
+// then there are 6 seconds to undo while you stay in the app. Leaving it makes the removal final (v93).
 const _UNDO_MS=6000;
 const _niceDay=d=>d?_parseDay(d).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
 function _afterRemoval(){save();updateUI();renderBirds();if(window._llMap)updateLLMap();}
@@ -5548,6 +5498,11 @@ function _commitRemoval(){
   p.commit();save();
   if(sbUser&&supa)syncSightingsToCloud(); // take it out of the account too, or it would come back
 }
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden")_commitRemoval();
+  else if(sbUser&&supa&&_staleGet().length)syncSightingsToCloud(); // a removal iOS paused half-way
+});
+window.addEventListener("pagehide",_commitRemoval);
 async function deleteBird(key){
   const bird=LL.find(b=>(b.sci||b.name)===key);
   if(!bird)return false;
@@ -5562,7 +5517,10 @@ async function deleteBird(key){
   const back=()=>{const l=[...LL];if(l.some(b=>(b.sci||b.name)===key))return l; // added again meanwhile
     l.splice(Math.min(at,l.length),0,bird);return l;};
   LL=LL.filter(b=>b!==bird);
-  _removeWithUndo({key,text:`${bird.name} removed`,stored:back,undo:()=>{LL=back();},commit:()=>days.forEach(d=>_markCloudStale(bird,d))});
+  _removeWithUndo({key,text:`${bird.name} removed`,stored:back,undo:()=>{LL=back();},commit:()=>{
+    _markCloudStale(bird,"*",{days});
+    if(LL.some(b=>(b.sci||b.name)===key))_loggedAgain(bird); // an import brought it back meanwhile
+  }});
   return true;
 }
 
@@ -5979,7 +5937,6 @@ function buildMissions(){
 function buildWalkingNudge(radarData){
   const el=document.getElementById("walking-nudge");
   if(!el)return;
-  el.innerHTML="";el.style.display="none";return; // v91: the Step outside card says this once, at the top
   // Birds spotted today within 800m (≈10-min walk)
   const nearbyToday=radarData.filter(s=>{
     const km=s._km||9999;
@@ -5993,7 +5950,7 @@ function buildWalkingNudge(radarData){
     el.classList.add("show");
   }else if(nearest){
     const km=nearest._km<1?`${Math.round(nearest._km*1000)}m`:`${nearest._km.toFixed(1)}km`;
-    el.innerHTML=`<strong>${escapeHTML(nearest.locName.slice(0,30))}</strong> — birds nearby ${km} away. A good spot to explore.`;
+    el.innerHTML=`<strong>${escapeHTML(nearest.locName.split(/--|,|\s*\(/)[0].trim().slice(0,30))}</strong> is ${km} away. A good spot to explore.`;
     el.classList.add("show");
   }else if(radarData.length>0){
     // Always show *something* if any birds are nearby (even if >800m)
@@ -6496,6 +6453,8 @@ function _dateInMonth(ds,year,mi){
   const p=(ds||"").split('-');
   return p.length>=2&&(+p[0])===year&&((+p[1])-1)===mi; // local calendar Y/M, no TZ shift
 }
+// Days outside = days with at least one sighting.
+function _daysOutsideSet(){return new Set(LL.flatMap(_allSightingDates));}
 function _monthRecap(year,mi){
   const dayset=new Set();         // distinct calendar days with any sighting that month
   const newBirds=[];              // species whose FIRST-ever sighting falls in that month
@@ -6514,7 +6473,6 @@ function _monthRecap(year,mi){
     });
     if(earliest&&_dateInMonth(earliest,year,mi))newBirds.push(b.name||"a bird");
   });
-  _sessionDays().forEach(d=>{if(_dateInMonth(d,year,mi))dayset.add(d);}); // a break outside is a day outside
   // Companion = the bird noticed on the most distinct days (only if 2+ days).
   let companion=null,best=1;
   perBirdDays.forEach((set,nm)=>{if(set.size>best){best=set.size;companion=nm;}});
@@ -6541,8 +6499,6 @@ function dismissRecap(){
 
 function buildReflections(){
   const earned=ACH.filter(a=>a.chk(LL,FL));
-  const wk=_weekBreaksHTML(),wkEl=document.getElementById("reflect-week");
-  if(wkEl)wkEl.innerHTML=wk;
   // Monthly recap — previous month, shown only during the first 7 days of a new month.
   const rcEl=document.getElementById("reflect-recap");
   if(rcEl){
@@ -6618,7 +6574,7 @@ function buildReflections(){
   // Empty state (step 5)
   const emptyEl=document.getElementById("reflect-empty");
   if(emptyEl){
-    const hasAny=o||regCount||famChips.length||discoveries.length||wk;
+    const hasAny=o||regCount||famChips.length||discoveries.length;
     emptyEl.innerHTML=hasAny?"":`<div style="padding:28px 16px;text-align:center;color:var(--text3);font-size:14px;line-height:1.5;">Your reflections will gather here as you notice birds.</div>`;
   }
 }
@@ -6787,121 +6743,6 @@ function toast(msg,hold){ // hold: stays until the next toast (progress lines)
 
 
 
-// ── STEP OUTSIDE (v91) ── a short break that counts, whether or not a bird gets a name.
-// No timer on screen; the start time is kept quietly. Device-local for now (like notes).
-const SESS_KEY="birden_sessions",SESS_NOW="birden_session_now";
-const STEP_PROMPTS=["Stand still and listen for thirty seconds.","Look up at the rooftops and treetops.","Find the nearest tree. Is anything moving?",
-  "Count the different sounds, not the birds.","Let your shoulders drop, and breathe out slowly.","Look for movement at the edges of what you can see.",
-  "Listen for the furthest sound you can hear.","Check the sky. Is anything flying over?","Watch one patch of ground for a little while.",
-  "Notice where the light is falling.","Look along a hedge, a wall or a gutter. Birds like edges.","Feel the air on your face. Is it still, or moving?",
-  "There's nothing to get right. Just look around."];
-const _sessions=()=>{try{const v=JSON.parse(localStorage.getItem(SESS_KEY)||"[]");return Array.isArray(v)?v:[];}catch(_){return [];}};
-const _sessionNow=()=>{try{return JSON.parse(localStorage.getItem(SESS_NOW)||"null");}catch(_){return null;}};
-// Breaks of 3+ minutes are days outside. Shorter ones are kept, quietly, and don't count.
-function _sessionDays(){return new Set(_sessions().filter(x=>x.minutes>=3).map(x=>_localDay(new Date(x.start))));}
-function _daysOutsideSet(){const d=_sessionDays();LL.forEach(b=>_allSightingDates(b).forEach(x=>d.add(x)));return d;}
-function _stepPromptAt(s){return STEP_PROMPTS[((s.p||0)+Math.floor((Date.now()-s.start)/60000))%STEP_PROMPTS.length];}
-function _stepPromptTick(now){
-  const s=_sessionNow(),el=document.getElementById("step-prompt");if(!s||!el)return;
-  const t=_stepPromptAt(s);if(el.textContent===t)return;
-  if(now){el.textContent=t;return;}
-  el.classList.add("fading");setTimeout(()=>{el.textContent=t;el.classList.remove("fading");},800);
-}
-function _stepUI(){
-  const s=_sessionNow(),open=document.getElementById("step-sheet").classList.contains("open");
-  document.getElementById("step-pill").style.display=s&&!open?"":"none";
-  document.getElementById("step-btn").textContent=s?"Back to your break":"Step outside";
-  const line=document.getElementById("step-line"),sp=_nearestSpot();
-  line.textContent=s?"You're outside now. Take your time.":sp?_spotLine(sp):"Even a few minutes by a window or a doorstep counts.";
-}
-function openStep(){
-  _feel("tap");
-  let s=_sessionNow();
-  if(!s){
-    s={id:"s"+Date.now(),start:Date.now(),lat:loc?.lat??null,lng:loc?.lng??null,label:loc?.label||null,birds:[],p:Math.floor(Math.random()*STEP_PROMPTS.length)};
-    localStorage.setItem(SESS_NOW,JSON.stringify(s));
-  }
-  window._stepReturn=false;
-  document.getElementById("step-walk").style.display="";
-  document.getElementById("step-done").style.display="none";
-  document.getElementById("step-sheet").classList.add("open");
-  _stepPromptTick(true);
-  clearInterval(window._stepIv);window._stepIv=setInterval(()=>_stepPromptTick(false),60000);
-  _stepUI();
-}
-// "I saw or heard a bird": the usual search + Describe, then straight back to the break.
-function stepLogBird(){
-  _feel("tap");
-  document.getElementById("step-sheet").classList.remove("open");
-  window._stepReturn=true;_stepUI();
-  openSearch();
-  clearTimeout(window._stepBackT);
-  const back=()=>{
-    if(!window._stepReturn||!_sessionNow())return;
-    if(_momentOpen()){window._stepBackT=setTimeout(back,400);return;}
-    openStep();
-  };
-  window._stepBackT=setTimeout(back,600);
-}
-// A bird logged during a break carries the break's id.
-function _stepTag(sci){
-  const s=_sessionNow();if(!s)return {};
-  s.birds=[...new Set([...(s.birds||[]),sci].filter(Boolean))];localStorage.setItem(SESS_NOW,JSON.stringify(s));
-  return {session:s.id};
-}
-function stepEnd(forgot){
-  const s=_sessionNow();if(!s)return null;
-  clearInterval(window._stepIv);window._stepReturn=false;
-  const minutes=forgot?30:Math.max(0,Math.round((Date.now()-s.start)/60000)); // forgot: count a fair half hour, not hours
-  const rec={id:s.id,start:s.start,end:forgot?s.start+30*60000:Date.now(),minutes,lat:s.lat,lng:s.lng,label:s.label,birds:s.birds||[],feeling:null};
-  localStorage.setItem(SESS_KEY,JSON.stringify([..._sessions(),rec].slice(-1000)));
-  localStorage.removeItem(SESS_NOW);
-  if(minutes>=3)checkDailyChallenge("break");
-  try{updateUI();}catch(_){}
-  _stepUI();
-  if(forgot)return rec;
-  _feel("log");
-  document.getElementById("step-mins").textContent=minutes<=1?"You spent about a minute outside.":`You spent about ${minutes} minutes outside.`;
-  const names=rec.birds.map(sci=>LL.find(b=>b.sci===sci)?.name||POOL.find(b=>b.sci===sci)?.name).filter(Boolean);
-  document.getElementById("step-birds").textContent=names.length?`You noticed ${names.length===1?"a "+names[0]:names.slice(0,-1).join(", ")+" and "+names.at(-1)}.`:"No names needed. You went outside, and that's the point.";
-  document.querySelectorAll(".step-feel-btn").forEach(b=>b.classList.remove("on"));
-  document.getElementById("step-walk").style.display="none";
-  document.getElementById("step-done").style.display="";
-  window._stepLast=rec.id;
-  return rec;
-}
-function stepFeel(word){
-  if(word){
-    _feel("tap");
-    const all=_sessions(),r=all.find(x=>x.id===window._stepLast);
-    if(r){r.feeling=word.toLowerCase();localStorage.setItem(SESS_KEY,JSON.stringify(all));}
-    document.querySelector(`.step-feel-btn[data-feel="${word}"]`)?.classList.add("on");
-  }
-  setTimeout(()=>{document.getElementById("step-sheet").classList.remove("open");_stepUI();try{buildReflections();}catch(_){}_maybeAskNudge();},word?450:0);
-}
-// Left running for hours and you've clearly moved on: close it as a half-hour break.
-function _stepCheckForgot(){
-  const s=_sessionNow();if(!s)return;
-  const age=Date.now()-s.start;
-  if(age<3*3600e3)return;
-  const moved=loc&&loc.lat!=null&&s.lat!=null&&haversineKm(loc.lat,loc.lng,s.lat,s.lng)>2;
-  if(moved||age>12*3600e3){stepEnd(true);if(document.getElementById("step-sheet").classList.contains("open"))document.getElementById("step-sheet").classList.remove("open");_stepUI();}
-}
-// Reflections: this week, plainly. No streaks, no comparisons, no charts.
-function _weekBreaksHTML(){
-  const now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
-  const all=_sessions().filter(x=>x.minutes>=3),wk=all.filter(x=>x.start>=mon.getTime());
-  if(!wk.length)return "";
-  const mins=wk.reduce((a,x)=>a+x.minutes,0);
-  const felt=all.filter(x=>x.feeling);
-  const calmer=felt.length>=5&&felt.filter(x=>x.feeling==="calmer"||x.feeling==="good").length>felt.length/2;
-  return `<div style="margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--green-lt);">
-    <div style="font-size:12px;font-weight:700;color:var(--green);letter-spacing:.3px;text-transform:uppercase;margin-bottom:3px;">This week</div>
-    <div style="font-size:14px;color:var(--text);line-height:1.45;" id="reflect-week-line">${wk.length} break${wk.length===1?"":"s"} outside, about ${mins} minute${mins===1?"":"s"}.</div>
-    ${calmer?`<div style="font-size:14px;color:var(--text2);line-height:1.45;margin-top:4px;" id="reflect-felt">After most of your breaks you felt calmer.</div>`:""}
-  </div>`;
-}
-
 // ── NOTIFICATIONS ──
 const NOTIF_KEY="birden_notif_asked";
 
@@ -6970,7 +6811,7 @@ async function _nudgeMigrate(){
 async function _nudgeOn(){return !!_nudgeCfg()&&await Notif.permission()==="granted";}
 const _clockText=t=>{const [h,m]=t.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});};
 const _nudgeDesc=c=>`${_clockText(c.time)} ${c.weekdays?"on weekdays":"every day"}`;
-// "Hyde Park is 1.8 km away. 14 kinds of bird there this week." — public eBird hotspots only.
+// The closest public eBird hotspot within 3 km, for the reminder's "had 14 kinds of bird this week".
 function _nearestSpot(){
   if(!loc||loc.lat==null||!(_ebRaw||[]).length)return null;
   const by=new Map();
@@ -6983,13 +6824,9 @@ function _nearestSpot(){
   const best=[...by.values()].filter(e=>e.name&&e.sp.size>=2).sort((a,b)=>a.km-b.km)[0];
   return best?{name:best.name,km:best.km,n:best.sp.size}:null;
 }
-function _spotLine(sp){
-  const d=sp.km<1?`${Math.max(100,Math.round(sp.km*10)*100)} m`:`${sp.km.toFixed(1)} km`;
-  return `${sp.name} is ${d} away. ${sp.n} kinds of bird there this week.`;
-}
 function _nudgeBody(at,i){
   const sp=_nearestSpot();
-  const lines=["Ten minutes outside? See what's about.","A short break outside. Even a pigeon counts.",sp?`${sp.name} had ${sp.n} kinds of bird this week.`:null,_shortNudgeQuote()].filter(Boolean);
+  const lines=["Ten minutes outside? See what's about.","A few minutes outside. Even a pigeon counts.",sp?`${sp.name} had ${sp.n} kinds of bird this week.`:null,_shortNudgeQuote()].filter(Boolean);
   let body=lines[(at.getDate()+i)%lines.length];
   try{ // winter afternoons: say when the light goes, from the last sunrise/sunset we fetched for here
     const sun=JSON.parse(localStorage.getItem("birden_sun")||"null");
@@ -7030,7 +6867,7 @@ function openNudgeSheet(){
   document.getElementById("nudge-wd").setAttribute("aria-checked",String(cfg?cfg.weekdays:true));
   document.getElementById("nudge-yes").textContent=cfg?"Save":"Turn on";
   document.getElementById("nudge-off").style.display=cfg?"":"none";
-  document.getElementById("nudge-title").textContent=cfg?"Your reminder":"Want a gentle reminder to step outside?";
+  document.getElementById("nudge-title").textContent=cfg?"Your reminder":"Want a gentle daily reminder?";
   document.getElementById("nudge-sheet").classList.add("open");
 }
 document.addEventListener("input",e=>{const o=e.target.closest?.(".nudge-opt");if(o&&e.target.type==="time")o.querySelector("input[type=radio]").checked=true;});
@@ -7062,7 +6899,7 @@ async function toggleNudge(){
   if(!Notif.supported()){toast("Notifications aren't available here");return renderNotifRow();}
   openNudgeSheet();
 }
-// Asked once, after a first break or a logged bird, never on top of another sheet.
+// Asked once, after a logged bird, never on top of another sheet.
 let _nudgeAskT=null;
 function _maybeAskNudge(){
   if(localStorage.getItem("birden_nudge_asked")||localStorage.getItem(NUDGE_KEY)||!Notif.supported())return;
@@ -7084,12 +6921,12 @@ async function addNudgeToCalendar(){
   let d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m);
   while(d<=now||(cfg.weekdays&&(d.getDay()===0||d.getDay()===6)))d.setDate(d.getDate()+1);
   const p=n=>String(n).padStart(2,"0"),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Birden//Step outside//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT",
-    "UID:step-outside-"+Date.now()+"@birden.app","DTSTAMP:"+stamp,
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Birden//Daily reminder//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT",
+    "UID:birden-reminder-"+Date.now()+"@birden.app","DTSTAMP:"+stamp,
     `DTSTART:${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}${p(m)}00`,"DURATION:PT15M",
     cfg.weekdays?"RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR":"RRULE:FREQ=DAILY",
-    "SUMMARY:Step outside · Birden","DESCRIPTION:A short break outside. Even a pigeon counts.","TRANSP:TRANSPARENT","END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n";
-  const r=await _shareFile("Birden-step-outside.ics",ics,"text/calendar");
+    "SUMMARY:A few minutes outside · Birden","DESCRIPTION:Even a pigeon counts.","TRANSP:TRANSPARENT","END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n";
+  const r=await _shareFile("Birden-reminder.ics",ics,"text/calendar");
   if(r==="downloaded")toast("Saved. Open the file to add it to your calendar.");
 }
 
@@ -7227,7 +7064,7 @@ function logFirstBird(b){
     existing.history.push(entry.history[0]);
     Object.assign(existing,{count,dates:[...(existing.dates||[]),entry.dates[0]]});
   }
-  else{LL.push(entry);}
+  else{LL.push(entry);_loggedAgain(entry);}
   FL.usedAI=false;save();
   const awardedXp=bird.xp||10;
   updateUI();renderBirds();buildMissions();
@@ -7253,7 +7090,6 @@ async function _nudgeRefresh(){
   if(await _nudgeOn())await scheduleNudges();
   else await Notif.cancel([1001,1002]);
   renderNotifRow();
-  _stepCheckForgot();
 }
 setTimeout(_nudgeRefresh,500); // every launch; BirdenNative.boot() also runs it on resume
 
@@ -7313,9 +7149,7 @@ function checkDailyChallenge(type){
   if(!window._todayChallenge||window._challengeDone)return;
   const ch=window._todayChallenge;
   let done=false;
-  if(ch.type==="break")done=type==="break"; // a 3+ minute break outside
-  else if(type==="break")return; // a break isn't a bird
-  else if(ch.type==="log_any")done=true;
+  if(ch.type==="log_any")done=true;
   else if(ch.type==="new_species"&&type==="new_species")done=true;
   else if(ch.type==="rare_bird"&&type==="rare_bird")done=true;
   else if(ch.type==="log_count"){window._todayLogCount++;done=window._todayLogCount>=(ch.target||2);}
@@ -7331,7 +7165,6 @@ function checkDailyChallenge(type){
 }
 buildColors();
 initBotd();
-setTimeout(()=>{try{_stepUI();}catch(_){}},0);
 buildRender();
 const LEVEL_NAMES=["Fledgling","Observer","Spotter","Watcher","Field Birder","Lister","Twitcher","Naturalist","Ornithologist","Master Birder"];
 updateUI();
@@ -7766,6 +7599,7 @@ async function doSignUp(){
 }
 
 async function doSignOut(){
+  _commitRemoval(); // while we still know whose account it belongs to
   await supa?.auth.signOut();
   sbUser=null;sbProfile=null;
   closeAuth();
@@ -7945,7 +7779,7 @@ async function _loadProfile(){
     // 2) push local → cloud, so birds only on this device reach the account
     // Dedup on both sides (by species+date) makes this safe and idempotent, so
     // every device ends up with the union of all sightings.
-    if(!await pullSightingsFromCloud())return false; // can't compare → don't risk duplicates
+    if(!await pullSightingsFromCloud()){_removalResult(false);return false;} // can't compare → don't risk duplicates
     return await syncSightingsToCloud();
   }catch(e){console.warn("loadProfile error",e);return false;}
 }
@@ -7961,10 +7795,53 @@ const _entryHistory=b=>{const h=b.history?.length?b.history:[{date:b.date||b.dat
 // An edited sighting is already in the account under its old day/place. Remember that, so the
 // old row is replaced on the next sync and never pulled back meanwhile.
 const _STALE_KEY="birden_cloud_stale";
-const _staleGet=()=>{try{return JSON.parse(localStorage.getItem(_STALE_KEY)||"[]").filter(x=>x.u===sbUser?.id);}catch(_){return [];}};
-function _markCloudStale(b,date){
-  if(!sbUser)return;
-  localStorage.setItem(_STALE_KEY,JSON.stringify([..._staleGet(),{u:sbUser.id,k:`${_sciOrName(b.sci,b.name)}|${_day(date)}`,t:Date.now()+Math.random()}]));
+// Removals (rm) use the same list (v93): "species|day" for one sighting, "species|*" for a whole
+// bird, with the days this phone knew about. u is null when nobody was signed in: the next
+// account to sign in on this phone takes those on. They stay until the account has caught up.
+const _staleAll=()=>{try{const v=JSON.parse(localStorage.getItem(_STALE_KEY)||"[]");return Array.isArray(v)?v:[];}catch(_){return [];}};
+const _staleSave=a=>localStorage.setItem(_STALE_KEY,JSON.stringify(a));
+const _staleGet=()=>_staleAll().filter(x=>sbUser&&x.u===sbUser.id);
+let _staleDone=[]; // cleared this session; a pull already on its way must still ignore those rows
+function _staleAdopt(){
+  const a=_staleAll();
+  if(sbUser&&a.some(x=>!x.u))_staleSave(a.map(x=>x.u?x:{...x,u:sbUser.id}));
+}
+function _markCloudStale(b,date,removal){ // removal: {} for a sighting, {days} with date "*" for a bird
+  if(!sbUser&&!removal)return;
+  const u=sbUser?.id||null,k=`${_sciOrName(b.sci,b.name)}|${date==="*"?"*":_day(date)}`,all=_staleAll();
+  const same=x=>x.u===u&&x.k===k,m={u,k,t:Date.now()+Math.random()};
+  if(removal||all.some(x=>same(x)&&x.rm))Object.assign(m,{rm:1},date==="*"?{n:_sciOrName("",b.name),days:removal.days}:{});
+  _staleSave([...all.filter(x=>!same(x)),m]);
+}
+// The bird is back on the list, so its species marker goes. If the account hadn't caught up yet,
+// the removed days stay marked, or the old sightings would come back with the new one.
+function _loggedAgain(b){
+  const k=_sciOrName(b.sci,b.name),all=_staleAll(),sp=all.filter(x=>x.k===k+"|*");
+  if(!sp.length)return;
+  _staleSave([...all.filter(x=>!sp.includes(x)),
+    ...sp.flatMap(x=>["",...(x.days||[])].map(d=>({u:x.u,k:`${k}|${d}`,t:Date.now()+Math.random(),rm:1})))]); // "" = its note
+}
+// Rows saved with a real time can fall on a different day here than in UTC, so either counts.
+// Midnight UTC is how we save a plain date: that one is only ever its own day.
+const _rowDays=at=>{const d=_day(at);return !d||/T00:00:00(\.0+)?(Z|\+00(:?00)?)$/.test(at)?[d]:[d,_localDay(new Date(at))];};
+function _staleMatcher(list){
+  const keys=new Set(list.map(x=>x.k)),names=new Set(list.filter(x=>x.k.endsWith("|*")&&x.n).map(x=>x.n));
+  return r=>{
+    const s=_sciOrName(r.bird_sci,r.bird_name);
+    return keys.has(s+"|*")||(!r.bird_sci&&names.has(s))||_rowDays(r.logged_at).some(d=>keys.has(`${s}|${d}`));
+  };
+}
+// The account couldn't be updated: try once more shortly, then say so once. The markers stay
+// either way, so the next sync, the next launch or coming back online finishes the job.
+let _rmRetried=false,_rmTold=false;
+function _removalResult(ok){
+  if(ok){_rmRetried=_rmTold=false;return;}
+  const left=_staleGet().filter(x=>x.rm);
+  if(!left.length||!navigator.onLine)return;
+  if(!_rmRetried){_rmRetried=true;setTimeout(syncSightingsToCloud,4000);return;}
+  if(_rmTold)return;
+  _rmTold=true;
+  toast(`Couldn't update your account just now. This ${left.some(x=>x.k.endsWith("|*"))?"bird":"sighting"} stays removed on this phone.`);
 }
 // Supabase returns at most 1000 rows a time, so page through. Returns null on error.
 async function _cloudRows(cols){
@@ -7980,11 +7857,13 @@ async function _cloudRows(cols){
 async function pullSightingsFromCloud(){
   if(!sbUser||!supa)return false;
   try{
+    _staleAdopt();
+    const uid=sbUser.id,asked=Date.now();
     let data=await _cloudRows("*"); // oldest first so history order is natural
-    if(!data)return false;
+    if(!data||sbUser?.id!==uid)return false;
     _commitRemoval(); // or the bird being removed would be pulled straight back
-    const stale=new Set(_staleGet().map(x=>x.k));
-    data=data.filter(r=>!stale.has(`${_sciOrName(r.bird_sci,r.bird_name)}|${_day(r.logged_at)}`));
+    const isStale=_staleMatcher([..._staleGet(),..._staleDone.filter(x=>x.u===uid&&x.done>=asked)]);
+    data=data.filter(r=>!isStale(r));
     if(!data.length)return true;
 
     // Group cloud rows by species key (sci name preferred, common name as fallback)
@@ -8098,7 +7977,7 @@ function updateAuthUI(){
     if(avEl){avEl.style.background="none";avEl.innerHTML=generateBirdAvatar('guest');}
     if(ctaBtn){ctaBtn.textContent="Sign in";ctaBtn.onclick=openAuth;}
     if(lvBadge){
-      const _d=new Set(LL.map(b=>b.date?b.date.slice(0,10):"").filter(Boolean)).size;
+      const _d=_daysOutsideSet().size;
       lvBadge.textContent=_d?`${_d} day${_d===1?"":"s"} out`:"New here";
     }
   }
@@ -8150,25 +8029,28 @@ function syncSightingsToCloud(){
   _syncP=(async()=>{
     let ok;
     do{_syncAgain=false;ok=await _pushSightings();}while(_syncAgain&&ok);
+    _removalResult(ok);
     return ok;
   })().finally(()=>{_syncP=null;});
   return _syncP;
 }
 async function _pushSightings(){
   if(!sbUser)return false;
+  _staleAdopt();
   if(!LL.length&&!_staleGet().length)return true; // an emptied list still has rows to take out
   if(!navigator.onLine)return false; // the "online" event tries again
   const uid=sbUser.id;
   try{
     let existing=await _cloudRows("id,bird_sci,bird_name,logged_at");
     if(!existing)return false; // never guess: inserting blind would duplicate everything
-    const stale=_staleGet(),staleKeys=new Set(stale.map(x=>x.k));
-    const isStale=r=>staleKeys.has(`${_sciOrName(r.bird_sci,r.bird_name)}|${_day(r.logged_at)}`);
+    const stale=_staleGet(),isStale=_staleMatcher(stale);
     const oldIds=existing.filter(isStale).map(r=>r.id);
-    for(let i=0;i<oldIds.length;i+=200){ // the phone still holds these sightings; they go back up below
-      const {error}=await supa.from("sightings").delete().eq("user_id",uid).in("id",oldIds.slice(i,i+200));
-      if(error){console.error("[Birden] couldn't replace edited sightings",error);return false;}
+    for(let i=0;i<oldIds.length;i+=200){ // any of these the phone still holds go back up below
+      const ids=oldIds.slice(i,i+200);
+      const {data:gone,error}=await supa.from("sightings").delete().eq("user_id",uid).in("id",ids).select("id");
+      if(error||(gone&&gone.length<ids.length)){console.error("[Birden] couldn't take sightings out of the account",error);return false;}
     }
+    if(!await _removePrivate(uid,stale.filter(x=>x.rm)))return false;
     existing=existing.filter(r=>!isStale(r));
     const seen=new Set(existing.map(s=>`${_sciOrName(s.bird_sci,s.bird_name)}|${_day(s.logged_at)}`));
     const toInsert=[];
@@ -8197,7 +8079,11 @@ async function _pushSightings(){
       if(error){console.error("[Birden] sync insert failed",error);return false;}
     }
     if(toInsert.length)save();
-    if(stale.length){const did=new Set(stale.map(x=>x.t));localStorage.setItem(_STALE_KEY,JSON.stringify(_staleGet().filter(x=>!did.has(x.t))));}
+    if(stale.length){
+      const did=new Set(stale.map(x=>x.t)),done=Date.now();
+      _staleDone.push(...stale.map(x=>({...x,done})));
+      _staleSave(_staleAll().filter(x=>!did.has(x.t)));
+    }
     const {error:updErr}=await supa.from("profiles").update({
       total_sightings:LL.reduce((s,b)=>s+(b.count||1),0),
       life_list_count:LL.length
@@ -8211,6 +8097,19 @@ async function _pushSightings(){
 // Notes and exact spots are personal, and the sightings table can be read by anyone, so
 // they live in their own owner-only table (docs/migrations/sighting_private.sql). Until
 // that table exists they simply stay on this phone. day "" = the bird's own note.
+// A removed bird's note and exact spots leave the account with it.
+async function _removePrivate(uid,gone){
+  const from=()=>supa.from("sighting_private").delete().eq("user_id",uid);
+  for(const x of gone){
+    const i=x.k.lastIndexOf("|"),k=x.k.slice(0,i),d=x.k.slice(i+1);
+    const {error}=await(d==="*"?from().eq("bird_key",k):from().eq("bird_key",k).eq("day",d));
+    if(error){
+      if(/does not exist|schema cache/i.test(error.message||""))return true; // no such table yet, so nothing to remove
+      console.error("[Birden] couldn't remove notes from the account",error);return false;
+    }
+  }
+  return true;
+}
 async function _syncPrivate(uid){
   try{
     const {data,error}=await supa.from("sighting_private").select("bird_key,day,sub_location,note").eq("user_id",uid).limit(1000);
@@ -8899,7 +8798,7 @@ async function removeSighting(key, idx){
   _syncLatest(entry);
   _removeWithUndo({key,text:"Sighting removed",
     stored:()=>LL.map(e=>e===entry?putBack({...e,history:[...e.history]}):e),
-    undo:()=>putBack(entry),commit:()=>_markCloudStale(entry,h.date)});
+    undo:()=>putBack(entry),commit:()=>_markCloudStale(entry,h.date,{})});
   renderCTA(entry,curBird);
 }
 
@@ -9398,6 +9297,7 @@ function importEbirdSightings(){
         history:newSightings,
         id:Date.now()+added,
       });
+      _loggedAgain(LL[LL.length-1]);
       added++;
     }
   });

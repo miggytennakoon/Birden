@@ -1,6 +1,6 @@
-// v91: Step outside (a break that counts without naming a bird), Bird of the Day from what's
-// actually about, honest radar errors, human service names, common birds first.
-//   python3 -m http.server 8777 & node tests/step-outside.spec.mjs   (SHOTS=docs/screenshots/v91 saves screenshots)
+// Bird of the Day from what's actually about, honest radar errors, human service names, common
+// birds first, and "days outside" = days with a sighting (v93: Step outside is gone).
+//   python3 -m http.server 8777 & node tests/in-season.spec.mjs   (SHOTS=<dir> saves screenshots)
 import pkg from 'playwright';
 const { chromium } = pkg;
 const BASE = process.env.BIRDEN_URL || 'http://localhost:8777/';
@@ -46,73 +46,29 @@ const days = p => p.evaluate(() => _daysOutsideSet().size);
 
 // ── Discover top, BOTD from real nearby data, common first, five radar rows
 let p = await open();
-const top = await p.evaluate(() => ({ botd: window._botdKey, badge: !!document.getElementById('botd-xp-badge'), line: document.getElementById('step-line').textContent,
+const top = await p.evaluate(() => ({ botd: window._botdKey, badge: !!document.getElementById('botd-xp-badge'),
   order: [...document.querySelectorAll('#p-discover > *')].map(e => e.id || e.className).filter(Boolean).join(' '), rows: [...document.querySelectorAll('#radar-list .radar-card')].filter(c => c.style.display !== 'none').length,
   all: document.getElementById('radar-all')?.textContent, sort: document.getElementById('sort-btn').textContent, first: [...document.querySelectorAll('#blist .bcard .rpip')].slice(0, 6).map(e => e.textContent),
   off: document.getElementById('offseason-toggle')?.textContent || '', inv: CHALLENGES.map(c => c.text).join('|') }));
 R.botdFromNearby = ['Erithacus rubecula', 'Turdus merula', 'Parus major', 'Cyanistes caeruleus', 'Columba palumbus', 'Turdus iliacus', 'Anas platyrhynchos'].includes(top.botd) && top.botd !== 'Hirundo rustica';
 R.botdNeverRarity = top.botd !== 'Botaurus stellaris';
 R.lookOutOnlyIfClose = top.badge === ['Erithacus rubecula', 'Turdus merula', 'Parus major', 'Cyanistes caeruleus', 'Columba palumbus'].includes(top.botd);
-R.stepLineNamesSpot = /^Hyde Park is [\d.]+ km away\. 6 kinds of bird there this week\.$/.test(top.line) || /^Hyde Park is \d+ m away/.test(top.line);
-R.stepFirst = /step-card.*botd.*radar-section.*duo-row.*id-compact/.test(top.order);
+R.order = /botd.*radar-section.*duo-row.*id-compact/.test(top.order);
+R.stepOutsideGone = await p.evaluate(() => !document.querySelector('[id^=step-],[class^=step-]:not(.step-q)') && typeof openStep === 'undefined' && !/step outside/i.test(document.body.innerText));
+R.walkingNudgeBack = /^Hyde Park is 2\.\dkm away\. A good spot to explore\.$/.test((await p.locator('#walking-nudge').innerText()).replace(/\s+/g, ' ').trim());
 R.fiveRows = top.rows === 5 && top.all === 'Show all 6';
 R.commonFirst = top.sort === 'Common first ✓' && top.first.every(x => x === 'Common');
 R.offSeasonTucked = /^Not usually here this time of year · \d+$/.test(top.off);
-R.invitations = /Pick one bird from Spotted Nearby/.test(top.inv) && /Take a break outside, even for five minutes/.test(top.inv) && !/uncommon|Check the radar/.test(top.inv);
+R.invitations = /Pick one bird from Spotted Nearby/.test(top.inv) && !/uncommon|Check the radar|break outside/.test(top.inv);
 const stable = await p.evaluate(() => { const k = window._botdKey; initBotd(); buildRender(); initBotd(); return window._botdKey === k; });
 R.botdStableAllDay = stable;
 if (SHOTS) await p.screenshot({ path: SHOTS + '/discover-top.png' });
 
-// ── A 12-minute break, no birds: it counts
-const d0 = await days(p);
-await p.click('#step-btn'); await p.clock.runFor(500);
-R.noTimerOnScreen = !/\d+:\d\d|\d+ ?min/.test(await p.locator('#step-sheet').innerText()) && await p.locator('#step-prompt').innerText() !== '';
-if (SHOTS) await p.screenshot({ path: SHOTS + '/step-sheet.png' });
-const firstPrompt = await p.locator('#step-prompt').innerText();
-await p.clock.runFor(12 * 60000 + 1000);
-R.promptChanges = (await p.locator('#step-prompt').innerText()) !== firstPrompt;
-await p.click('#step-end'); await p.clock.runFor(300);
-R.endScreen = (await p.locator('#step-mins').innerText()) === 'You spent about 12 minutes outside.' && (await p.locator('#step-birds').innerText()) === "No names needed. You went outside, and that's the point.";
-if (SHOTS) await p.screenshot({ path: SHOTS + '/step-end.png' });
-await p.click('#step-skip'); await p.clock.runFor(600);
-let sess = await p.evaluate(() => ({ s: JSON.parse(localStorage.getItem('birden_sessions')), now: localStorage.getItem('birden_session_now') }));
-R.stored = sess.s.length === 1 && sess.s[0].minutes === 12 && sess.s[0].feeling === null && sess.s[0].birds.length === 0 && sess.s[0].lat === 51.507 && !sess.now;
-R.daysUp = (await days(p)) === d0 + 1 && (await p.locator('#lv-badge').innerText()) === '1 day out';
-R.breakInvitationDone = await p.evaluate(() => window._todayChallenge.type !== 'break' || document.getElementById('daily-xp').textContent === '✓ Done for today');
-
-// ── A 2-minute break is saved but doesn't count
-await p.evaluate(() => { localStorage.setItem('birden_sessions', '[]'); updateUI(); });
-await p.click('#step-btn'); await p.clock.runFor(2 * 60000); await p.click('#step-end'); await p.clock.runFor(300); await p.click('#step-skip');
-R.shortDoesntCount = (await days(p)) === 0 && await p.evaluate(() => JSON.parse(localStorage.birden_sessions).length === 1);
-
-// ── A bird inside a break carries the id, and you come back to the break
-await p.click('#step-btn'); await p.clock.runFor(300);
-await p.click('#step-bird'); await p.clock.runFor(300);
-R.searchOpens = await p.evaluate(() => document.getElementById('search-overlay').classList.contains('open') && !document.getElementById('step-sheet').classList.contains('open'));
-await p.evaluate(() => { closeSearch(); curBird = { ...POOL.find(b => b.sci === 'Erithacus rubecula') }; openDet(curBird); });
-await p.clock.runFor(500); await p.evaluate(() => logBird()); await p.clock.runFor(800);
-await p.evaluate(() => { closeFirstModal(); closeLogged(); document.getElementById('levelup-modal').style.display = 'none'; document.activeElement?.blur(); });
-await p.clock.runFor(1500);
-R.backToBreak = await p.evaluate(() => document.getElementById('step-sheet').classList.contains('open'));
-const sid = await p.evaluate(() => JSON.parse(localStorage.birden_session_now).id);
-R.birdCarriesSession = await p.evaluate(sid => LL.find(b => b.sci === 'Erithacus rubecula').history[0].session === sid, sid);
-await p.clock.runFor(4 * 60000); await p.click('#step-end'); await p.clock.runFor(300);
-R.endNamesBird = /You noticed a European Robin\./.test(await p.locator('#step-birds').innerText());
-await p.click('.step-feel-btn[data-feel="Calmer"]'); await p.clock.runFor(800);
-R.feelingStored = await p.evaluate(() => JSON.parse(localStorage.birden_sessions).at(-1).feeling === 'calmer');
-
-// ── Reflections: the week, and a feeling line only when it's true
-await p.evaluate(() => { const s = JSON.parse(localStorage.birden_sessions), t = Date.now(); for (let i = 0; i < 4; i++) s.push({ id: 'x' + i, start: t - (i + 1) * 3600e3, end: t, minutes: 10, birds: [], feeling: 'good' }); localStorage.birden_sessions = JSON.stringify(s); go('achievements'); });
-await p.clock.runFor(400);
-R.weekLine = (await p.locator('#reflect-week-line').innerText()) === 'This week: 5 breaks outside, about 44 minutes.'.replace('This week: ', '') && await p.locator('#reflect-felt').isVisible();
-await p.evaluate(() => { const s = JSON.parse(localStorage.birden_sessions); s.forEach(x => { if (x.feeling) x.feeling = 'tense'; }); localStorage.birden_sessions = JSON.stringify(s); buildReflections(); });
-R.noFeelingLineIfNotTrue = !(await p.locator('#reflect-felt').count());
-// Milestones: the real number beside the rung
-await p.evaluate(() => { const s = JSON.parse(localStorage.birden_sessions); for (let i = 1; i <= 4; i++) s.push({ id: 'd' + i, start: Date.now() - i * 864e5, end: Date.now(), minutes: 5, birds: [] }); localStorage.birden_sessions = JSON.stringify(s); updateUI(); buildReflections(); });
-R.milestoneRealNumber = /5 days outside · Back Again/.test(await p.locator('#reflect-milestones').innerText()) && (await p.locator('#ps-days').innerText()) === '5';
-// Forgot to end it: moved away for hours → half an hour, quietly
-await p.evaluate(() => { localStorage.birden_session_now = JSON.stringify({ id: 'f', start: Date.now() - 5 * 3600e3, lat: 51.507, lng: -0.128, birds: [] }); loc = { ...loc, lat: 51.75, lng: -1.25 }; _stepCheckForgot(); });
-R.forgotCountsHalfHour = await p.evaluate(() => !localStorage.birden_session_now && JSON.parse(localStorage.birden_sessions).at(-1).minutes === 30);
+// ── Breaks saved by v91 and v92 stay on the phone but no longer count; every sighting day does
+const brk = JSON.stringify([{ id: 'a', start: Date.parse('2026-12-08T12:00:00Z'), minutes: 20, birds: [], feeling: 'good' }]);
+p = await (async () => { await p.context().close(); return open({ seed: { birden_sessions: brk }, ll: [{ name: 'European Robin', sci: 'Erithacus rubecula', date: '2026-12-05', count: 2, history: [{ date: '2026-12-01' }, { date: '2026-12-05' }] }] }); })();
+R.daysAreSightings = (await days(p)) === 2 && (await p.locator('#lv-badge').innerText()) === '2 days out' && await p.evaluate(() => _monthRecap(2026, 11).days) === 2;
+R.oldBreaksKept = await p.evaluate(() => localStorage.getItem('birden_sessions')) === brk;
 await p.context().close();
 
 // ── No eBird at all: a common bird for the region, in season (never a swallow in December)
@@ -133,16 +89,14 @@ await p.evaluate(() => { _serviceDownOnce('ebird-spplist'); _serviceDownOnce('Bi
 R.toastLabelsHuman = p.toasts.length > 0 && p.toasts.every(t => !/\b[a-z]+-[a-z]+\b/.test(t.replace(/eBird|Wood-Pigeon/g, ''))) && p.toasts.some(t => t === "Bird lists aren't loading right now. The rest of Birden still works.");
 await p.context().close();
 
-// ── Onboarding: one question, no permission asked; "or start your first break"
+// ── Onboarding: one question, no permission asked
 p = await open({ onboarding: true, clock: false });
 await p.evaluate(() => { obNext(); obNext(); });
 const q = await p.locator('#ob2').innerText();
-R.onboardingQuestion = /When could you step outside most days\?/.test(q) && /Morning/.test(q) && /Not sure yet/.test(q) && !/eBird/.test(q);
+R.onboardingQuestion = /When do you usually get outside\?/.test(q) && /Morning/.test(q) && /Not sure yet/.test(q) && !/eBird/.test(q);
 await p.click('#ob2 >> text=Lunchtime'); await p.waitForTimeout(300);
 R.prefSavedNoAsk = await p.evaluate(() => localStorage.getItem('birden_nudge_pref') === '12:30' && !localStorage.getItem('birden_nudge') && (typeof Notification === 'undefined' || Notification.permission === 'default'));
-await p.click('#ob-first-break'); await p.waitForTimeout(800);
-R.firstBreakFromOnboarding = await p.evaluate(() => !document.getElementById('onboarding').classList.contains('show') && document.getElementById('step-sheet').classList.contains('open'));
-await p.evaluate(() => { stepEnd(); stepFeel(null); }); await p.waitForTimeout(300);
+await p.evaluate(() => obFinish()); await p.waitForTimeout(300);
 // The reminder picker, opened from Profile (lunchtime is preselected from onboarding)
 await p.evaluate(() => { go('profile'); openNudgeSheet(); }); await p.waitForTimeout(400);
 R.pickerUsesPref = await p.evaluate(() => document.querySelector('input[name=nudge-when]:checked').value === 'lunch' && document.getElementById('nudge-wd').getAttribute('aria-checked') === 'true');
@@ -153,5 +107,5 @@ R.noPageErrors = errs.length === 0;
 await browser.close();
 console.log(JSON.stringify(R, null, 1)); errs.forEach(e => console.log('ERR', e));
 const pass = Object.values(R).every(Boolean);
-console.log(pass ? '\n✅ STEP OUTSIDE PASSED' : '\n❌ STEP OUTSIDE FAILED: ' + Object.keys(R).filter(k => !R[k]));
+console.log(pass ? '\n✅ IN SEASON PASSED' : '\n❌ IN SEASON FAILED: ' + Object.keys(R).filter(k => !R[k]));
 process.exit(pass ? 0 : 1);

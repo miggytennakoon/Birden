@@ -131,7 +131,7 @@ const rob = () => page.evaluate(() => { const g = l => l.find(b => b.name === 'E
 ok('sighting hidden, still saved', await rob() === '1,1,2025-10-01,2', await rob());
 await page.evaluate(() => _undoRemoval()); ok('sighting undo', await rob() === '2,2,2026-11-03,2', await rob());
 await page.evaluate(() => { document.querySelector('[data-sh=remove]').click(); }); await page.click('#bconfirm-yes'); await page.reload(); await page.waitForTimeout(800);
-ok('closing early keeps it', await rob() === '2,2,2026-11-03,2', await rob());
+ok('leaving early makes it final (v93)', await rob() === '1,1,2025-10-01,1', await rob());
 ok('place filter is not remembered', await page.evaluate(() => _where === null));
 ok('no page errors', !errs.length, errs.join('\n'));
 const q = await open({ quiet: true });

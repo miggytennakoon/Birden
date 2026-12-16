@@ -127,6 +127,9 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
 - [x] v91: the dawn/dusk prompts became one daily reminder at a time the person picks (weekdays by
       default, never 21:00–07:00), asked after a first break or bird. The walking-nudge box gave way
       to the "Step outside" card at the top of Discover.
+- [x] v93: removing a bird sticks, on the phone and in the account, including when signed out,
+      offline, or leaving the app straight away. "Step outside" (v91) was taken out to keep Birden
+      simple; the daily reminder and in-season Bird of the Day stay.
 - **Done when:** there is exactly one encouraging nudge, and it never scolds.
 
 ### 2d. Make Reflections genuinely reflective  *(medium)*  ✅ DONE
