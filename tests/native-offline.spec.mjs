@@ -2,7 +2,7 @@
 //   A. no CDN: index has no https:// <script src> or stylesheet <link>; vendor files exist
 //   B. boots with ALL external hosts blocked (fonts, map lib, Supabase, html2canvas local)
 //   C. no Notification API (like iOS WKWebView): nothing throws
-//   D. native (faked Capacitor): Local Notifications schedules dawn + dusk for the future
+//   D. native (faked Capacitor): Local Notifications schedules the daily reminder (v91) for the future
 //   E. native camera: Camera.getPhoto → same photo-ID path (handleImg)
 //   F. Sound ID gone: no getUserMedia / MediaRecorder / BirdNET in the file
 // Run: node tests/native-offline.spec.mjs   (server on :8777 serving repo root)
@@ -53,7 +53,7 @@ const run = async () => {
       out.fonts = document.fonts.check('600 16px Lora') && document.fonts.check('400 14px "DM Sans"');
       out.noNotificationApi = typeof Notification === 'undefined';
       try {
-        await onNotifBellTap(); await scheduleBirdingTimeNotifs(); await showNotifPrompt();
+        await onNotifBellTap(); await scheduleBirdingTimeNotifs();
         out.bellToast = document.getElementById('toast-msg')?.textContent || '';
         out.notifNoThrow = true;
       } catch (e) { out.notifNoThrow = String(e); }
@@ -119,13 +119,14 @@ const run = async () => {
     await page.waitForTimeout(1200);
     const r = await page.evaluate(async () => {
       const out = { native: !!window.BirdenNative?.on, geoShimEarly: window.__birdenGeoShim === true, geoCalls: window.__geoCalls || 0, sbStyle: window.__sbStyle };
-      // Bell → permission prompt → granted → dawn + dusk scheduled
+      // v91: the bell opens the reminder picker → Turn on → permission → the next weekdays at 12:30
       await onNotifBellTap();
+      await nudgeSave();
       await new Promise(r => setTimeout(r, 600));
       const sch = window.__ln.scheduled;
       out.ids = sch.map(n => n.id).sort();
       out.allFuture = sch.length > 0 && sch.every(n => new Date(n.schedule.at).getTime() > Date.now());
-      out.dawnTomorrow = (() => { const d = sch.find(n => n.id === 1001); return d && new Date(d.schedule.at).getTime() - Date.now() > 12 * 3600e3; })();
+      out.lunchtime = sch.length > 0 && sch.every(n => { const d = new Date(n.schedule.at); return n.id >= 1101 && n.id <= 1107 && d.getHours() === 12 && d.getMinutes() === 30 && d.getDay() > 0 && d.getDay() < 6; });
       out.bellActive = document.getElementById('notif-bell')?.classList.contains('active') ?? null;
       // Camera
       let handled = null; const real = window.handleImg;
@@ -138,8 +139,8 @@ const run = async () => {
     results.D_nativeDetected = r.native;
     results.D_geoShimInstalledInHead = r.geoShimEarly && r.geoCalls > 0;
     results.D_statusBarDarkText = r.sbStyle === 'LIGHT';
-    results.D_dawnDuskScheduled = JSON.stringify(r.ids) === '[1001,1002]' && r.allFuture;
-    results.D_pastDawnRollsToTomorrow = !!r.dawnTomorrow;
+    results.D_reminderScheduled = r.ids.length >= 4 && r.allFuture;
+    results.D_weekdaysAtLunch = !!r.lunchtime;
     results.E_nativeCameraPrompt = JSON.stringify(r.camCalls) === '["PROMPT"]' && r.aiOpen;
     results.E_photoReachesPhotoID = window_hits.includes('score_image');
     results.DE_noPageErrors = errors.length === 0;

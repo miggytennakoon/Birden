@@ -124,6 +124,12 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
 - [x] Consolidated: one gentle outdoor nudge (walking-nudge) + Today's Thought + nature-timed
       dawn/dusk prompts. The rare-bird alert no longer dangles +XP/FOMO ("A lovely one to go
       and see"). Nothing scolds.
+- [x] v91: the dawn/dusk prompts became one daily reminder at a time the person picks (weekdays by
+      default, never 21:00–07:00), asked after a first break or bird. The walking-nudge box gave way
+      to the "Step outside" card at the top of Discover.
+- [x] v93: removing a bird sticks, on the phone and in the account, including when signed out,
+      offline, or leaving the app straight away. "Step outside" (v91) was taken out to keep Birden
+      simple; the daily reminder and in-season Bird of the Day stay.
 - **Done when:** there is exactly one encouraging nudge, and it never scolds.
 
 ### 2d. Make Reflections genuinely reflective  *(medium)*  ✅ DONE
@@ -236,7 +242,7 @@ Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing feat
       unchanged (`BirdenNative.on === false`, geolocation un-shimmed on web).
 - [ ] **Needs a Mac with full Xcode** (not available in the build env): `npm install` →
       `npx cap add ios` → run in Simulator. Runbook in `docs/CAPACITOR_SETUP.md`.
-- [ ] Next increment (verify on device first): Camera for photo ID, Local Notifications for nudges.
+- [ ] Next increment (verify on device first): Camera for photo ID, Local Notifications for nudges (scheduling written and tested with a fake plugin in v91; not yet seen on a real phone).
 - **Done when:** the app runs as a native build in the Simulator with native location/camera.
 
 ### 4b. Store assets & compliance  *(medium)*

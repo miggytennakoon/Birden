@@ -7,7 +7,7 @@ const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const R = {}, errs = [];
   const open = async (opts = {}, init) => {
-    const ctx = await browser.newContext(opts);
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 759 }, ...opts });
     const page = await ctx.newPage();
     page.on('pageerror', e => errs.push(String(e)));
     await page.route('**://**', r => (r.request().url().includes('localhost') ? r.continue() : r.abort().catch(() => {})));
@@ -25,7 +25,16 @@ const run = async () => {
   R.lineText = await p.evaluate(() => document.getElementById('intro-line')?.textContent);
   await p.waitForTimeout(800);
   R.breathing = await p.evaluate(() => getComputedStyle(document.getElementById('intro-logo')).animationName === 'introBreath');
-  R.lineShown = await p.evaluate(() => getComputedStyle(document.getElementById('intro-line')).opacity === '1');
+  R.lineShown = await p.evaluate(() => { const ln = document.getElementById('intro-line'), lg = document.getElementById('intro-logo'); return getComputedStyle(ln).opacity === '1' && ln.getBoundingClientRect().top >= lg.offsetTop + lg.offsetHeight; });
+  // Logo centred on the viewport (= safe area in the app), 200 px wide, with and without the tagline.
+  const geo = () => p.evaluate(() => { const l = document.getElementById('intro-logo');
+    const cx = l.offsetLeft + l.offsetWidth / 2, cy = l.offsetTop + l.offsetHeight / 2;
+    return { dx: Math.abs(cx - innerWidth / 2), dy: Math.abs(cy - innerHeight / 2), w: l.offsetWidth }; });
+  const g1 = await geo();
+  await p.evaluate(() => document.getElementById('intro-line').remove());
+  const g2 = await geo();
+  R.logoCentred = g1.dx <= 1 && g1.dy <= 1 && g2.dx <= 1 && g2.dy <= 1;
+  R.logoWidth200 = g1.w === 200 && g2.w === 200;
   await p.waitForTimeout(2200);
   R.goneBy3s = !(await present(p));
   // Same browser session → not shown again on reload.

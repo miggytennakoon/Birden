@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v87**). Last refreshed 10 Dec 2026 (v87: simpler launch intro).
+> to the newest `birden_vNN.html`, currently **v93**). Last refreshed 16 Dec 2026 (v93: removing a bird sticks, in the account too; Step outside removed).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -191,7 +191,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v87.html` (~8,850 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v93.html` (~9,900 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -208,7 +208,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 21 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 27 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
   (service worker, at site root for correct scope on Netlify).
@@ -243,7 +243,8 @@ Each can break independently (CARTO already did — it started requiring an API 
 - **iNaturalist** — photos (taxa API) AND photo ID (computer vision).
 - **Wikipedia** — bird info + photo fallback.
 - **Xeno-canto** — reference audio.
-- **Nominatim (OSM)** — reverse geocoding / place names.
+- **Photon (komoot)** — place search as you type (`API.photon`). Never use Nominatim for type-ahead: its policy forbids it.
+- **Nominatim (OSM)** — one-off reverse geocoding / place names / regions.
 - **IP geolocation** — ipwho.is → ipapi.co (ip-api.com dropped in v80: no HTTPS on its free plan, and commercial use isn't allowed).
 - **sunrise-sunset.org** — dawn/dusk nudge timing.
 - **OpenStreetMap tiles** — map base layer (replaced CARTO).
@@ -418,7 +419,84 @@ Recently fixed/shipped:
   splash images (`Splash.imageset/Default@*`) were regenerated with the logo at half size
   so the handoff still matches.
 
-Live now: **v87** (`index.html`, sw cache `birden-shell-v87`). `APP_VER` is still "78",
+- **Launch logo lined up (v88):** fixed the logo "dropping" ~12 pt at the splash → intro
+  handoff (the web view is inset to the safe area; the old splash centred on the screen).
+  Storyboard now = cream view + `Splash-logo` (from `birden_logo_transparent.png`), 200 pt,
+  centred on the Safe Area; the web intro uses the same PNG at 200 px, grid-centred. Tagline
+  is absolute so it can't move the logo; breath scales only about the centre. Splash hides
+  (250 ms) after the logo has decoded + 2 frames. Exit: logo + line fade 300 ms, then cream
+  300 ms. `tests/intro.spec.mjs` checks centre ±1 px and width 200.
+
+- **Accounts are optional: decided, don't revisit (v89).** Birden never requires an account to
+  log. It's against the ethos, and Apple 5.1.1(v) disallows it when the features work without
+  one. Instead: one invitation after a logged bird (waits for the celebration to close), at
+  most one reminder (after "Not now", 10+ species AND 14+ days), then never again
+  (`birden_invite_v1`). Signing in retires it for good. No badges, no scare copy.
+  - **Sync:** same species + same day = same sighting. Pull then push, single-flight
+    (`loadProfile`, `syncSightingsToCloud`), paged past Supabase's 1000-row limit; if the
+    account can't be read nothing is uploaded; nothing local is deleted. Don't await
+    Supabase calls inside `onAuthStateChange` (deadlock).
+  - **Notes and typed spots are private:** `sightings` is world-readable, so they go to
+    `sighting_private` (owner-only). `docs/migrations/sighting_private.sql` is **applied** (11 Dec 2026);
+    signed-out people keep them on the phone.
+- **Haptics vocabulary (v89):** `BirdenNative.feel(kind)`: `first` (new species: MEDIUM, then
+  LIGHT 120 ms later), `log` (repeat: MEDIUM), `tap` (chips, sheet buttons: selection). Never on
+  scroll, toasts or errors. Switch `birden_haptics`; a missing plugin warns once.
+- **Notification rules (v91, replaces v89 dawn/dusk):** one reminder a day at a time the person
+  picks (`birden_nudge` = `{time,weekdays}` or `"off"`), never 21:00–07:00. Native schedules the next
+  7 days (ids 1101–1107) and tops up on launch/resume, so it stops by itself for a lapsed user. Asked
+  once (`birden_nudge_asked`) after a first bird, never at launch, never over another sheet;
+  onboarding only stores a preferred time (`birden_nudge_pref`). Old dawn/dusk opt-ins became an 8:30
+  daily reminder once. Profile → Reminder: change time, "Add to my calendar" (.ics, weekly 15 min).
+  Sun times (`birden_sun`) only add "Light until…" to the copy.
+- **Step outside (added v91, removed v93):** taken out to keep Birden simple. "Days outside" means days
+  with at least one sighting again (`_daysOutsideSet()`). Break data already on a phone
+  (`birden_sessions`, `birden_session_now`) is left alone and never read. Discover shows the
+  "birds nearby" note beside Spotted Nearby again (`buildWalkingNudge`).
+- **Discover order (v91, v93):** Bird of the Day → Spotted Nearby (5 rows) → thought /
+  invitation → Describe → All Birds Near You (common first; birds not reported nearby this month sit
+  under "Not usually here this time of year"). BOTD comes from what's been reported nearby (then the
+  last good radar, then in-season common POOL birds), stays the same all day, and only says "Look out
+  for it" if seen within ~10 km in 14 days. Service notices use human names ("Bird lists"), never slugs.
+- **One place picker (v90):** `createPlacePicker(host,{…})` is the only place search: the header
+  location, the log form's "Change" (that sighting only, `_logPlace`) and editing a sighting. Typed
+  text is never saved as a place; a row must be picked. Edits are drafts until Done.
+- **Days are local (v90):** `_localDay()` for "today", `_parseDay()` to show a stored `YYYY-MM-DD`.
+  Never `toISOString().slice(0,10)` or `new Date("YYYY-MM-DD")` for a sighting's day.
+- **Edited sightings and the cloud (v90):** `_markCloudStale` remembers the old species+day; the next
+  sync deletes that row and uploads the new one. `sightings` has no UPDATE policy, so never update.
+- **Text floor (v90):** 12px minimum (photo credits 11px), fields 16px, `--text3` is `#70675A` (AA on
+  `--bg` and `--bg2`). `tests/place-picker.spec.mjs` walks the screens and enforces it.
+- **Fixed (v89):** the "Your first bird!" card never opened (crash on a missing element).
+  Tests: `gentle-signup`, `feel-notify` (fake Supabase in `tests/fixtures/fake-supabase.js`).
+
+- **What counts as "Rare" (v92):** never `obsReviewed`. `_rareHere(sci)` needs eBird's notable list
+  nearby AND a report on at most 1 of 7 comparable Sundays (`_loadRare`, cached 30 days per region as
+  `birden_days_<code>`). Fewer than 5 usable days, offline, or no answer → no label. POOL's own
+  "rare" is never printed. My Birds shows Rare only when `rareOk` was set as the bird was logged.
+- **Removing (v92, tightened v93):** swipe, grid ✕ and the sighting bin all go `birdenConfirm` (bird +
+  date) → `_removeWithUndo` (6 s) → `_commitRemoval`. Leaving the app (`visibilitychange` hidden,
+  `pagehide`) commits at once. Until then `save()` still writes the bird to disk.
+  - Markers live in `birden_cloud_stale`: `{u,k,t,rm,n,days}`. `k` is `species|*` for a whole bird (every
+    account row for it goes) or `species|day` for one sighting. Pull ignores matching rows;
+    `_pushSightings` deletes them and only then clears the marker. `sighting_private` rows go too.
+  - A day marker matches a row's UTC day or its local day, except rows at exactly midnight UTC: those
+    are plain dates, so only their own day (or people west of UTC would lose the next day's row).
+  - Signed out: markers are kept with `u:null` and taken on by the next account to sign in here.
+  - Logged again: `_loggedAgain` swaps the species marker for its known days, so old sightings an
+    offline phone hadn't removed yet can't return with the new one.
+  - If the account can't be reached: one retry after 4 s, then one toast if online. Markers stay, and
+    are tried on every sync, on launch, on return to the app and on `online`.
+- **Where (v92):** `_where` filters My Birds by country/region per *sighting*, in memory only. UK
+  councils and London boroughs are grouped under counties for display (`_placeOf`); stored data is
+  unchanged. Places with no ISO region (Singapore) are stored as the bare country code.
+- **Photos (v92):** lists use `_lazyThumb` → `_resolveThumb` → one Wikipedia request per 50 birds, then
+  iNaturalist. `_sizedPhoto` picks the size. A gallery counts as loaded only via `_photoCacheAll`.
+- **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
+  because `contentInset: always` already insets the page (it doubled the bottom inset).
+
+Ready in a pull request, not yet deployed: **v93** (`index.html`, sw cache `birden-shell-v93`). The
+website stays on v87 until that pull request, which holds v88 to v93, is merged into `main`. `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
