@@ -926,7 +926,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 #idea-msg{min-height:21px;}
 .ebird-credit{font-size:12px;color:var(--text3);padding:0 16px 6px;}
 .ebird-credit a{color:inherit;}
-.prof-footer{display:flex;justify-content:center;gap:10px;padding:6px 16px calc(110px + env(safe-area-inset-bottom));font-size:13px;color:var(--text3);}
+.prof-end{padding-bottom:calc(110px + env(safe-area-inset-bottom));} /* clears the tab bar */
+.prof-footer{display:flex;justify-content:center;gap:10px;padding:6px 16px 0;font-size:13px;color:var(--text3);}
 .prof-footer a{color:var(--text3);text-decoration:none;}
 .prof-footer a:active{color:var(--green);}
 .prof-delete-btn{background:none;border:none;color:var(--text3);font-family:"DM Sans",sans-serif;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 12px;}
@@ -1434,14 +1435,16 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <!-- Footer: privacy policy + support (public pages on the site) -->
     <div class="prof-photo-note">Photo ID sends your photo, the date and your rough location to Claude, made by Anthropic, to suggest a bird. Birden doesn't keep the photo, and it isn't used to train AI models.</div>
     <div class="prof-photo-note">Bird sightings from <a style="color:inherit" href="https://ebird.org" onclick="event.preventDefault();_openExternal(this.href)">eBird.org</a> (Cornell Lab of Ornithology)</div>
+    <div class="prof-end">
     <div class="prof-footer">
       <a href="https://birden-app.netlify.app/privacy/" target="_blank" rel="noopener">Privacy</a>
       <span aria-hidden="true">·</span>
       <a href="https://birden-app.netlify.app/support/" target="_blank" rel="noopener">Support</a>
     </div>
     <!-- Account deletion: always last on Profile (signed in only; Apple guideline 5.1.1(v)) -->
-    <div id="prof-delete-wrap" style="display:none;padding:12px 16px 8px;text-align:center">
+    <div id="prof-delete-wrap" style="display:none;padding:12px 16px 0;text-align:center">
       <button class="prof-delete-btn" onclick="openDeleteAccount()">Delete account</button>
+    </div>
     </div>
   </div>
 </div>

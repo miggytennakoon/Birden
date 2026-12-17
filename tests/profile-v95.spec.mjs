@@ -51,8 +51,8 @@ R.limits = await p.getAttribute('#idea-txt', 'maxlength') === '1000' && await p.
 R.aboveFooter = await p.evaluate(() => !!(document.getElementById('idea-txt').compareDocumentPosition(document.querySelector('.prof-footer')) & 4));
 await p.context().close();
 p = await open(true); await p.click('#n-profile'); await send('Signed in idea'); R.signedInId = (await rows())[0]?.user_id === 'u-a';
-R.deleteIsLast = await vis(p, '#prof-delete-wrap') && await p.evaluate(() => document.getElementById('prof-delete-wrap') === document.querySelector('.prof-footer').parentElement.lastElementChild);
-await p.locator('#prof-delete-wrap').scrollIntoViewIfNeeded(); await shot(p, 'profile-end');
+R.deleteIsLast = await vis(p, '#prof-delete-wrap') && await p.evaluate(() => document.getElementById('prof-delete-wrap') === document.querySelector('.prof-end').lastElementChild && !document.querySelector('.prof-end').nextElementSibling);
+await p.waitForTimeout(6000); await p.evaluate(() => window.scrollTo(0, 1e6)); await p.mouse.move(195, 400); await p.mouse.wheel(0, 9000); await p.waitForTimeout(500); await shot(p, 'profile-end');
 R.noPageErrors = !errs.length;
 await browser.close();
 let bad = 0; for (const [k, v] of Object.entries(R)) { if (!v) bad++; console.log(v ? 'PASS' : 'FAIL', k); }
