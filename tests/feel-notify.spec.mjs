@@ -16,7 +16,7 @@ const run = async () => {
         return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ status: 'OK', results: { sunrise: at(7, 2), sunset: at(17, 30) } }) }); }
       return u.includes('localhost') || u.startsWith('data:') ? r.continue() : r.abort().catch(() => {}); });
     await page.addInitScript((o) => {
-      localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_ob_v', '78');
+      localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_prof_settings_open', '1'); localStorage.setItem('birden_ob_v', '78');
       localStorage.setItem('birden_invite_v1', '{"shown":"2026-01-01","reminded":"2026-01-02"}');
       if (!o.ask) localStorage.setItem('birden_nudge_asked', '1');
       if (o.oldOptIn) { localStorage.setItem('birden_notif_asked', 'asked'); }

@@ -50,12 +50,13 @@ const see = (p, t) => p.locator('#ai-modal').getByText(t, { exact: false }).firs
 const sheetOpen = p => p.evaluate(() => document.getElementById('ai-modal').classList.contains('open'));
 const shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${n}.png` }); };
 const choose = async p => { // through the real button and file picker
-  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#ai-modal .ai-gal')]);
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('.id-compact .ai-gal')]);
   await fc.setFiles({ name: 'bird.jpg', mimeType: 'image/jpeg', buffer: p.photo });
   await p.waitForSelector('#ai-step-crop', { state: 'visible' });
 };
 const identify = async (p, button = 'Use the whole photo') => {
-  if (!(await sheetOpen(p))) await p.click('#id-fab'); else if (await p.locator('#id-retry').isVisible()) await p.click('#id-retry');
+  if (await p.locator('#id-retry').isVisible()) await p.click('#id-retry'); else if (!(await sheetOpen(p))) await p.click('#id-fab'); else await p.click('#ai-modal >> text="Close"');
+  await p.waitForTimeout(150);
   await choose(p); await p.click(`text=${button}`); await p.waitForTimeout(500);
 };
 const size = (p, b64) => p.evaluate(async b => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
@@ -65,8 +66,10 @@ const badges = p => p.evaluate(() => [FL.aiCount || 0, !!FL.usedAI].join());
 // 1. Signed out, the very first photo.
 let p = await open({ note: false });
 R.discoverHasPhotoButtons = await p.locator('.id-compact .ai-btn').count() === 2;
-await p.click('#id-fab');
-R.choice = await see(p, 'Take a photo') && await see(p, 'Choose a photo') && await see(p, 'Describe what you saw'); await shot(p, '1-choice');
+await p.setViewportSize({ width: 393, height: 560 }); await p.evaluate(() => go('profile')); await p.click('#id-fab'); await p.waitForTimeout(1200);
+R.binocularsShowTheCard = !(await sheetOpen(p)) && await p.evaluate(() => { const c = document.querySelector('.id-compact').getBoundingClientRect(), h = document.getElementById('header').getBoundingClientRect(); return document.querySelector('#p-discover.active') && c.top >= h.bottom && c.top <= h.bottom + 20; }); await p.setViewportSize({ width: 393, height: 800 }); await shot(p, '1-binoculars');
+R.binocularsLabel = await p.getAttribute('#id-fab', 'aria-label') === 'Go to Identify a bird' && !(await p.locator('#ai-step-choose').count());
+R.tiles = await p.evaluate(() => [...document.querySelectorAll('.id-compact .ai-btn')].every(b => { const h = b.getBoundingClientRect().height, s = getComputedStyle(b); return h >= 44 && h <= 70 && s.fontSize === '14px' && s.borderTopStyle === 'dashed' && b.querySelector('svg').clientWidth === 22; }));
 await choose(p); await shot(p, '2-crop');
 // Zoom in with the slider, then compare: the red middle now fills more of the square.
 await p.locator('#ai-zoom').evaluate(e => { e.value = 60; e.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -139,7 +142,7 @@ R.lateAnswerIgnored = !(await sheetOpen(p)) && !(await p.locator('.ai-card').fir
 p.slow = 60000; const t0 = Date.now(); await identify(p); await p.waitForSelector('#ai-fail-inner .ai-handoff', { state: 'visible', timeout: 25000 });
 R.timesOut = await see(p, "Couldn't check this photo just now") && Date.now() - t0 > 18000; p.slow = 0; await p.click('#ai-modal >> text="Close"');
 // Offline: says so before asking for a photo.
-const n = p.sent.length; await p.context().setOffline(true); await p.click('#id-fab'); await p.click('#ai-modal .ai-cam'); await p.waitForTimeout(300);
+const n = p.sent.length; await p.context().setOffline(true); await p.click('.id-compact .ai-cam'); await p.waitForTimeout(300);
 R.offline = await see(p, 'Photo ID needs a connection') && await p.locator('#ai-fail-inner .ai-handoff-btn').isVisible() && p.sent.length === n;
 await p.context().setOffline(false); await p.context().close();
 

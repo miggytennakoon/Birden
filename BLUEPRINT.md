@@ -78,6 +78,8 @@ Goal: no half-wired or embarrassing-in-review features.
 ### 1c. (Optional) Deploy a real photo fallback  *(medium)*
 - [x] v94: photo ID is back, through our own server to Claude. iNaturalist closed its endpoint, so this
       replaces it rather than backing it up. Crop, three suggestions, confirm before saving, 5 a day.
+- [x] v95: Rare first follows the labels on the cards, smaller photo tiles, binoculars go straight to
+      Identify, Your places in Reflections, folding Settings and Offline regions, Share an idea, eBird credit.
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
@@ -471,4 +473,4 @@ radar, songs) show one calm line, no errors, no blank cards.
 - Geolocation shim now runs in `<head>`, before boot calls `gpsLocate`, so iOS shows its own
   prompt instead of WKWebView's "localhost" one.
 - Status bar: `Style.Light` (dark text on the cream background).
-- Photo ID opens from the binoculars button and from Discover (v94).
+- Photo ID opens from the Identify card on Discover; the binoculars button scrolls there (v95).

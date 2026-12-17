@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v94**). Last refreshed 17 Dec 2026 (v94: identify a bird from a photo, with Claude).
+> to the newest `birden_vNN.html`, currently **v95**). Last refreshed 17 Dec 2026 (v95: honest Rare first, Your places, folding Profile sections, Share an idea).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -98,7 +98,10 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   birds reported nearby, scaled by count). Shows a "Closest matches" top-10 with a calm
   one-line "why" + "Show more"; no %/confidence. eBird birds get size/colour from an
   offline `TRAIT_HINTS` table + family-size fallback (never defaulted to "medium").
-- **All Birds Near You** — browsable local species list (eBird + built-in POOL).
+- **All Birds Near You** — browsable local species list (eBird + built-in POOL). Both sort orders go by
+  `_rarityNow`, the same value the card prints (v95): rare 3, uncommon 1, not sure 0.5, common 0. A bird
+  with no label never leads Rare first while another bird has one. "Sightings from eBird.org" sits under
+  the heading; keep it, eBird's terms ask for credit.
 
 ### My Birds (the life list)
 - Life list with **Overall / This Year** toggle, species count, **map** of sightings
@@ -129,6 +132,9 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
     "This month: N days outside".
   - **On this day** — a gentle past-year memory ("A year ago you noticed the Kingfisher"), offline.
   - **Your regulars** — birds noticed on 3+ distinct days ("Seen N times since <month>").
+  - **Your places** *(v95)* — up to four places with 2+ days out ("12 days · 34 species"), grouped by
+    `_placeOf` as in Where. A tap opens My Birds filtered to that place, all years. `buildPlaces()` only
+    runs while Reflections is showing.
   - **Milestones** — one chip per *ladder family* (species, days, places, regions, countries,
     oneDay, returning, endemics, rarity), showing only the highest earned rung
     ("200 species · Master Birder"); ~6–9 chips. Below, a collapsible **"Little discoveries · N"**
@@ -160,10 +166,17 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   Merlin packs). The list shows your area first, then saved packs, then popular countries,
   then "Show all". Each row shows an estimated size and Download, then Update/Remove;
   downloads can be paused and resumed.
+- **Folding sections (v95)** — Settings and Offline regions start closed; `_profFold(name,open)` keeps the
+  choice in `birden_prof_settings_open` / `birden_prof_offline_open`. Anything that sends someone to one
+  of them should call `_profFold(name,true)` first.
+- **Share an idea (v95)** — one text box, signed in or out, 5 a day per device. Saves to the Supabase table
+  `suggestions` (`supabase/migrations/20261218_suggestions.sql`). The app can only add rows; read them in
+  Table Editor → suggestions. `BUILD` ("v95") is sent along, so change it with every new version.
 
 ### Identify (central FAB)
-- The binoculars button offers "Take a photo", "Choose a photo" and "Describe what you saw". The same
-  photo buttons sit above Describe on Discover.
+- The binoculars button only scrolls: it opens Discover with the whole "Identify a bird" card just below
+  the header (v95, `goIdentify()`). No popup. The card has "Take a photo", "Choose a photo" and Describe.
+  The photo sheet (`#ai-modal`) opens once there's a photo, or a message to show.
 - **Photo ID (v94)** — choose → crop → up to three birds, each with how sure, what was seen in the photo,
   and whether it's been reported nearby. Tap one to open its normal log step; nothing is saved until then.
 - In the iOS app both buttons go through `@capacitor/camera` (camera, or Photos).
@@ -208,7 +221,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v94.html` (~9,900 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v95.html` (~9,900 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -420,7 +433,7 @@ Recently fixed/shipped:
     (adds "Save this area in Offline packs…" when nothing is saved). Refetches quietly on
     `online`. Checked in `tests/offline.spec.mjs`.
   - **Profile order:** your stats sit right under the header; Offline regions moved to the
-    end of Profile, just above Delete account and the Privacy · Support footer.
+    end of Profile, above Delete account, Share an idea (v95) and the Privacy · Support footer.
 
 - **Mindful launch (v86):** the iOS splash no longer auto-hides; `BirdenNative.boot()` hides
   it (300 ms fade) once `#intro` (first in `<body>`) has painted. The intro logo is cropped
@@ -491,7 +504,7 @@ Recently fixed/shipped:
 - **What counts as "Rare" (v92):** never `obsReviewed`. `_rareHere(sci)` needs eBird's notable list
   nearby AND a report on at most 1 of 7 comparable Sundays (`_loadRare`, cached 30 days per region as
   `birden_days_<code>`). Fewer than 5 usable days, offline, or no answer → no label. POOL's own
-  "rare" is never printed. My Birds shows Rare only when `rareOk` was set as the bird was logged.
+  "rare" is never printed, and since v95 it doesn't affect the order of All Birds Near You either. My Birds shows Rare only when `rareOk` was set as the bird was logged.
 - **Removing (v92, tightened v93):** swipe, grid ✕ and the sighting bin all go `birdenConfirm` (bird +
   date) → `_removeWithUndo` (6 s) → `_commitRemoval`. Leaving the app (`visibilitychange` hidden,
   `pagehide`) commits at once. Until then `save()` still writes the bird to disk.
@@ -513,18 +526,21 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94** (`index.html`, sw cache `birden-shell-v94`) is on the branch
-`v94-photo-id`, and needs the steps in "Photo ID setup" below before it works. `APP_VER` is still "78",
+The website is on **v93**. **v94 and v95** (`index.html`, sw cache `birden-shell-v95`) are on the branch
+`v94-photo-id`, in one pull request. Photo ID's server side is live. Share an idea needs its migration run
+first. `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
 - **Try Delete account once end-to-end** with a throwaway username (the SQL is applied;
   it hasn't been exercised on a real account yet).
 - Contact on `/privacy/` and `/support/` is the owner's Hotmail for now. Swap it for a dedicated Birden address (planned Gmail) once it exists.
-- **Photo ID setup (the owner does this):** API key with a monthly spend limit → run
-  `supabase/migrations/20261217_photo_id.sql` → set the `ANTHROPIC_API_KEY` secret → deploy
-  `identify-bird` → `node tests/photo-id-eval.mjs` with photos whose birds are known. None of it was
-  done as of 17 Dec 2026. Until then photo ID says "Couldn't check this photo just now".
+- **Photo ID:** set up and live since 17 Dec 2026 (key, migration, function, 50 photos a day in all).
+  Still to do: measure accuracy with the owner's photos (`node tests/photo-id-eval.mjs`).
+- **Share an idea:** run `supabase/migrations/20261218_suggestions.sql` in the SQL Editor. Until then
+  sending says "Couldn't send just now."
+- **eBird API:** the key belongs to the owner's eBird account and ships inside the app. Non-commercial use
+  only without written permission, with credit to eBird.org. Ask eBird before a public launch.
 - **Running on the owner's iPhone (10 Dec 2026):** signed with the free Personal Team
   (bundle id `app.birden.mobile`, device "MIGGY (2)", iPhone 16 Pro Max, iOS 26.5.2) and
   launching fine. Personal Team builds expire after 7 days: plug in and press ▶ to refresh.

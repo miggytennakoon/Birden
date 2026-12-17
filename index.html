@@ -485,7 +485,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
 /* ── AI MODAL ── */
 .ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.ai-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:14px;border:1.5px dashed var(--border2);background:var(--bg);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;}
+.ai-btn{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:9px 8px;border-radius:14px;border:1.5px dashed var(--border2);background:var(--bg);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.3;font-weight:500;color:var(--text2);cursor:pointer;}
 .ai-btn:active{border-color:var(--green);color:var(--green);background:var(--green-lt);}
 .ai-link{display:block;width:100%;padding:12px;margin-top:8px;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--green);cursor:pointer;}
 .ai-crop{position:relative;width:100%;max-width:min(100%,46dvh);aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--bg3);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
@@ -759,6 +759,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .where-item{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 20px;border:none;border-top:1px solid var(--border);background:none;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);text-align:left;cursor:pointer;}
 .where-item .n{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--text3);}
 .where-item.on{color:var(--green);font-weight:600;}
+.place-row{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:3px 16px 7px;padding:10px 12px;border:none;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-family:'DM Sans',sans-serif;text-align:left;cursor:pointer;}
+.place-name{display:block;font-size:14px;font-weight:600;color:var(--text);}
+.place-sub{display:block;font-size:13px;color:var(--text3);margin-top:2px;}
 .where-flag{font-size:20px;width:24px;flex-shrink:0;text-align:center;}
 .yr-pill-sm{padding:5px 0;font-size:13px;}
 .yr-pill.active{background:var(--green);color:#fff;}
@@ -897,6 +900,19 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .set-sw[aria-checked="true"]{background:var(--green);}
 .set-sw[aria-checked="true"]::after{transform:translateX(18px);}
 .set-btn{padding:8px 14px;margin:0 6px 6px 0;border:none;border-radius:99px;background:var(--bg2);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;}
+.prof-fold{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:-10px 0;padding:0;background:none;border:none;font-family:inherit;text-align:left;cursor:pointer;}
+.prof-fold span{font-size:13px;color:var(--text3);}
+.prof-fold span::before{content:"▸";}
+.prof-fold[aria-expanded="true"] span::before{content:"▾";}
+.idea-box{padding:2px 16px 14px;}
+.idea-line{font-size:14px;color:var(--text2);line-height:1.5;}
+#idea-txt{display:block;width:100%;margin:8px 0;padding:10px 12px;border:1px solid var(--border2);border-radius:12px;background:var(--surface);font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.45;color:var(--text);resize:vertical;outline:none;}
+#idea-txt:focus{border-color:var(--green);}
+#idea-send{background:var(--green);color:#fff;}
+#idea-send:disabled{background:var(--bg2);color:var(--text3);cursor:default;}
+#idea-msg{min-height:21px;}
+.ebird-credit{font-size:12px;color:var(--text3);padding:0 16px 6px;}
+.ebird-credit a{color:inherit;}
 .prof-footer{display:flex;justify-content:center;gap:10px;padding:6px 16px calc(110px + env(safe-area-inset-bottom));font-size:13px;color:var(--text3);}
 .prof-footer a{color:var(--text3);text-decoration:none;}
 .prof-footer a:active{color:var(--green);}
@@ -1202,8 +1218,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="id-compact">
       <div class="sec-title" style="font-size:15px;margin:0 0 10px">Identify a bird</div>
       <div class="ai-grid" style="margin-bottom:16px">
-        <button class="ai-btn ai-cam" onclick="triggerCamera()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>Take a photo</button>
-        <button class="ai-btn ai-gal" onclick="triggerUpload()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>Choose a photo</button>
+        <button class="ai-btn ai-cam" onclick="triggerCamera()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>Take a photo</button>
+        <button class="ai-btn ai-gal" onclick="triggerUpload()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>Choose a photo</button>
       </div>
       <!-- SIZE CHIPS: always visible -->
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 10px 0;">
@@ -1265,6 +1281,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         </div>
       </div>
     <div class="sec-desc" id="blist-desc">Ordered by common → rare · based on your region</div>
+    <div class="ebird-credit">Sightings from <a href="https://ebird.org" onclick="event.preventDefault();_openExternal(this.href)">eBird.org</a></div>
     <div id="blist"></div>
     <!-- RARE NEAR YOU strip -->
     <div id="rare-near-sec" style="display:none;margin:8px 0 0;">
@@ -1332,6 +1349,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div id="reflect-recap"></div>
     <div id="reflect-onthisday"></div>
     <div id="reflect-regulars"></div>
+    <div id="reflect-places"></div>
     <div id="reflect-milestones"></div>
     <div id="ach-list" style="display:none"></div>
   </div>
@@ -1369,8 +1387,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     </div>
 
     <!-- Settings (v89) -->
-    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Settings</div></div>
-    <div class="set-card">
+    <div class="sec-hd" style="margin-top:8px"><button type="button" class="sec-title prof-fold" id="fold-settings" aria-expanded="false" aria-controls="prof-settings" onclick="_profFold('settings')">Settings<span aria-hidden="true"></span></button></div>
+    <div class="set-card" id="prof-settings" hidden>
       <div class="set-row"><div class="set-txt"><div class="set-t">Reminder</div><div class="set-s" id="set-notif-sub">Off</div><div class="set-s">One gentle note a day. Nothing else.</div></div>
         <button class="set-sw" id="set-notif-sw" role="switch" aria-checked="false" aria-label="Daily reminder" onclick="toggleNudge()"></button></div>
       <button class="set-btn" id="set-notif-change" style="display:none" onclick="openNudgeSheet()">Change the time</button>
@@ -1383,18 +1401,29 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     </div>
 
     <!-- Offline regions (Phase 5; last on Profile since v85) -->
-    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Offline regions</div></div>
+    <div class="sec-hd" style="margin-top:8px"><button type="button" class="sec-title prof-fold" id="fold-offline" aria-expanded="false" aria-controls="prof-offline" onclick="_profFold('offline')">Offline regions<span aria-hidden="true"></span></button></div>
+    <div id="prof-offline" hidden>
     <div class="offr-intro">Save a country's birds to this device so you can browse them without signal.</div>
     <div class="offr-list" id="offr-list"></div>
     <div class="offr-store" id="offr-store"></div>
+    </div>
 
     <!-- Account deletion (signed in only; Apple guideline 5.1.1(v)) -->
     <div id="prof-delete-wrap" style="display:none;padding:28px 16px 8px;text-align:center">
       <button class="prof-delete-btn" onclick="openDeleteAccount()">Delete account</button>
     </div>
 
+    <!-- Share an idea (v95) -->
+    <div class="sec-hd" style="margin-top:8px"><label class="sec-title" for="idea-txt">Share an idea</label></div>
+    <div class="idea-box">
+      <div class="idea-line">Something you'd like Birden to do, or do differently? I read every one.</div>
+      <textarea id="idea-txt" rows="4" maxlength="1000" oninput="document.getElementById('idea-send').disabled=!this.value.trim()"></textarea>
+      <button type="button" class="set-btn" id="idea-send" onclick="sendIdea()" disabled>Send</button>
+      <div class="idea-line" id="idea-msg" role="status"></div>
+    </div>
     <!-- Footer: privacy policy + support (public pages on the site) -->
     <div class="prof-photo-note">Photo ID sends your photo, the date and your rough location to Claude, made by Anthropic, to suggest a bird. Birden doesn't keep the photo, and it isn't used to train AI models.</div>
+    <div class="prof-photo-note">Bird sightings from <a style="color:inherit" href="https://ebird.org" onclick="event.preventDefault();_openExternal(this.href)">eBird.org</a> (Cornell Lab of Ornithology)</div>
     <div class="prof-footer">
       <a href="https://birden-app.netlify.app/privacy/" target="_blank" rel="noopener">Privacy</a>
       <span aria-hidden="true">·</span>
@@ -1455,7 +1484,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 </div>
 
 
-<button id="id-fab" onclick="goIdentify()" aria-label="Identify a bird from a photo" title="Identify a bird">
+<button id="id-fab" onclick="goIdentify()" aria-label="Go to Identify a bird" title="Identify a bird">
   <!-- Binoculars — the Identify mark (Birden green FAB, white glyph). -->
   <svg width="26" height="26" viewBox="796 796 200 200" fill="white" aria-hidden="true">
     <path d="M990.047,906.386c0.028,0.041,0.045,0.065,0.045,0.065l-21.113-43.591c-0.299-0.637-0.618-1.264-0.955-1.878l-0.024-0.047v0.002c-4.397-7.982-11.835-14.06-20.737-16.677l-7.659-15.578l-0.019,0.018c-3.283-6.246-9.828-10.521-17.362-10.521c-10.812,0-19.608,8.798-19.608,19.611v20.027c0,3.65-2.959,6.609-6.609,6.612c-0.002,0-0.003,0-0.004,0c-0.002,0-0.003,0-0.004,0c-3.651-0.003-6.608-2.962-6.608-6.612V837.79c0-10.813-8.798-19.611-19.611-19.611c-7.533,0-14.077,4.275-17.361,10.521l-0.019-0.018l-7.658,15.578c-8.903,2.617-16.341,8.693-20.737,16.676l-0.002-0.001l-0.023,0.046c-0.337,0.615-0.654,1.242-0.955,1.878l-21.113,43.592c0,0,0.017-0.024,0.045-0.065c-3.274,6.345-5.137,13.531-5.137,21.15c0,25.521,20.765,46.285,46.286,46.285c20.187,0,37.386-12.995,43.699-31.056c0.026-0.065,0.051-0.121,0.077-0.193c1.849-5.078,5.639-7.282,9.122-7.282s7.274,2.204,9.12,7.282c0.028,0.072,0.053,0.128,0.078,0.193c6.313,18.061,23.513,31.056,43.7,31.056c25.521,0,46.286-20.764,46.286-46.285C995.185,919.917,993.323,912.73,990.047,906.386z M843.02,961.993c-18.808,0-34.054-15.247-34.054-34.054c0-18.806,15.246-34.053,34.054-34.053c18.807,0,34.053,15.247,34.053,34.053C877.072,946.746,861.826,961.993,843.02,961.993z M948.927,961.993c-18.806,0-34.053-15.247-34.053-34.054c0-18.806,15.247-34.053,34.053-34.053c18.808,0,34.054,15.247,34.054,34.053C982.98,946.746,967.734,961.993,948.927,961.993z"/>
@@ -1680,19 +1709,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="handle" style="margin-top:10px"></div>
     <div class="ai-pad">
 
-    <div id="ai-step-choose">
-      <div class="sheet-title" style="display:flex;align-items:center;gap:8px;">
-        <svg width="22" height="22" viewBox="796 796 200 200" fill="var(--green)" style="flex-shrink:0;" aria-hidden="true">
-          <path d="M990.047,906.386c0.028,0.041,0.045,0.065,0.045,0.065l-21.113-43.591c-0.299-0.637-0.618-1.264-0.955-1.878l-0.024-0.047v0.002c-4.397-7.982-11.835-14.06-20.737-16.677l-7.659-15.578l-0.019,0.018c-3.283-6.246-9.828-10.521-17.362-10.521c-10.812,0-19.608,8.798-19.608,19.611v20.027c0,3.65-2.959,6.609-6.609,6.612c-0.002,0-0.003,0-0.004,0c-0.002,0-0.003,0-0.004,0c-3.651-0.003-6.608-2.962-6.608-6.612V837.79c0-10.813-8.798-19.611-19.611-19.611c-7.533,0-14.077,4.275-17.361,10.521l-0.019-0.018l-7.658,15.578c-8.903,2.617-16.341,8.693-20.737,16.676l-0.002-0.001l-0.023,0.046c-0.337,0.615-0.654,1.242-0.955,1.878l-21.113,43.592c0,0,0.017-0.024,0.045-0.065c-3.274,6.345-5.137,13.531-5.137,21.15c0,25.521,20.765,46.285,46.286,46.285c20.187,0,37.386-12.995,43.699-31.056c0.026-0.065,0.051-0.121,0.077-0.193c1.849-5.078,5.639-7.282,9.122-7.282s7.274,2.204,9.12,7.282c0.028,0.072,0.053,0.128,0.078,0.193c6.313,18.061,23.513,31.056,43.7,31.056c25.521,0,46.286-20.764,46.286-46.285C995.185,919.917,993.323,912.73,990.047,906.386z M843.02,961.993c-18.808,0-34.054-15.247-34.054-34.054c0-18.806,15.246-34.053,34.054-34.053c18.807,0,34.053,15.247,34.053,34.053C877.072,946.746,861.826,961.993,843.02,961.993z M948.927,961.993c-18.806,0-34.053-15.247-34.053-34.054c0-18.806,15.247-34.053,34.053-34.053c18.808,0,34.054,15.247,34.054,34.053C982.98,946.746,967.734,961.993,948.927,961.993z"/>
-        </svg>Identify a bird</div>
-      <div class="sheet-sub">Birden suggests up to three birds from your photo. Nothing is saved until you confirm.</div>
-      <div class="ai-grid">
-        <button class="ai-btn ai-cam" onclick="triggerCamera()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>Take a photo</button>
-        <button class="ai-btn ai-gal" onclick="triggerUpload()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>Choose a photo</button>
-      </div>
-      <button class="ai-handoff-btn" onclick="handoffToDescribe()" style="margin-top:10px">Describe what you saw</button>
-    </div>
-
     <!-- Crop -->
     <div id="ai-step-crop" style="display:none">
       <div class="sheet-title">Move the bird into the square</div>
@@ -1721,7 +1737,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div id="ai-step-result" style="display:none"><div id="ai-result-inner"></div></div>
     <div id="ai-step-fail" style="display:none"><div id="ai-fail-inner"></div></div>
 
-    <button id="id-retry" onclick="resetAI()" class="ai-link" style="display:none">Try another photo</button>
+    <button id="id-retry" onclick="closeAI();goIdentify()" class="ai-link" style="display:none">Try another photo</button>
     <button class="ghost-btn" onclick="closeAI()">Close</button>
     </div>
   </div>
@@ -1819,6 +1835,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
+const BUILD="v95"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -4720,7 +4737,7 @@ function renderBirds(){
   let birds=getFiltered(); // text query (if any) already applied as a hard filter
   // Month/checklist tiers are for identifying, not for the everyday list.
   if(!scoredMode&&!window._describeQ)birds=birds.filter(b=>b._tag!=="month"&&b._tag!=="region");
-  const rarityRank={common:0,uncommon:1,rare:2,epic:3};
+  const rarityRank={common:0,uncommon:1,rare:2,epic:3},rareFirst=window._sortRareFirst===true;
 
   const titleEl=document.getElementById("blist-title");
   const descEl=document.getElementById("blist-desc");
@@ -4732,10 +4749,11 @@ function renderBirds(){
     if(titleEl)titleEl.textContent="Closest matches";
     if(descEl)descEl.textContent="Best guesses for what you described — tap any to compare photos";
   }else{
-    const dir=window._sortRareFirst===true?-1:1;
-    birds.sort((a,b)=>dir*((rarityRank[a.rarity]||0)-(rarityRank[b.rarity]||0)));
+    // Sorted by the rarity the card prints, so the order and the labels agree. Not sure sits above Common.
+    const dir=rareFirst?-1:1,rank=new Map(birds.map(b=>{const r=_rarityNow(b);return [b,r?{uncommon:1,rare:3}[r]||0:.5];}));
+    birds.sort((a,b)=>dir*(rank.get(a)-rank.get(b)));
     if(titleEl)titleEl.textContent="All Birds Near You";
-    if(descEl)descEl.textContent=_recentSciSet()?"Reported near you this month first, common birds first":"Ordered by common → rare · based on your region";
+    if(descEl)descEl.textContent=_recentSciSet()?`Reported near you this month first, ${rareFirst?"rarer":"common"} birds first`:`Ordered by ${rareFirst?"rare → common":"common → rare"} · based on your region`;
   }
 
   const el=document.getElementById("blist");
@@ -4747,11 +4765,13 @@ function renderBirds(){
   const bands=scoredMode?bandBirds(uniq):null;
   // Plain list: birds reported nearby in the last month lead; the rest wait behind one quiet row.
   const recent=scoredMode?null:_recentSciSet();
-  const mainB=recent?uniq.filter(b=>recent.has(b.sci)||LL.some(x=>x.sci&&x.sci===b.sci)):uniq;
+  let mainB=recent?uniq.filter(b=>recent.has(b.sci)||LL.some(x=>x.sci&&x.sci===b.sci)):uniq;
+  // Nothing uncommon here: a bird with no label still doesn't lead.
+  if(!scoredMode&&rareFirst&&mainB.length&&!_rarityNow(mainB[0]))mainB=[...mainB.filter(b=>_rarityNow(b)),...mainB.filter(b=>!_rarityNow(b))];
   const offB=recent?uniq.filter(b=>!mainB.includes(b)):[];
   document.getElementById("bcount").textContent = scoredMode ? "" : `${mainB.length} species`;
   const sb=document.getElementById("sort-btn");
-  if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=window._sortRareFirst===true?"Rare first ✓":"Common first ✓";}
+  if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=rareFirst?"Rare first ✓":"Common first ✓";}
 
   el.innerHTML="";
   const ff=document.getElementById("filter-foot");
@@ -5620,17 +5640,16 @@ async function _nativePickPhoto(source){
     await handleImg({files:[blob],value:""});
   }catch(e){
     const why=String(e?.message||e);
-    if(/cancel/i.test(why))return; // changed their mind: stay on the choice
+    if(/cancel/i.test(why))return; // changed their mind
     if(/access|permission|denied/i.test(why))toast(`Allow ${cam?"the camera":"photos"} for Birden in iPhone Settings first.`);
     else toast(cam?"Couldn't open the camera just now.":"Couldn't open your photos just now.");
   }
 }
 function _aiPick(source,inputId){
-  document.getElementById("ai-modal").classList.add("open");
-  resetAI();
+  _aiForget();_ai.opened=null;
   if(!navigator.onLine){_aiOffline();return;}
   if(window.BirdenNative?.on){_nativePickPhoto(source);return;}
-  setTimeout(()=>document.getElementById(inputId).click(),120);
+  document.getElementById(inputId).click(); // the sheet opens once there's a photo
 }
 function triggerCamera(){_aiPick("CAMERA","cam-in");}
 function triggerUpload(){_aiPick("PHOTOS","upl-in");}
@@ -5644,19 +5663,15 @@ const _ai={run:0,b64:null,url:null,opened:null,w:0,h:0,s:1,min:1,x:0,y:0};
 const _AI_EDGE=1568,_AI_WAIT=20000;
 
 function _aiShow(step){
-  ["choose","crop","note","scan","result","fail"].forEach(k=>{document.getElementById("ai-step-"+k).style.display=k===step?"block":"none";});
+  ["crop","note","scan","result","fail"].forEach(k=>{document.getElementById("ai-step-"+k).style.display=k===step?"block":"none";});
   document.getElementById("id-retry").style.display=step==="result"||step==="fail"?"block":"none";
+  document.getElementById("ai-modal").classList.add("open");
   document.querySelector("#ai-modal .sheet").scrollTop=0;
 }
 function _aiForget(){
   _ai.run++;_ai.b64=null;
   if(_ai.url)URL.revokeObjectURL(_ai.url);_ai.url=null;
   ["ai-crop-img","id-preview"].forEach(id=>document.getElementById(id).removeAttribute("src"));
-}
-function resetAI(){
-  _aiForget();_ai.opened=null;
-  ["cam-in","upl-in"].forEach(id=>{document.getElementById(id).value="";});
-  _aiShow("choose");
 }
 function _aiSay(title,body,again){ // again: [label, what it calls]
   document.getElementById("ai-fail-inner").innerHTML=`
@@ -5819,15 +5834,52 @@ function _aiBack(){
 }
 function handoffToDescribe(){closeAI();goDescribe();}
 
+// ── PROFILE: folding sections and ideas (v95) ── both sections start closed; the choice is remembered.
+// To send someone to a section from elsewhere, call _profFold(name,true) first.
+function _profFold(name,open){
+  const btn=document.getElementById("fold-"+name),on=open??btn.getAttribute("aria-expanded")!=="true";
+  btn.setAttribute("aria-expanded",String(on));
+  document.getElementById("prof-"+name).hidden=!on;
+  try{localStorage.setItem(`birden_prof_${name}_open`,on?"1":"0");}catch(_){}
+}
+["settings","offline"].forEach(n=>{if(localStorage.getItem(`birden_prof_${n}_open`)==="1")_profFold(n,true);});
+
+const IDEAS_A_DAY=5;
+async function sendIdea(){
+  const box=document.getElementById("idea-txt"),btn=document.getElementById("idea-send"),msg=document.getElementById("idea-msg"),body=box.value.trim();
+  if(!body||btn.disabled)return;
+  let sent={};try{sent=JSON.parse(localStorage.getItem("birden_ideas")||"{}")||{};}catch(_){}
+  const day=_localDay(),n=sent.day===day?sent.n:0;
+  if(n>=IDEAS_A_DAY){msg.textContent="That's five for today. Keep this one for tomorrow.";return;}
+  btn.disabled=true;msg.textContent="";
+  let ok=false,t;
+  if(supa&&navigator.onLine)try{
+    const r=await Promise.race([
+      supa.from("suggestions").insert({body,user_id:sbUser?.id||null,app_version:BUILD,platform:window.BirdenNative?.on?"ios":"web"}),
+      new Promise((_,no)=>{t=setTimeout(()=>no(new Error("timeout")),15000);})]);
+    ok=!r.error;
+  }catch(_){}
+  clearTimeout(t);
+  if(!ok){btn.disabled=false;msg.textContent="Couldn't send just now. Try again when you're online.";return;}
+  try{localStorage.setItem("birden_ideas",JSON.stringify({day,n:n+1}));}catch(_){}
+  box.value="";msg.textContent="Thank you, it's on its way.";
+  setTimeout(()=>{if(msg.textContent.startsWith("Thank you"))msg.textContent="";},5000);
+}
+
 // ── TABS ──
-// The binoculars button: photo or Describe.
+// The binoculars button: the whole Identify card, just below the floating header.
 function goIdentify(){
-  document.getElementById("ai-modal").classList.add("open");
-  resetAI();
+  go("discover");
+  setTimeout(()=>{ // once the pane is showing
+    const el=document.querySelector(".id-compact");
+    el.style.scrollMarginTop=`${Math.round(document.getElementById("header").getBoundingClientRect().bottom)+12}px`;
+    el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    el.style.transition="box-shadow .25s";
+    el.style.boxShadow="0 0 0 2.5px var(--green)";
+    setTimeout(()=>{el.style.boxShadow="";},1400);
+  },60);
 }
 function goDescribe(){
-  // Always go to Discover pane first
-  go('discover');
   // Collapse more-filters panel if open
   const mfp=document.getElementById('more-filters-panel');
   if(mfp)mfp.style.display='none';
@@ -5840,18 +5892,7 @@ function goDescribe(){
   if(moreLink)moreLink.textContent='Describe instead \u2193';
   // Reset chip filters
   clearFilters();
-  // Scroll to id-compact section smoothly after pane transition
-  setTimeout(()=>{
-    const el=document.querySelector('.id-compact');
-    const pane=document.getElementById('p-discover');
-    if(el&&pane){
-      pane.scrollTop=el.offsetTop-80;
-      // Brief flash highlight
-      el.style.transition='box-shadow .25s';
-      el.style.boxShadow='0 0 0 2.5px var(--green)';
-      setTimeout(()=>{el.style.boxShadow='';},900);
-    }
-  },120);
+  goIdentify();
 }
 function go(tab){
   document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));
@@ -6549,6 +6590,7 @@ function buildReflections(){
   }
   // Your regulars (2f) — birds noticed repeatedly
   const regCount=buildRegulars();
+  const placeCount=buildPlaces();
   // Milestones (2i) — one chip per ladder family (highest earned rung),
   // then a collapsible "Little discoveries" row for the one-off badges.
   const ms=document.getElementById("reflect-milestones");
@@ -6588,7 +6630,7 @@ function buildReflections(){
   // Empty state (step 5)
   const emptyEl=document.getElementById("reflect-empty");
   if(emptyEl){
-    const hasAny=o||regCount||famChips.length||discoveries.length;
+    const hasAny=o||regCount||placeCount||famChips.length||discoveries.length;
     emptyEl.innerHTML=hasAny?"":`<div style="padding:28px 16px;text-align:center;color:var(--text3);font-size:14px;line-height:1.5;">Your reflections will gather here as you notice birds.</div>`;
   }
 }
@@ -6611,6 +6653,27 @@ function buildRegulars(){
         </div>`;
       }).join("");
   return withTimes.length;
+}
+// Your places (v95): where you've been out on 2 or more days. Grouped the way Where groups them.
+function buildPlaces(){
+  if(!document.querySelector("#p-achievements.active"))return 0; // go() rebuilds it when Reflections opens
+  const el=document.getElementById("reflect-places"),by=new Map();
+  LL.forEach(b=>_sightingPlaces(b).forEach(({h,p})=>{
+    const day=String(h.date||b.date||"").slice(0,10);
+    if(!p.cc||!day)return;
+    const k=p.cc+"|"+p.region,e=by.get(k)||{p,days:new Set(),sp:new Set()};
+    e.days.add(day);e.sp.add(b.sci||b.name);by.set(k,e);
+  }));
+  const top=[...by.values()].filter(e=>e.days.size>1)
+    .sort((a,b)=>b.days.size-a.days.size||b.sp.size-a.sp.size||a.p.label.localeCompare(b.p.label)).slice(0,4);
+  el.innerHTML=top.length?`<div style="padding:0 16px;margin:6px 0;font-size:13px;font-weight:700;color:var(--text2);">Your places</div>`:"";
+  top.forEach(({p,days,sp})=>{
+    const r=document.createElement("button");r.type="button";r.className="place-row";
+    r.innerHTML=`<span class="where-flag" aria-hidden="true">${_flagOf(p.cc)}</span><span><span class="place-name">${escapeHTML(p.label)}</span><span class="place-sub">${days.size} days · ${sp.size} species</span></span>`;
+    r.onclick=()=>{_setLLYr("all");setWhere({cc:p.cc,region:p.region,label:p.label});go("lifelist");}; // the row counts every year
+    el.appendChild(r);
+  });
+  return top.length;
 }
 function updateUI(){const _el=id=>{const e=document.getElementById(id);return e||{textContent:null,innerHTML:null,style:{},classList:{add:()=>{},remove:()=>{},toggle:()=>{}}};};
   const xp=LL.reduce((s,b)=>s+(b.xp||20),0);

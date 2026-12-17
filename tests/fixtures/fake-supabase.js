@@ -1,6 +1,6 @@
 // In-memory stand-in for vendor/supabase.js. window.__db holds the rows; window.__net logs calls.
 // window.__keepDb = true: the rows survive a reload, like a real account.
-window.__db = (window.__keepDb && JSON.parse(localStorage.getItem('fake_db') || 'null')) || window.__seedDb || { profiles: [], sightings: [], sighting_private: [] };
+window.__db = (window.__keepDb && JSON.parse(localStorage.getItem('fake_db') || 'null')) || window.__seedDb || { profiles: [], sightings: [], sighting_private: [], suggestions: [] };
 window.__net = []; window.__fail = {}; window.__delay = 15;
 window.supabase = { createClient() {
   let session = JSON.parse(localStorage.getItem('fake_session') || 'null'); const subs = [];
