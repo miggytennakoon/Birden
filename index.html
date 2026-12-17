@@ -1410,7 +1410,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <button class="set-btn" id="set-notif-cal" style="display:none" onclick="addNudgeToCalendar()">Add to my calendar</button>
       <button class="set-btn" id="set-notif-open" style="display:none" onclick="openIosSettings()">Open iOS Settings</button>
       <button class="set-btn" id="set-notif-test" style="display:none" onclick="sendTestNotif()">Send a test notification</button>
-      <div class="set-row"><div class="set-txt"><div class="set-t">Gentle vibrations</div><div class="set-s">A soft tap when you log a bird. Your phone's own System Haptics setting (Settings → Sounds &amp; Haptics) needs to be on too.</div></div>
+      <div class="set-row"><div class="set-txt"><div class="set-t">Gentle vibrations</div><div class="set-s">A short, soft buzz when you log a bird.</div></div>
         <button class="set-sw" id="set-hap-sw" role="switch" aria-checked="true" aria-label="Gentle vibrations" onclick="toggleHaptics()"></button></div>
       <button class="set-btn" id="set-hap-test" onclick="testVibration()">Test vibration</button>
     </div>
@@ -1421,11 +1421,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="offr-intro">Save a country's birds to this device so you can browse them without signal.</div>
     <div class="offr-list" id="offr-list"></div>
     <div class="offr-store" id="offr-store"></div>
-    </div>
-
-    <!-- Account deletion (signed in only; Apple guideline 5.1.1(v)) -->
-    <div id="prof-delete-wrap" style="display:none;padding:28px 16px 8px;text-align:center">
-      <button class="prof-delete-btn" onclick="openDeleteAccount()">Delete account</button>
     </div>
 
     <!-- Share an idea (v95) -->
@@ -1443,6 +1438,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <a href="https://birden-app.netlify.app/privacy/" target="_blank" rel="noopener">Privacy</a>
       <span aria-hidden="true">·</span>
       <a href="https://birden-app.netlify.app/support/" target="_blank" rel="noopener">Support</a>
+    </div>
+    <!-- Account deletion: always last on Profile (signed in only; Apple guideline 5.1.1(v)) -->
+    <div id="prof-delete-wrap" style="display:none;padding:12px 16px 8px;text-align:center">
+      <button class="prof-delete-btn" onclick="openDeleteAccount()">Delete account</button>
     </div>
   </div>
 </div>
@@ -10079,9 +10078,9 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
   const BirdenNative={
     get on(){return isNative();},
     plugin,
-    // first = a species new to this person: MEDIUM, then a LIGHT 120 ms later. Chosen over
-    // notification SUCCESS, which is the pattern iOS uses for payments and unlocks: brisker
-    // and more "task done" than a quiet noticing. log = a repeat sighting. tap = a chip.
+    // first = a species new to this person: 40 ms, a 120 ms pause, 20 ms. log = a repeat sighting:
+    // 30 ms. tap = a chip: silent in the app. Only vibrate() is used there: on the owner's iPhone
+    // impact and notification were accepted but never felt (v96, Test vibration).
     // Returns "ok" | "off" | "missing" | "error" so Test vibration can say what happened.
     async feel(kind,force){
       if(!force&&localStorage.getItem("birden_haptics")==="off")return "off";
@@ -10092,11 +10091,9 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
       const H=plugin("Haptics");
       if(!H){warnHaptics("plugin missing: run npx cap sync ios and rebuild");return "missing";}
       try{
-        if(kind==="tap"){await H.selectionStart();await H.selectionChanged();await H.selectionEnd();}
-        else{
-          await H.impact({style:"MEDIUM"});
-          if(kind==="first"){await new Promise(r=>setTimeout(r,120));await H.impact({style:"LIGHT"});}
-        }
+        if(kind==="first"){ // vibrate() resolves as it starts, so wait out the 40 ms too
+          await H.vibrate({duration:40});await new Promise(r=>setTimeout(r,160));await H.vibrate({duration:20});
+        }else if(kind==="log")await H.vibrate({duration:30});
         return "ok";
       }catch(e){warnHaptics((e&&e.message)||e);return "error";}
     },

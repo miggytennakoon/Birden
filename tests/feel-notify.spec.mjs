@@ -43,14 +43,14 @@ const run = async () => {
   let p = await open();
   // Haptics
   await p.evaluate(() => { curBird = { ...POOL[0] }; logBird(); });
-  R.firstPattern = (await hits(p)) === 'MEDIUM,LIGHT';
+  R.firstPattern = (await hits(p)) === 'vibrate40,vibrate20';
   await p.evaluate(() => { curBird = { ...POOL[0] }; addSighting(); });
-  R.repeatPattern = (await hits(p)) === 'MEDIUM';
+  R.repeatPattern = (await hits(p)) === 'vibrate30';
   R.calmRepeat = await p.evaluate(() => document.getElementById('toast-msg').textContent === `Another ${POOL[0].name}, noted · 2nd time this month`);
   R.ordinals = await p.evaluate(() => [1, 2, 3, 4, 11, 12, 13, 21, 22, 111].map(_ordinal).join() === '1st,2nd,3rd,4th,11th,12th,13th,21st,22nd,111th');
   R.backdatedNoClaim = await p.evaluate(() => _repeatLine(LL[0], '2020-01-01') === `Another ${POOL[0].name}, noted`);
   await p.evaluate(() => document.querySelector('.chip[data-cat="size"]').click());
-  R.chipTap = (await hits(p)) === 'selectionStart,selectionChanged,selectionEnd';
+  R.chipSilent = (await hits(p)) === '';
   await p.evaluate(() => { closeFirstModal(); go('profile'); });
   // Test vibration (v96): three kinds, a second apart, and the person says which they felt.
   await p.click('#set-hap-test'); await p.waitForTimeout(1100); R.testOneAtATime = (await hits(p)) === 'HEAVY'; await p.waitForTimeout(2200);

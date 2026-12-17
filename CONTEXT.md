@@ -473,13 +473,12 @@ Recently fixed/shipped:
   - **Notes and typed spots are private:** `sightings` is world-readable, so they go to
     `sighting_private` (owner-only). `docs/migrations/sighting_private.sql` is **applied** (11 Dec 2026);
     signed-out people keep them on the phone.
-- **Haptics vocabulary (v89):** `BirdenNative.feel(kind)`: `first` (new species: MEDIUM, then
-  LIGHT 120 ms later), `log` (repeat: MEDIUM), `tap` (chips, sheet buttons: selection). Never on
-  scroll, toasts or errors. Switch `birden_haptics`; a missing plugin warns once.
-  **Open (v96):** on the owner's iPhone 16 Pro Max nothing was felt though the plugin said "ok", which only
-  means the call was accepted. `@capacitor/haptics` 9 fires a fresh generator without `prepare()`, and iOS
-  may drop it. Test vibration now plays impact HEAVY, notification SUCCESS and vibrate 60 ms, and asks which
-  were felt. `feel()` changes once we know.
+- **Haptics vocabulary (v89, v96):** `BirdenNative.feel(kind)`: `first` (new species: 40 ms, 120 ms pause,
+  20 ms), `log` (repeat: 30 ms), `tap` (chips, sheet buttons: silent in the app). Never on scroll, toasts
+  or errors. Switch `birden_haptics`; a missing plugin warns once.
+  **Found (v96):** on the owner's iPhone 16 Pro Max only `vibrate()` is felt. impact HEAVY and notification
+  SUCCESS are accepted ("ok") but silent, so `feel()` uses `vibrate()` only. Likely cause: they follow iOS's
+  System Haptics setting, and `vibrate()` (Core Haptics) doesn't. Not confirmed. Test vibration stays in Settings.
 - **Toasts (v96):** `#toast` and `#undo-bar` are centred with a transform, so they use `toast-in`/`toast-out`,
   never `fade-up` (it replaces the transform and they jump).
 - **Notification rules (v91, replaces v89 dawn/dusk):** one reminder a day at a time the person
@@ -536,8 +535,8 @@ Recently fixed/shipped:
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
 The website is on **v93**. **v94 to v96** (`index.html`, sw cache `birden-shell-v96`) are on the branch
-`v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch needs
-`supabase/migrations/20261219_photo_id_switch.sql` to be remembered on the account; until then the phone remembers it. `APP_VER` is still "78",
+`v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
+remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
