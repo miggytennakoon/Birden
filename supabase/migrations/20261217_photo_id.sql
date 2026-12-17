@@ -1,4 +1,4 @@
--- Photo ID (v94): daily counts and a usage log. NOT APPLIED YET: the owner runs this.
+-- Photo ID (v94): daily counts and a usage log. Applied 17 December 2026.
 -- No photos and no coordinates are stored. Signed-out devices and IP addresses appear only as SHA-256 hashes.
 
 -- How many each person, device, IP address, and everyone together ('total') has used today (UTC).

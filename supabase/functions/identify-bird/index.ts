@@ -13,8 +13,12 @@ const must = <T>({ data, error }: { data: T; error: unknown }) => { if (error) t
 const deps: Deps = {
   // The app waits about 20 seconds, so one try, and stop before it does.
   anthropic: apiKey ? new Anthropic({ apiKey, timeout: 18_000, maxRetries: 0 }) : null,
-  errorKind: (e) =>
-    e instanceof Anthropic.APIConnectionTimeoutError ? "timeout" : e instanceof Anthropic.RateLimitError ? "busy" : "other",
+  errorKind: (e) => {
+    // Why Anthropic said no (bad key, no credit...), for the function's logs. Never the photo, place or key.
+    const err = e as { status?: number; error?: { error?: { type?: string; message?: string } } };
+    console.error("anthropic", err.status ?? "no status", err.error?.error?.type ?? "", (err.error?.error?.message ?? "").slice(0, 200));
+    return e instanceof Anthropic.APIConnectionTimeoutError ? "timeout" : e instanceof Anthropic.RateLimitError ? "busy" : "other";
+  },
   db: {
     getUser: async (token) => (await admin.auth.getUser(token)).data?.user ?? null,
     getUsername: async (id) => must(await admin.from("profiles").select("username").eq("id", id).maybeSingle())?.username ?? null,
