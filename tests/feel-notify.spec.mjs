@@ -22,7 +22,7 @@ const run = async () => {
       if (o.oldOptIn) { localStorage.setItem('birden_notif_asked', 'asked'); }
       localStorage.setItem('birden_loc', JSON.stringify({ loc: { lat: 51.45, lng: -2.59, label: 'Bristol', cc: 'GB' }, locRegion: 'uk' }));
       window.__h = []; window.__ln = { perm: o.perm || 'prompt', asks: 0, sched: [], pend: o.oldOptIn ? { 1001: { id: 1001, schedule: { at: new Date(Date.now() + 864e5) } } } : {} }; window.__app = {};
-      const H = {}; for (const m of ['impact', 'selectionStart', 'selectionChanged', 'selectionEnd', 'notification']) H[m] = async a => { __h.push(a?.style || m); };
+      const H = {}; for (const m of ['impact', 'selectionStart', 'selectionChanged', 'selectionEnd', 'notification', 'vibrate']) H[m] = async a => { __h.push(a?.style || a?.type || (a?.duration ? m + a.duration : m)); };
       window.Capacitor = { isNativePlatform: () => true, Plugins: {
         ...(o.noHaptics ? {} : { Haptics: H }),
         App: { addListener: (n, f) => { __app[n] = f; }, getLaunchUrl: async () => null },
@@ -52,7 +52,20 @@ const run = async () => {
   await p.evaluate(() => document.querySelector('.chip[data-cat="size"]').click());
   R.chipTap = (await hits(p)) === 'selectionStart,selectionChanged,selectionEnd';
   await p.evaluate(() => { closeFirstModal(); go('profile'); });
-  await p.click('#set-hap-test'); R.testVibration = (await hits(p)) === 'MEDIUM,LIGHT';
+  // Test vibration (v96): three kinds, a second apart, and the person says which they felt.
+  await p.click('#set-hap-test'); await p.waitForTimeout(1100); R.testOneAtATime = (await hits(p)) === 'HEAVY'; await p.waitForTimeout(2200);
+  R.testVibration = (await hits(p)) === 'SUCCESS,vibrate60';
+  await p.click('#hap-0 >> text=Felt nothing'); await p.click('#hap-2 >> text=Felt it');
+  R.testAnswers = (await p.locator('#hap-sum').innerText()) === 'Felt: 3. Felt nothing: 1.' && await p.locator('#hap-sheet').getByText('Turn off Low Power Mode and screen recording while testing.').isVisible();
+  if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + '/vibration.png' });
+  await p.click('#hap-sheet >> text="Close"');
+  // The toast stays centred from its first frame, and fades out instead of vanishing.
+  const tw = () => p.evaluate(async () => { const t = document.getElementById('toast'), out = []; toast('Sent two soft taps, a long enough line to wrap on a small phone'); const t0 = performance.now();
+    while (performance.now() - t0 < 100) { const r = t.getBoundingClientRect(); out.push(Math.abs(r.left + r.width / 2 - innerWidth / 2)); await new Promise(requestAnimationFrame); } return Math.max(...out); });
+  R.toastCentred = await tw() <= 2;
+  await p.waitForTimeout(3180); R.toastFades = await p.evaluate(() => document.getElementById('toast').className === 'bye');
+  R.toastReplacedMidFade = await tw() <= 2 && await p.evaluate(() => document.getElementById('toast').className === 'show'); await p.waitForTimeout(3600);
+  R.toastGone = !(await p.locator('#toast').isVisible());
   await p.click('#set-hap-sw'); await hits(p);
   await p.evaluate(() => { curBird = { ...POOL[1] }; logBird(); addSighting(); tog(document.querySelector('.chip[data-cat="size"]')); });
   R.switchOffSilent = (await hits(p)) === '' && await p.evaluate(() => localStorage.getItem('birden_haptics') === 'off');

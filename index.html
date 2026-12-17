@@ -568,11 +568,24 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .nudge-time{font-family:'DM Sans',sans-serif;font-size:16px;border:1px solid var(--border2);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--text);}
 .ob-skip{font-size:14px;color:var(--text2);text-decoration:underline;cursor:pointer;}
 
+.hap-row{padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--border);border-radius:14px;}
+.hap-row.now{border-color:var(--green);background:var(--green-lt);}
+.hap-btns{display:flex;gap:8px;}
+.hap-btns .set-btn[aria-pressed="true"]{background:var(--green);color:#fff;}
+
 /* ── TOAST ── */
 #toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:700;display:none;}
-#toast.show{display:block;animation:fade-up .2s ease;}
+/* Their own keyframes: an animation replaces the transform, so it has to keep the centring. */
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toast-out{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,8px)}}
+#toast.show{display:block;animation:toast-in .24s ease-out;}
+#toast.bye{display:block;animation:toast-out .2s ease-in forwards;}
 #undo-bar{position:fixed;bottom:calc(152px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:701;display:none;align-items:center;gap:4px;background:var(--text);color:#fff;border-radius:24px;padding:2px 6px 2px 18px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);}
-#undo-bar.show{display:flex;animation:fade-up .2s ease;}
+#undo-bar.show{display:flex;animation:toast-in .24s ease-out;}
+@media (prefers-reduced-motion:reduce){
+  @keyframes toast-in{from{opacity:0;transform:translate(-50%,0)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes toast-out{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,0)}}
+}
 #undo-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #undo-btn{min-height:44px;padding:0 14px;border:none;background:none;color:#9AD9BA;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;}
 .toast-inner{background:var(--text);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;display:flex;align-items:center;gap:6px;width:max-content;max-width:min(390px,calc(100vw - 32px));line-height:1.35;box-sizing:border-box;}
@@ -1217,7 +1230,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <!-- 6. IDENTIFY -->
     <div class="id-compact">
       <div class="sec-title" style="font-size:15px;margin:0 0 10px">Identify a bird</div>
-      <div class="ai-grid" style="margin-bottom:16px">
+      <div class="ai-grid" id="photo-tiles" style="margin-bottom:16px">
         <button class="ai-btn ai-cam" onclick="triggerCamera()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>Take a photo</button>
         <button class="ai-btn ai-gal" onclick="triggerUpload()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>Choose a photo</button>
       </div>
@@ -1389,6 +1402,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <!-- Settings (v89) -->
     <div class="sec-hd" style="margin-top:8px"><button type="button" class="sec-title prof-fold" id="fold-settings" aria-expanded="false" aria-controls="prof-settings" onclick="_profFold('settings')">Settings<span aria-hidden="true"></span></button></div>
     <div class="set-card" id="prof-settings" hidden>
+      <div class="set-row"><div class="set-txt"><div class="set-t">Photo ID suggestions</div><div class="set-s">Uses Claude, made by Anthropic, to suggest a bird from your photo. Turn it off and photos never leave your phone.</div></div>
+        <button class="set-sw" id="set-photo-sw" role="switch" aria-checked="true" aria-label="Photo ID suggestions" onclick="togglePhotoId()"></button></div>
       <div class="set-row"><div class="set-txt"><div class="set-t">Reminder</div><div class="set-s" id="set-notif-sub">Off</div><div class="set-s">One gentle note a day. Nothing else.</div></div>
         <button class="set-sw" id="set-notif-sw" role="switch" aria-checked="false" aria-label="Daily reminder" onclick="toggleNudge()"></button></div>
       <button class="set-btn" id="set-notif-change" style="display:none" onclick="openNudgeSheet()">Change the time</button>
@@ -1462,6 +1477,19 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   </div>
 </div>
 
+
+<!-- TEST VIBRATION (v96) -->
+<div id="hap-sheet" class="overlay" onclick="if(event.target===this)closeHapTest()">
+  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="hap-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="hap-title">Which of these do you feel?</div>
+    <div class="bconfirm-body">Hold your phone. Three vibrations play, one second apart. Turn off Low Power Mode and screen recording while testing.</div>
+    <div id="hap-rows"></div>
+    <div class="set-s" id="hap-sum" role="status" style="min-height:22px;font-weight:600"></div>
+    <button class="ghost-btn" onclick="playHaptics()">Play again</button>
+    <button class="ghost-btn" onclick="closeHapTest()">Close</button>
+  </div>
+</div>
 
 <!-- WHERE — filter My Birds by country, then region -->
 <div id="where-modal" class="overlay" onclick="if(event.target===this)closeWhere()">
@@ -1835,7 +1863,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const BUILD="v95"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v96"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -5412,12 +5440,43 @@ function toggleHaptics(){
   localStorage.setItem("birden_haptics",on?"on":"off");
   renderHapticsRow(); if(on)_feel("log");
 }
-// Runs even when the switch is off: it's a check of the phone, and it reports what happened.
+// Test vibration (v96): three kinds, a second apart, and the person says which they felt. The plugin's
+// "ok" only means the call was accepted. Runs even when the switch is off.
+const _HAP_TRY=[
+  ["Firm tap","impact HEAVY",H=>H.impact({style:"HEAVY"})],
+  ["Double tap","notification SUCCESS",H=>H.notification({type:"SUCCESS"})],
+  ["Short buzz","vibrate 60 ms",H=>H.vibrate({duration:60})]];
+let _hapFelt=[],_hapRun=0;
 async function testVibration(){
-  const r=await window.BirdenNative?.feel("first",true);
-  toast(r==="ok"?"Sent two soft taps. If you felt nothing, check System Haptics in iOS Settings."
-    :r==="error"?"The phone refused the vibration. Try rebuilding the app.":"Vibration isn't available here.");
+  const H=window.BirdenNative?.on&&window.BirdenNative.plugin("Haptics");
+  if(!H){const r=await window.BirdenNative?.feel("first",true);toast(r==="ok"?"Sent two soft taps.":"Vibration isn't available here.");return;}
+  _hapFelt=[];
+  document.getElementById("hap-rows").innerHTML=_HAP_TRY.map(([name],i)=>`<div class="hap-row" id="hap-${i}" role="group" aria-label="${name}"><div class="set-t">${i+1}. ${name}</div><div class="set-s"></div>
+    <div class="hap-btns"><button class="set-btn" aria-pressed="false" onclick="_hapAnswer(${i},true)">Felt it</button><button class="set-btn" aria-pressed="false" onclick="_hapAnswer(${i},false)">Felt nothing</button></div></div>`).join("");
+  document.getElementById("hap-sum").textContent="";
+  document.getElementById("hap-sheet").classList.add("open");
+  playHaptics();
 }
+async function playHaptics(){
+  const H=window.BirdenNative.plugin("Haptics"),run=++_hapRun,wait=ms=>new Promise(r=>setTimeout(r,ms));
+  await wait(600); // the sheet has settled
+  for(let i=0;i<_HAP_TRY.length;i++){
+    if(run!==_hapRun)return;
+    const [,what,play]=_HAP_TRY[i],row=document.getElementById("hap-"+i),say=row.querySelector(".set-s");
+    row.classList.add("now");say.textContent="Playing now";
+    try{await play(H);say.textContent="Played";}
+    catch(e){say.textContent="The phone refused this one";console.warn("[Birden] vibration test:",what,"refused:",e?.message||e);}
+    await wait(1000);row.classList.remove("now");
+  }
+}
+function _hapAnswer(i,felt){
+  _hapFelt[i]=felt;
+  document.querySelectorAll(`#hap-${i} .set-btn`).forEach((b,k)=>b.setAttribute("aria-pressed",String((k===0)===felt)));
+  console.log("[Birden] vibration test:",_HAP_TRY[i][1],felt?"felt":"not felt");
+  const n=_HAP_TRY.map((_,k)=>k),yes=n.filter(k=>_hapFelt[k]===true).map(k=>k+1),no=n.filter(k=>_hapFelt[k]===false).map(k=>k+1);
+  document.getElementById("hap-sum").textContent=[yes.length?`Felt: ${yes.join(", ")}.`:"",no.length?`Felt nothing: ${no.join(", ")}.`:""].filter(Boolean).join(" ");
+}
+function closeHapTest(){_hapRun++;document.getElementById("hap-sheet").classList.remove("open");}
 
 // ── LOG / RESIGHT / DELETE ──
 function logBird(){
@@ -5645,7 +5704,43 @@ async function _nativePickPhoto(source){
     else toast(cam?"Couldn't open the camera just now.":"Couldn't open your photos just now.");
   }
 }
+// ── PHOTO ID SWITCH (v96) ── on unless turned off. The choice lives on the phone, and on the
+// account when there is one. birden_photo_id_unsaved marks a change the account hasn't got yet.
+const _photoIdOn=()=>localStorage.getItem("birden_photo_id")!=="off";
+function renderPhotoIdRow(){
+  const on=_photoIdOn();
+  document.getElementById("set-photo-sw").setAttribute("aria-checked",String(on));
+  document.getElementById("photo-tiles").style.display=on?"":"none";
+}
+function _setPhotoId(on){
+  localStorage.setItem("birden_photo_id",on?"on":"off");
+  if(!on){_ai.opened=null;closeAI();}
+  renderPhotoIdRow();
+}
+function togglePhotoId(){
+  _feel("tap");
+  localStorage.setItem("birden_photo_id_unsaved","1");
+  _setPhotoId(!_photoIdOn());
+  _savePhotoId();
+}
+let _photoIdSaving=false;
+async function _savePhotoId(){
+  if(_photoIdSaving||!supa||!sbUser||!localStorage.getItem("birden_photo_id_unsaved"))return;
+  _photoIdSaving=true;
+  const on=_photoIdOn(),uid=sbUser.id;let ok=false;
+  try{ok=!(await supa.from("profiles").update({photo_id_on:on}).eq("id",uid)).error;}catch(_){}
+  _photoIdSaving=false;
+  if(!ok)return; // tried again the next time the profile loads
+  if(sbUser?.id!==uid||on!==_photoIdOn())return _savePhotoId(); // changed meanwhile
+  localStorage.removeItem("birden_photo_id_unsaved");
+}
+// The profile has loaded: a change this phone still owes the account goes up, otherwise the account decides.
+function _syncPhotoId(){
+  if(localStorage.getItem("birden_photo_id_unsaved"))_savePhotoId();
+  else if(typeof sbProfile?.photo_id_on==="boolean"&&sbProfile.photo_id_on!==_photoIdOn())_setPhotoId(sbProfile.photo_id_on);
+}
 function _aiPick(source,inputId){
+  if(!_photoIdOn())return;
   _aiForget();_ai.opened=null;
   if(!navigator.onLine){_aiOffline();return;}
   if(window.BirdenNative?.on){_nativePickPhoto(source);return;}
@@ -5687,7 +5782,7 @@ const _aiOffline=()=>_aiSay("Photo ID needs a connection",`${_offlineLine()} You
 const _aiBusy=()=>_aiSay("Couldn't check this photo just now","Try again in a moment, or describe what you saw.",["Try again","_aiSend()"]);
 
 async function handleImg(inp){
-  const file=inp.files[0];if(!file)return;
+  const file=inp.files[0];if(!file||!_photoIdOn())return;
   if(!navigator.onLine){inp.value="";_aiOffline();return;}
   const run=++_ai.run,img=document.getElementById("ai-crop-img"),url=_ai.url=URL.createObjectURL(file);
   const ok=await new Promise(res=>{img.onload=()=>res(true);img.onerror=()=>res(false);img.src=url;});
@@ -5760,7 +5855,7 @@ function _aiDevice(){
   return id;
 }
 async function _aiSend(){
-  if(!_ai.b64)return;
+  if(!_ai.b64||!_photoIdOn())return;
   if(!navigator.onLine){_aiOffline();return;}
   if(!supa){_aiBusy();return;}
   const run=++_ai.run;
@@ -5842,15 +5937,16 @@ function _profFold(name,open){
   document.getElementById("prof-"+name).hidden=!on;
   try{localStorage.setItem(`birden_prof_${name}_open`,on?"1":"0");}catch(_){}
 }
+renderPhotoIdRow();
 ["settings","offline"].forEach(n=>{if(localStorage.getItem(`birden_prof_${n}_open`)==="1")_profFold(n,true);});
 
-const IDEAS_A_DAY=5;
+const IDEAS_A_DAY=3;
 async function sendIdea(){
   const box=document.getElementById("idea-txt"),btn=document.getElementById("idea-send"),msg=document.getElementById("idea-msg"),body=box.value.trim();
   if(!body||btn.disabled)return;
   let sent={};try{sent=JSON.parse(localStorage.getItem("birden_ideas")||"{}")||{};}catch(_){}
   const day=_localDay(),n=sent.day===day?sent.n:0;
-  if(n>=IDEAS_A_DAY){msg.textContent="That's five for today. Keep this one for tomorrow.";return;}
+  if(n>=IDEAS_A_DAY){msg.textContent="That's three for today. Keep this one for tomorrow.";return;}
   btn.disabled=true;msg.textContent="";
   let ok=false,t;
   if(supa&&navigator.onLine)try{
@@ -5914,7 +6010,7 @@ function go(tab){
   if(tab==="profile"){
     loadCommunitySightings();
     try{ renderOfflineRegions(); }catch(_){}
-    try{ renderNotifRow(); renderHapticsRow(); }catch(_){}
+    try{ renderNotifRow(); renderHapticsRow(); renderPhotoIdRow(); }catch(_){}
   }
 }
 
@@ -6814,8 +6910,8 @@ function toast(msg,hold){ // hold: stays until the next toast (progress lines)
   clearTimeout(toastT);
   const t=document.getElementById("toast");
   document.getElementById("toast-msg").textContent=msg;
-  t.className="show";t.style.display="block";
-  if(!hold)toastT=setTimeout(()=>{t.style.display="none";t.className="";},3200);
+  t.className="show";
+  if(!hold)toastT=setTimeout(()=>{t.className="bye";toastT=setTimeout(()=>{t.className="";},200);},3200);
 }
 
 
@@ -7658,6 +7754,7 @@ async function doSignUp(){
     if(existing){errEl.textContent="That username is taken.";btn.disabled=false;btn.textContent="Create account";return;}
     const email=un+"@birden.app";
     const color=AVATAR_COLORS[Math.floor(Math.random()*AVATAR_COLORS.length)];
+    if(!_photoIdOn())localStorage.setItem("birden_photo_id_unsaved","1"); // a new account starts with this phone's choice
     const {data,error}=await supa.auth.signUp({email,password:pw,options:{data:{username:un,avatar_color:color}}});
     if(error){errEl.textContent=error.message;btn.disabled=false;btn.textContent="Create account";return;}
     // Create profile row
@@ -7850,6 +7947,7 @@ async function _loadProfile(){
       }).select().single();
       sbProfile=np;
     }
+    _syncPhotoId();
     updateAuthUI();
     // Two-way convergence on sign-in:
     // 1) pull cloud → local, so this device gains birds logged on other devices

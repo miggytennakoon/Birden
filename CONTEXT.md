@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v95**). Last refreshed 17 Dec 2026 (v95: honest Rare first, Your places, folding Profile sections, Share an idea).
+> to the newest `birden_vNN.html`, currently **v96**). Last refreshed 17 Dec 2026 (v96: photo ID switch, smooth toast, vibration check).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -166,12 +166,15 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   Merlin packs). The list shows your area first, then saved packs, then popular countries,
   then "Show all". Each row shows an estimated size and Download, then Update/Remove;
   downloads can be paused and resumed.
+- **Photo ID switch (v96)** — top of Settings, on by default. Device: `birden_photo_id` (`"on"`/`"off"`,
+  missing = on). Account: `profiles.photo_id_on`, which wins on sign-in unless the phone still owes it a
+  change (`birden_photo_id_unsaved`). Off hides `#photo-tiles`, and `_aiPick`, `handleImg` and `_aiSend` do nothing.
 - **Folding sections (v95)** — Settings and Offline regions start closed; `_profFold(name,open)` keeps the
   choice in `birden_prof_settings_open` / `birden_prof_offline_open`. Anything that sends someone to one
   of them should call `_profFold(name,true)` first.
-- **Share an idea (v95)** — one text box, signed in or out, 5 a day per device. Saves to the Supabase table
+- **Share an idea (v95)** — one text box, signed in or out, 3 a day per device (v96). Saves to the Supabase table
   `suggestions` (`supabase/migrations/20261218_suggestions.sql`). The app can only add rows; read them in
-  Table Editor → suggestions. `BUILD` ("v95") is sent along, so change it with every new version.
+  Table Editor → suggestions. `BUILD` ("v96") is sent along, so change it with every new version.
 
 ### Identify (central FAB)
 - The binoculars button only scrolls: it opens Discover with the whole "Identify a bird" card just below
@@ -221,7 +224,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v95.html` (~9,900 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v96.html` (~9,900 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -473,6 +476,12 @@ Recently fixed/shipped:
 - **Haptics vocabulary (v89):** `BirdenNative.feel(kind)`: `first` (new species: MEDIUM, then
   LIGHT 120 ms later), `log` (repeat: MEDIUM), `tap` (chips, sheet buttons: selection). Never on
   scroll, toasts or errors. Switch `birden_haptics`; a missing plugin warns once.
+  **Open (v96):** on the owner's iPhone 16 Pro Max nothing was felt though the plugin said "ok", which only
+  means the call was accepted. `@capacitor/haptics` 9 fires a fresh generator without `prepare()`, and iOS
+  may drop it. Test vibration now plays impact HEAVY, notification SUCCESS and vibrate 60 ms, and asks which
+  were felt. `feel()` changes once we know.
+- **Toasts (v96):** `#toast` and `#undo-bar` are centred with a transform, so they use `toast-in`/`toast-out`,
+  never `fade-up` (it replaces the transform and they jump).
 - **Notification rules (v91, replaces v89 dawn/dusk):** one reminder a day at a time the person
   picks (`birden_nudge` = `{time,weekdays}` or `"off"`), never 21:00–07:00. Native schedules the next
   7 days (ids 1101–1107) and tops up on launch/resume, so it stops by itself for a lapsed user. Asked
@@ -526,9 +535,9 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94 and v95** (`index.html`, sw cache `birden-shell-v95`) are on the branch
-`v94-photo-id`, in one pull request. Photo ID's server side is live. Share an idea needs its migration run
-first. `APP_VER` is still "78",
+The website is on **v93**. **v94 to v96** (`index.html`, sw cache `birden-shell-v96`) are on the branch
+`v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch needs
+`supabase/migrations/20261219_photo_id_switch.sql` to be remembered on the account; until then the phone remembers it. `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
@@ -537,8 +546,6 @@ Open / pending (mostly for the human):
 - Contact on `/privacy/` and `/support/` is the owner's Hotmail for now. Swap it for a dedicated Birden address (planned Gmail) once it exists.
 - **Photo ID:** set up and live since 17 Dec 2026 (key, migration, function, 50 photos a day in all).
   Still to do: measure accuracy with the owner's photos (`node tests/photo-id-eval.mjs`).
-- **Share an idea:** run `supabase/migrations/20261218_suggestions.sql` in the SQL Editor. Until then
-  sending says "Couldn't send just now."
 - **eBird API:** the key belongs to the owner's eBird account and ships inside the app. Non-commercial use
   only without written permission, with credit to eBird.org. Ask eBird before a public launch.
 - **Running on the owner's iPhone (10 Dec 2026):** signed with the free Personal Team

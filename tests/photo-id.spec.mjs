@@ -16,7 +16,7 @@ const THREE = { is_bird: true, used: 1, limit: 5, candidates: [
 const month = [...Array(400)].map((_, i) => ({ sciName: `Genus${i} species`, comName: `Bird ${i}`, speciesCode: 'x' + i, lat: 51.4, lng: -2.5, obsDt: '2026-12-10 08:00', locName: 'A park' }));
 month[0] = { ...month[0], sciName: 'Parus major', comName: 'Great Tit' }; month[1].sciName = 'Larus sp.'; month[399].sciName = 'Cyanistes caeruleus';
 
-async function open({ signedIn = false, note = true, list = true } = {}) {
+async function open({ signedIn = false, note = true, list = true, account } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 800 }, serviceWorkers: 'block', hasTouch: true });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e.stack || e)));
   p.sent = []; p.reply = [200, THREE];
@@ -31,14 +31,14 @@ async function open({ signedIn = false, note = true, list = true } = {}) {
     }
     if (list && /geo\/recent\?.*back=30/.test(u)) return r.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify(month) });
     return u.includes('localhost') || /^(data|blob):/.test(u) ? r.continue() : r.abort().catch(() => {}); });
-  await p.addInitScript(([signedIn, note]) => {
-    window.__seedDb = { profiles: [{ id: 'u-a', username: 'a' }], sightings: [], sighting_private: [] };
+  await p.addInitScript(([signedIn, note, account]) => {
+    window.__keepDb = true; window.__seedDb = { profiles: [{ id: 'u-a', username: 'a', ...account }], sightings: [], sighting_private: [] };
     if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1');
     Object.entries({ birden_nointro: '1', birden_ob_v: '78', birden_nudge_asked: '1', birden_swipe_hint: '1', birden_invite_v1: '{"shown":"2026-01-01","reminded":"2026-01-02"}',
       birden_loc: JSON.stringify({ loc: { lat: 51.45678, lng: -2.58791, label: 'Bristol', cc: 'GB' }, locRegion: 'uk' }) }).forEach(([k, v]) => localStorage.setItem(k, v));
     if (note) localStorage.setItem('birden_photo_note', '1');
     if (signedIn) localStorage.setItem('fake_session', JSON.stringify({ user: { id: 'u-a', email: 'a@x', user_metadata: {} } }));
-  }, [signedIn, note]);
+  }, [signedIn, note, account]);
   await p.goto(BASE, { waitUntil: 'load' });
   if (list) await p.waitForFunction(() => ebMonth.length > 0, null, { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(400);
@@ -162,6 +162,30 @@ R.signedIn = p.sent[0].headers.authorization === 'Bearer token-u-a' && !('nearby
 R.wordsAreCalm = await p.evaluate(() => !/\bAI\b/.test([...document.querySelectorAll('#ai-modal,.id-compact')].map(e => e.textContent).join(' ').replace('train AI models', '')) && !ACH.some(a => /\bAI\b/.test(a.desc + a.icon)));
 R.privacyInProfile = await p.evaluate(() => /Claude, made by Anthropic/.test(document.getElementById('p-profile').textContent));
 await p.context().close();
+
+// 5. The switch (v96): hides the tiles, sends nothing, sticks, and follows the account.
+const sw = p => p.evaluate(() => [document.getElementById('set-photo-sw').getAttribute('aria-checked'), getComputedStyle(document.getElementById('photo-tiles')).display !== 'none', localStorage.getItem('birden_photo_id')].join());
+const flip = async p => { await p.evaluate(() => { go('profile'); _profFold('settings', true); }); await p.click('#set-photo-sw'); await p.waitForTimeout(200); };
+p = await open(); R.switchOnByDefault = await sw(p) === 'true,true,';
+await p.evaluate(() => { go('profile'); _profFold('settings', true); });
+R.switchIsFirst = await p.evaluate(() => document.querySelector('#prof-settings .set-sw').id === 'set-photo-sw'); await p.locator('#fold-settings').scrollIntoViewIfNeeded(); await shot(p, '7-switch');
+await flip(p); R.switchOff = await sw(p) === 'false,false,off';
+let opened = 0; p.on('filechooser', () => opened++);
+await p.evaluate(async () => { triggerUpload(); triggerCamera(); _aiPick('PHOTOS', 'upl-in'); await handleImg({ files: [new Blob(['x'])], value: '' }); _ai.b64 = 'x'; await _aiSend(); }); await p.waitForTimeout(300);
+R.offSendsNothing = p.sent.length === 0 && opened === 0 && !(await sheetOpen(p));
+await p.reload(); await p.waitForTimeout(500); R.staysOff = await sw(p) === 'false,false,off';
+await p.click('#id-fab'); await p.waitForTimeout(1000); R.offStillDescribes = await p.locator('.id-compact').getByText('How big was it?').isVisible() && !(await p.locator('.id-compact .ai-cam').isVisible()); await shot(p, '8-off');
+await flip(p); R.backOn = await sw(p) === 'true,true,on'; await p.evaluate(() => go('discover')); await choose(p);
+await p.evaluate(() => togglePhotoId()); R.offClosesSheet = !(await sheetOpen(p)); await p.context().close();
+const acct = p => p.evaluate(() => [__db.profiles[0].photo_id_on, localStorage.getItem('birden_photo_id_unsaved')].join());
+p = await open({ signedIn: true, account: { photo_id_on: true } }); await flip(p); R.savedToAccount = await acct(p) === 'false,';
+await p.evaluate(() => { __fail['profiles:update'] = true; }); await flip(p); R.failedSaveKept = await acct(p) === 'false,1' && await sw(p) === 'true,true,on';
+await p.reload(); await p.waitForTimeout(700); R.savedNextTime = await acct(p) === 'true,' && await sw(p) === 'true,true,on'; await p.context().close();
+p = await open({ account: { photo_id_on: false } }); const before = await sw(p);
+await p.evaluate(() => supa.auth.signInWithPassword({ email: 'a@x' })); await p.waitForTimeout(600);
+R.accountTurnsItOff = before === 'true,true,' && await sw(p) === 'false,false,off' && await acct(p) === 'false,'; await p.context().close();
+// Before the new column exists, the profile has no value: the phone's own choice stands.
+p = await open({ signedIn: true }); R.noColumnYet = await sw(p) === 'true,true,'; await p.context().close();
 
 R.neverAsksINatForIds = !urls.some(u => /score_image|computervision/.test(u));
 R.noPageErrors = errs.length === 0;

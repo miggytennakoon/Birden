@@ -40,13 +40,13 @@ R.emptyCantSend = await p.locator('#idea-send').isDisabled(); await p.fill('#ide
 R.nothingSentYet = (await rows()).length === 0;
 await send('  A map of quiet parks  '); await p.locator('#idea-msg').scrollIntoViewIfNeeded(); await shot(p, 'idea-sent');
 const one = await rows();
-R.oneRow = one.length === 1 && one[0].body === 'A map of quiet parks' && one[0].user_id === null && one[0].app_version === 'v95' && one[0].platform === 'web';
+R.oneRow = one.length === 1 && one[0].body === 'A map of quiet parks' && one[0].user_id === null && one[0].app_version === 'v96' && one[0].platform === 'web';
 R.thanks = await msg() === "Thank you, it's on its way." && await p.inputValue('#idea-txt') === '' && await p.locator('#idea-send').isDisabled();
 await p.evaluate(() => { window.__fail['suggestions:insert'] = true; }); await send('Keep me');
 R.failureKeepsText = await msg() === "Couldn't send just now. Try again when you're online." && await p.inputValue('#idea-txt') === 'Keep me' && await p.locator('#idea-send').isEnabled();
 await p.evaluate(() => { window.__fail = {}; }); await p.context().setOffline(true); await p.click('#idea-send'); R.offlineKeepsText = /Couldn't send/.test(await msg()) && await p.inputValue('#idea-txt') === 'Keep me'; await p.context().setOffline(false);
-for (let i = 2; i <= 6; i++) await send('Idea ' + i);
-R.fiveADay = (await rows()).length === 5 && /five for today/.test(await msg()) && await p.inputValue('#idea-txt') === 'Idea 6';
+for (let i = 2; i <= 4; i++) await send('Idea ' + i);
+R.threeADay = (await rows()).length === 3 && /three for today/.test(await msg()) && await p.inputValue('#idea-txt') === 'Idea 4';
 R.limits = await p.getAttribute('#idea-txt', 'maxlength') === '1000' && await p.evaluate(() => getComputedStyle(document.getElementById('idea-txt')).fontSize === '16px');
 R.aboveFooter = await p.evaluate(() => !!(document.getElementById('idea-txt').compareDocumentPosition(document.querySelector('.prof-footer')) & 4));
 await p.context().close();

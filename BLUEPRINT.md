@@ -80,6 +80,7 @@ Goal: no half-wired or embarrassing-in-review features.
       replaces it rather than backing it up. Crop, three suggestions, confirm before saving, 5 a day.
 - [x] v95: Rare first follows the labels on the cards, smaller photo tiles, binoculars go straight to
       Identify, Your places in Reflections, folding Settings and Offline regions, Share an idea, eBird credit.
+- [x] v96: a switch to turn photo ID off, toasts no longer jump, Test vibration finds out what the phone plays.
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
