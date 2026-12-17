@@ -23,7 +23,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - Small, warm encouragements to go outside (the quotes, "today's invitation", nudges).
 - "Bird of the Day" / daily content (reason to open the app).
 - Beginner-first tone ("even a pigeon counts").
-- Photo ID (iNaturalist CV) — it's good and free.
+- Photo ID (Claude since v94; it was iNaturalist).
 - The life list, map, and eBird "spotted nearby" radar.
 
 **CHANGE (resolve the ethos contradiction):**
@@ -76,8 +76,11 @@ Goal: no half-wired or embarrassing-in-review features.
 - A Merlin Sound ID link already exists in-app as the recommended alternative.
 
 ### 1c. (Optional) Deploy a real photo fallback  *(medium)*
-- [ ] Stand up a server-side vision fallback (Claude or similar) for low-confidence iNat results.
-- **Done when:** photos iNat scores <40% get a second opinion instead of "no bird detected."
+- [x] v94: photo ID is back, through our own server to Claude. iNaturalist closed its endpoint, so this
+      replaces it rather than backing it up. Crop, three suggestions, confirm before saving, 5 a day.
+- [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
+      see what it really costs and decide later.
+- **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
 
 ### 1d. Describe filters rank, not exclude  *(medium)*  ✅ DONE
 - [x] The "How big was it?" chips were hard ANDs — one slightly-off answer gave "0 matches"
@@ -359,7 +362,7 @@ alter table sightings add column if not exists subdivision_label text;
 
 - ✅ **No CDN.** Leaflet 1.9.4, Supabase JS 2.120.0 (UMD), html2canvas 1.4.1 and the Lora/DM Sans fonts are served from `vendor/` on the web and in the app. `build-web.mjs` copies `vendor/` to `www/`, and `sw.js` (`birden-shell-v81`) pre-caches it. The app still boots if Supabase is missing (`initSupabase` checks for it first).
 - ✅ **Notifications.** A small `Notif` layer uses Capacitor Local Notifications in the iOS app (real dawn/dusk notifications scheduled for the next sunrise/sunset) and the guarded web `Notification` API in browsers. `maybeNotifyRareBird` is removed.
-- ✅ **Native camera.** `triggerCamera` uses `Camera.getPhoto` (PROMPT) and `triggerUpload` uses PHOTOS. Both go to the same photo-ID path, `handleImg`.
+- ✅ **Native camera.** `triggerCamera` uses `Camera.takePhoto` and `triggerUpload` uses `Camera.chooseFromGallery` (v94; `getPhoto` failed on iOS). Both go to the same photo-ID path, `handleImg`.
 - ✅ **Sound ID removed.** The FTB screens, `toggleSoundID`, `_ftb*`, the BirdNET URL and the "keep listening" button are gone, so nothing can request the microphone. The `_packAudioFor` songs hook stays.
 - ✅ **Pack storage diagnostics.** `_packLogStorage` logs whether storage is persistent and how much is used after each pack download. The eviction test steps are in `docs/CAPACITOR_SETUP.md`.
 - Test: `tests/native-offline.spec.mjs` (16 checks). It boots with every outside host blocked, fakes Capacitor, and checks there are no `https://` scripts or stylesheets.
@@ -456,7 +459,7 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Single file:** `birden_v78.html` (also copied to `index.html` for Netlify root; Phase 4 = v78).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
-- **Photo ID:** iNaturalist Computer Vision (location-biased). **Sound ID:** BirdNET on HF Space (to fix/cut).
+- **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** BirdNET on HF Space (to fix/cut).
 - **Data:** eBird (nearby/radar), iNaturalist (photos), Wikipedia (bird info), Xeno-canto (audio), Nominatim (geocode).
 - **Map:** Leaflet + OpenStreetMap tiles.
 
@@ -468,4 +471,4 @@ radar, songs) show one calm line, no errors, no blank cards.
 - Geolocation shim now runs in `<head>`, before boot calls `gpsLocate`, so iOS shows its own
   prompt instead of WKWebView's "localhost" one.
 - Status bar: `Style.Light` (dark text on the cream background).
-- Known gap: photo ID sheet has no entry point (predates v79).
+- Photo ID opens from the binoculars button and from Discover (v94).

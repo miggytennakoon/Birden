@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v93**). Last refreshed 16 Dec 2026 (v93: removing a bird sticks, in the account too; Step outside removed).
+> to the newest `birden_vNN.html`, currently **v94**). Last refreshed 17 Dec 2026 (v94: identify a bird from a photo, with Claude).
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
@@ -162,9 +162,11 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   downloads can be paused and resumed.
 
 ### Identify (central FAB)
-- **Photo ID** — camera or upload → iNaturalist Computer Vision (location-biased).
-- In the iOS app, "Take a photo" uses the native camera (`@capacitor/camera`, choose camera
-  or library) and "Choose from library" opens Photos. Both feed the same photo ID.
+- The binoculars button offers "Take a photo", "Choose a photo" and "Describe what you saw". The same
+  photo buttons sit above Describe on Discover.
+- **Photo ID (v94)** — choose → crop → up to three birds, each with how sure, what was seen in the photo,
+  and whether it's been reported nearby. Tap one to open its normal log step; nothing is saved until then.
+- In the iOS app both buttons go through `@capacitor/camera` (camera, or Photos).
 - **Sound ID — removed** (cut for v1 in 1b; code deleted in v81). Nothing in the app uses
   the microphone. If a user asks, we point them to Merlin Sound ID.
 - **Offline:** photo ID needs a connection and says so calmly. "Describe what you saw" works offline.
@@ -173,10 +175,25 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 
 ## 6. Identification systems (state & plan)
 
-- **Photo ID — iNaturalist Computer Vision** (`/v1/computervision/score_image`,
-  location-biased). Free, no key, good for common species. **Needs connectivity.**
-  (A Claude/Netlify low-confidence fallback was scaffolded but never deployed and has
-  been removed as dead code.)
+- **Photo ID — Claude, through our own edge function (v94).** `supabase/functions/identify-bird`:
+  `handler.ts` is all the logic (dependencies passed in, so it's tested without a network), `index.ts`
+  wires up the Anthropic client and database. **Needs connectivity.**
+  - *Sends:* a JPEG of 1568 px at most (redrawn, so GPS data is gone), the local date, the place name
+    with coordinates to 2 decimals, and up to 300 species from `ebMonth` (eBird, 50 km / 30 days).
+  - *Model:* `PHOTO_ID_MODEL`, default `claude-sonnet-5-5`; `claude-haiku-5-5` works with no code change.
+    Low effort, structured output. On Sonnet, if its safety check declines, the API retries on another
+    model in the same call.
+  - *Cap:* 5 a day each, reset at midnight UTC, counted in the function. Signed in: per account, except
+    usernames in `PHOTO_ID_UNLIMITED`. Signed out: per random device id (`birden_device`), with 30 a day
+    per IP address behind it; both stored only as SHA-256. `PHOTO_ID_DAILY_TOTAL` (default 500) covers
+    everyone, unlimited accounts too. If Claude never answers, the use is given back; a timeout counts.
+  - *Cost (estimate, check it against `photo_id_log`):* about 2 US cents a photo on Sonnet 5.5 and
+    about 0.1 cents on Haiku 5.5. 500 a day on Sonnet would be about $10.
+  - *Stored:* `photo_id_usage` (counts) and `photo_id_log` (time, model, tokens, outcome, top guess).
+    Never the photo or the place. Both go when the account is deleted.
+  - The API key is only ever the `ANTHROPIC_API_KEY` secret on the server. `verify_jwt` is off in
+    `supabase/config.toml` because the publishable key isn't a JWT; the function checks the sign-in itself.
+  - iNaturalist's `score_image` (401 since 2026) is gone from the app.
 - **Sound ID — removed in v81** (it was BirdNET via `app.py` on a HuggingFace Space that
   slept, giving 20–60s cold starts). A future revival would need a persistent host
   (BirdNET 2.4.0, or evaluate Google Perch 2.0) and a microphone usage string. `app.py`
@@ -191,7 +208,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v93.html` (~9,900 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v94.html` (~9,900 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -240,7 +257,8 @@ device converges to the union of all sightings. Sync writes surface errors as to
 
 Each can break independently (CARTO already did — it started requiring an API key).
 - **eBird API** — nearby sightings / radar / region species counts.
-- **iNaturalist** — photos (taxa API) AND photo ID (computer vision).
+- **iNaturalist** — photos (taxa API).
+- **Anthropic (Claude)** — photo ID, only through the `identify-bird` edge function.
 - **Wikipedia** — bird info + photo fallback.
 - **Xeno-canto** — reference audio.
 - **Photon (komoot)** — place search as you type (`API.photon`). Never use Nominatim for type-ahead: its policy forbids it.
@@ -495,22 +513,18 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-Ready in a pull request, not yet deployed: **v93** (`index.html`, sw cache `birden-shell-v93`). The
-website stays on v87 until that pull request, which holds v88 to v93, is merged into `main`. `APP_VER` is still "78",
+The website is on **v93**. **v94** (`index.html`, sw cache `birden-shell-v94`) is on the branch
+`v94-photo-id`, and needs the steps in "Photo ID setup" below before it works. `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
 Open / pending (mostly for the human):
 - **Try Delete account once end-to-end** with a throwaway username (the SQL is applied;
   it hasn't been exercised on a real account yet).
 - Contact on `/privacy/` and `/support/` is the owner's Hotmail for now. Swap it for a dedicated Birden address (planned Gmail) once it exists.
-- **Photo ID is switched off on purpose (checked 10 Dec 2026):** nothing opens `#ai-modal`
-  (the binoculars button scrolls to the size chips). The sheet calls iNaturalist's
-  `computervision/score_image`, which now returns **401 Unauthorized** without a login and is
-  only open to approved partners, so it would always fail. Don't re-expose it as is. Best
-  option: a Supabase Edge Function that sends the photo, location and the area's eBird
-  checklist to a Claude vision model, with the API key kept on the server. Costs a fraction of
-  a penny per photo and needs the owner's OK and API key. Then show the top 3 with an
-  "is it one of these?" confirm.
+- **Photo ID setup (the owner does this):** API key with a monthly spend limit → run
+  `supabase/migrations/20261217_photo_id.sql` → set the `ANTHROPIC_API_KEY` secret → deploy
+  `identify-bird` → `node tests/photo-id-eval.mjs` with photos whose birds are known. None of it was
+  done as of 17 Dec 2026. Until then photo ID says "Couldn't check this photo just now".
 - **Running on the owner's iPhone (10 Dec 2026):** signed with the free Personal Team
   (bundle id `app.birden.mobile`, device "MIGGY (2)", iPhone 16 Pro Max, iOS 26.5.2) and
   launching fine. Personal Team builds expire after 7 days: plug in and press ▶ to refresh.
@@ -536,8 +550,8 @@ Open / pending (mostly for the human):
 
 - **8.7k-line single file** — maintainability risk. Kept on purpose (one file per version);
   17 Playwright test files are the safety net.
-- **Photo ID relies on iNaturalist's undocumented `score_image` endpoint** (no key).
-  "Describe" is the fallback, and it works offline.
+- **Photo ID costs money per photo** and depends on Anthropic. "Describe" is the fallback, and it works
+  offline.
 - **Offline packs on iOS** can be cleared by the system under storage pressure. Not yet
   tested on a device.
 - **One shared eBird key** for all users, including pack downloads.

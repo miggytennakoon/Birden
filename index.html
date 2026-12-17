@@ -487,23 +487,24 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .ai-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:14px;border:1.5px dashed var(--border2);background:var(--bg);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;}
 .ai-btn:active{border-color:var(--green);color:var(--green);background:var(--green-lt);}
-.ai-preview-wrap{margin-bottom:12px;}
-.ai-result-card{background:var(--bg2);border-radius:14px;padding:14px;margin-bottom:10px;}
-.ai-bird-name{font-family:'Lora',serif;font-size:20px;font-weight:600;color:var(--text);margin-bottom:2px;}
-.ai-bird-sci{font-size:13px;color:var(--text3);margin-bottom:10px;font-style:italic;}
-.ai-conf-row{display:flex;align-items:center;gap:7px;margin-bottom:10px;}
-.ai-conf-badge{padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;}
-.ai-conf-high{background:var(--green-lt);color:var(--green);}
-.ai-conf-medium{background:var(--amber-lt);color:var(--amber);}
-.ai-conf-low{background:var(--bg3);color:var(--text3);}
-.ai-fact{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:4px;padding-left:10px;border-left:2px solid var(--green-md);}
-.ai-tip{font-size:14px;color:var(--text2);background:var(--green-lt);border-radius:9px;padding:8px 10px;margin-top:8px;line-height:1.5;}
-.ai-alt-list{margin-top:12px;}
-.ai-alt-title{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;}
-.ai-alt-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--surface);border-radius:11px;margin-bottom:6px;cursor:pointer;box-shadow:var(--shadow);}
-.ai-alt-item:active{background:var(--green-lt);}
-.ai-alt-name{font-size:15px;font-weight:500;color:var(--text);}
-.ai-alt-pct{font-size:13px;color:var(--green);font-weight:600;}
+.ai-link{display:block;width:100%;padding:12px;margin-top:8px;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--green);cursor:pointer;}
+.ai-crop{position:relative;width:100%;max-width:min(100%,46dvh);aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--bg3);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
+.ai-crop img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none;}
+.ai-zoom{width:100%;margin:12px 0 4px;accent-color:var(--green);}
+.ai-card{display:flex;gap:12px;width:100%;padding:12px;margin-bottom:8px;background:var(--bg);border:1px solid var(--border);border-radius:14px;text-align:left;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer;}
+.ai-card:active{background:var(--green-lt);}
+.ai-card-ph{width:84px;height:84px;flex-shrink:0;border-radius:11px;overflow:hidden;background:linear-gradient(135deg,var(--bg3),var(--bg2));}
+.ai-card-ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s;}
+.ai-card-ph img.loaded{opacity:1;}
+.ai-card-name{font-family:'Lora',serif;font-size:17px;font-weight:600;line-height:1.3;}
+.ai-card-conf{font-size:13px;font-weight:600;color:var(--green);margin-top:1px;}
+.ai-card-conf.low{color:var(--text3);}
+.ai-card-ft{font-size:14px;color:var(--text2);line-height:1.45;margin-top:4px;}
+.ai-card-loc{font-size:13px;color:var(--text3);margin-top:4px;}
+.ai-hint{font-size:14px;color:var(--text2);line-height:1.55;margin-bottom:12px;}
+.ai-pad{padding:0 18px calc(18px + env(safe-area-inset-bottom,0px));}
+.ai-pad .sheet-title,.ai-pad .sheet-sub{padding:0;}
+.prof-photo-note{font-size:12px;color:var(--text3);line-height:1.55;text-align:center;padding:0 24px 10px;}
 .ai-handoff{background:var(--bg2);border-radius:14px;padding:14px;text-align:center;}
 .ai-handoff-title{font-family:'Lora',serif;font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;}
 .ai-handoff-body{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:12px;}
@@ -992,9 +993,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .range-water{fill:#EAE4DA;}
 
 
-.ai-prob-bar-wrap{position:relative;height:20px;background:var(--bg2);border-radius:99px;margin:6px 0 10px;overflow:hidden;}
-.ai-prob-bar{height:100%;background:var(--green);border-radius:99px;transition:width .4s ease;}
-.ai-prob-label{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--text2);}
 
 
 /* ── SHINY RARE CARDS ── */
@@ -1202,6 +1200,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
     <!-- 6. IDENTIFY -->
     <div class="id-compact">
+      <div class="sec-title" style="font-size:15px;margin:0 0 10px">Identify a bird</div>
+      <div class="ai-grid" style="margin-bottom:16px">
+        <button class="ai-btn ai-cam" onclick="triggerCamera()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>Take a photo</button>
+        <button class="ai-btn ai-gal" onclick="triggerUpload()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>Choose a photo</button>
+      </div>
       <!-- SIZE CHIPS: always visible -->
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 10px 0;">
         <div class="sec-title" style="font-size:15px;margin:0">How big was it?</div>
@@ -1391,6 +1394,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     </div>
 
     <!-- Footer: privacy policy + support (public pages on the site) -->
+    <div class="prof-photo-note">Photo ID sends your photo, the date and your rough location to Claude, made by Anthropic, to suggest a bird. Birden doesn't keep the photo, and it isn't used to train AI models.</div>
     <div class="prof-footer">
       <a href="https://birden-app.netlify.app/privacy/" target="_blank" rel="noopener">Privacy</a>
       <span aria-hidden="true">·</span>
@@ -1672,56 +1676,53 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
 <!-- AI -->
 <div id="ai-modal" class="overlay" onclick="if(event.target===this)closeAI()">
-  <div class="sheet" style="max-height:92dvh;overflow-y:auto;">
-    <div class="handle"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Identify a bird" style="max-height:92dvh;overflow-y:auto;display:block;">
+    <div class="handle" style="margin-top:10px"></div>
+    <div class="ai-pad">
 
-    <!-- STEP 1: Choose photo source -->
     <div id="ai-step-choose">
       <div class="sheet-title" style="display:flex;align-items:center;gap:8px;">
         <svg width="22" height="22" viewBox="796 796 200 200" fill="var(--green)" style="flex-shrink:0;" aria-hidden="true">
           <path d="M990.047,906.386c0.028,0.041,0.045,0.065,0.045,0.065l-21.113-43.591c-0.299-0.637-0.618-1.264-0.955-1.878l-0.024-0.047v0.002c-4.397-7.982-11.835-14.06-20.737-16.677l-7.659-15.578l-0.019,0.018c-3.283-6.246-9.828-10.521-17.362-10.521c-10.812,0-19.608,8.798-19.608,19.611v20.027c0,3.65-2.959,6.609-6.609,6.612c-0.002,0-0.003,0-0.004,0c-0.002,0-0.003,0-0.004,0c-3.651-0.003-6.608-2.962-6.608-6.612V837.79c0-10.813-8.798-19.611-19.611-19.611c-7.533,0-14.077,4.275-17.361,10.521l-0.019-0.018l-7.658,15.578c-8.903,2.617-16.341,8.693-20.737,16.676l-0.002-0.001l-0.023,0.046c-0.337,0.615-0.654,1.242-0.955,1.878l-21.113,43.592c0,0,0.017-0.024,0.045-0.065c-3.274,6.345-5.137,13.531-5.137,21.15c0,25.521,20.765,46.285,46.286,46.285c20.187,0,37.386-12.995,43.699-31.056c0.026-0.065,0.051-0.121,0.077-0.193c1.849-5.078,5.639-7.282,9.122-7.282s7.274,2.204,9.12,7.282c0.028,0.072,0.053,0.128,0.078,0.193c6.313,18.061,23.513,31.056,43.7,31.056c25.521,0,46.286-20.764,46.286-46.285C995.185,919.917,993.323,912.73,990.047,906.386z M843.02,961.993c-18.808,0-34.054-15.247-34.054-34.054c0-18.806,15.246-34.053,34.054-34.053c18.807,0,34.053,15.247,34.053,34.053C877.072,946.746,861.826,961.993,843.02,961.993z M948.927,961.993c-18.806,0-34.053-15.247-34.053-34.054c0-18.806,15.247-34.053,34.053-34.053c18.808,0,34.054,15.247,34.054,34.053C982.98,946.746,967.734,961.993,948.927,961.993z"/>
         </svg>Identify a bird</div>
-      <div class="sheet-sub">Any photo works — blurry, distant, backlit. The AI will do its best.</div>
-      <div class="ai-grid" style="margin-top:4px">
-        <button class="ai-btn ai-cam" onclick="triggerCamera()">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>
-          Take photo
-        </button>
-        <button class="ai-btn ai-gal" onclick="triggerUpload()">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>
-          Upload photo
-        </button>
+      <div class="sheet-sub">Birden suggests up to three birds from your photo. Nothing is saved until you confirm.</div>
+      <div class="ai-grid">
+        <button class="ai-btn ai-cam" onclick="triggerCamera()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>Take a photo</button>
+        <button class="ai-btn ai-gal" onclick="triggerUpload()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>Choose a photo</button>
       </div>
-      <button class="ghost-btn" onclick="closeAI()" style="margin-top:10px;width:100%">Close</button>
+      <button class="ai-handoff-btn" onclick="handoffToDescribe()" style="margin-top:10px">Describe what you saw</button>
     </div>
 
-    <!-- STEP 2: Preview + scanning -->
+    <!-- Crop -->
+    <div id="ai-step-crop" style="display:none">
+      <div class="sheet-title">Move the bird into the square</div>
+      <div class="sheet-sub">A closer crop helps. Drag to move, pinch or slide to zoom.</div>
+      <div class="ai-crop" id="ai-crop"><img id="ai-crop-img" alt="Your photo"></div>
+      <input type="range" class="ai-zoom" id="ai-zoom" min="0" max="100" value="0" aria-label="Zoom">
+      <button class="log-btn" onclick="_aiUse(true)" style="margin-top:6px">Use this crop</button>
+      <button class="ghost-btn" onclick="_aiUse(false)">Use the whole photo</button>
+    </div>
+
+    <!-- Shown once, before the first photo is sent -->
+    <div id="ai-step-note" style="display:none">
+      <div class="sheet-title">Before your first photo</div>
+      <div class="ai-hint" style="margin-top:8px">To suggest a bird, Birden sends this photo with the date and rough location to Claude, made by Anthropic. Birden doesn't keep the photo, and it isn't used to train AI models.</div>
+      <button class="log-btn" onclick="_aiNoteOk()">Continue</button>
+    </div>
+
     <div id="ai-step-scan" style="display:none">
-      <div class="ai-preview-wrap">
-        <img id="id-preview" alt="" style="width:100%;border-radius:14px;max-height:240px;object-fit:cover;display:block;">
-      </div>
-      <div id="id-spin" style="display:none;flex-direction:column;align-items:center;gap:8px;padding:20px 0">
+      <img id="id-preview" alt="" style="width:100%;border-radius:14px;max-height:240px;object-fit:contain;background:var(--bg2);display:block;">
+      <div id="id-spin" role="status" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 0">
         <div class="s" style="width:28px;height:28px;border-width:3px"></div>
-        <div style="font-size:14px;color:var(--text3)">Looking for a bird…</div>
+        <div style="font-size:14px;color:var(--text3)">Looking at your photo…</div>
       </div>
     </div>
 
-    <!-- STEP 3a: Successful result -->
-    <div id="ai-step-result" style="display:none">
-      <div id="ai-result-inner"></div>
-    </div>
+    <div id="ai-step-result" style="display:none"><div id="ai-result-inner"></div></div>
+    <div id="ai-step-fail" style="display:none"><div id="ai-fail-inner"></div></div>
 
-    <!-- STEP 3b: Low confidence / failed — gentle handoff -->
-    <div id="ai-step-fail" style="display:none">
-      <div id="ai-fail-inner"></div>
-    </div>
-
-    <div id="ai-actions" style="display:none;margin-top:12px;">
-      <button id="id-retry" onclick="resetAI()" class="ghost-btn" style="width:100%;margin-bottom:8px">Try another photo</button>
-      <button class="ghost-btn" onclick="closeAI()">Close</button>
-    </div>
-    <div id="ai-close-only" style="display:none;margin-top:12px">
-      <button class="ghost-btn" onclick="closeAI()">Close</button>
+    <button id="id-retry" onclick="resetAI()" class="ai-link" style="display:none">Try another photo</button>
+    <button class="ghost-btn" onclick="closeAI()">Close</button>
     </div>
   </div>
 </div>
@@ -2232,7 +2233,7 @@ const ACH=[
   {id:40,name:"Heron Watch",desc:"Log a heron or egret",icon:"↕",fam:"discoveries",chk:(b)=>b.some(x=>/heron|egret|stork/i.test(x.name))},
   {id:47,name:"Daily Special",desc:"Log the Bird of the Day",icon:"★",fam:"discoveries",chk:(b)=>b.some(x=>x.botd)},
   {id:48,name:"Day Tripper",desc:"Log the Bird of the Day 5 times",icon:"5★",fam:"discoveries",chk:(b)=>b.filter(x=>x.botd).length>=5},
-  {id:49,name:"Observer",desc:"Use AI photo identification",icon:"AI",fam:"discoveries",chk:(_,f)=>f&&f.usedAI},
+  {id:49,name:"Observer",desc:"Identify a bird from a photo",icon:"×1",fam:"discoveries",chk:(_,f)=>f&&f.usedAI},
   {id:60,name:"Jungle Royalty",desc:"Log Sri Lanka Junglefowl",icon:"LK",fam:"discoveries",chk:(b)=>b.some(x=>x.sci==="Gallus lafayettii")},
   {id:61,name:"Blue Jewel",desc:"Log a Sri Lanka Blue Magpie",icon:"◈",fam:"discoveries",chk:(b)=>b.some(x=>x.sci==="Urocissa ornata")},
   {id:62,name:"Green Giant",desc:"Log a Sri Lanka Green Pigeon",icon:"◆",fam:"discoveries",chk:(b)=>b.some(x=>/green pigeon/i.test(x.name))},
@@ -2248,8 +2249,8 @@ const ACH=[
   {id:77,name:"Golden Hour",desc:"Log a bird during golden hour (5–7pm)",icon:"dusk",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=17&&h<19;})},
   {id:78,name:"Persistent",desc:"Log birds in 3 different months",icon:"3mo",fam:"discoveries",chk:(b)=>{const months=new Set(b.map(x=>x.date?x.date.slice(0,7):"").filter(Boolean));return months.size>=3;}},
   {id:79,name:"Through the Seasons",desc:"Log birds in all 4 seasons",icon:"4s",fam:"discoveries",chk:(b)=>{const seasons=new Set(b.map(x=>{if(!x.date)return null;const m=_parseDay(x.date).getMonth();return m<3?"winter":m<6?"spring":m<9?"summer":"autumn";}).filter(Boolean));return seasons.size>=4;}},
-  {id:90,name:"Shutterbug",desc:"Use AI photo ID 5 times",icon:"×5",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=5},
-  {id:91,name:"Careful Observer",desc:"Use AI photo ID 20 times",icon:"×20",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=20},
+  {id:90,name:"Shutterbug",desc:"Identify 5 birds from photos",icon:"×5",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=5},
+  {id:91,name:"Careful Observer",desc:"Identify 20 birds from photos",icon:"×20",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=20},
   {id:94,name:"Flamingo Dreamer",desc:"Log any flamingo",icon:"fl",fam:"discoveries",chk:(b)=>b.some(x=>/flamingo/i.test(x.name))},
   {id:95,name:"Pelican Brief",desc:"Log a pelican",icon:"pe",fam:"discoveries",chk:(b)=>b.some(x=>/pelican/i.test(x.name))},
   {id:96,name:"Eagle Eye",desc:"Log 3 eagle species",icon:"3e",fam:"discoveries",chk:(b)=>b.filter(x=>/eagle/i.test(x.name)).length>=3},
@@ -5381,7 +5382,7 @@ async function getAudio(xid){
   try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Bird calls",timeout:6000});const rec=d&&d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
 }
 function playAudio(){if(curAudio)new Audio(curAudio).play();}
-function closeDet(){if(_shPicker){_shPicker.destroy();_shPicker=null;}if(_logPicker){_logPicker.destroy();_logPicker=null;}document.getElementById("det-modal").classList.remove("open");restoreScroll();}
+function closeDet(){if(_shPicker){_shPicker.destroy();_shPicker=null;}if(_logPicker){_logPicker.destroy();_logPicker=null;}document.getElementById("det-modal").classList.remove("open");restoreScroll();_aiBack();}
 
 // ── HAPTICS ── one small vocabulary, see BirdenNative.feel: first / log / tap.
 function _feel(kind){try{window.BirdenNative?.feel(kind);}catch(_){}}
@@ -5428,6 +5429,7 @@ function logBird(){
   const seenKey="bird_seen_"+(bird.sci||bird.name).replace(/\s/g,"_");
   const seenCount=(parseInt(localStorage.getItem(seenKey)||"0")||0)+1;
   localStorage.setItem(seenKey,seenCount);
+  _aiLogged(key);
   save();closeDet();closeAI();showLogged(bird,isBotd,awardedXp);updateUI();renderBirds();buildMissions();
   if(isBotd)initBotd();
   // Cloud sync + social
@@ -5458,6 +5460,7 @@ function addSighting(){
   _ensureHistory(entry);
   entry.history.push({date:today,..._sightingPlace(null),subLocation:document.getElementById("log-subloc")?.value?.trim()||null});
   _syncLatest(entry);
+  _aiLogged(key);
   _feel("log");
   save();renderCTA(entry,curBird);renderBirds();
   toast(_repeatLine(entry,today));
@@ -5605,213 +5608,224 @@ function _renderEndemics(){
 function closeEndemics(){document.getElementById("end-modal").classList.remove("open");}
 
 // ── AI ──
-// Native (iOS app): use @capacitor/camera, then feed the photo into the same
-// photo-ID path as the web file inputs (handleImg). Returns true if handled.
+// Native (iOS app): @capacitor/camera, then the same path as the web file inputs (handleImg).
+// Not getPhoto: it's outdated, and refuses to run without a "save to library" permission Birden has no use for.
+// Full size, so a small distant bird still has detail after cropping.
 async function _nativePickPhoto(source){
-  const Cam=window.BirdenNative?.on ? window.BirdenNative.plugin("Camera") : null;
-  if(!Cam) return false;
+  const Cam=window.BirdenNative.plugin("Camera"),cam=source==="CAMERA";
   try{
-    const photo=await Cam.getPhoto({ quality:85, resultType:"uri", source, width:1600, correctOrientation:true,
-      promptLabelHeader:"Photo of a bird", promptLabelPhoto:"Choose from library", promptLabelPicture:"Take a photo" });
-    const res=await fetch(photo.webPath);
-    const blob=await res.blob();
-    const file=new File([blob],"bird."+(photo.format||"jpeg"),{type:blob.type||"image/jpeg"});
-    await handleImg({files:[file],value:""});
+    const photo=cam?await Cam.takePhoto({quality:90,correctOrientation:true}):(await Cam.chooseFromGallery({mediaType:0})).results[0];
+    if(!photo)return;
+    const blob=await(await fetch(photo.webPath)).blob();
+    await handleImg({files:[blob],value:""});
   }catch(e){
-    // Cancelled by the user (or no permission) — stay on the choose step, no error.
-    if(!/cancel/i.test(String(e?.message||e))) toast("Couldn't open the camera just now.");
+    const why=String(e?.message||e);
+    if(/cancel/i.test(why))return; // changed their mind: stay on the choice
+    if(/access|permission|denied/i.test(why))toast(`Allow ${cam?"the camera":"photos"} for Birden in iPhone Settings first.`);
+    else toast(cam?"Couldn't open the camera just now.":"Couldn't open your photos just now.");
   }
-  return true;
 }
-function triggerCamera(){
+function _aiPick(source,inputId){
   document.getElementById("ai-modal").classList.add("open");
   resetAI();
-  if(window.BirdenNative?.on){ _nativePickPhoto("PROMPT"); return; }
-  setTimeout(()=>document.getElementById("cam-in").click(),120);
+  if(!navigator.onLine){_aiOffline();return;}
+  if(window.BirdenNative?.on){_nativePickPhoto(source);return;}
+  setTimeout(()=>document.getElementById(inputId).click(),120);
 }
-function triggerUpload(){
-  document.getElementById("ai-modal").classList.add("open");
-  resetAI();
-  if(window.BirdenNative?.on){ _nativePickPhoto("PHOTOS"); return; }
-  setTimeout(()=>document.getElementById("upl-in").click(),120);
-}
-function closeAI(){document.getElementById("ai-modal").classList.remove("open");}
+function triggerCamera(){_aiPick("CAMERA","cam-in");}
+function triggerUpload(){_aiPick("PHOTOS","upl-in");}
+function closeAI(){document.getElementById("ai-modal").classList.remove("open");_aiForget();}
 
-function showAIStep(id,show){
-  const el=document.getElementById(id);
-  if(el)el.style.display=show?(id==="id-spin"?"flex":"block"):"none";
+// ── PHOTO ID (v94) ── photo → crop → the identify-bird edge function (Claude) → up to three
+// cards → the bird's normal log step. The photo lives in memory only while the sheet is open.
+// run: goes up whenever the sheet closes or restarts, so a late answer is ignored.
+// opened: the bird whose card was tapped, until it's logged or its sheet is closed.
+const _ai={run:0,b64:null,url:null,opened:null,w:0,h:0,s:1,min:1,x:0,y:0};
+const _AI_EDGE=1568,_AI_WAIT=20000;
+
+function _aiShow(step){
+  ["choose","crop","note","scan","result","fail"].forEach(k=>{document.getElementById("ai-step-"+k).style.display=k===step?"block":"none";});
+  document.getElementById("id-retry").style.display=step==="result"||step==="fail"?"block":"none";
+  document.querySelector("#ai-modal .sheet").scrollTop=0;
+}
+function _aiForget(){
+  _ai.run++;_ai.b64=null;
+  if(_ai.url)URL.revokeObjectURL(_ai.url);_ai.url=null;
+  ["ai-crop-img","id-preview"].forEach(id=>document.getElementById(id).removeAttribute("src"));
 }
 function resetAI(){
-  showAIStep("ai-step-choose",true);
-  showAIStep("ai-close-only",false); // no extra close btn needed at step 1 — sheet has handle
-  ["ai-step-scan","ai-step-result","ai-step-fail","ai-actions","id-spin"].forEach(id=>showAIStep(id,false));
-  ["cam-in","upl-in"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  _aiForget();_ai.opened=null;
+  ["cam-in","upl-in"].forEach(id=>{document.getElementById(id).value="";});
+  _aiShow("choose");
 }
+function _aiSay(title,body,again){ // again: [label, what it calls]
+  document.getElementById("ai-fail-inner").innerHTML=`
+    <div class="ai-handoff">
+      <div class="ai-handoff-title">${title}</div>
+      <div class="ai-handoff-body">${body}</div>
+      <button class="ai-handoff-btn" onclick="handoffToDescribe()">Describe what you saw</button>
+      ${again?`<button class="ai-link" onclick="${again[1]}">${again[0]}</button>`:""}
+    </div>`;
+  _aiShow("fail");
+}
+const _aiOffline=()=>_aiSay("Photo ID needs a connection",`${_offlineLine()} You can describe what you saw instead.`);
+const _aiBusy=()=>_aiSay("Couldn't check this photo just now","Try again in a moment, or describe what you saw.",["Try again","_aiSend()"]);
 
 async function handleImg(inp){
   const file=inp.files[0];if(!file)return;
-  // Photo ID is live-only: say so calmly and offer Describe (works offline).
-  if(!navigator.onLine){
-    inp.value="";
-    showAIStep("ai-step-choose",false);
-    document.getElementById("ai-fail-inner").innerHTML=`
-      <div class="ai-handoff">
-        <div class="ai-handoff-title">Photo ID needs a connection</div>
-        <div class="ai-handoff-body">${_offlineLine()} You can describe what you saw instead.</div>
-        <button class="ai-handoff-btn" onclick="handoffToDescribe()">Describe what you saw instead →</button>
-      </div>`;
-    showAIStep("ai-step-fail",true);
-    showAIStep("ai-actions",true);
-    showAIStep("ai-close-only",false);
-    return;
-  }
-  showAIStep("ai-step-choose",false);
-  showAIStep("ai-step-scan",true);
-  showAIStep("id-spin",true);
-  showAIStep("ai-close-only",true);
-  const reader=new FileReader();
-  reader.onload=async ev=>{
-    const prev=document.getElementById("id-preview");
-    prev.src=ev.target.result;
-    let parsed=null;
-    try{
-      // Step 1: iNaturalist Computer Vision — free, no API key, great for birds
-      const formData=new FormData();
-      formData.append("image",file);
-      // Add location bias if available
-      const inatUrl=loc
-        ? `${API.inat}/computervision/score_image?lat=${loc.lat}&lng=${loc.lng}&locale=en`
-        : `${API.inat}/computervision/score_image?locale=en`;
-      const res=await fetch(inatUrl,{method:"POST",body:formData});
-      const data=await res.json();
-      const results=data.results||[];
-      // Filter to birds (taxon rank species, iconic_taxon_name Aves)
-      const birds=results.filter(r=>r.taxon?.iconic_taxon_name==="Aves"||r.taxon?.ancestor_ids?.includes(3));
-      if(birds.length>0){
-        const top=birds[0];
-        const topName=top.taxon?.preferred_common_name||top.taxon?.name||"Unknown bird";
-        const topSci=top.taxon?.name||"";
-        const topPct=Math.round((top.combined_score||0)*100);
-        const alts=birds.slice(1,4).map(r=>({
-          name:r.taxon?.preferred_common_name||r.taxon?.name,
-          pct:Math.round((r.combined_score||0)*100)
-        }));
-        // Find in POOL for rarity/endemic info
-        const poolMatch=POOL.find(p=>p.sci===topSci||p.name.toLowerCase()===topName.toLowerCase());
-        parsed={
-          identified:topPct>5,
-          name:topName,sci:topSci,
-          confidence:topPct>70?"high":topPct>35?"medium":"low",
-          pct:topPct,alternatives:alts,
-          facts:[`${topName} is identified with ${topPct}% confidence`],
-          tip:"Tap the bird name below to see its full profile",
-          rarity:poolMatch?.rarity||"common",
-          endemic_sl:poolMatch?.endemic||false,
-          size:poolMatch?.size||"medium"
-        };
-      } else {
-        parsed={identified:false,reason:"No bird detected in this photo. Try a clearer, closer shot.",alternatives:[]};
-      }
-    }catch(_){parsed={identified:false,reason:"Something went wrong. Please try again.",alternatives:[]};}
-    showAIStep("id-spin",false);
-    if(parsed?.identified===true){showAIResult(parsed);FL.usedAI=true;save();}
-    else showAIFail(parsed);
-  };
-  reader.readAsDataURL(file);
+  if(!navigator.onLine){inp.value="";_aiOffline();return;}
+  const run=++_ai.run,img=document.getElementById("ai-crop-img"),url=_ai.url=URL.createObjectURL(file);
+  const ok=await new Promise(res=>{img.onload=()=>res(true);img.onerror=()=>res(false);img.src=url;});
+  inp.value="";
+  if(run!==_ai.run)return;
+  if(!ok||!img.naturalWidth){_aiSay("Couldn't open this photo","Try another one, or describe what you saw.");return;}
+  _ai.w=img.naturalWidth;_ai.h=img.naturalHeight;
+  _aiShow("crop");
+  if(!ebMonth.length&&loc){_idExtrasFor=null;_idLoadExtras();} // the nearby list didn't load earlier: try again while they crop
+  // Start with the photo filling the square, centred.
+  const f=document.getElementById("ai-crop").clientWidth;
+  _ai.min=_ai.s=f/Math.min(_ai.w,_ai.h);
+  _ai.x=(f-_ai.w*_ai.s)/2;_ai.y=(f-_ai.h*_ai.s)/2;
+  _aiPlace();
 }
 
-function showAIResult(p){
-  const confClass=p.confidence==="high"?"ai-conf-high":p.confidence==="medium"?"ai-conf-medium":"ai-conf-low";
-  const confLabel=p.confidence==="high"?"High confidence":p.confidence==="medium"?"Probably this":"Possible match";
-  const pct=p.pct?` — ${p.pct}%`:"";
-  const safeN=(p.name||"").replace(/['"<>&]/g,"");
-  const safeS=(p.sci||"").replace(/['"<>&]/g,"");
-  const learnTxt=(p.facts||[]).join(" ").replace(/['"]/g,"").slice(0,220);
-  const alts=(p.alternatives||[]).filter(a=>a.name&&a.pct);
-  const mainLog=`logAIBird('${safeN}','${safeS}','${p.rarity||"common"}',${!!p.endemic_sl},'${p.size||"medium"}','${learnTxt}')`;
-  const mainKey=(p.sci||p.name||"").replace(/['"<>&]/g,"");
-  const altRows=alts.map(a=>{
-    const pb=POOL.find(x=>x.name.toLowerCase()===a.name.toLowerCase());
-    const an=(a.name||"").replace(/['"<>&]/g,"");
-    const as=(pb?.sci||"").replace(/['"<>&]/g,"");
-    const key=(as||an).replace(/['"<>&]/g,"");
-    return `<div class="ai-alt-item">
-      <div>
-        <div class="ai-alt-name">${a.name}</div>
-        <div style="font-size:13px;color:var(--text3)">${a.pct}% chance</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-        <button class="ai-handoff-btn" style="padding:5px 9px;font-size:13px;border-radius:999px;" onclick="event.stopPropagation();pickSearch('${key}')">View card</button>
-        <button class="ai-handoff-btn" style="padding:5px 9px;font-size:13px;border-radius:999px;background:var(--green);color:#fff;" onclick="event.stopPropagation();logAIBird('${an}','${as}','${pb?.rarity||"common"}',false,'${pb?.size||"medium"}','')">Log</button>
-      </div>
-    </div>`;
-  }).join("");
-  document.getElementById("ai-result-inner").innerHTML=`
-    <div class="ai-result-card">
-      <div class="ai-conf-row"><span class="ai-conf-badge ${confClass}">${confLabel}</span>${p.endemic_sl?'<span style="font-size:13px;color:var(--amber);font-weight:600;margin-left:6px">Endemic</span>':""}</div>
-      <div class="ai-bird-name">${p.name||""}</div>
-      <div class="ai-bird-sci">${p.sci||""}</div>
-      ${p.pct?`<div class="ai-prob-bar-wrap"><div class="ai-prob-bar" style="width:${Math.min(p.pct,100)}%"></div><span class="ai-prob-label">${p.pct}% match</span></div>`:""}
-      ${(p.facts||[]).slice(0,2).map(f=>`<div class="ai-fact">${f}</div>`).join("")}
-      ${p.tip?`<div class="ai-tip"><strong>Tip:</strong> ${p.tip}</div>`:""}
-    </div>
-    ${alts.length?`<div class="ai-alt-list"><div class="ai-alt-title">Other possibilities</div>
-      <div class="ai-alt-item">
-        <div>
-          <div class="ai-alt-name">${p.name||""}</div>
-          <div style="font-size:13px;color:var(--text3)">${p.pct||""}% chance</div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-          <button class="ai-handoff-btn" style="padding:5px 9px;font-size:13px;border-radius:999px;" onclick="event.stopPropagation();pickSearch('${mainKey}')">View card</button>
-          <button class="ai-handoff-btn" style="padding:5px 9px;font-size:13px;border-radius:999px;background:var(--green);color:#fff;" onclick="event.stopPropagation();${mainLog}">Log</button>
-        </div>
-      </div>
-      ${altRows}</div>`:""}
-    <button class="log-btn" style="width:100%;margin-top:10px" onclick="${mainLog}">Log ${p.name} ✓</button>
-    <button class="ai-handoff-btn" style="width:100%;margin-top:10px" onclick="handoffToDescribe()">Not quite right? Describe what you saw instead →</button>`;
-  showAIStep("ai-step-result",true);
-  showAIStep("ai-actions",true);
-  showAIStep("ai-close-only",false);
+// The square is the frame; the photo moves and scales behind it and always fills it.
+const _AI_ZOOM=8;
+function _aiPlace(){
+  const f=document.getElementById("ai-crop").clientWidth,img=document.getElementById("ai-crop-img");
+  _ai.x=Math.min(0,Math.max(f-_ai.w*_ai.s,_ai.x));_ai.y=Math.min(0,Math.max(f-_ai.h*_ai.s,_ai.y));
+  img.style.width=_ai.w+"px";img.style.height=_ai.h+"px";
+  img.style.transform=`translate(${_ai.x}px,${_ai.y}px) scale(${_ai.s})`;
+  document.getElementById("ai-zoom").value=100*Math.log(_ai.s/_ai.min)/Math.log(_AI_ZOOM);
+}
+function _aiZoomTo(s,cx,cy){ // keep the point under cx,cy where it is
+  s=Math.min(_ai.min*_AI_ZOOM,Math.max(_ai.min,s));
+  _ai.x=cx-(cx-_ai.x)*s/_ai.s;_ai.y=cy-(cy-_ai.y)*s/_ai.s;_ai.s=s;
+  _aiPlace();
+}
+(function(){
+  const box=document.getElementById("ai-crop"),pts=new Map();
+  const mid=()=>{const p=[...pts.values()],r=box.getBoundingClientRect();
+    return{x:p.reduce((a,q)=>a+q.x,0)/p.length-r.left,y:p.reduce((a,q)=>a+q.y,0)/p.length-r.top,d:p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0};};
+  box.addEventListener("pointerdown",e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{box.setPointerCapture(e.pointerId);}catch(_){}});
+  box.addEventListener("pointermove",e=>{
+    if(!pts.has(e.pointerId))return;
+    const a=mid();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const b=mid();
+    _ai.x+=b.x-a.x;_ai.y+=b.y-a.y;
+    _aiZoomTo(a.d&&b.d?_ai.s*b.d/a.d:_ai.s,b.x,b.y);
+  });
+  ["pointerup","pointercancel"].forEach(t=>box.addEventListener(t,e=>pts.delete(e.pointerId)));
+  box.addEventListener("wheel",e=>{e.preventDefault();const r=box.getBoundingClientRect();_aiZoomTo(_ai.s*Math.exp(-e.deltaY/300),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  document.getElementById("ai-zoom").addEventListener("input",e=>{const c=box.clientWidth/2;_aiZoomTo(_ai.min*Math.pow(_AI_ZOOM,e.target.value/100),c,c);});
+})();
+
+// Draw the chosen part at 1568 px or less. Redrawing also drops the photo's hidden details (GPS, camera).
+function _aiUse(crop){
+  const f=document.getElementById("ai-crop").clientWidth,side=f/_ai.s;
+  const [sx,sy,sw,sh]=crop?[-_ai.x/_ai.s,-_ai.y/_ai.s,side,side]:[0,0,_ai.w,_ai.h];
+  const k=Math.min(1,_AI_EDGE/Math.max(sw,sh)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+  const data=(()=>{try{c.getContext("2d").drawImage(document.getElementById("ai-crop-img"),sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.85);}catch(_){return"";}})();
+  if(!data.startsWith("data:image/jpeg")){_aiBusy();return;}
+  _ai.b64=data.split(",")[1];
+  document.getElementById("id-preview").src=data;
+  if(localStorage.getItem("birden_photo_note"))_aiSend();
+  else _aiShow("note");
+}
+function _aiNoteOk(){
+  try{localStorage.setItem("birden_photo_note","1");}catch(_){}
+  _aiSend();
 }
 
-function logAIBird(name,sci,rarity,endemic,size,learn){
-  curBird={name,sci,rarity,xp:30,endemic,size,colors:[],beh:[],hab:[],learn};
-  logBird();
+// A random id for the daily count when signed out. It says nothing about the person.
+function _aiDevice(){
+  let id=localStorage.getItem("birden_device");
+  if(!id){id=crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+    try{localStorage.setItem("birden_device",id);}catch(_){}}
+  return id;
+}
+async function _aiSend(){
+  if(!_ai.b64)return;
+  if(!navigator.onLine){_aiOffline();return;}
+  if(!supa){_aiBusy();return;}
+  const run=++_ai.run;
+  _aiShow("scan");
+  const body={image:_ai.b64,date:_localDay()};
+  if(loc&&loc.lat!=null){body.lat=Math.round(loc.lat*100)/100;body.lng=Math.round(loc.lng*100)/100;if(loc.label)body.place=loc.label;}
+  const near=ebMonth.filter(o=>o&&o.sciName&&!/\bsp\.|\/| x /.test(o.sciName)).slice(0,300).map(o=>({sci:o.sciName,name:o.comName}));
+  if(near.length)body.nearby=near;
+  let data=null,status=0,t;
+  try{
+    const r=await Promise.race([
+      supa.functions.invoke("identify-bird",{body,headers:{"x-birden-device":_aiDevice()}}),
+      new Promise((_,no)=>{t=setTimeout(()=>no(new Error("timeout")),_AI_WAIT);})]);
+    if(r.error){status=r.error.context?.status||0;data=await Promise.resolve(r.error.context?.json?.()).catch(()=>null);}
+    else{data=r.data;status=200;}
+  }catch(_){}
+  clearTimeout(t);
+  if(run!==_ai.run)return; // closed, or another photo since
+  if(status===429){
+    _aiSay(data?.scope==="everyone"?"Photo ID has reached its limit for today":"That's today's five photo IDs","Describe still works, and photo ID is back tomorrow.");
+  }else if(status!==200||!data){
+    if(navigator.onLine)_aiBusy();else _aiOffline();
+  }else if(!data.is_bird||!data.candidates?.length){
+    _aiSay("Birden couldn't find a bird in this photo","A closer crop may help.",["Crop it again","_aiShow('crop')"]);
+  }else _aiResults(data.candidates);
 }
 
-function showAIFail(p){
-  const alts=(p.alternatives||[]);
-  const altHtml=alts.length?`<div class="ai-alt-list" style="margin-top:12px">
-    <div class="ai-alt-title">Could it be one of these?</div>
-    ${alts.map(a=>{const pb=POOL.find(x=>x.name.toLowerCase()===a.name.toLowerCase());const an=(a.name||"").replace(/['"<>&]/g,"");const as=(pb?.sci||"").replace(/['"<>&]/g,"");return `<div class="ai-alt-item" onclick="logAIBird('${an}','${as}','${pb?.rarity||"common"}',false,'${pb?.size||"medium"}','')"><span class="ai-alt-name">${a.name}</span><span style="font-size:13px;color:var(--text3)">Tap to log</span></div>`;}).join("")}
-  </div>`:"";
-  document.getElementById("ai-fail-inner").innerHTML=`
-    <div class="ai-handoff">
-      <div class="ai-handoff-title">Couldn't identify this bird</div>
-      <div class="ai-handoff-body">${p.reason||"We couldn't confidently identify this bird."} Let's try another way.</div>
-      <button class="ai-handoff-btn" onclick="handoffToDescribe()">Describe what you saw instead →</button>
-    </div>${altHtml}`;
-  showAIStep("ai-step-fail",true);
-  showAIStep("ai-actions",true);
-  showAIStep("ai-close-only",false);
+// The bird as Birden knows it, so its card and log step are the usual ones.
+function _aiBird(c){
+  const sci=c.scientific_name,name=c.common_name.toLowerCase(),all=[...(allB||[]),...POOL];
+  return all.find(b=>b.sci===sci)||all.find(b=>b.name.toLowerCase()===name)
+    ||enrichTraits({name:c.common_name,sci,rarity:"common",xp:20,endemic:false,colors:[],beh:[],hab:[],learn:null,regions:[]});
 }
-
-function handoffToDescribe(){
-  closeAI();
-  setTimeout(()=>{
-    const compact=document.querySelector(".id-compact");
-    if(compact)compact.scrollIntoView({behavior:"smooth",block:"center"});
-    const panel=document.getElementById("id-filters");
-    const link=document.querySelector(".id-more-link");
-    if(panel&&!panel.classList.contains("open")){
-      panel.classList.add("open");
-      if(link)link.textContent="Hide filters ↑";
-    }
-  },380);
+function _aiResults(list){
+  const el=document.getElementById("ai-result-inner");
+  el.innerHTML=`<div class="sheet-title" style="margin-bottom:8px">Is it one of these?</div>
+    ${list[0].confidence==="low"?`<div class="ai-hint">This one's hard to tell from the photo. Compare the options, or describe what you saw.</div>`:""}
+    <div id="ai-cards"></div>
+    <button class="ghost-btn" onclick="handoffToDescribe()">None of these</button>`;
+  const cards=document.getElementById("ai-cards");
+  list.slice(0,3).forEach(c=>{
+    const b=_aiBird(c),near=c.on_local_list||ebMonth.some(o=>o.sciName===b.sci); // the list we send stops at 300
+    const btn=document.createElement("button");btn.type="button";btn.className="ai-card";
+    btn.innerHTML=`<span class="ai-card-ph"><img alt=""></span><span style="flex:1;min-width:0;display:block">
+      <span class="ai-card-name" style="display:block">${escapeHTML(b.name)}</span>
+      <span class="ai-card-conf ${c.confidence==="low"?"low":""}" style="display:block">${{high:"Good match",medium:"Possible"}[c.confidence]||"Less likely"}</span>
+      ${c.features?.length?`<span class="ai-card-ft" style="display:block">${escapeHTML(c.features.join(", "))}</span>`:""}
+      ${c.on_local_list==null?"":`<span class="ai-card-loc" style="display:block">${near?"Seen near here recently":"Not often recorded near here"}</span>`}</span>`;
+    const img=btn.querySelector("img");img.onload=()=>img.classList.add("loaded");
+    btn.onclick=()=>{
+      _ai.opened=b.sci||b.name;
+      document.getElementById("ai-modal").classList.remove("open"); // kept, so closing the bird comes back here
+      openDet(b);
+    };
+    cards.appendChild(btn);
+    _lazyThumb(img,b);
+  });
+  _aiShow("result");
 }
+// Called when a sighting is really saved: only then does a photo count towards the badges.
+function _aiLogged(key){
+  if(!_ai.opened)return;
+  if(_ai.opened===key){FL.usedAI=true;FL.aiCount=(FL.aiCount||0)+1;}
+  _ai.opened=null;
+}
+// Closing the bird without saving returns to the suggestions.
+function _aiBack(){
+  if(!_ai.opened)return;
+  _ai.opened=null;
+  document.getElementById("ai-modal").classList.add("open");
+}
+function handoffToDescribe(){closeAI();goDescribe();}
 
 // ── TABS ──
+// The binoculars button: photo or Describe.
 function goIdentify(){
+  document.getElementById("ai-modal").classList.add("open");
+  resetAI();
+}
+function goDescribe(){
   // Always go to Discover pane first
   go('discover');
   // Collapse more-filters panel if open

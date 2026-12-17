@@ -1,0 +1,6 @@
+project_id = "lkbwrphnwanvwgcjkmjd"
+
+# Photo ID works signed out too, and the app's publishable key isn't a JWT, so the gateway
+# check has to be off. The function checks the sign-in itself and caps everyone.
+[functions.identify-bird]
+verify_jwt = false

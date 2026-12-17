@@ -32,7 +32,7 @@ footer a{margin-right:14px;}
 <main class="wrap">
 <a class="brand" href="/"><span>Bird</span><em>en</em></a>
 <h1>Privacy</h1>
-<div class="meta">Last updated 9 December 2026 · Questions: <a href="mailto:miggytennakoon@hotmail.co.uk">miggytennakoon@hotmail.co.uk</a></div>
+<div class="meta">Last updated 17 December 2026 · Questions: <a href="mailto:miggytennakoon@hotmail.co.uk">miggytennakoon@hotmail.co.uk</a></div>
 
 <p class="lead">Birden helps you notice birds around you. It's built to be calm and private. Most of it works on your device alone, and we don't run ads or ad tracking, or sell your data.</p>
 
@@ -60,6 +60,16 @@ footer a{margin-right:14px;}
 <h2>Deleting your account</h2>
 <p>In the app, go to <strong>Profile → Delete account</strong>. This permanently removes your username and synced sightings from Birden's servers. The birds already on your phone stay there unless you remove them yourself. If you can't reach the app, email <a href="mailto:miggytennakoon@hotmail.co.uk">miggytennakoon@hotmail.co.uk</a> from any address with your username and we'll delete it for you.</p>
 
+<h2>Photo ID</h2>
+<p>Photo ID is optional. When you ask Birden to suggest a bird from a photo, it sends these to <strong>Claude</strong>, made by <strong>Anthropic</strong>:</p>
+<ul>
+<li>the <strong>photo</strong>, or the part of it you cropped. Hidden details such as the exact spot it was taken are removed first;</li>
+<li>the <strong>date</strong>;</li>
+<li>your <strong>rough location</strong>: the place name and coordinates rounded to about 1 km, with a list of birds reported nearby.</li>
+</ul>
+<p>Birden explains this in the app before your first photo is sent. They pass through our server on the way. <strong>Birden doesn't store the photo or your location from photo ID</strong>, and Anthropic doesn't use them to train its models. Anthropic may keep them for a limited time, as described in <a href="https://www.anthropic.com/legal/privacy">Anthropic's privacy policy</a>.</p>
+<p>To keep to five photos a day and see what photo ID costs, our server keeps a record of each request: when it was, whether it worked, the first bird suggested, and your account if you're signed in. If you're not signed in, it keeps a scrambled code for a random number your app made up, and one for your IP address, instead. If you delete your account, its photo ID records are deleted too.</p>
+
 <h2>Location</h2>
 <p>To show birds near you, Birden needs a rough idea of where you are. It gets this in one of three ways:</p>
 <ul>
@@ -73,7 +83,8 @@ footer a{margin-right:14px;}
 <p>Birden asks these services for information directly from your device. Each one gets only what that request needs, and each has its own privacy policy.</p>
 <ul>
 <li><strong>eBird</strong> (Cornell Lab of Ornithology) — your approximate location, to get nearby sightings and a country's species list.</li>
-<li><strong>iNaturalist</strong> — <strong>photos you choose to identify</strong> are sent there for identification, with your approximate location to improve the match. Bird photos are also fetched from iNaturalist.</li>
+<li><strong>Anthropic</strong> (Claude) — <strong>photos you choose to identify</strong>, with the date and your rough location (see Photo ID above).</li>
+<li><strong>iNaturalist</strong> — the names of birds, to fetch their photos.</li>
 <li><strong>OpenStreetMap</strong> — map tiles, and turning coordinates into place names (Nominatim).</li>
 <li><strong>Photon</strong> (komoot) — what you type when you search for a place, with a rough area (to about 10 km) so nearby places come first.</li>
 <li><strong>Open-Meteo</strong> — turning coordinates into a place name, as a backup to OpenStreetMap.</li>
@@ -81,7 +92,7 @@ footer a{margin-right:14px;}
 <li><strong>Macaulay Library</strong> and <strong>Xeno-canto</strong> — bird photos and recorded calls.</li>
 <li><strong>Sunrise-Sunset.org</strong> — your approximate location, to time the optional dawn and dusk nudges.</li>
 <li><strong>ipwho.is</strong> and <strong>ipapi.co</strong> — your IP address, for an approximate location.</li>
-<li><strong>Supabase</strong> — only if you sign in (see above), plus anonymous community totals.</li>
+<li><strong>Supabase</strong> — your account if you sign in (see above), photo ID requests on their way to Anthropic, and anonymous community totals.</li>
 </ul>
 
 <h2>Photo and text credits</h2>

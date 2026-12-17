@@ -30,7 +30,11 @@ window.supabase = { createClient() {
     return b;
   };
   const login = async (email, data) => { const user = { id: 'u-' + email.split('@')[0], email, user_metadata: data || {} }; await set({ user }, 'SIGNED_IN'); return { data: { user, session }, error: null }; };
-  return { from, rpc: async () => ({ error: null }), channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+  // Edge functions go over the network, so a test can route **/functions/v1/* and see the real request.
+  const functions = { invoke: async (name, { body, headers } = {}) => {
+    const r = await fetch('https://fake.supabase.co/functions/v1/' + name, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session ? 'token-' + session.user.id : 'sb_publishable_fake'), ...headers }, body: JSON.stringify(body) }).catch(() => null);
+    return !r ? { data: null, error: { name: 'FunctionsFetchError' } } : r.ok ? { data: await r.json(), error: null } : { data: null, error: { name: 'FunctionsHttpError', context: r } }; } };
+  return { from, functions, rpc: async () => ({ error: null }), channel: () => ({ on() { return this; }, subscribe() { return this; } }),
     auth: { getSession: async () => ({ data: { session } }), onAuthStateChange: f => { subs.push(f); return { data: { subscription: { unsubscribe() {} } } }; },
       signUp: ({ email, options }) => login(email, options?.data), signInWithPassword: ({ email }) => login(email), signOut: async () => { await set(null, 'SIGNED_OUT'); return {}; } } };
 } };
