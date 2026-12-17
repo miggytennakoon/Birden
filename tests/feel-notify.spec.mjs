@@ -52,13 +52,6 @@ const run = async () => {
   await p.evaluate(() => document.querySelector('.chip[data-cat="size"]').click());
   R.chipSilent = (await hits(p)) === '';
   await p.evaluate(() => { closeFirstModal(); go('profile'); });
-  // Test vibration (v96): three kinds, a second apart, and the person says which they felt.
-  await p.click('#set-hap-test'); await p.waitForTimeout(1100); R.testOneAtATime = (await hits(p)) === 'HEAVY'; await p.waitForTimeout(2200);
-  R.testVibration = (await hits(p)) === 'SUCCESS,vibrate60';
-  await p.click('#hap-0 >> text=Felt nothing'); await p.click('#hap-2 >> text=Felt it');
-  R.testAnswers = (await p.locator('#hap-sum').innerText()) === 'Felt: 3. Felt nothing: 1.' && await p.locator('#hap-sheet').getByText('Turn off Low Power Mode and screen recording while testing.').isVisible();
-  if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + '/vibration.png' });
-  await p.click('#hap-sheet >> text="Close"');
   // The toast stays centred from its first frame, and fades out instead of vanishing.
   const tw = () => p.evaluate(async () => { const t = document.getElementById('toast'), out = []; toast('Sent two soft taps, a long enough line to wrap on a small phone'); const t0 = performance.now();
     while (performance.now() - t0 < 100) { const r = t.getBoundingClientRect(); out.push(Math.abs(r.left + r.width / 2 - innerWidth / 2)); await new Promise(requestAnimationFrame); } return Math.max(...out); });
@@ -75,7 +68,7 @@ const run = async () => {
   const ids = p => p.evaluate(() => Object.keys(__ln.pend).map(Number).sort());
   const okSet = p => p.evaluate(() => { const ns = Object.values(__ln.pend); return ns.length > 0 && ns.every(n => { const d = new Date(n.schedule.at); return n.id >= 1101 && n.id <= 1107 && d > new Date() && d.getHours() >= 7 && d.getHours() < 21; }); });
   R.neverAskedAtLaunch = await p.evaluate(() => __ln.asks === 0 && __ln.sched.length === 0);
-  R.startsOff = (await sub(p)) === 'Off' && !(await p.locator('#set-notif-test').isVisible());
+  R.startsOff = (await sub(p)) === 'Off';
   await p.click('#set-notif-sw'); await p.waitForTimeout(200);
   R.switchOpensPicker = await p.locator('#nudge-sheet').isVisible() && await p.evaluate(() => __ln.asks === 0 && document.querySelector('input[name=nudge-when]:checked').value === 'lunch');
   if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + '/reminder-picker.png' });
@@ -87,8 +80,6 @@ const run = async () => {
   const desc = await p.evaluate(() => _nudgeDesc(_nudgeCfg()).replace(/^./, c => c.toUpperCase()));
   R.rowShowsNext = (await sub(p)) === `${desc}. Next: ${want}` && await p.locator('#set-notif-cal').isVisible();
   if (process.env.SHOT_DIR) { await p.locator('.set-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(3300); await p.screenshot({ path: process.env.SHOT_DIR + '/settings.png' }); }
-  await p.click('#set-notif-test'); await p.waitForTimeout(200);
-  R.testInFiveSeconds = await p.evaluate(() => { const n = __ln.sched.find(n => n.id === 1099); const ms = n && +new Date(n.schedule.at) - n.when; return ms > 4000 && ms <= 5100; });
   R.noDawnDusk = await p.evaluate(() => !__ln.pend[1001] && !__ln.pend[1002] && !/dawn|dusk/i.test(document.getElementById('p-profile').textContent));
   // Calendar: a weekly 15-minute block on weekdays
   const ics = await p.evaluate(async () => { let got = null; const real = _shareFile; _shareFile = async (n, t) => { got = t; return 'downloaded'; }; await addNudgeToCalendar(); _shareFile = real; return got; });
@@ -130,8 +121,6 @@ const run = async () => {
   await p.click('#set-notif-sw'); await p.waitForTimeout(200); await p.click('#nudge-yes'); await p.waitForTimeout(400);
   R.blockedState = (await sub(p)) === 'Blocked in iOS Settings' && await p.locator('#set-notif-open').isVisible() && await p.evaluate(() => __ln.sched.length === 0);
   R.warnsOnce = warns.length === 1;
-  await p.click('#set-hap-test'); await p.waitForTimeout(100);
-  R.testSaysMissing = (await p.locator('#toast-msg').textContent()) === "Vibration isn't available here.";
 
   R.noPageErrors = errs.length === 0;
   console.log(JSON.stringify({ R, errs, warns }, null, 1));

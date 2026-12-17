@@ -568,11 +568,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .nudge-time{font-family:'DM Sans',sans-serif;font-size:16px;border:1px solid var(--border2);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--text);}
 .ob-skip{font-size:14px;color:var(--text2);text-decoration:underline;cursor:pointer;}
 
-.hap-row{padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--border);border-radius:14px;}
-.hap-row.now{border-color:var(--green);background:var(--green-lt);}
-.hap-btns{display:flex;gap:8px;}
-.hap-btns .set-btn[aria-pressed="true"]{background:var(--green);color:#fff;}
-
 /* ── TOAST ── */
 #toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:700;display:none;}
 /* Their own keyframes: an animation replaces the transform, so it has to keep the centring. */
@@ -1410,10 +1405,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <button class="set-btn" id="set-notif-change" style="display:none" onclick="openNudgeSheet()">Change the time</button>
       <button class="set-btn" id="set-notif-cal" style="display:none" onclick="addNudgeToCalendar()">Add to my calendar</button>
       <button class="set-btn" id="set-notif-open" style="display:none" onclick="openIosSettings()">Open iOS Settings</button>
-      <button class="set-btn" id="set-notif-test" style="display:none" onclick="sendTestNotif()">Send a test notification</button>
       <div class="set-row"><div class="set-txt"><div class="set-t">Gentle vibrations</div><div class="set-s">A short, soft buzz when you log a bird.</div></div>
         <button class="set-sw" id="set-hap-sw" role="switch" aria-checked="true" aria-label="Gentle vibrations" onclick="toggleHaptics()"></button></div>
-      <button class="set-btn" id="set-hap-test" onclick="testVibration()">Test vibration</button>
     </div>
 
     <!-- Offline regions (Phase 5; last on Profile since v85) -->
@@ -1479,19 +1472,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   </div>
 </div>
 
-
-<!-- TEST VIBRATION (v96) -->
-<div id="hap-sheet" class="overlay" onclick="if(event.target===this)closeHapTest()">
-  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="hap-title">
-    <div class="handle"></div>
-    <div class="sheet-title" id="hap-title">Which of these do you feel?</div>
-    <div class="bconfirm-body">Hold your phone. Three vibrations play, one second apart. Turn off Low Power Mode and screen recording while testing.</div>
-    <div id="hap-rows"></div>
-    <div class="set-s" id="hap-sum" role="status" style="min-height:22px;font-weight:600"></div>
-    <button class="ghost-btn" onclick="playHaptics()">Play again</button>
-    <button class="ghost-btn" onclick="closeHapTest()">Close</button>
-  </div>
-</div>
 
 <!-- WHERE — filter My Birds by country, then region -->
 <div id="where-modal" class="overlay" onclick="if(event.target===this)closeWhere()">
@@ -5442,44 +5422,6 @@ function toggleHaptics(){
   localStorage.setItem("birden_haptics",on?"on":"off");
   renderHapticsRow(); if(on)_feel("log");
 }
-// Test vibration (v96): three kinds, a second apart, and the person says which they felt. The plugin's
-// "ok" only means the call was accepted. Runs even when the switch is off.
-const _HAP_TRY=[
-  ["Firm tap","impact HEAVY",H=>H.impact({style:"HEAVY"})],
-  ["Double tap","notification SUCCESS",H=>H.notification({type:"SUCCESS"})],
-  ["Short buzz","vibrate 60 ms",H=>H.vibrate({duration:60})]];
-let _hapFelt=[],_hapRun=0;
-async function testVibration(){
-  const H=window.BirdenNative?.on&&window.BirdenNative.plugin("Haptics");
-  if(!H){const r=await window.BirdenNative?.feel("first",true);toast(r==="ok"?"Sent two soft taps.":"Vibration isn't available here.");return;}
-  _hapFelt=[];
-  document.getElementById("hap-rows").innerHTML=_HAP_TRY.map(([name],i)=>`<div class="hap-row" id="hap-${i}" role="group" aria-label="${name}"><div class="set-t">${i+1}. ${name}</div><div class="set-s"></div>
-    <div class="hap-btns"><button class="set-btn" aria-pressed="false" onclick="_hapAnswer(${i},true)">Felt it</button><button class="set-btn" aria-pressed="false" onclick="_hapAnswer(${i},false)">Felt nothing</button></div></div>`).join("");
-  document.getElementById("hap-sum").textContent="";
-  document.getElementById("hap-sheet").classList.add("open");
-  playHaptics();
-}
-async function playHaptics(){
-  const H=window.BirdenNative.plugin("Haptics"),run=++_hapRun,wait=ms=>new Promise(r=>setTimeout(r,ms));
-  await wait(600); // the sheet has settled
-  for(let i=0;i<_HAP_TRY.length;i++){
-    if(run!==_hapRun)return;
-    const [,what,play]=_HAP_TRY[i],row=document.getElementById("hap-"+i),say=row.querySelector(".set-s");
-    row.classList.add("now");say.textContent="Playing now";
-    try{await play(H);say.textContent="Played";}
-    catch(e){say.textContent="The phone refused this one";console.warn("[Birden] vibration test:",what,"refused:",e?.message||e);}
-    await wait(1000);row.classList.remove("now");
-  }
-}
-function _hapAnswer(i,felt){
-  _hapFelt[i]=felt;
-  document.querySelectorAll(`#hap-${i} .set-btn`).forEach((b,k)=>b.setAttribute("aria-pressed",String((k===0)===felt)));
-  console.log("[Birden] vibration test:",_HAP_TRY[i][1],felt?"felt":"not felt");
-  const n=_HAP_TRY.map((_,k)=>k),yes=n.filter(k=>_hapFelt[k]===true).map(k=>k+1),no=n.filter(k=>_hapFelt[k]===false).map(k=>k+1);
-  document.getElementById("hap-sum").textContent=[yes.length?`Felt: ${yes.join(", ")}.`:"",no.length?`Felt nothing: ${no.join(", ")}.`:""].filter(Boolean).join(" ");
-}
-function closeHapTest(){_hapRun++;document.getElementById("hap-sheet").classList.remove("open");}
-
 // ── LOG / RESIGHT / DELETE ──
 function logBird(){
   if(!curBird)return;
@@ -7114,7 +7056,7 @@ function _whenText(d){
 // Profile → Reminder: the real state, read back from the system each time.
 async function renderNotifRow(){
   const sub=document.getElementById("set-notif-sub"); if(!sub)return;
-  const sw=document.getElementById("set-notif-sw"),open=document.getElementById("set-notif-open"),test=document.getElementById("set-notif-test");
+  const sw=document.getElementById("set-notif-sw"),open=document.getElementById("set-notif-open");
   const native=!!window.BirdenNative?.on,cfg=_nudgeCfg(),perm=await Notif.permission(),on=!!cfg&&perm==="granted";
   const blocked=Notif.supported()&&!!cfg&&perm==="denied";
   let text="Off";
@@ -7128,7 +7070,6 @@ async function renderNotifRow(){
   sub.textContent=text;
   sw.setAttribute("aria-checked",String(on));
   open.style.display=blocked&&native?"":"none";
-  test.style.display=on?"":"none";
   document.getElementById("set-notif-change").style.display=cfg?"":"none";
   document.getElementById("set-notif-cal").style.display=cfg?"":"none";
 }
@@ -7136,13 +7077,6 @@ function openIosSettings(){
   // Capacitor hands non-app links to iOS, and "app-settings:" opens Birden's own page there.
   window.location.href="app-settings:";
 }
-async function sendTestNotif(){
-  _feel("tap");
-  const ok=await Notif.schedule({id:NOTIF_ID_TEST,tag:"birden-test",at:new Date(Date.now()+5000),
-    title:"Birden",body:"Ten minutes outside? See what's about. (This is what your reminder will look like.)"});
-  toast(!ok?"That didn't schedule. Check notifications are allowed.":window.BirdenNative?.on?"Coming in 5 seconds. Go to your Home Screen to see it.":"Coming in 5 seconds.");
-}
-
 // Streak-reminder notifications removed (BLUEPRINT.md Phase 2a):
 // "don't break your streak" is the exact pressure loop a wellbeing app should
 // avoid. Gentle, nature-timed encouragement lives in scheduleBirdingTimeNotifs.
@@ -7252,7 +7186,6 @@ function logFirstBird(b){
 
 
 // ── NOTIFICATION IDS ── 1101–1107: the daily reminder (v91). 1001/1002 were dawn/dusk (removed in v91).
-const NOTIF_ID_TEST=1099;
 // Kept as a name so older callers keep working: the reminder doesn't depend on place any more.
 async function scheduleBirdingTimeNotifs(){return scheduleNudges();}
 async function onNotifBellTap(){
@@ -10083,10 +10016,10 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
     plugin,
     // first = a species new to this person: 40 ms, a 120 ms pause, 20 ms. log = a repeat sighting:
     // 30 ms. tap = a chip: silent in the app. Only vibrate() is used there: on the owner's iPhone
-    // impact and notification were accepted but never felt (v96, Test vibration).
-    // Returns "ok" | "off" | "missing" | "error" so Test vibration can say what happened.
-    async feel(kind,force){
-      if(!force&&localStorage.getItem("birden_haptics")==="off")return "off";
+    // impact and notification were accepted but never felt (tested in v96).
+    // Returns "ok" | "off" | "missing" | "error".
+    async feel(kind){
+      if(localStorage.getItem("birden_haptics")==="off")return "off";
       if(!isNative()){ // Android browsers only; iOS Safari has no vibrate
         if(!navigator.vibrate)return "missing";
         return navigator.vibrate(kind==="first"?[20,120,10]:kind==="log"?20:5)?"ok":"missing";

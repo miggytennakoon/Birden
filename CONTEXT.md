@@ -478,7 +478,8 @@ Recently fixed/shipped:
   or errors. Switch `birden_haptics`; a missing plugin warns once.
   **Found (v96):** on the owner's iPhone 16 Pro Max only `vibrate()` is felt. impact HEAVY and notification
   SUCCESS are accepted ("ok") but silent, so `feel()` uses `vibrate()` only. Likely cause: they follow iOS's
-  System Haptics setting, and `vibrate()` (Core Haptics) doesn't. Not confirmed. Test vibration stays in Settings.
+  System Haptics setting, and `vibrate()` (Core Haptics) doesn't. Not confirmed.
+  `vibrate()` was felt on the phone when logging a bird, so the Test vibration button was removed.
 - **Toasts (v96):** `#toast` and `#undo-bar` are centred with a transform, so they use `toast-in`/`toast-out`,
   never `fade-up` (it replaces the transform and they jump).
 - **Notification rules (v91, replaces v89 dawn/dusk):** one reminder a day at a time the person
