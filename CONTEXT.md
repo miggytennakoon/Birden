@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v99**). Last refreshed 18 Dec 2026.
+> to the newest `birden_vNN.html`, currently **v100**). Last refreshed 18 Dec 2026.
 > **Short on time? Read section 0.** It says where things stand and what is left.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v99**, on branch `v94-photo-id`, pull request #19 (open, not merged) |
+| Newest version | **v100**, on branch `v94-photo-id`, pull request #19 (open, not merged) |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v99 added**
+**What v94 to v100 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -33,6 +33,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 - **v98** Time-of-day badges use the hour a bird was really logged.
 - **v99** Account sightings can only be read by their owner. Community numbers and the website feed come from two
   functions that never return coordinates.
+- **v100** Share moment works (both buttons were broken before): one finished picture, seen before it's shared.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit, 50 photos a day for everyone together.
@@ -47,6 +48,10 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   account button), and leaked-password protection is off. It may also list `community_stats()` and `community_feed()`
   (v99): anyone can run them on purpose, and they return no coordinates.
 
+**Tested end to end**
+- **Delete account** (18 Dec 2026, v99, in the Simulator): a throwaway account and its sightings were created,
+  then fully removed. The owner's account was untouched.
+
 **Waiting on someone else**
 - **eBird** was emailed on 18 Dec 2026. We asked if our use is OK for friends and for a free public release,
   and whether they'd like the key kept on a server. No reply yet.
@@ -54,7 +59,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. Test **Delete account** from start to finish with a throwaway account.
+1. Try **Share moment** (v100) on the iPhone, including Save Image.
 2. Check that one account on two devices ends up with the same list.
 3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
    puts the corrected `/privacy/` and `/support/` pages live; until then the live ones show the old address.
@@ -240,7 +245,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   of them should call `_profFold(name,true)` first.
 - **Share an idea (v95)** — one text box, signed in or out, 3 a day per device (v96). Saves to the Supabase table
   `suggestions` (`supabase/migrations/20261218_suggestions.sql`). The app can only add rows; read them in
-  Table Editor → suggestions. `BUILD` (now "v99") is sent along, so change it with every new version.
+  Table Editor → suggestions. `BUILD` (now "v100") is sent along, so change it with every new version.
 
 ### Identify (central FAB)
 - The binoculars button only scrolls: it opens Discover with the whole "Identify a bird" card just below
@@ -290,7 +295,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v99.html` (~10,100 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v100.html` (~10,000 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -307,7 +312,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 32 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 33 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
 
@@ -581,6 +586,11 @@ Recently fixed/shipped:
 - **The hour a bird was logged (v98):** `history[].hour` (0-23), set by `_hourNow(day)` only when logging for
   today; moving a sighting to another day drops it. The five time-of-day badges read it through `_hours(b)`.
   It stays on the phone, so a new phone starts without it. Tests: `log-hour`.
+- **Share moment (v100):** `openShare(bird)` draws one 1080×1350 JPEG and shows it; Share sends that same file
+  through `_shareFile` (text or Blob; native share sheet in the app). Photos come from a saved region or
+  `_packResolvePhoto`, so only CC0 / CC BY / CC BY-SA, with the credit on the picture. Never use
+  `getPhotosAsync` here: those can be all rights reserved. The place is off until switched on. No photo within
+  9 s, or offline: a picture without one. Save Image needs `NSPhotoLibraryAddUsageDescription`. Tests: `share-moment`.
 - **Edited sightings and the cloud (v90):** `_markCloudStale` remembers the old species+day; the next
   sync deletes that row and uploads the new one. `sightings` has no UPDATE policy, so never update.
 - **Text floor (v90):** 12px minimum (photo credits 11px), fields 16px, `--text3` is `#70675A` (AA on
@@ -613,7 +623,7 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94 to v99** (`index.html`, sw cache `birden-shell-v99`) are on the branch
+The website is on **v93**. **v94 to v100** (`index.html`, sw cache `birden-shell-v100`) are on the branch
 `v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
 remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
@@ -641,7 +651,7 @@ deliberately, so existing users don't see onboarding again.
 ## 12. Known issues / tech debt
 
 - **10,000-line single file** — maintainability risk. Kept on purpose (one file per version);
-  32 Playwright test files are the safety net.
+  33 Playwright test files are the safety net.
 - **Photo ID costs money per photo** and depends on Anthropic. "Describe" is the fallback, and it works
   offline.
 - **Offline packs on iOS** can be cleared by the system under storage pressure. Not yet

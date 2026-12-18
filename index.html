@@ -601,37 +601,18 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 #share-modal.open{display:flex;}
 .share-sheet{background:var(--surface);border-radius:22px 22px 0 0;width:100%;max-width:430px;margin:0 auto;padding:20px 18px calc(34px + env(safe-area-inset-bottom,0px));animation:sheet-up .26s cubic-bezier(.34,1,.64,1);}
 .share-handle{width:34px;height:4px;background:var(--bg3);border-radius:99px;margin:0 auto 18px;}
-.share-preview-wrap{width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;position:relative;background:var(--bg2);margin-bottom:16px;}
-.share-preview-img{width:100%;height:100%;object-fit:cover;display:block;}
-.share-preview-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,14,9,.85) 0%,transparent 55%);}
-.share-preview-text{position:absolute;bottom:0;left:0;right:0;padding:16px 18px;}
-.share-preview-name{font-family:'Lora',serif;font-size:20px;font-weight:600;color:#fff;margin-bottom:4px;}
-.share-preview-loc{font-size:13px;color:rgba(255,255,255,.8);}
-.share-preview-brand{position:absolute;top:14px;left:16px;display:flex;align-items:baseline;}
-.share-preview-brand span:first-child{font-family:'Lora',serif;font-style:italic;font-size:15px;font-weight:600;color:#5BAE87;}
-.share-preview-brand span:last-child{font-family:'Lora',serif;font-style:normal;font-size:15px;font-weight:600;color:rgba(255,255,255,.8);}
-.share-preview-nophoto{position:absolute;inset:0;background:linear-gradient(160deg,#1e3328,#0d1c14);}
-.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-.share-btn-primary{padding:13px 10px;background:var(--green);color:#fff;border-radius:13px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s;}
+.share-title{font-family:'Lora',serif;font-size:19px;font-weight:600;color:var(--text);margin-bottom:12px;}
+.share-preview-wrap{width:min(100%,44vh);aspect-ratio:4/5;margin:0 auto 14px;border-radius:14px;overflow:hidden;position:relative;background:var(--bg2);box-shadow:0 2px 14px rgba(0,0,0,.1);}
+#share-preview-img{width:100%;height:100%;object-fit:cover;display:block;}
+.share-place{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--text);margin-bottom:14px;}
+.share-place small{display:block;font-size:13px;color:var(--text3);margin-top:1px;}
+.share-btn-primary{width:100%;padding:13px 10px;background:var(--green);color:#fff;border-radius:13px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;}
 .share-btn-primary:active{transform:scale(.97);}
+.share-btn-primary:disabled{opacity:.5;}
 .share-btn-secondary{padding:13px 10px;background:var(--bg2);color:var(--text2);border-radius:13px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;border:1.5px solid var(--border);cursor:pointer;}
-.share-generating{text-align:center;padding:18px;font-size:13px;color:var(--text3);display:none;align-items:center;justify-content:center;gap:8px;}
+.share-generating{position:absolute;inset:0;font-size:13px;color:var(--text3);display:none;align-items:center;justify-content:center;gap:8px;background:var(--bg2);}
 .share-generating.show{display:flex;}
 .share-generating .s{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;}
-
-/* ── HIDDEN MOMENT CARD (export) ── */
-#moment-card{position:fixed;left:-9999px;top:0;width:1080px;height:1920px;overflow:hidden;font-family:'DM Sans',sans-serif;z-index:-100;background:#1C2B22;}
-#mc-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;}
-#mc-no-photo{position:absolute;inset:0;background:linear-gradient(160deg,#1e3328 0%,#0d1c14 100%);}
-#mc-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,14,9,.92) 0%,rgba(5,14,9,.4) 52%,rgba(5,14,9,.05) 100%);}
-#mc-content{position:absolute;bottom:0;left:0;right:0;padding:72px 80px 108px;}
-#mc-sublabel{font-size:26px;letter-spacing:3.5px;color:rgba(255,255,255,.5);text-transform:uppercase;margin-bottom:16px;font-weight:400;}
-#mc-birdname{font-family:'Lora',serif;font-size:102px;font-weight:600;color:#fff;line-height:1.0;margin-bottom:28px;letter-spacing:-1px;}
-#mc-loc{font-size:34px;color:rgba(255,255,255,.72);margin-bottom:10px;font-weight:400;}
-#mc-date{font-size:28px;color:rgba(255,255,255,.44);margin-bottom:60px;font-weight:300;}
-#mc-brand{display:flex;align-items:baseline;}
-#mc-brand-b{font-family:'Lora',serif;font-style:italic;font-size:42px;font-weight:600;color:#5BAE87;}
-#mc-brand-e{font-family:'Lora',serif;font-style:normal;font-size:42px;font-weight:600;color:rgba(255,255,255,.85);}
 
 /* ── LEAFLET POPUP ── */
 .birden-popup .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.15);border:1px solid rgba(0,0,0,.08);padding:0;}
@@ -1624,7 +1605,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="logged-title" id="lm-title"></div>
     <div class="logged-sub" id="lm-sub"></div>
     <div class="logged-btns">
-      <button class="logged-share-btn" id="lm-share-btn" onclick="openShareModal()">
+      <button class="logged-share-btn" id="lm-share-btn" onclick="openShare(_loggedBird)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         Share moment
       </button>
@@ -1662,54 +1643,27 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="first-body" id="first-body">You paused and noticed something alive in the world around you.<br>That simple act of attention is what Birden is really for.<br><em>Notice more. Worry less.</em></div>
     <div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px;">
       <button class="first-close-btn" onclick="closeFirstModal();go('lifelist')" style="background:var(--green);color:#fff;">View My Birds</button>
-      <button class="first-close-btn" onclick="closeFirstModal();setTimeout(()=>{if(window._lastLoggedBirdForShare)openShare(window._lastLoggedBirdForShare);},200)" style="background:var(--bg2);color:var(--text);border:1.5px solid var(--border2);">Share this sighting</button>
+      <button class="first-close-btn" onclick="closeFirstModal();setTimeout(()=>openShare(window._lastLoggedBirdForShare),200)" style="background:var(--bg2);color:var(--text);border:1.5px solid var(--border2);">Share this sighting</button>
       <button onclick="closeFirstModal()" style="background:none;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--text3);cursor:pointer;padding:6px;">Continue exploring</button>
     </div>
   </div>
 </div>
 
-<!-- HIDDEN MOMENT CARD for export -->
-<div id="moment-card">
-  <img id="mc-photo" src="" alt="" crossorigin="anonymous" style="display:none">
-  <div id="mc-no-photo"></div>
-  <div id="mc-overlay"></div>
-  <div id="mc-content">
-    <div id="mc-sublabel">I noticed this today</div>
-    <div id="mc-birdname"></div>
-    <div id="mc-loc"></div>
-    <div id="mc-date"></div>
-    <div id="mc-brand"><span id="mc-brand-b">Bird</span><span id="mc-brand-e">en</span></div>
-  </div>
-</div>
-
 <!-- SHARE BOTTOM SHEET -->
 <div id="share-modal" onclick="if(event.target===this)closeShareModal()">
-  <div class="share-sheet">
+  <div class="share-sheet" role="dialog" aria-modal="true" aria-labelledby="share-title">
     <div class="share-handle"></div>
-    <div class="share-preview-wrap" id="share-preview-wrap">
-      <img id="share-preview-img" class="share-preview-img" style="display:none" alt="">
-      <div id="share-preview-nophoto" class="share-preview-nophoto" style="display:block"></div>
-      <div class="share-preview-overlay"></div>
-      <div class="share-preview-brand"><span>Bird</span><span>en</span></div>
-      <div class="share-preview-text">
-        <div class="share-preview-name" id="sp-name"></div>
-        <div class="share-preview-loc" id="sp-loc"></div>
-      </div>
+    <div class="share-title" id="share-title">Share this moment</div>
+    <div class="share-preview-wrap">
+      <img id="share-preview-img" alt="" style="visibility:hidden">
+      <div class="share-generating" id="share-generating" role="status"><div class="s"></div>Making your picture…</div>
     </div>
-    <div class="share-generating" id="share-generating">
-      <div class="s"></div>Creating your moment…
+    <div class="share-place" id="share-place">
+      <div>Show the place<small id="share-place-name"></small></div>
+      <button class="set-sw" id="share-place-sw" role="switch" aria-checked="false" aria-label="Show the place" onclick="toggleSharePlace()"></button>
     </div>
-    <div class="share-actions" id="share-actions">
-      <button class="share-btn-primary" onclick="doShare()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        Share
-      </button>
-      <button class="share-btn-primary" id="download-btn" onclick="doDownload()" style="background:var(--blue)">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Save image
-      </button>
-    </div>
-    <button class="share-btn-secondary" style="width:100%;margin-top:8px" onclick="closeShareModal()">Cancel</button>
+    <button class="share-btn-primary" id="share-go" onclick="doShare()" disabled>Share</button>
+    <button class="share-btn-secondary" style="width:100%;margin-top:8px" onclick="closeShareModal()">Not now</button>
   </div>
 </div>
 
@@ -1846,7 +1800,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const BUILD="v99"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v100"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -6076,141 +6030,100 @@ function buildWalkingNudge(radarData){
 }
 
 
-// ── BIRD MOMENTS ──
-let _momentBlob=null;
-
-function openShareModal(){
-  if(!_loggedBird)return;
+// ── SHARE A MOMENT (v100) ── one picture, made before you share it, so what you see is what goes out.
+// Only openly licensed photos, with their credit on the picture. The place is left off unless switched on.
+let _share=null; // {name,sci,date,city,place,photo,credit,blob,url}
+async function openShare(bird){
+  if(!bird)return;
+  const e=LL.find(b=>(b.sci||b.name)===(bird.sci||bird.name))||bird;
   closeLogged();
-  const bird=_loggedBird;
-  const loc2=loc?.label||"";
-  const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  // Populate preview text
-  document.getElementById("sp-name").textContent=bird.name;
-  document.getElementById("sp-loc").textContent=loc2||today;
-  // Populate export card text
-  document.getElementById("mc-birdname").textContent=bird.name.toUpperCase();
-  document.getElementById("mc-loc").textContent=loc2;
-  document.getElementById("mc-date").textContent=today;
-  const prevImg=document.getElementById("share-preview-img");
-  const prevNp=document.getElementById("share-preview-nophoto");
-  const mcPhoto=document.getElementById("mc-photo");
-  const mcNp=document.getElementById("mc-no-photo");
-  // Start with no-photo placeholders
-  prevImg.style.display="none";prevNp.style.display="block";
-  mcPhoto.style.display="none";mcNp.style.display="block";
-  getPhotosAsync(bird).then(urls=>{if(urls&&urls.length){const url=urls[0];prevImg.onload=()=>{prevImg.style.display="block";prevNp.style.display="none";};prevImg.src=url;mcPhoto.onload=()=>{mcPhoto.style.display="block";mcNp.style.display="none";};mcPhoto.onerror=()=>{mcPhoto.style.display="none";mcNp.style.display="block";};mcPhoto.src=url;}});
+  if(_share?.url)URL.revokeObjectURL(_share.url);
+  const s=_share={name:bird.name,sci:bird.sci||"",date:_day(e.date)||_localDay(),city:e.city||"",place:false,photo:null,credit:"",blob:null,url:null};
+  document.getElementById("share-place").style.display=s.city?"":"none";
+  document.getElementById("share-place-name").textContent=s.city;
+  document.getElementById("share-place-sw").setAttribute("aria-checked","false");
+  document.getElementById("share-preview-img").style.visibility="hidden";
+  document.getElementById("share-generating").classList.add("show");
+  document.getElementById("share-go").disabled=true;
   document.getElementById("share-modal").classList.add("open");
-  document.getElementById("share-generating").classList.remove("show");
-  document.getElementById("share-actions").style.display="";
-  _momentBlob=null;
+  await Promise.race([_sharePhoto(s),new Promise(ok=>setTimeout(ok,9000))]); // slow or offline: a picture without the photo
+  if(_share===s)await _shareRender(s);
 }
-
-async function generateMomentImage(){
-  const bird=_loggedBird||curBird||{name:"Unknown Bird",xp:20,rarity:"common"};
-  const canvas=document.createElement("canvas");
-  canvas.width=1080;canvas.height=1080;
-  const ctx=canvas.getContext("2d");
-  // Background
-  ctx.fillStyle="#1C2B22";ctx.fillRect(0,0,1080,1080);
-  ctx.fillStyle="#F7F4EF";ctx.fillRect(40,40,1000,1000);
-  // Photo area
-  ctx.fillStyle="#2D4A38";ctx.fillRect(40,40,1000,500);
-  const photos=await getPhotosAsync(bird);
-  if(photos.length){
-    await new Promise(res=>{
-      const img=new Image();img.crossOrigin="anonymous";
-      img.onload=()=>{
-        const ar=img.naturalWidth/img.naturalHeight;
-        let sx=0,sy=0,sw=img.naturalWidth,sh=img.naturalHeight;
-        if(ar>1){sw=sh;sx=(img.naturalWidth-sw)/2;}
-        else{sh=sw;sy=(img.naturalHeight-sh)/2;}
-        ctx.save();
-        ctx.beginPath();ctx.rect(40,40,1000,500);ctx.clip();
-        ctx.drawImage(img,sx,sy,sw,sh,40,40,1000,500);
-        ctx.restore();
-        ctx.fillStyle="rgba(0,0,0,.25)";ctx.fillRect(40,40,1000,500);
-        res();
-      };
-      img.onerror=()=>res();
-      img.src=photos[0];
-    });
-  }
-  // Wordmark on photo
-  ctx.font="600 54px Georgia,serif";
-  ctx.fillStyle="rgba(255,255,255,.9)";
-  ctx.fillText("Birden",80,110);
-  // Bird name + sci
-  ctx.font="bold 88px Georgia,serif";
-  ctx.fillStyle="#1C1A17";
-  ctx.fillText(bird.name||"",80,630);
-  ctx.font="italic 42px Georgia,serif";
-  ctx.fillStyle="#6B6355";
-  ctx.fillText(bird.sci||"",80,690);
-  // Pills
-  const rc={common:["#EAF3EE","#3D7A5C"],uncommon:["#F5EEE4","#967550"],rare:["#EAF3EE","#2D6B47"],epic:["#ECF0F6","#5B7EA8"]};
-  const rar=_detRarity(bird);
-  if(rar){const [bg,fg]=rc[rar]||rc.common;
-  ctx.fillStyle=bg;roundRect(ctx,80,730,220,70,35);ctx.fill();
-  ctx.fillStyle=fg;ctx.font="600 36px sans-serif";
-  ctx.fillText(rar.charAt(0).toUpperCase()+rar.slice(1),110,775);}
-  ctx.fillStyle="#EAF3EE";roundRect(ctx,320,730,200,70,35);ctx.fill();
-  // Location
-  if(loc?.label){ctx.font="38px sans-serif";ctx.fillStyle="#6B6355";ctx.fillText(loc.label,80,880);}
-  // Date
-  ctx.font="36px sans-serif";ctx.fillStyle="#70675A";
-  ctx.fillText(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),80,940);
-  // Tagline
-  ctx.font="italic 40px Georgia,serif";ctx.fillStyle="#70675A";
-  ctx.fillText("Notice more. Worry less.",80,1005);
-  return new Promise(res=>canvas.toBlob(b=>res(b),"image/png",0.95));
-}
-
-function roundRect(ctx,x,y,w,h,r){
-  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
-  ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);
-  ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);
-  ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);
-  ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
-}
-
-async function doShare(){
-  document.getElementById("share-generating").classList.add("show");
-  document.getElementById("share-actions").style.display="none";
+async function _sharePhoto(s){
+  const load=async url=>{
+    const res=await fetch(url,{cache:"reload"}); // the list's cached copy may not be allowed on a canvas
+    if(!res.ok)throw new Error("photo "+res.status);
+    const u=URL.createObjectURL(await res.blob()),img=new Image();
+    try{img.src=u;await img.decode();return img;}finally{setTimeout(()=>URL.revokeObjectURL(u),20000);}
+  };
   try{
-    _momentBlob=await generateMomentImage();
-    const file=new File([_momentBlob],"birden-moment.png",{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:`${_loggedBird?.name||"Bird"} — Birden`});
-    }else{
-      // Fallback to download
-      doDownloadBlob(_momentBlob);
-    }
-  }catch(e){
-    if(e.name!=="AbortError"&&_momentBlob)doDownloadBlob(_momentBlob);
+    const saved=await _packPhotoUrlFor(s.sci); // saved regions hold only openly licensed photos
+    if(saved){s.photo=await load(saved);s.credit=_packUrlCredit.get(saved)||"iNaturalist";return;}
+  }catch(_){}
+  if(!navigator.onLine)return;
+  try{
+    const d=await _packResolvePhoto(s); if(!d)return;
+    const big=d.source==="inat"?d.url.replace("/medium.","/large."):d.url;
+    const img=await load(big).catch(()=>load(d.url));
+    s.credit=d.attribution;s.photo=img;
+  }catch(_){}
+}
+async function _shareRender(s){
+  try{await Promise.all(["600 80px Lora","italic 600 46px Lora","italic 400 34px Lora","400 36px 'DM Sans'"].map(f=>document.fonts.load(f)));}catch(_){}
+  const W=1080,H=1350,P=76,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d"),photo=s.photo,credit=s.credit;
+  const fit=(t,max)=>{if(x.measureText(t).width<=max)return t;while(t&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t.trimEnd()+"…";};
+  x.fillStyle="#F7F4EF";x.fillRect(0,0,W,H);
+  const ph=870;
+  if(photo){
+    const k=Math.max(W/photo.naturalWidth,ph/photo.naturalHeight),w=W/k,h=ph/k;
+    x.drawImage(photo,(photo.naturalWidth-w)/2,(photo.naturalHeight-h)*.25,w,h,0,0,W,ph);
+  }else{
+    x.fillStyle="#EAF3EE";x.fillRect(0,0,W,ph);
+    try{const art=new Image();art.src=OFFLINE_BIRD_ART;await art.decode();x.drawImage(art,(W-ph)/2,0,ph,ph);}catch(_){}
   }
+  x.textBaseline="alphabetic";
+  x.font="400 32px 'DM Sans',sans-serif";x.fillStyle="#70675A";x.fillText("I noticed this bird",P,ph+78);
+  let size=80;do{x.font=`600 ${size}px Lora,Georgia,serif`;}while(x.measureText(s.name).width>W-2*P&&(size-=4)>48);
+  x.fillStyle="#1C1A17";x.fillText(fit(s.name,W-2*P),P,ph+168);
+  x.font="400 36px 'DM Sans',sans-serif";x.fillStyle="#6B6355";
+  x.fillText(fit([s.place&&s.city,_niceDay(s.date)].filter(Boolean).join(" · "),W-2*P),P,ph+232);
+  x.fillStyle="#E4DED3";x.fillRect(P,ph+286,W-2*P,2);
+  x.font="italic 600 46px Lora,Georgia,serif";x.fillStyle="#3D7A5C";x.fillText("Bird",P,ph+364);
+  const bw=x.measureText("Bird").width;x.font="600 46px Lora,Georgia,serif";x.fillStyle="#1C1A17";x.fillText("en",P+bw,ph+364);
+  x.font="italic 400 34px Lora,Georgia,serif";x.fillStyle="#70675A";x.textAlign="right";x.fillText("Notice more. Worry less.",W-P,ph+362);x.textAlign="left";
+  if(photo){x.font="400 23px 'DM Sans',sans-serif";x.fillStyle="#70675A";x.fillText(fit("Photo: "+credit,W-2*P),P,ph+428);}
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.92));
+  if(_share!==s||!blob)return;
+  if(s.url)URL.revokeObjectURL(s.url);
+  s.blob=blob;s.url=URL.createObjectURL(blob);
+  const img=document.getElementById("share-preview-img");
+  img.src=s.url;img.alt=`Picture to share: ${s.name}`;img.style.visibility="";
   document.getElementById("share-generating").classList.remove("show");
-  document.getElementById("share-actions").style.display="";
+  document.getElementById("share-go").disabled=false;
 }
-
-async function doDownload(){
-  document.getElementById("share-generating").classList.add("show");
-  document.getElementById("share-actions").style.display="none";
-  _momentBlob=await generateMomentImage();
-  doDownloadBlob(_momentBlob);
-  document.getElementById("share-generating").classList.remove("show");
-  document.getElementById("share-actions").style.display="";
+async function toggleSharePlace(){
+  const s=_share;if(!s)return;
+  s.place=!s.place;_feel("tap");
+  document.getElementById("share-place-sw").setAttribute("aria-checked",String(s.place));
+  if(!s.blob)return; // still being made: it will pick this up
+  document.getElementById("share-go").disabled=true;
+  await _shareRender(s);
 }
-
-function doDownloadBlob(blob){
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;
-  a.download=`birden-${(_loggedBird?.name||"moment").toLowerCase().replace(/\s+/g,"-")}.png`;
-  document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+async function doShare(){
+  const s=_share;if(!s?.blob)return;
+  const go=document.getElementById("share-go");go.disabled=true;
+  const r=await _shareFile(`Birden-${s.name.replace(/[^\p{L}\p{N}]+/gu,"-")}.jpg`,s.blob,"image/jpeg");
+  go.disabled=false;
+  if(r==="cancelled")return; // keep the picture, they may want another go
+  if(_share===s)closeShareModal();
+  if(r==="downloaded")toast("Picture saved");
 }
-
-function closeShareModal(){document.getElementById("share-modal").classList.remove("open");}
+function closeShareModal(){
+  document.getElementById("share-modal").classList.remove("open");
+  if(_share?.url)URL.revokeObjectURL(_share.url);
+  _share=null;
+}
 
 // ── MY BIRDS MAP ──
 let _llMarkers=[];
@@ -9121,12 +9034,14 @@ function _ebRecordCSV(rows){
 
 // Hand a file to the user: iOS share sheet in the app, Web Share where
 // supported, plain download on desktop.
-async function _shareFile(name,text,mime){
+async function _shareFile(name,text,mime){ // text, or a Blob
   const N=window.BirdenNative;
   const FS=N?.on&&N.plugin("Filesystem"),SH=N?.on&&N.plugin("Share");
   if(FS&&SH){
     try{
-      const w=await FS.writeFile({path:name,data:text,directory:"CACHE",encoding:"utf8"});
+      const w=text instanceof Blob // no encoding = base64
+        ?await FS.writeFile({path:name,directory:"CACHE",data:await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(",")[1]);f.onerror=no;f.readAsDataURL(text);})})
+        :await FS.writeFile({path:name,data:text,directory:"CACHE",encoding:"utf8"});
       await SH.share({title:name,files:[w.uri]});
       return "shared";
     }catch(e){if(/cancel/i.test(String(e?.message||e)))return "cancelled";console.warn("[Birden] native share failed",e);}

@@ -11,7 +11,7 @@ nudges), and remove the pressuring ones (streak-guilt, leaderboards, grind).
 self-contained, with a clear "Done when." Check items off as we go. Phases 0–3 make
 the app *worth* shipping; Phase 4 ships it; Phase 5 is post-launch.
 
-**Where we are (18 Dec 2026):** v99 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
+**Where we are (18 Dec 2026):** v100 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
 we're in Phase 4. The ordered to-do list is in `CONTEXT.md` section 0; this file keeps the history and detail.
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
@@ -58,7 +58,7 @@ Goal: a trustworthy baseline before building on it.
       and lazy-load via IntersectionObserver — fixes slow loads + ~40% blank cards
 - [ ] **Verify end-to-end:** sign up on 2 devices, import CSV, confirm counts converge
 - [x] **"Confirm email" is off** in Supabase (checked 18 Dec 2026). Keep it off.
-- [x] Automated checks: 32 Playwright files in `tests/`
+- [x] Automated checks: 33 Playwright files in `tests/`
 
 **Done when:** two devices show the same life list after a sign-in round-trip, with no console errors.
 
@@ -87,6 +87,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v97: every day worked out from a sighting uses the phone's local date, including older timed rows from the account.
 - [x] v98: Early Bird, Night Owl, Dawn Chorus, Lunch Break and Golden Hour use the hour a bird was really logged.
 - [x] v99: account sightings readable only by their owner; community numbers and feed through two functions. Migration applied and checked 18 Dec 2026.
+- [x] v100: Share moment rebuilt. One finished picture, openly licensed photo with credit, place off by default.
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
@@ -381,7 +382,7 @@ alter table sightings add column if not exists subdivision_label text;
 ## Release compliance (v80) — App Store blockers
 
 - ✅ **Account deletion (Apple 5.1.1(v)).** Profile → "Delete account" appears when you're signed in. An in-app sheet explains what's removed (username and synced sightings) and what stays on the phone (birds and offline regions). It calls the RPC `delete_my_account()`, then signs out with a calm toast; errors also get a calm toast.
-  ✅ `docs/migrations/delete_my_account.sql` was applied to Supabase on 9 Dec 2026 (`SECURITY DEFINER`; only `authenticated` can run it). Still to do: one end-to-end test with a throwaway account.
+  ✅ `docs/migrations/delete_my_account.sql` was applied to Supabase on 9 Dec 2026 (`SECURITY DEFINER`; only `authenticated` can run it). Tested end to end with a throwaway account on 18 Dec 2026.
 - ✅ **User-generated content (Apple 1.2).** The community sightings feed is hidden in the iOS app (`BirdenNative.on`). The community stats stay. The web is unchanged.
 - ✅ **Plainer copy.** The sign-in note now reads "Username only. No email, no ads." The ip-api.com fallback is removed (no HTTPS on its free plan, and commercial use isn't allowed).
 - ✅ `birdenConfirm()` is the one in-app confirm sheet. Offline regions "Remove" uses it too, so the app has no `window.confirm` left.
@@ -466,7 +467,7 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
 
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v99.html` (identical to `index.html`).
+- **Single file:** `birden_v100.html` (identical to `index.html`).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
 - **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** removed (v81).
