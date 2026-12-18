@@ -11,6 +11,9 @@ nudges), and remove the pressuring ones (streak-guilt, leaderboards, grind).
 self-contained, with a clear "Done when." Check items off as we go. Phases 0–3 make
 the app *worth* shipping; Phase 4 ships it; Phase 5 is post-launch.
 
+**Where we are (18 Dec 2026):** v98 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
+we're in Phase 4. The ordered to-do list is in `CONTEXT.md` section 0; this file keeps the history and detail.
+
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ---
@@ -54,8 +57,8 @@ Goal: a trustworthy baseline before building on it.
       cache (used online, not just offline), single-request thumbnail resolver,
       and lazy-load via IntersectionObserver — fixes slow loads + ~40% blank cards
 - [ ] **Verify end-to-end:** sign up on 2 devices, import CSV, confirm counts converge
-- [ ] **Turn off "Confirm email"** in Supabase (manual dashboard step — user)
-- [ ] Add a tiny automated smoke check (see Phase 3) so regressions get caught
+- [x] **"Confirm email" is off** in Supabase (checked 18 Dec 2026). Keep it off.
+- [x] Automated checks: 31 Playwright files in `tests/`
 
 **Done when:** two devices show the same life list after a sign-in round-trip, with no console errors.
 
@@ -183,9 +186,7 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
 - [x] Removed the "Your timeline" section (it duplicated My Birds). **Notes moved to My Birds**:
       editable from the bird's detail sheet (`editBirdNote`) and shown as a one-line snippet on
       the list row. Existing notes preserved.
-- [ ] **Cloud sync of notes is missing** — `b.note` is device-local (no Supabase column). It
-      survives pull/merge (entries mutate in place) but doesn't propagate across devices. Add a
-      `note` column + push/pull in a later change if cross-device notes are wanted.
+- [x] Notes sync when signed in, through the owner-only `sighting_private` table (v89).
 - **Done when:** Reflections stays calm and compact at 200+ species; notes live with the bird.
 
 ---
@@ -248,16 +249,17 @@ Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing feat
       + a `navigator.geolocation` shim (routes all GPS call sites through native CoreLocation),
       light-tap Haptics on log, splash-hide + status-bar on launch. Verified web/PWA path is
       unchanged (`BirdenNative.on === false`, geolocation un-shimmed on web).
-- [ ] **Needs a Mac with full Xcode** (not available in the build env): `npm install` →
-      `npx cap add ios` → run in Simulator. Runbook in `docs/CAPACITOR_SETUP.md`.
-- [ ] Next increment (verify on device first): Camera for photo ID, Local Notifications for nudges (scheduling written and tested with a fake plugin in v91; not yet seen on a real phone).
+- [x] Builds in Xcode, runs in the Simulator and on the owner's iPhone with a free Personal Team.
+- [x] Camera for photo ID and the daily reminder go through native plugins.
+- [ ] On the real iPhone: "Take a photo", and seeing the daily reminder arrive.
 - **Done when:** the app runs as a native build in the Simulator with native location/camera.
 
 ### 4b. Store assets & compliance  *(medium)*
 - [x] App icon set + splash screen — generated from `birden_logo_cream.png` (wordmark on cream) via `@capacitor/assets` into `ios/App/App/Assets.xcassets/` (source `assets/icon.png`).
-- [ ] **Privacy policy** (hosted page) — mandatory: covers accounts (username only), location, camera, mic.
+- [x] **Privacy policy** hosted at `/privacy/` (v82, photo ID added v94).
+- [ ] Correct its notification wording (still says dawn and dusk), swap the contact address, get it checked.
 - [ ] **App Privacy "nutrition label"** answers in App Store Connect.
-- [ ] Info.plist usage strings for location / camera / microphone / notifications.
+- [x] Info.plist usage strings for location, camera and photos. No microphone.
 - [ ] 6.5" + 5.5" screenshots, description, keywords, category (Health & Fitness or Lifestyle).
 - **Done when:** App Store Connect listing is complete and compliant.
 
@@ -319,7 +321,7 @@ A gentle month-in-review card at the top of Reflections:
 - Profile shows a quiet "This month: N days outside".
 - Test: `tests/recap.spec.mjs`.
 
-### Suggested Supabase migration (NOT yet applied — review first)
+### Suggested Supabase migration (still not applied, checked 18 Dec 2026)
 Harden usernames at the DB so the feed can only ever carry safe values:
 ```sql
 -- profiles.username: lowercase letters/digits/underscore, 3–20 chars
@@ -347,7 +349,7 @@ Apply only after confirming all existing usernames already satisfy it.
   `subdivision_label`, with a graceful fallback if those columns don't exist yet.
 - Tests: `tests/polish2.spec.mjs`.
 
-### Suggested Supabase migration (NOT yet applied — review first)
+### Supabase migration (applied)
 Persist region fields so a fresh device keeps its regions straight from the cloud (the
 local backfill is the fallback until this runs):
 ```sql
@@ -382,7 +384,7 @@ alter table sightings add column if not exists subdivision_label text;
 - ✅ `birdenConfirm()` is the one in-app confirm sheet. Offline regions "Remove" uses it too, so the app has no `window.confirm` left.
 - Test: `tests/compliance.spec.mjs` (18 checks).
 
-## Phase 5 (planned) — Offline region packs ("download a country")
+## Phase 5 (shipped in v79) — Offline region packs ("download a country")
 
 Goal: download a per-country pack (UK, Sri Lanka, …) so every bird in that country is
 browsable with no signal, à la Merlin bird packs. New phase → new `birden_v79.html`
@@ -457,14 +459,14 @@ radar, songs) show one calm line, no errors, no blank cards.
 - ✅ `_packFetchSpeciesList` / `_packPrepare`: eBird spplist + chunked taxonomy, species only. Test: `tests/pack-ebird.spec.mjs`.
 - ✅ `_packDownload` / `_packCancel`: gated worker pool, per-item progress, resumable, cancellable. Test: `tests/pack-download.spec.mjs`.
 - ✅ Offline fallback wiring: an in-memory pack index (loaded at boot and after a download or removal). The list, search, describe text, thumbnails and detail sheet use saved birds, photos and text, with per-photo credit plus "Text: Wikipedia (CC BY-SA)". Nearby sightings and photo ID show the calm line; the call button says "Calls need a connection"; `_packAudioFor` is the songs hook. Cards with no photo offline show a soft silhouette. Acceptance test (download → airplane mode → reload): `tests/pack-offline.spec.mjs` (17 checks).
-- ⬜ "Offline regions" UI in Profile (country list, current country first, size estimate, Download / Update / Remove, progress).
+- ✅ "Offline regions" UI in Profile (country list, current country first, size estimate, Download / Update / Remove, progress).
 - **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
 
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v78.html` (also copied to `index.html` for Netlify root; Phase 4 = v78).
+- **Single file:** `birden_v98.html` (identical to `index.html`).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
-- **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** BirdNET on HF Space (to fix/cut).
+- **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** removed (v81).
 - **Data:** eBird (nearby/radar), iNaturalist (photos), Wikipedia (bird info), Xeno-canto (audio), Nominatim (geocode).
 - **Map:** Leaflet + OpenStreetMap tiles.
 

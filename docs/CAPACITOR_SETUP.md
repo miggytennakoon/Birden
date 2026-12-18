@@ -106,13 +106,13 @@ Native permission prompts need honest descriptions:
 **Wired now** (feature-detected, web fallback intact):
 - Geolocation → native CoreLocation via a `navigator.geolocation` shim (covers
   `tryGPS`, `gpsLocate`, and the radar locate automatically).
-- Haptics → light tap on logging a bird (falls back to `navigator.vibrate` on web).
+- Haptics → a short vibration on logging a bird (v96: `vibrate()` only) (falls back to `navigator.vibrate` on web).
 - Splash screen hide + status-bar style on launch.
 - Camera (v81) → "Take a photo" uses `Camera.takePhoto`, and "Choose
   a photo" uses `Camera.chooseFromGallery` (not the older `getPhoto`, which fails here). Either way the photo goes into the same
   photo-ID path (`handleImg`: crop, then Claude). If you cancel, nothing happens.
-- Local notifications (v81) → the dawn/dusk nudges are real scheduled notifications
-  (ids 1001/1002), via the `Notif` layer. The bell requests permission. The web keeps
+- Local notifications (v81) → the daily reminder (v91, was dawn/dusk) is a real scheduled notification
+  (ids 1101–1107), via the `Notif` layer. Turning it on requests permission. The web keeps
   its `Notification` API, and every use of it is guarded, so nothing throws in the
   web view.
 - No microphone anywhere (Sound ID code removed in v81).

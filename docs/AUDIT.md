@@ -1,5 +1,7 @@
 # Birden — pre-launch audit (ethos + correctness)
 
+> **History, written around v77.** Kept for the record. For what is true now, see `CONTEXT.md` section 0.
+
 Read-only pass over `birden_v77.html` on the `phase-3` branch, done while prepping
 for Phase 4. Line numbers are against `phase-3` HEAD at audit time and will drift
 once PRs #1–#3 merge. Nothing here was edited — this is a to-do list, prioritised.
