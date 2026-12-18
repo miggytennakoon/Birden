@@ -506,6 +506,9 @@ Recently fixed/shipped:
   day worked out from a sighting. `_rowDay` keeps old timed account rows from being copied in another time zone.
   Tests: `local-day`.
   Never `toISOString().slice(0,10)` or `new Date("YYYY-MM-DD")` for a sighting's day.
+- **The hour a bird was logged (v98):** `history[].hour` (0-23), set by `_hourNow(day)` only when logging for
+  today; moving a sighting to another day drops it. The five time-of-day badges read it through `_hours(b)`.
+  It stays on the phone (the `sightings` table can be read by anyone), so a new phone starts without it. Tests: `log-hour`.
 - **Edited sightings and the cloud (v90):** `_markCloudStale` remembers the old species+day; the next
   sync deletes that row and uploads the new one. `sightings` has no UPDATE policy, so never update.
 - **Text floor (v90):** 12px minimum (photo credits 11px), fields 16px, `--text3` is `#70675A` (AA on
@@ -538,7 +541,7 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94 to v97** (`index.html`, sw cache `birden-shell-v97`) are on the branch
+The website is on **v93**. **v94 to v98** (`index.html`, sw cache `birden-shell-v98`) are on the branch
 `v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
 remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
