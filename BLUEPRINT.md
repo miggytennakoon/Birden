@@ -11,7 +11,7 @@ nudges), and remove the pressuring ones (streak-guilt, leaderboards, grind).
 self-contained, with a clear "Done when." Check items off as we go. Phases 0–3 make
 the app *worth* shipping; Phase 4 ships it; Phase 5 is post-launch.
 
-**Where we are (18 Dec 2026):** v98 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
+**Where we are (18 Dec 2026):** v99 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
 we're in Phase 4. The ordered to-do list is in `CONTEXT.md` section 0; this file keeps the history and detail.
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
@@ -58,7 +58,7 @@ Goal: a trustworthy baseline before building on it.
       and lazy-load via IntersectionObserver — fixes slow loads + ~40% blank cards
 - [ ] **Verify end-to-end:** sign up on 2 devices, import CSV, confirm counts converge
 - [x] **"Confirm email" is off** in Supabase (checked 18 Dec 2026). Keep it off.
-- [x] Automated checks: 31 Playwright files in `tests/`
+- [x] Automated checks: 32 Playwright files in `tests/`
 
 **Done when:** two devices show the same life list after a sign-in round-trip, with no console errors.
 
@@ -86,6 +86,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v96: a switch to turn photo ID off, toasts no longer jump, logging a bird uses the one vibration the phone can feel.
 - [x] v97: every day worked out from a sighting uses the phone's local date, including older timed rows from the account.
 - [x] v98: Early Bird, Night Owl, Dawn Chorus, Lunch Break and Golden Hour use the hour a bird was really logged.
+- [~] v99: account sightings readable only by their owner; community numbers and feed through two functions. Needs its migration run.
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
@@ -463,7 +464,7 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
 
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v98.html` (identical to `index.html`).
+- **Single file:** `birden_v99.html` (identical to `index.html`).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
 - **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** removed (v81).
