@@ -16,8 +16,8 @@ const run = async () => {
   const results = {
     noScripts: noScripts(priv) && noScripts(sup),
     noRemoteResources: noRemoteResources(priv) && noRemoteResources(sup),
-    lastUpdated: /Last updated 17 December 2026/.test(priv),
-    contactReal: !/SUPPORT_EMAIL/.test(priv + sup) && /href="mailto:[^"@]+@[^"]+"/.test(priv) && /href="mailto:[^"@]+@[^"]+"/.test(sup),
+    lastUpdated: /Last updated 18 December 2026/.test(priv),
+    contactReal: !/SUPPORT_EMAIL|hotmail/i.test(priv + sup) && /href="mailto:[^"@]+@[^"]+"/.test(priv) && /href="mailto:[^"@]+@[^"]+"/.test(sup),
     noTodos: !/TODO/.test(priv) && !/TODO/.test(sup),
     communityFeedDisclosed: /username, the place names of your sightings and when they were logged/.test(priv),
     deletionExplained: /Profile → Delete account/.test(priv) && /Profile → Delete account/.test(sup),

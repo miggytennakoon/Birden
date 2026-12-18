@@ -17,7 +17,8 @@
 |---|---|
 | Live website | **v93**, from `main` |
 | Newest version | **v99**, on branch `v94-photo-id`, pull request #19 (open, not merged) |
-| On the owner's iPhone | Run from Xcode; a vibration and a logged bird were confirmed there on v96. v97 to v99 have passed the tests, but haven't been confirmed on the phone |
+| On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
+| Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
 
 **How we ship now:** test through Xcode, not Netlify. Work is committed to the branch and copied in with
@@ -53,21 +54,18 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. Try v99 on the iPhone, including **Take a photo**.
-2. Test **Delete account** from start to finish with a throwaway account.
-3. Check that one account on two devices ends up with the same list.
-4. Fix the notification wording on `/privacy/`: it still describes dawn and dusk nudges, but since v91 it's one
-   daily reminder at a time you choose.
-5. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account).
+1. Test **Delete account** from start to finish with a throwaway account.
+2. Check that one account on two devices ends up with the same list.
+3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
+   puts the corrected `/privacy/` and `/support/` pages live; until then the live ones show the old address.
 
 *Before a public launch*
-6. Move the eBird key to a server function and get a new key. The current one is in the app and in this public
+4. Move the eBird key to a server function and get a new key. The current one is in the app and in this public
    repository. Do this whatever eBird replies.
-7. Measure photo ID accuracy with the owner's own photos (`node tests/photo-id-eval.mjs`). Goal: the right bird
+5. Measure photo ID accuracy with the owner's own photos (`node tests/photo-id-eval.mjs`). Goal: the right bird
    is in the three suggestions 95% of the time. Optionally compare Sonnet with the cheaper Haiku.
-8. Join the Apple Developer Program, then the App Store listing, privacy answers, screenshots and TestFlight.
-9. Replace the personal contact address on `/privacy/` and `/support/` with a Birden one.
-10. Get the privacy policy checked by someone who knows UK/EU law.
+6. Join the Apple Developer Program, then the App Store listing, privacy answers, screenshots and TestFlight.
+7. Get the privacy policy checked by someone who knows UK/EU law.
 
 **Waiting for the owner to decide**
 - Hide the community numbers on Profile until about 10 people have joined?

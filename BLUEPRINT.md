@@ -252,13 +252,15 @@ Goal: Birden live on iOS. Prereq: Phases 1–2 done (no broken/embarrassing feat
       unchanged (`BirdenNative.on === false`, geolocation un-shimmed on web).
 - [x] Builds in Xcode, runs in the Simulator and on the owner's iPhone with a free Personal Team.
 - [x] Camera for photo ID and the daily reminder go through native plugins.
-- [ ] On the real iPhone: "Take a photo", and seeing the daily reminder arrive.
+- [x] "Take a photo" works on the real iPhone (18 Dec 2026, v99).
+- [ ] On the real iPhone: see the daily reminder arrive.
 - **Done when:** the app runs as a native build in the Simulator with native location/camera.
 
 ### 4b. Store assets & compliance  *(medium)*
 - [x] App icon set + splash screen — generated from `birden_logo_cream.png` (wordmark on cream) via `@capacitor/assets` into `ios/App/App/Assets.xcassets/` (source `assets/icon.png`).
 - [x] **Privacy policy** hosted at `/privacy/` (v82, photo ID added v94).
-- [ ] Correct its notification wording (still says dawn and dusk), swap the contact address, get it checked.
+- [x] Reminder wording corrected and the contact address is now `birden.app@gmail.com` (18 Dec 2026).
+- [ ] Get it checked by someone who knows UK/EU law.
 - [ ] **App Privacy "nutrition label"** answers in App Store Connect.
 - [x] Info.plist usage strings for location, camera and photos. No microphone.
 - [ ] 6.5" + 5.5" screenshots, description, keywords, category (Health & Fitness or Lifestyle).
@@ -363,7 +365,7 @@ alter table sightings add column if not exists subdivision_label text;
 - ✅ `privacy/index.html` and `support/index.html` are public pages at `/privacy/` and `/support/`. They're self-contained in Birden's style, with local fonts, no scripts and nothing loaded from other sites.
 - The policy covers: the community feed (username, place names and dates, web only), deleting your account (Profile → Delete account), IP location (ipwho.is, ipapi.co), the services that get your location (eBird, iNaturalist, OpenStreetMap, Open-Meteo for place names, Sunrise-Sunset), photos you identify going to iNaturalist, offline packs staying on the device, CC0/BY/BY-SA and Wikipedia credits, and no ads, ad tracking or selling data.
 - Profile has a "Privacy · Support" footer. `docs/APPSTORE_LISTING.md` review notes now carry both URLs and the deletion steps.
-- ✅ The contact address is set on both pages (personal Hotmail for now). Swap it for a dedicated Birden address once one exists.
+- ✅ The contact address is set on both pages (`birden.app@gmail.com` since 18 Dec 2026).
 - Test: `tests/privacy-pages.spec.mjs` (18 checks).
 
 ## Native-ready offline shell (v81)
