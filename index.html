@@ -1845,7 +1845,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const BUILD="v96"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v97"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2231,12 +2231,12 @@ const ACH=[
   {id:105,name:"World Birder",desc:"Birded in 5 different countries",icon:"5c",fam:"countries",n:5,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=5},
   {id:106,name:"Global Lister",desc:"Birded in 10 different countries",icon:"10c",fam:"countries",n:10,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=10},
   // ── BIRDS IN ONE DAY LADDER (fam:oneDay) ──
-  {id:57,name:"Flock Member",desc:"Log 3 birds in one day",icon:"3/d",fam:"oneDay",n:3,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=3);}},
-  {id:58,name:"An Attentive Day",desc:"Log 10 birds in one day",icon:"10/d",fam:"oneDay",n:10,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=10);}},
-  {id:59,name:"Deeply Present",desc:"Log 20 birds in one day",icon:"20/d",fam:"oneDay",n:20,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=20);}},
+  {id:57,name:"Flock Member",desc:"Log 3 birds in one day",icon:"3/d",fam:"oneDay",n:3,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=_localDay(x.date);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=3);}},
+  {id:58,name:"An Attentive Day",desc:"Log 10 birds in one day",icon:"10/d",fam:"oneDay",n:10,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=_localDay(x.date);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=10);}},
+  {id:59,name:"Deeply Present",desc:"Log 20 birds in one day",icon:"20/d",fam:"oneDay",n:20,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=_localDay(x.date);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=20);}},
   // ── RETURNING (fam:returning) ──
-  {id:107,name:"Return Visit",desc:"Spotted the same species on 3 different trips",icon:"×3",fam:"returning",n:3,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=3;})},
-  {id:108,name:"Old Favourite",desc:"Spotted the same species on 5 different trips",icon:"×5",fam:"returning",n:5,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=5;})},
+  {id:107,name:"Return Visit",desc:"Spotted the same species on 3 different trips",icon:"×3",fam:"returning",n:3,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>_localDay(d)));return dates.size>=3;})},
+  {id:108,name:"Old Favourite",desc:"Spotted the same species on 5 different trips",icon:"×5",fam:"returning",n:5,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>_localDay(d)));return dates.size>=5;})},
   {id:109,name:"Far and Wide",desc:"Spotted the same species in 3 different regions",icon:"3R",fam:"returning",n:3,chk:(b)=>b.some(x=>{const regions=new Set([(x.isoSubdivision||''),(x.history||[]).map(h=>h.isoSubdivision||'')].flat().filter(Boolean));return regions.size>=3;})},
   // ── DISCOVERIES — one-off badges, shown in a collapsible row (fam:discoveries) ──
   {id:2,name:"Early Bird",desc:"Log a bird before 8am",icon:"◑",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=4&&h<8;})},
@@ -2274,7 +2274,7 @@ const ACH=[
   {id:74,name:"Treecreeper",desc:"Log a bird seen in a tree",icon:"|",fam:"discoveries",chk:(b)=>b.some(x=>x.beh&&(x.beh.includes("tree")||x.beh.includes("bush")))},
   {id:76,name:"Lunch Break",desc:"Log a bird between 12–2pm",icon:"pm",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=12&&h<14;})},
   {id:77,name:"Golden Hour",desc:"Log a bird during golden hour (5–7pm)",icon:"dusk",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=17&&h<19;})},
-  {id:78,name:"Persistent",desc:"Log birds in 3 different months",icon:"3mo",fam:"discoveries",chk:(b)=>{const months=new Set(b.map(x=>x.date?x.date.slice(0,7):"").filter(Boolean));return months.size>=3;}},
+  {id:78,name:"Persistent",desc:"Log birds in 3 different months",icon:"3mo",fam:"discoveries",chk:(b)=>{const months=new Set(b.map(x=>x.date?_localDay(x.date).slice(0,7):"").filter(Boolean));return months.size>=3;}},
   {id:79,name:"Through the Seasons",desc:"Log birds in all 4 seasons",icon:"4s",fam:"discoveries",chk:(b)=>{const seasons=new Set(b.map(x=>{if(!x.date)return null;const m=_parseDay(x.date).getMonth();return m<3?"winter":m<6?"spring":m<9?"summer":"autumn";}).filter(Boolean));return seasons.size>=4;}},
   {id:90,name:"Shutterbug",desc:"Identify 5 birds from photos",icon:"×5",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=5},
   {id:91,name:"Careful Observer",desc:"Identify 20 birds from photos",icon:"×20",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=20},
@@ -2449,8 +2449,18 @@ function detectRegion(p){
   if(asiaCC.includes(cc))return"asia";
   return"global";
 }
-// A sighting's day is the person's own calendar day, never UTC.
-function _localDay(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function _dayIsPlain(s){return !/^\d{4}-\d\d-\d\dT/.test(s)||/T00:00:00(\.0+)?(Z|\+00(:?00)?)$/.test(s)||isNaN(new Date(s));}
+// A sighting's day is the person's own calendar day, never UTC. Takes a Date, a full ISO time or a plain
+// "2026-12-10". Midnight UTC is how the account stores a plain date, so that is only ever its own day.
+function _localDay(d=new Date()){
+  if(!(d instanceof Date)){
+    const s=String(d||"");
+    if(_dayIsPlain(s))return s.slice(0,10);
+    d=new Date(s);
+  }
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function _day(d){return _localDay(d||"");} // a stored date; nothing stored → ""
 // "2026-12-10" → local midnight that day (new Date("2026-12-10") is UTC: the 9th in the Americas).
 function _parseDay(v){const m=/^(\d{4})-(\d{2})-(\d{2})(?!T|\d)/.exec(String(v||""));return m?new Date(+m[1],m[2]-1,+m[3]):new Date(v);}
 const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(_pendDel?_pendDel.stored():LL));localStorage.setItem("birden_fl",JSON.stringify(FL));};
@@ -5319,7 +5329,7 @@ function _sightingPlace(p){
 }
 // Old sightings have no history array; give them a one-item one so they can be edited.
 function _ensureHistory(e){
-  if(!e.history?.length)e.history=[{date:e.date||e.dates?.[0]?.slice(0,10)||null,city:e.city??null,lat:e.lat??null,lng:e.lng??null,isoSubdivision:e.isoSubdivision||null,subdivisionLabel:e.subdivisionLabel||null}];
+  if(!e.history?.length)e.history=[{date:e.date||_localDay(e.dates?.[0]||"")||null,city:e.city??null,lat:e.lat??null,lng:e.lng??null,isoSubdivision:e.isoSubdivision||null,subdivisionLabel:e.subdivisionLabel||null}];
   return e.history;
 }
 // The bird's own date/place always mirror its most recent sighting.
@@ -5467,8 +5477,8 @@ function _ordinal(n){const v=n%100;return n+(["th","st","nd","rd"][(v-20)%10]||[
 function _repeatLine(entry,date){
   const base=`Another ${entry.name}, noted`;
   const month=_localDay().slice(0,7);
-  if(String(date||"").slice(0,7)!==month)return base; // backdated: "this month" wouldn't be true
-  const n=(entry.history||[]).filter(h=>String(h.date||"").slice(0,7)===month).length;
+  if(_day(date).slice(0,7)!==month)return base; // backdated: "this month" wouldn't be true
+  const n=(entry.history||[]).filter(h=>_day(h.date).slice(0,7)===month).length;
   return n>1?`${base} · ${_ordinal(n)} time this month`:base;
 }
 
@@ -6011,7 +6021,7 @@ function buildMissions(){
   const wrap=document.getElementById("missions-list");if(!wrap)return;
   wrap.innerHTML="";let done=0;
   const t=_localDay();
-  const today=LL.filter(b=>b.date===t);
+  const today=LL.filter(b=>_day(b.date)===t);
   picks.forEach(m=>{
     const complete=m.check(today,_missionPrev,LL);if(complete)done++;
     const card=document.createElement("div");card.className="mission-card"+(complete?" mission-done":"");
@@ -6327,8 +6337,8 @@ function calcStreak(ll){
   // Collect all dates something was logged (from date + history)
   const allDates=new Set();
   ll.forEach(b=>{
-    if(b.date)allDates.add(b.date);
-    if(b.history)b.history.forEach(h=>{if(h.date)allDates.add(h.date);});
+    if(b.date)allDates.add(_day(b.date));
+    if(b.history)b.history.forEach(h=>{if(h.date)allDates.add(_day(h.date));});
   });
   const sorted=[...allDates].sort().reverse(); // newest first
   const _dp=document.getElementById("log-date-pick");
@@ -6481,11 +6491,11 @@ function _friendlyDay(iso){
 function _onThisDay(){
   const now=new Date();const mmdd=`${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
   const curYr=now.getFullYear();
-  const hits=LL.filter(b=>{if(!b.date)return false;const d=b.date.slice(0,10);return d.slice(5)===mmdd&&parseInt(d.slice(0,4),10)<curYr;});
+  const hits=LL.filter(b=>{if(!b.date)return false;const d=_day(b.date);return d.slice(5)===mmdd&&parseInt(d.slice(0,4),10)<curYr;});
   if(!hits.length)return null;
   // Oldest first — "a year ago…" should surface the earliest
   hits.sort((a,b)=>a.date.localeCompare(b.date));
-  const b=hits[0];const yrs=curYr-parseInt(b.date.slice(0,4),10);
+  const b=hits[0];const yrs=curYr-parseInt(_day(b.date).slice(0,4),10);
   return {bird:b,years:yrs,count:hits.length};
 }
 // Escape user note text for safe HTML insertion.
@@ -6540,8 +6550,8 @@ function _mchip(a,label){
 // Never scolds, compares, ranks, or shows totals/percentages.
 function _allSightingDates(b){
   const ds=[];
-  if(b&&b.date)ds.push(String(b.date).slice(0,10));
-  (b&&b.history||[]).forEach(h=>{if(h&&h.date)ds.push(String(h.date).slice(0,10));});
+  if(b&&b.date)ds.push(_day(b.date));
+  (b&&b.history||[]).forEach(h=>{if(h&&h.date)ds.push(_day(h.date));});
   return ds;
 }
 function _dateInMonth(ds,year,mi){
@@ -6679,7 +6689,7 @@ function buildRegulars(){
   // A "regular" = a bird noticed on 3+ occasions. Count distinct sighting
   // days so it stays consistent across devices (cloud dedups per day).
   const withTimes=LL.map(b=>{
-    const days=new Set([(b.date||""),...((b.history||[]).map(h=>h.date||""))].filter(Boolean).map(d=>d.slice(0,10)));
+    const days=new Set([(b.date||""),...((b.history||[]).map(h=>h.date||""))].filter(Boolean).map(_day));
     return {b,times:Math.max(days.size,b.count||1),firstDay:[...days].sort()[0]||b.date||null};
   }).filter(x=>x.times>=3).sort((a,b)=>b.times-a.times).slice(0,6);
   if(!withTimes.length){el.innerHTML="";return 0;}
@@ -6699,7 +6709,7 @@ function buildPlaces(){
   if(!document.querySelector("#p-achievements.active"))return 0; // go() rebuilds it when Reflections opens
   const el=document.getElementById("reflect-places"),by=new Map();
   LL.forEach(b=>_sightingPlaces(b).forEach(({h,p})=>{
-    const day=String(h.date||b.date||"").slice(0,10);
+    const day=_day(h.date||b.date);
     if(!p.cc||!day)return;
     const k=p.cc+"|"+p.region,e=by.get(k)||{p,days:new Set(),sp:new Set()};
     e.days.add(day);e.sp.add(b.sci||b.name);by.set(k,e);
@@ -7899,7 +7909,6 @@ async function _loadProfile(){
 // Strategy: union (never delete local entries, add cloud entries that are missing locally).
 // Conflict on count: take the larger value (avoids losing sightings if two devices diverged).
 // Same species + same day = same sighting, everywhere in sync.
-const _day=d=>String(d||"").slice(0,10);
 const _sciOrName=(sci,name)=>String(sci||name||"").trim().toLowerCase();
 const _entryHistory=b=>{const h=b.history?.length?b.history:[{date:b.date||b.dates?.[0],city:b.city}];return h;};
 // An edited sighting is already in the account under its old day/place. Remember that, so the
@@ -7933,7 +7942,16 @@ function _loggedAgain(b){
 }
 // Rows saved with a real time can fall on a different day here than in UTC, so either counts.
 // Midnight UTC is how we save a plain date: that one is only ever its own day.
-const _rowDays=at=>{const d=_day(at);return !d||/T00:00:00(\.0+)?(Z|\+00(:?00)?)$/.test(at)?[d]:[d,_localDay(new Date(at))];};
+const _rowDays=at=>[...new Set([String(at||"").slice(0,10),_day(at)])];
+// The day a row stands for: its local day, unless this phone already holds it under a day it was
+// somewhere else (saved in UTC by an older version, or in another time zone). Otherwise a trip
+// abroad would copy old sightings.
+function _rowDay(at,held){
+  const days=_rowDays(at),local=days[days.length-1];
+  if(_dayIsPlain(at)||!held||held.has(local))return local;
+  const t=+new Date(at),utc=h=>new Date(t+h*3600000).toISOString().slice(0,10); // clocks run from UTC-12 to UTC+14
+  return [days[0],utc(14),utc(-12)].find(d=>held.has(d))||local;
+}
 function _staleMatcher(list){
   const keys=new Set(list.map(x=>x.k)),names=new Set(list.filter(x=>x.k.endsWith("|*")&&x.n).map(x=>x.n));
   return r=>{
@@ -7994,13 +8012,13 @@ async function pullSightingsFromCloud(){
         // Merge: add cloud sightings whose date is absent from local history
         const localDates=new Set(_entryHistory(existing).map(h=>_day(h.date)).filter(Boolean));
         const toAdd=rows.filter(s=>{
-          const d=(s.logged_at||"").substring(0,10);
+          const d=_rowDay(s.logged_at,localDates);
           return d&&!localDates.has(d);
         });
         if(toAdd.length){
           existing.history=_entryHistory(existing);
           toAdd.forEach(s=>existing.history.push({
-            date:(s.logged_at||"").substring(0,10)||null,
+            date:_day(s.logged_at)||null,
             city:s.location_name||null,
             lat:s.lat||null,
             lng:s.lng||null,
@@ -8017,7 +8035,7 @@ async function pullSightingsFromCloud(){
           ||POOL.find(p=>p.name.toLowerCase()===(s0.bird_name||"").toLowerCase());
         const base=poolMatch||{};
         const history=rows.map(s=>({
-          date:(s.logged_at||"").substring(0,10)||null,
+          date:_day(s.logged_at)||null,
           city:s.location_name||null,
           lat:s.lat||null,
           lng:s.lng||null,
@@ -8162,7 +8180,9 @@ async function _pushSightings(){
     }
     if(!await _removePrivate(uid,stale.filter(x=>x.rm)))return false;
     existing=existing.filter(r=>!isStale(r));
-    const seen=new Set(existing.map(s=>`${_sciOrName(s.bird_sci,s.bird_name)}|${_day(s.logged_at)}`));
+    const held=new Map();
+    LL.forEach(b=>{const k=_sciOrName(b.sci,b.name);held.set(k,new Set([...(held.get(k)||[]),..._entryHistory(b).map(h=>_day(h.date||b.date))]));});
+    const seen=new Set(existing.map(s=>{const k=_sciOrName(s.bird_sci,s.bird_name);return `${k}|${_rowDay(s.logged_at,held.get(k))}`;}));
     const toInsert=[];
     LL.forEach(bird=>_entryHistory(bird).forEach(h=>{
       let day=_day(h.date||bird.date);
@@ -8276,12 +8296,12 @@ async function loadCommunitySightings(){
     const groups=[];
     const seen=new Set();
     data.forEach(s=>{
-      const day=s.logged_at?.substring(0,10)||"";
+      const day=_day(s.logged_at);
       const loc=s.location_name||"somewhere";
       const key=`${s.user_id}|${loc}|${day}`;
       if(!seen.has(key)){
         seen.add(key);
-        const group=data.filter(x=>x.user_id===s.user_id&&(x.location_name||"somewhere")===loc&&x.logged_at?.substring(0,10)===day);
+        const group=data.filter(x=>x.user_id===s.user_id&&(x.location_name||"somewhere")===loc&&_day(x.logged_at)===day);
         groups.push({
           username:s.profiles?.username||"birder",
           avatar_color:s.profiles?.avatar_color||"#3D7A5C",
@@ -8339,7 +8359,7 @@ function commTimeAgo(iso){
   if(m<60)return m+"m ago";
   const h=Math.round(m/60);
   if(h<24)return h===1?"1 hour ago":h+" hours ago";
-  const d=Math.round(h/24);
+  const d=Math.max(1,Math.round((_parseDay(_localDay())-_parseDay(_day(iso)))/86400000)); // calendar days
   if(d===1)return "Yesterday";
   if(d<7)return d+" days ago";
   return new Date(iso).toLocaleDateString("en",{day:"numeric",month:"short"});
@@ -9059,7 +9079,7 @@ const EBIRD_LINKS={
 // already exported TO eBird. Neither is sent again (unless "everything" is
 // asked for, which still never sends eBird's own sightings back).
 const _EB_LEDGER_KEY="birden_ebird_ledger",_EB_IN_KEY="birden_ebird_in";
-const _ebKey=(sci,name,date)=>`${String(sci||name||"").toLowerCase().trim()}|${String(date||"").slice(0,10)}`;
+const _ebKey=(sci,name,date)=>`${String(sci||name||"").toLowerCase().trim()}|${_day(date)}`;
 function _ebLedger(key){
   key=key||_EB_LEDGER_KEY;
   let raw=null;try{raw=localStorage.getItem(key);}catch(_){}
@@ -9080,7 +9100,7 @@ function _ebSightings(){
   const out=[];
   LL.forEach(b=>{
     const hs=(b.history&&b.history.length)?b.history:[{date:b.date,city:b.city,lat:b.lat,lng:b.lng,isoSubdivision:b.isoSubdivision}];
-    hs.forEach(h=>{if(!h||!(h.date||b.date))return;out.push({b,h,date:String(h.date||b.date).slice(0,10)});});
+    hs.forEach(h=>{if(!h||!(h.date||b.date))return;out.push({b,h,date:_day(h.date||b.date)});});
   });
   return out;
 }

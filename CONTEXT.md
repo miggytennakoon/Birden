@@ -502,6 +502,9 @@ Recently fixed/shipped:
   location, the log form's "Change" (that sighting only, `_logPlace`) and editing a sighting. Typed
   text is never saved as a place; a row must be picked. Edits are drafts until Done.
 - **Days are local (v90):** `_localDay()` for "today", `_parseDay()` to show a stored `YYYY-MM-DD`.
+  Since v97 `_localDay()` (or `_day()`) also takes a stored date or full ISO time, so use it for every
+  day worked out from a sighting. `_rowDay` keeps old timed account rows from being copied in another time zone.
+  Tests: `local-day`.
   Never `toISOString().slice(0,10)` or `new Date("YYYY-MM-DD")` for a sighting's day.
 - **Edited sightings and the cloud (v90):** `_markCloudStale` remembers the old species+day; the next
   sync deletes that row and uploads the new one. `sightings` has no UPDATE policy, so never update.
@@ -535,7 +538,7 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94 to v96** (`index.html`, sw cache `birden-shell-v96`) are on the branch
+The website is on **v93**. **v94 to v97** (`index.html`, sw cache `birden-shell-v97`) are on the branch
 `v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
 remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
