@@ -1,6 +1,6 @@
 -- Private sightings (v99): only you can read the sightings in your account.
 -- Community numbers and the website's feed come from two functions that never return coordinates.
--- Run it once in the SQL editor. It changes who can read, and doesn't touch any sightings.
+-- APPLIED 18 Dec 2026. It changes who can read, and doesn't touch any sightings.
 begin;
 
 -- The numbers on Profile. Totals only.

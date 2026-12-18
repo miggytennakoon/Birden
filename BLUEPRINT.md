@@ -86,7 +86,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v96: a switch to turn photo ID off, toasts no longer jump, logging a bird uses the one vibration the phone can feel.
 - [x] v97: every day worked out from a sighting uses the phone's local date, including older timed rows from the account.
 - [x] v98: Early Bird, Night Owl, Dawn Chorus, Lunch Break and Golden Hour use the hour a bird was really logged.
-- [~] v99: account sightings readable only by their owner; community numbers and feed through two functions. Needs its migration run.
+- [x] v99: account sightings readable only by their owner; community numbers and feed through two functions. Migration applied and checked 18 Dec 2026.
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.

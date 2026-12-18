@@ -35,12 +35,16 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit, 50 photos a day for everyone together.
-- Supabase: photo ID, suggestions and photo ID switch migrations applied. "Confirm email" is off (it must stay
+- Supabase: photo ID, suggestions, photo ID switch and private sightings (v99) migrations applied. Private
+  sightings was checked on 18 Dec 2026: a signed-out stranger gets 0 rows, the owner still sees all of theirs.
+  The live v93 website's community numbers and feed are off until v99 goes there; sync still works.
+- "Confirm email" is off (it must stay
   off, because accounts use made-up addresses). Minimum password length set to 8 (the owner's report).
 - Supabase is on the **Free** plan. Leaked-password protection needs Pro, and we decided not to upgrade.
-- Security Advisor shows three findings. All are understood and none needs fixing: `photo_id_log` has no
+- Security Advisor showed three findings before v99. All are understood and none needs fixing: `photo_id_log` has no
   policies (only the server reads it), `delete_my_account()` can be run by signed-in users (it's the Delete
-  account button), and leaked-password protection is off.
+  account button), and leaked-password protection is off. It may also list `community_stats()` and `community_feed()`
+  (v99): anyone can run them on purpose, and they return no coordinates.
 
 **Waiting on someone else**
 - **eBird** was emailed on 18 Dec 2026. We asked if our use is OK for friends and for a free public release,
@@ -49,24 +53,21 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. **Run the v99 migration** (`supabase/migrations/20261220_private_sightings.sql`), then check it. Until then the
-   Community numbers show dashes in v99. Afterwards, older versions (the live v93 website too) show the feed and
-   numbers as empty or too low, but signing in and syncing still work.
-2. Try v99 on the iPhone, including **Take a photo**.
-3. Test **Delete account** from start to finish with a throwaway account.
-4. Check that one account on two devices ends up with the same list.
-5. Fix the notification wording on `/privacy/`: it still describes dawn and dusk nudges, but since v91 it's one
+1. Try v99 on the iPhone, including **Take a photo**.
+2. Test **Delete account** from start to finish with a throwaway account.
+3. Check that one account on two devices ends up with the same list.
+4. Fix the notification wording on `/privacy/`: it still describes dawn and dusk nudges, but since v91 it's one
    daily reminder at a time you choose.
-6. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account).
+5. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account).
 
 *Before a public launch*
-7. Move the eBird key to a server function and get a new key. The current one is in the app and in this public
+6. Move the eBird key to a server function and get a new key. The current one is in the app and in this public
    repository. Do this whatever eBird replies.
-8. Measure photo ID accuracy with the owner's own photos (`node tests/photo-id-eval.mjs`). Goal: the right bird
+7. Measure photo ID accuracy with the owner's own photos (`node tests/photo-id-eval.mjs`). Goal: the right bird
    is in the three suggestions 95% of the time. Optionally compare Sonnet with the cheaper Haiku.
-9. Join the Apple Developer Program, then the App Store listing, privacy answers, screenshots and TestFlight.
-10. Replace the personal contact address on `/privacy/` and `/support/` with a Birden one.
-11. Get the privacy policy checked by someone who knows UK/EU law.
+8. Join the Apple Developer Program, then the App Store listing, privacy answers, screenshots and TestFlight.
+9. Replace the personal contact address on `/privacy/` and `/support/` with a Birden one.
+10. Get the privacy policy checked by someone who knows UK/EU law.
 
 **Waiting for the owner to decide**
 - Hide the community numbers on Profile until about 10 people have joined?
