@@ -44,6 +44,8 @@
 	<string>Birden uses the camera so you can photograph a bird to identify it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Birden uses your location to show birds being seen near you.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Birden saves the picture of your sighting when you choose Save Image.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

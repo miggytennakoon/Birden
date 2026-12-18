@@ -29,7 +29,7 @@ R.creditOnProfile = /Bird sightings from eBird\.org \(Cornell Lab of Ornithology
 const st = async () => (await p.waitForTimeout(400), [await vis(p, '#prof-settings'), await vis(p, '#offr-list'), await vis(p, '.offr-intro'), await p.getAttribute('#fold-settings', 'aria-expanded'), await p.getAttribute('#fold-offline', 'aria-expanded')].join());
 R.startClosed = await st() === 'false,false,false,false,false'; await p.locator('#fold-settings').scrollIntoViewIfNeeded(); await shot(p, 'profile-closed');
 R.tapTarget = await p.locator('#fold-settings').evaluate(e => e.getBoundingClientRect().height >= 44);
-await p.click('#fold-settings'); R.oneOpens = await st() === 'true,false,false,true,false';
+await p.click('#fold-settings'); R.pwHiddenSignedOut = !await vis(p, '#set-pw-btn'); R.oneOpens = await st() === 'true,false,false,true,false';
 await p.click('#fold-offline'); R.bothOpen = await st() === 'true,true,true,true,true'; await shot(p, 'profile-open');
 await p.reload(); await p.waitForTimeout(700); await p.click('#n-profile'); R.staysOpen = await st() === 'true,true,true,true,true';
 await p.click('#fold-settings'); await p.reload(); await p.waitForTimeout(700); await p.click('#n-profile'); R.staysClosed = await st() === 'false,true,true,false,true';
@@ -40,7 +40,7 @@ R.emptyCantSend = await p.locator('#idea-send').isDisabled(); await p.fill('#ide
 R.nothingSentYet = (await rows()).length === 0;
 await send('  A map of quiet parks  '); await p.locator('#idea-msg').scrollIntoViewIfNeeded(); await shot(p, 'idea-sent');
 const one = await rows();
-R.oneRow = one.length === 1 && one[0].body === 'A map of quiet parks' && one[0].user_id === null && one[0].app_version === 'v100' && one[0].platform === 'web';
+R.oneRow = one.length === 1 && one[0].body === 'A map of quiet parks' && one[0].user_id === null && one[0].app_version === 'v101' && one[0].platform === 'web';
 R.thanks = await msg() === "Thank you, it's on its way." && await p.inputValue('#idea-txt') === '' && await p.locator('#idea-send').isDisabled();
 await p.evaluate(() => { window.__fail['suggestions:insert'] = true; }); await send('Keep me');
 R.failureKeepsText = await msg() === "Couldn't send just now. Try again when you're online." && await p.inputValue('#idea-txt') === 'Keep me' && await p.locator('#idea-send').isEnabled();
@@ -52,6 +52,19 @@ R.aboveFooter = await p.evaluate(() => !!(document.getElementById('idea-txt').co
 await p.context().close();
 p = await open(true); await p.click('#n-profile'); await send('Signed in idea'); R.signedInId = (await rows())[0]?.user_id === 'u-a';
 R.deleteIsLast = await vis(p, '#prof-delete-wrap') && await p.evaluate(() => document.getElementById('prof-delete-wrap') === document.querySelector('.prof-end').lastElementChild && !document.querySelector('.prof-end').nextElementSibling);
+// Change password (v101): in Settings, signed in only.
+await p.evaluate(() => _profFold('settings', true)); await p.evaluate(() => { __net.length = 0; });
+const logs = []; p.on('console', m => logs.push(m.text()));
+const pw = async (x, y) => { await p.fill('#pw-new', x); await p.fill('#pw-new2', y); await p.click('#pw-save'); await p.waitForTimeout(150); return p.locator('#pw-err').innerText(); };
+const calls = () => p.evaluate(() => __net.filter(n => n.auth === 'updateUser'));
+await p.click('#set-pw-btn'); await p.waitForTimeout(400); await shot(p, 'password');
+R.pwShort = /at least 8/.test(await pw('seven77', 'seven77')) && !(await calls()).length;
+R.pwMismatch = /don't match/.test(await pw('longenough1', 'longenough2')) && !(await calls()).length;
+R.pw16px = await p.evaluate(() => ['pw-new', 'pw-new2'].every(i => getComputedStyle(document.getElementById(i)).fontSize === '16px'));
+await p.evaluate(() => { window.__authFail = 'unexpected_failure'; }); R.pwFailCalm = /couldn't change it just now/.test(await pw('longenough1', 'longenough1')) && await vis(p, '#pw-sheet');
+await p.evaluate(() => { window.__authFail = null; __net.length = 0; }); await pw('longenough1', 'longenough1');
+R.pwSaved = (await calls()).length === 1 && (await calls())[0].keys === 'password' && (await calls())[0].len === 11 && !await vis(p, '#pw-sheet') && await p.locator('#toast-msg').innerText() === 'Password changed.';
+R.pwNotKept = await p.inputValue('#pw-new') === '' && !logs.some(l => l.includes('longenough')) && await p.evaluate(() => !JSON.stringify({ ...localStorage }).includes('longenough'));
 await p.waitForTimeout(6000); await p.evaluate(() => window.scrollTo(0, 1e6)); await p.mouse.move(195, 400); await p.mouse.wheel(0, 9000); await p.waitForTimeout(500); await shot(p, 'profile-end');
 R.noPageErrors = !errs.length;
 await browser.close();

@@ -3,17 +3,19 @@
 import pkg from 'playwright';
 const { chromium } = pkg;
 const BASE = process.env.BIRDEN_URL || 'http://localhost:8777/', SHOTS = process.env.SHOTS;
-const R = {}, errs = [];
+const R = {}, errs = [], asked = [];
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await ctx.newPage();
 p.on('pageerror', e => errs.push(String(e)));
 const SVG = "<svg xmlns='http://www.w3.org/2000/svg' width='900' height='600'><rect width='900' height='600' fill='#4477aa'/></svg>";
 const J = (r, b) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
-let photoOK = true;
+let photoOK = true, wiki = null;
 await p.route('**/*', r => { const u = r.request().url();
   if (u.includes('localhost') || /^(data|blob):/.test(u)) return r.continue();
   if (/inaturalist.*\/taxa\?/.test(u)) return J(r, { results: [{ id: 7, name: new URL(u).searchParams.get('q') }] });
   if (/inaturalist.*\/taxa\/7/.test(u)) return J(r, { results: [{ id: 7, taxon_photos: [{ photo: { license_code: 'cc-by-nc', medium_url: 'https://static.test/photos/1/medium.jpg', attribution: 'NC person' } }, { photo: { license_code: 'cc-by', medium_url: 'https://static.test/photos/2/medium.jpg', attribution: '(c) Ana Lee, some rights reserved (CC BY)' } }] }] });
+  if (/en\.wikipedia.*pageimages/.test(u) && wiki) { asked.push(u); return J(r, { query: { redirects: [{ from: 'x', to: 'y', ...(wiki.section ? { tofragment: 'z' } : {}) }], pages: { 1: { pageimage: 'G.jpg', thumbnail: { source: 'https://static.test/wiki.jpg' } } } } }); }
+  if (/commons.*extmetadata/.test(u) && wiki) return J(r, { query: { pages: { 1: { imageinfo: [{ extmetadata: { LicenseShortName: { value: wiki.licence }, Artist: { value: '<a>Wiki Person</a>' } } }] } } } });
   if (u.includes('static.test') && photoOK) return r.fulfill({ contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: SVG });
   return r.abort().catch(() => {}); });
 await p.addInitScript(() => Object.entries({ birden_nointro: '1', birden_ob_v: '78', birden_nudge_asked: '1', birden_invite_v1: '{"done":1}', birden_ll: JSON.stringify([{ name: 'Old Bird', sci: 'Vetus avis', date: '2026-12-01', count: 1, xp: 10, history: [{ date: '2026-12-01' }] }]) }).forEach(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }));
@@ -39,6 +41,13 @@ await p.evaluate(() => { window.__cancel = true; }); await p.click('#share-go');
 R.cancelKeepsThePicture = await p.evaluate(() => document.getElementById('share-modal').classList.contains('open') && !document.getElementById('share-go').disabled);
 await p.evaluate(() => { window.__cancel = false; }); await p.click('#share-go'); await p.waitForTimeout(200);
 R.sharesAJpeg = await p.evaluate(() => __sent.length === 1 && /^Birden-.*\.jpg$/.test(__sent[0][0]) && __sent[0][1] === 'image/jpeg' && __sent[0][2] > 5000 && !document.getElementById('share-modal').classList.contains('open'));
+
+// Wikipedia's lead photo comes first (follows the scientific name's redirect), but only with an open licence.
+const wikiShare = async w => { wiki = w; await texts(); await p.evaluate(() => openShare({ name: 'Goldfinch', sci: 'Carduelis carduelis' })); await ready(); await p.evaluate(() => closeShareModal()); return texts(); };
+R.wikipediaFirst = (await wikiShare({ licence: 'CC BY-SA 4.0' })).includes('Photo: Wiki Person · Wikimedia Commons (CC BY-SA 4.0)') && asked[0].includes('redirects=1') && asked[0].includes('Carduelis%20carduelis');
+R.closedLicenceSkipped = (await wikiShare({ licence: 'Fair use' })).includes('Photo: (c) Ana Lee');
+R.otherArticleSkipped = (await wikiShare({ licence: 'CC BY 4.0', section: true })).includes('Photo: (c) Ana Lee');
+wiki = null;
 
 // No photo to be had: still a picture, no credit line.
 photoOK = false; await texts();

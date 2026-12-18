@@ -36,5 +36,6 @@ window.supabase = { createClient() {
     return !r ? { data: null, error: { name: 'FunctionsFetchError' } } : r.ok ? { data: await r.json(), error: null } : { data: null, error: { name: 'FunctionsHttpError', context: r } }; } };
   return { from, functions, rpc: async (name) => { window.__net.push({ rpc: name }); return window.__rpc?.[name] || { data: null, error: null }; }, channel: () => ({ on() { return this; }, subscribe() { return this; } }),
     auth: { getSession: async () => ({ data: { session } }), onAuthStateChange: f => { subs.push(f); return { data: { subscription: { unsubscribe() {} } } }; },
-      signUp: ({ email, options }) => login(email, options?.data), signInWithPassword: ({ email }) => login(email), signOut: async () => { await set(null, 'SIGNED_OUT'); return {}; } } };
+      signUp: ({ email, options }) => login(email, options?.data), signInWithPassword: ({ email }) => login(email), updateUser: async (o) => { await new Promise(r => setTimeout(r, window.__delay)); window.__net.push({ auth: 'updateUser', keys: Object.keys(o).join(), len: o.password?.length }); return window.__authFail ? { data: null, error: { code: window.__authFail, message: 'fake' } } : { data: { user: session?.user }, error: null }; },
+      signOut: async () => { await set(null, 'SIGNED_OUT'); return {}; } } };
 } };

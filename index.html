@@ -876,6 +876,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .auth-view-login,.auth-view-signup{display:flex;flex-direction:column;gap:10px;}
 .auth-toggle-row{text-align:center;margin-top:4px;}
 .auth-toggle-btn{background:none;border:none;font-family:"DM Sans",sans-serif;font-size:14px;color:var(--green);cursor:pointer;font-weight:500;}
+.auth-forgot{align-self:center;min-height:44px;padding:0 14px;color:var(--text2);}
 .auth-privacy-note{font-size:12px;color:var(--text3);text-align:center;margin-top:6px;line-height:1.5;padding:0 8px;}
 .quiet-link{background:none;border:none;padding:0;font:inherit;color:var(--green);font-weight:600;cursor:pointer;}
 .quiet-line{padding:14px 24px 4px;text-align:center;font-size:14px;color:var(--text3);line-height:1.5;}
@@ -907,7 +908,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .prof-footer a{color:var(--text3);text-decoration:none;}
 .prof-footer a:active{color:var(--green);}
 .prof-delete-btn{background:none;border:none;color:var(--text3);font-family:"DM Sans",sans-serif;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 12px;}
-#bconfirm{z-index:600;}
+#bconfirm{z-index:620;}
 .bconfirm-sheet .sheet-title,.bconfirm-sheet .handle{margin-left:0;margin-right:auto;padding-left:0;padding-right:0;}
 .bconfirm-sheet .handle{margin:10px auto 14px;}
 .bconfirm-sheet{padding:0 20px calc(20px + env(safe-area-inset-bottom));}
@@ -1388,6 +1389,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <button class="set-btn" id="set-notif-open" style="display:none" onclick="openIosSettings()">Open iOS Settings</button>
       <div class="set-row"><div class="set-txt"><div class="set-t">Gentle vibrations</div><div class="set-s">A short, soft buzz when you log a bird.</div></div>
         <button class="set-sw" id="set-hap-sw" role="switch" aria-checked="true" aria-label="Gentle vibrations" onclick="toggleHaptics()"></button></div>
+      <button class="set-btn" id="set-pw-btn" style="display:none;margin-top:8px" onclick="openPasswordSheet()">Change password</button>
     </div>
 
     <!-- Offline regions (Phase 5; last on Profile since v85) -->
@@ -1464,6 +1466,21 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 </div>
 
 <!-- CONFIRM SHEET — one calm in-app confirm (replaces window.confirm) -->
+<div id="pw-sheet" class="overlay" onclick="if(event.target===this)closePasswordSheet()">
+  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="pw-title">Change password</div>
+    <form class="auth-view" style="margin-top:10px" onsubmit="event.preventDefault();savePassword()">
+      <input type="text" id="pw-user" autocomplete="username" hidden>
+      <input class="auth-input" id="pw-new" type="password" placeholder="New password (8+ characters)" aria-label="New password, 8 or more characters" autocomplete="new-password">
+      <input class="auth-input" id="pw-new2" type="password" placeholder="New password again" aria-label="New password again" autocomplete="new-password">
+      <div class="auth-err" id="pw-err" role="alert"></div>
+      <button class="bconfirm-yes" id="pw-save" type="submit">Change password</button>
+    </form>
+    <button class="ghost-btn" type="button" onclick="closePasswordSheet()">Not now</button>
+  </div>
+</div>
+
 <div id="bconfirm" class="overlay" onclick="if(event.target===this)_bconfirmDone(false)">
   <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="bconfirm-title">
     <div class="handle"></div>
@@ -1800,7 +1817,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const BUILD="v100"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v101"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2838,22 +2855,29 @@ async function _packResolvePhoto(species, {allowNC=false, timeout=7000}={}){
     }
   }catch(_){/* fall through to Wikipedia */}
 
-  // 2 — Wikipedia lead image, but only if its Commons licence is clean. The
-  // pageimages thumbnail doesn't say; verify via imageinfo extmetadata so we
-  // never bundle a non-free/fair-use image under a false CC-BY-SA claim.
+  // 2 — Wikipedia's lead image, if its Commons licence is clean.
+  const w=await _wikiLeadPhoto([sci,name],{clean,timeout}); if(w) return w;
+
+  // 3 — nothing license-clean: caller falls back to built-in POOL art.
+  return null;
+}
+
+// Wikipedia's lead photo, hand-picked by its editors. pageimages doesn't give the licence, so it is checked
+// through imageinfo: never a non-free image under a false claim. Scientific names are redirects ("Carduelis
+// carduelis" → "European goldfinch"); one into a section of another article is not this bird's own page.
+async function _wikiLeadPhoto(titles,{clean=_PACK_CLEAN_LICENSES,timeout=7000,size=500}={}){
   try{
-    for(const title of [sci,name].filter(Boolean)){
-      const d=await fetchJSON(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=thumbnail|name&pithumbsize=500&format=json&origin=*`,{timeout,label:"Bird photos"});
+    for(const title of titles.filter(Boolean)){
+      const d=await fetchJSON(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=${size}&format=json&origin=*`,{timeout,label:"Bird photos"});
+      if((d?.query?.redirects||[]).some(x=>x.tofragment)) continue;
       const pg=Object.values(d?.query?.pages||{})[0];
       const url=pg?.thumbnail?.source, file=pg?.pageimage;
       if(!url||!_isGoodPhoto(url)) continue;
       const lic=file?await _packWikiImageLicense(file,timeout):null;
-      if(lic&&(clean.has(lic.code)||_PACK_CLEAN_LICENSES.has(lic.code)))
+      if(lic&&clean.has(lic.code))
         return {url, license:lic.code, attribution:lic.credit||"Wikimedia Commons", source:"wikipedia"};
     }
   }catch(_){}
-
-  // 3 — nothing license-clean: caller falls back to built-in POOL art.
   return null;
 }
 
@@ -2866,7 +2890,7 @@ async function _packWikiImageLicense(fileName, timeout=6000){
     const pg=Object.values(d?.query?.pages||{})[0];
     const em=pg?.imageinfo?.[0]?.extmetadata||{};
     const short=(em.LicenseShortName?.value||"").toLowerCase();
-    const author=(em.Artist?.value||"").replace(/<[^>]*>/g,"").trim();
+    const author=(em.Artist?.value||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,60);
     let code=null;
     if(/cc0|public domain/.test(short)) code="cc0";
     else if(/cc[\s-]?by[\s-]?sa/.test(short)) code="cc-by-sa";
@@ -6056,32 +6080,49 @@ async function _sharePhoto(s){
     const u=URL.createObjectURL(await res.blob()),img=new Image();
     try{img.src=u;await img.decode();return img;}finally{setTimeout(()=>URL.revokeObjectURL(u),20000);}
   };
+  const use=async(url,credit)=>{const img=await load(url);s.credit=credit;s.photo=img;};
+  if(navigator.onLine)try{ // Wikipedia first: its lead photos are chosen to show the bird well
+    const w=await _wikiLeadPhoto([s.sci||s.name],{timeout:4000,size:960});
+    if(w){await use(w.url,w.attribution);return;}
+  }catch(_){}
   try{
     const saved=await _packPhotoUrlFor(s.sci); // saved regions hold only openly licensed photos
-    if(saved){s.photo=await load(saved);s.credit=_packUrlCredit.get(saved)||"iNaturalist";return;}
+    if(saved){await use(saved,_packUrlCredit.get(saved)||"iNaturalist");return;}
   }catch(_){}
   if(!navigator.onLine)return;
   try{
     const d=await _packResolvePhoto(s); if(!d)return;
     const big=d.source==="inat"?d.url.replace("/medium.","/large."):d.url;
-    const img=await load(big).catch(()=>load(d.url));
-    s.credit=d.attribution;s.photo=img;
+    await use(big,d.attribution).catch(()=>use(d.url,d.attribution));
   }catch(_){}
+}
+// No photo: a plain green card with the bird's name, no drawing.
+function _shareWords(x,s,W,H){
+  const P=96;x.fillStyle="#3D7A5C";x.fillRect(0,0,W,H);x.textBaseline="alphabetic";
+  let size=136,lines;
+  do{
+    x.font=`600 ${size}px Lora,Georgia,serif`;lines=[""];
+    for(const w of s.name.split(" ")){const l=lines[lines.length-1],t=l?l+" "+w:w;if(l&&x.measureText(t).width>W-2*P)lines.push(w);else lines[lines.length-1]=t;}
+  }while((lines.length>3||lines.some(l=>x.measureText(l).width>W-2*P))&&(size-=6)>54);
+  const lh=size*1.12,top=(H-160-lines.length*lh)/2+size*.8;
+  x.fillStyle="#D5E6DC";x.font="400 38px 'DM Sans',sans-serif";x.fillText("I noticed this bird",P,top-size*.8-26);
+  x.fillText([s.place&&s.city,_niceDay(s.date)].filter(Boolean).join(" · "),P,top+(lines.length-1)*lh+84,W-2*P);
+  x.fillStyle="#FFFFFF";x.font=`600 ${size}px Lora,Georgia,serif`;lines.forEach((l,i)=>x.fillText(l,P,top+i*lh));
+  x.fillStyle="rgba(255,255,255,.25)";x.fillRect(P,H-190,W-2*P,2);
+  x.fillStyle="#FFFFFF";x.font="italic 600 46px Lora,Georgia,serif";x.fillText("Bird",P,H-104);
+  const bw=x.measureText("Bird").width;x.font="600 46px Lora,Georgia,serif";x.fillText("en",P+bw,H-104);
+  x.font="italic 400 34px Lora,Georgia,serif";x.fillStyle="#D5E6DC";x.textAlign="right";x.fillText("Notice more. Worry less.",W-P,H-106);x.textAlign="left";
 }
 async function _shareRender(s){
   try{await Promise.all(["600 80px Lora","italic 600 46px Lora","italic 400 34px Lora","400 36px 'DM Sans'"].map(f=>document.fonts.load(f)));}catch(_){}
   const W=1080,H=1350,P=76,c=document.createElement("canvas");c.width=W;c.height=H;
   const x=c.getContext("2d"),photo=s.photo,credit=s.credit;
   const fit=(t,max)=>{if(x.measureText(t).width<=max)return t;while(t&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t.trimEnd()+"…";};
+  if(!photo)_shareWords(x,s,W,H);else{
   x.fillStyle="#F7F4EF";x.fillRect(0,0,W,H);
   const ph=870;
-  if(photo){
-    const k=Math.max(W/photo.naturalWidth,ph/photo.naturalHeight),w=W/k,h=ph/k;
-    x.drawImage(photo,(photo.naturalWidth-w)/2,(photo.naturalHeight-h)*.25,w,h,0,0,W,ph);
-  }else{
-    x.fillStyle="#EAF3EE";x.fillRect(0,0,W,ph);
-    try{const art=new Image();art.src=OFFLINE_BIRD_ART;await art.decode();x.drawImage(art,(W-ph)/2,0,ph,ph);}catch(_){}
-  }
+  const k=Math.max(W/photo.naturalWidth,ph/photo.naturalHeight),w=W/k,h=ph/k;
+  x.drawImage(photo,(photo.naturalWidth-w)/2,(photo.naturalHeight-h)*.25,w,h,0,0,W,ph);
   x.textBaseline="alphabetic";
   x.font="400 32px 'DM Sans',sans-serif";x.fillStyle="#70675A";x.fillText("I noticed this bird",P,ph+78);
   let size=80;do{x.font=`600 ${size}px Lora,Georgia,serif`;}while(x.measureText(s.name).width>W-2*P&&(size-=4)>48);
@@ -6092,7 +6133,9 @@ async function _shareRender(s){
   x.font="italic 600 46px Lora,Georgia,serif";x.fillStyle="#3D7A5C";x.fillText("Bird",P,ph+364);
   const bw=x.measureText("Bird").width;x.font="600 46px Lora,Georgia,serif";x.fillStyle="#1C1A17";x.fillText("en",P+bw,ph+364);
   x.font="italic 400 34px Lora,Georgia,serif";x.fillStyle="#70675A";x.textAlign="right";x.fillText("Notice more. Worry less.",W-P,ph+362);x.textAlign="left";
-  if(photo){x.font="400 23px 'DM Sans',sans-serif";x.fillStyle="#70675A";x.fillText(fit("Photo: "+credit,W-2*P),P,ph+428);}
+  let cs=24;do{x.font=`400 ${--cs}px 'DM Sans',sans-serif`;}while(x.measureText("Photo: "+credit).width>W-2*P&&cs>17); // keep the licence in view
+  x.fillStyle="#70675A";x.fillText(fit("Photo: "+credit,W-2*P),P,ph+428);
+  }
   const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.92));
   if(_share!==s||!blob)return;
   if(s.url)URL.revokeObjectURL(s.url);
@@ -7597,6 +7640,43 @@ async function doSignIn(){
   btn.disabled=false;btn.textContent="Sign in";
 }
 
+// Accounts have no email, so there is nothing to send a reset link to. Signing in copies this phone's birds up.
+function forgotPassword(){
+  return birdenConfirm({title:"Forgot your password?",
+    body:`<p>Birden accounts have no email, so there's no reset link we can send.</p>
+          <p>The birds on this phone are safe. If you make a new account on this phone, the birds here are copied to it.</p>
+          <p>Still signed in on another device? You can change your password there, in Profile → Settings.</p>`,
+    yes:"OK",no:null});
+}
+function openPasswordSheet(){
+  if(!sbUser||!supa)return;
+  ["pw-new","pw-new2"].forEach(id=>{document.getElementById(id).value="";});
+  document.getElementById("pw-user").value=sbProfile?.username||"";
+  document.getElementById("pw-err").textContent="";
+  document.getElementById("pw-sheet").classList.add("open");
+}
+function closePasswordSheet(){
+  document.getElementById("pw-sheet").classList.remove("open");
+  ["pw-new","pw-new2"].forEach(id=>{document.getElementById(id).value="";}); // never left in the page
+}
+async function savePassword(){
+  const a=document.getElementById("pw-new").value,err=document.getElementById("pw-err"),btn=document.getElementById("pw-save");
+  if(btn.disabled||!sbUser||!supa)return;
+  err.textContent="";
+  if(a.length<8){err.textContent="Use at least 8 characters.";return;}
+  if(a!==document.getElementById("pw-new2").value){err.textContent="Those two don't match.";return;}
+  if(!navigator.onLine){err.textContent="This needs a connection. Nothing has changed.";return;}
+  btn.disabled=true;btn.textContent="Changing…";
+  let code="";
+  try{const {error}=await supa.auth.updateUser({password:a});if(error)code=error.code||"failed";}catch(_){code="failed";}
+  btn.disabled=false;btn.textContent="Change password";
+  if(!code){closePasswordSheet();toast("Password changed.");return;}
+  err.textContent=code==="same_password"?"That's already your password."
+    :code==="weak_password"?"That one is easy to guess. Try a longer one."
+    :/reauthentication|session/.test(code)?"Sign out, sign in again, then try once more."
+    :"We couldn't change it just now. Your old password still works.";
+}
+
 async function doSignUp(){
   const un=(document.getElementById("signup-username")?.value||"").trim().toLowerCase();
   const pw=document.getElementById("signup-password")?.value||"";
@@ -7655,7 +7735,8 @@ function birdenConfirm({title,body,yes="Confirm",no="Keep it",danger=false}){
   document.getElementById("bconfirm-body").innerHTML=body||"";
   const y=document.getElementById("bconfirm-yes");
   y.textContent=yes; y.disabled=false; y.classList.toggle("danger",!!danger);
-  document.getElementById("bconfirm-no").textContent=no;
+  const n=document.getElementById("bconfirm-no");
+  n.textContent=no||""; n.style.display=no?"":"none"; // no:null = a note with one button
   el.classList.add("open");
   return new Promise(r=>{_bconfirmResolve=r;});
 }
@@ -7668,7 +7749,9 @@ function _bconfirmDone(v){
 // — docs/migrations/delete_my_account.sql. Local birds and offline packs stay.
 function _updateDeleteAccountUI(){
   const w=document.getElementById("prof-delete-wrap");
-  if(w) w.style.display=(typeof sbUser!=="undefined"&&sbUser)?"block":"none";
+  const on=typeof sbUser!=="undefined"&&!!sbUser;
+  if(w) w.style.display=on?"block":"none";
+  const pw=document.getElementById("set-pw-btn"); if(pw) pw.style.display=on?"":"none";
 }
 async function openDeleteAccount(){
   if(!sbUser||!supa) return;
@@ -9818,6 +9901,7 @@ function buildColorRow(containerId){
         <input class="auth-input" id="login-password" type="password" placeholder="Password" autocomplete="current-password">
         <div class="auth-err" id="login-err"></div>
         <button class="auth-btn-primary" id="login-btn" onclick="doSignIn()">Sign in</button>
+        <button type="button" class="auth-toggle-btn auth-forgot" onclick="forgotPassword()">Forgot password?</button>
       </div>
       <div class="auth-toggle-row" style="margin-top:12px;">
         <span style="font-size:14px;color:var(--text3);">No account? </span>
