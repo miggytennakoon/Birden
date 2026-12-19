@@ -7,10 +7,10 @@ const eq = (a: unknown, b: unknown, what = "") => {
   if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`);
 };
 function world({ key = KEY as string | undefined, status = 200, body = '[{"a":1}]' } = {}) {
-  const w = { asked: [] as { url: string; token: string }[], counts: new Map<string, number>(), t: 1e12, status, body, dbDown: false, deps: null as unknown as Deps };
+  const w = { asked: [] as { url: string; token: string; agent: string }[], counts: new Map<string, number>(), t: 1e12, status, body, dbDown: false, deps: null as unknown as Deps };
   w.deps = {
     key, cache: new Map(), now: () => w.t,
-    fetch: (url, init) => { w.asked.push({ url, token: (init.headers as Record<string, string>)["X-eBirdApiToken"] }); return Promise.resolve(new Response(w.body, { status: w.status })); },
+    fetch: (url, init) => { const h = init.headers as Record<string, string>; w.asked.push({ url, token: h["X-eBirdApiToken"], agent: h["User-Agent"] }); return Promise.resolve(new Response(w.body, { status: w.status })); },
     claim: (s, cap) => {
       if (w.dbDown) return Promise.reject(new Error("down"));
       const n = w.counts.get(s) || 0; if (n >= cap) return Promise.resolve(-1);
@@ -33,7 +33,7 @@ Deno.test("every request the app makes goes through, with the key in a header", 
     "/product/spplist/GB", "/product/spplist/MY-04", "/ref/region/list/subnational1/NL", "/ref/taxonomy/ebird?fmt=json", "/ref/taxonomy/ebird?species=eurgol,y00478&fmt=json"]) {
     const r = await get(w, p); eq([r.status, r.text, r.cors], [200, '[{"a":1}]', "*"], p);
   }
-  eq(w.asked.every((a) => a.token === KEY && a.url.startsWith("https://api.ebird.org/v2/") && !a.url.includes(KEY)), true);
+  eq(w.asked.every((a) => a.token === KEY && !!a.agent && !/deno/i.test(a.agent) && a.url.startsWith("https://api.ebird.org/v2/") && !a.url.includes(KEY)), true);
   eq(w.asked[8].url, "https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json&species=eurgol,y00478");
 });
 

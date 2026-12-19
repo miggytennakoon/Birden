@@ -36,7 +36,8 @@ curl -s https://lkbwrphnwanvwgcjkmjd.supabase.co/functions/v1/ebird/product/sppl
 ```
 
 - `{"error":"setup"}`: the secret is missing or misspelt.
-- `{"error":"upstream"}`: eBird said no. Usually the key was pasted wrongly.
+- `{"error":"upstream"}`: eBird said no. The function's logs give the number: 403 means the key was pasted wrongly;
+  418 means eBird didn't like the `User-Agent` (it refuses Deno's default one, so the function sends its own).
 
 **4. Copy v103 into Xcode and test.**
 

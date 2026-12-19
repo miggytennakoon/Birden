@@ -4,6 +4,7 @@
 
 export const IP_CAP = 1500; // new questions a day per address: a busy day is under 100, but phones can share one
 const EBIRD = "https://api.ebird.org/v2";
+const AGENT = "bird-sightings-app/1.0"; // eBird answers 418 to Deno's default User-Agent, even with a good key
 const MIN = 60, DAY = 86400;
 
 export type Deps = {
@@ -79,7 +80,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (await deps.claim(await sha256("ebird-ip:" + ip), IP_CAP).catch(() => 0) < 0) return fail("limit", 429);
 
   try {
-    const r = await deps.fetch(EBIRD + ask, { headers: { "X-eBirdApiToken": deps.key }, signal: AbortSignal.timeout(15_000) });
+    const r = await deps.fetch(EBIRD + ask, { headers: { "X-eBirdApiToken": deps.key, "User-Agent": AGENT }, signal: AbortSignal.timeout(15_000) });
     if (!r.ok) { console.error("ebird", r.status, path.split("/").slice(0, 4).join("/")); return fail("upstream", 502); } // never the place
     const body = await r.text();
     JSON.parse(body); // an error page must not be kept for a month
