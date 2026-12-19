@@ -8,7 +8,7 @@
 // Run: node tests/pack-ebird.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v102.html';
+const BASE = 'http://localhost:8777/birden_v103.html';
 
 const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
@@ -35,14 +35,16 @@ const run = async () => {
   let taxonomyCalls = 0, spplistCalls = 0;
   await page.route('**/*', route => {
     const url = decodeURIComponent(route.request().url());
-    let m = url.match(/api\.ebird\.org\/v2\/product\/spplist\/([A-Z]+)/);
+    let m = url.match(/functions\/v1\/ebird\/product\/spplist\/([A-Z]+)/);
     if (m) { spplistCalls++; return route.fulfill({ contentType: 'application/json', body: JSON.stringify(codes) }); }
-    m = url.match(/api\.ebird\.org\/v2\/ref\/taxonomy\/ebird\?species=([^&]+)/);
+    m = url.match(/functions\/v1\/ebird\/ref\/taxonomy\/ebird\?species=([^&]+)/);
     if (m) {
       taxonomyCalls++;
       const want = m[1].split(',');
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify(want.map(taxRecord)) });
     }
+    // No real location lookup: the app's own start-up checklist would be counted too.
+    if (/ipwho|ipapi/.test(url)) return route.abort();
     return route.continue();
   });
 

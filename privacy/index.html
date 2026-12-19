@@ -32,7 +32,7 @@ footer a{margin-right:14px;}
 <main class="wrap">
 <a class="brand" href="/"><span>Bird</span><em>en</em></a>
 <h1>Privacy</h1>
-<div class="meta">Last updated 18 December 2026 · Questions: <a href="mailto:birden.app@gmail.com">birden.app@gmail.com</a></div>
+<div class="meta">Last updated 19 December 2026 · Questions: <a href="mailto:birden.app@gmail.com">birden.app@gmail.com</a></div>
 
 <p class="lead">Birden helps you notice birds around you. It's built to be calm and private. Most of it works on your device alone, and we don't run ads or ad tracking, or sell your data.</p>
 
@@ -84,9 +84,9 @@ footer a{margin-right:14px;}
 <p>Your location is used to ask the services below for nearby birds, maps and place names. If you sign in, the place attached to each sighting is synced with it.</p>
 
 <h2>Services Birden talks to</h2>
-<p>Birden asks these services for information directly from your device. Each one gets only what that request needs, and each has its own privacy policy.</p>
+<p>Birden asks these services for information, directly from your device unless it says otherwise. Each one gets only what that request needs, and each has its own privacy policy.</p>
 <ul>
-<li><strong>eBird</strong> (Cornell Lab of Ornithology) — your approximate location, to get nearby sightings and a country's species list.</li>
+<li><strong>eBird</strong> (Cornell Lab of Ornithology) — your approximate location (to about 1 km), to get nearby sightings and a country's species list. This goes through our server, so eBird doesn't see your IP address. To limit how many requests one address can make, our server keeps a daily count against a scrambled code for your IP address.</li>
 <li><strong>Anthropic</strong> (Claude) — <strong>photos you choose to identify</strong>, with the date and your rough location (see Photo ID above).</li>
 <li><strong>iNaturalist</strong> — the names of birds, to fetch their photos.</li>
 <li><strong>OpenStreetMap</strong> — map tiles, and turning coordinates into place names (Nominatim).</li>
@@ -96,7 +96,7 @@ footer a{margin-right:14px;}
 <li><strong>Macaulay Library</strong> and <strong>Xeno-canto</strong> — bird photos and recorded calls.</li>
 <li><strong>Sunrise-Sunset.org</strong> — your approximate location, to say how long the light lasts in the optional daily reminder.</li>
 <li><strong>ipwho.is</strong> and <strong>ipapi.co</strong> — your IP address, for an approximate location.</li>
-<li><strong>Supabase</strong> — your account if you sign in (see above), photo ID requests on their way to Anthropic, ideas you send, and anonymous community totals.</li>
+<li><strong>Supabase</strong> — your account if you sign in (see above), photo ID requests on their way to Anthropic, bird sighting requests on their way to eBird, ideas you send, and anonymous community totals.</li>
 </ul>
 
 <h2>Photo and text credits</h2>

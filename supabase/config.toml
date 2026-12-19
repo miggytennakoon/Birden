@@ -4,3 +4,8 @@ project_id = "lkbwrphnwanvwgcjkmjd"
 # check has to be off. The function checks the sign-in itself and caps everyone.
 [functions.identify-bird]
 verify_jwt = false
+
+# Nearby birds work signed out too. The function only passes on a short list of eBird requests
+# and limits each address.
+[functions.ebird]
+verify_jwt = false

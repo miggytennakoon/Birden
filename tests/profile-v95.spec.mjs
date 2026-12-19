@@ -40,7 +40,7 @@ R.emptyCantSend = await p.locator('#idea-send').isDisabled(); await p.fill('#ide
 R.nothingSentYet = (await rows()).length === 0;
 await send('  A map of quiet parks  '); await p.locator('#idea-msg').scrollIntoViewIfNeeded(); await shot(p, 'idea-sent');
 const one = await rows();
-R.oneRow = one.length === 1 && one[0].body === 'A map of quiet parks' && one[0].user_id === null && one[0].app_version === 'v102' && one[0].platform === 'web';
+R.oneRow = one.length === 1 && one[0].body === 'A map of quiet parks' && one[0].user_id === null && one[0].app_version === 'v103' && one[0].platform === 'web';
 R.thanks = await msg() === "Thank you, it's on its way." && await p.inputValue('#idea-txt') === '' && await p.locator('#idea-send').isDisabled();
 await p.evaluate(() => { window.__fail['suggestions:insert'] = true; }); await send('Keep me');
 R.failureKeepsText = await msg() === "Couldn't send just now. Try again when you're online." && await p.inputValue('#idea-txt') === 'Keep me' && await p.locator('#idea-send').isEnabled();

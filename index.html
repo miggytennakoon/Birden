@@ -1819,7 +1819,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const BUILD="v102"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v103"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -1833,15 +1833,14 @@ default:`<svg viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="60" rx="17"
 function getSil(b){return "";} // silhouettes removed — real photos or placeholder bg only
 
 // ── CONSTANTS ──
-const EBIRD_KEY="ig3pq229kj2s";
 
 // ── 3a: EXTERNAL SERVICE CONFIG — one place to see/swap every data endpoint ──
 // Supabase (SUPA_URL/SUPA_KEY, in its own init block) and the Leaflet / Google
-// Fonts CDNs are declared elsewhere; the eBird key is EBIRD_KEY above.
+// Fonts CDNs are declared elsewhere. The eBird key is on the server (docs/EBIRD_PROXY.md), never here.
 const COMMUNITY_MIN_BIRDERS=10; // community numbers and feed stay hidden until this many people have joined
 const API={
   inat:"https://api.inaturalist.org/v1",
-  ebird:"https://api.ebird.org/v2",
+  ebird:"https://lkbwrphnwanvwgcjkmjd.supabase.co/functions/v1/ebird", // our edge function: same paths as eBird's API v2
   wikiAction:"https://en.wikipedia.org/w/api.php",
   wikiRest:"https://en.wikipedia.org/api/rest_v1",
   nominatim:"https://nominatim.openstreetmap.org", // one-off lookups only: its policy forbids type-ahead
@@ -3118,7 +3117,6 @@ if(typeof window!=='undefined') Object.assign(window, {
 // belong in a species pack (the licence spike saw ~20% of raw codes were these).
 // Returns [{sci, name, code}] or null on total failure; partial on chunk misses.
 // ──────────────────────────────────────────────────────────────────────────
-const _EBIRD_HDRS = { headers: { 'X-eBirdApiToken': EBIRD_KEY } };
 // Names that slip through category:"species" but still aren't bundleable species.
 const _PACK_BAD_SCI = /\s+x\s+|\s+\/\s+|\bsp\.$|\bspp\.$/i;
 
@@ -3127,7 +3125,7 @@ async function _packFetchSpeciesList(country){
   if(!cc) return null;
   // 1 — species codes for the country
   const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,
-    { timeout:12000, label:'Bird lists', fetchOpts:_EBIRD_HDRS });
+    { timeout:12000, label:'Bird lists' });
   if(!Array.isArray(codes)||!codes.length) return null;
 
   // 2 — resolve names via taxonomy, chunked to keep each URL short
@@ -3135,7 +3133,7 @@ async function _packFetchSpeciesList(country){
   for(let i=0;i<codes.length;i+=CHUNK){
     const slice=codes.slice(i,i+CHUNK);
     const tax=await fetchJSON(`${API.ebird}/ref/taxonomy/ebird?species=${slice.join(',')}&fmt=json`,
-      { timeout:12000, label:'Bird lists', fetchOpts:_EBIRD_HDRS });
+      { timeout:12000, label:'Bird lists' });
     for(const t of (tax||[])){
       if(t.category!=='species') continue;              // hybrids/slashes/spuhs/forms out
       const sci=(t.sciName||'').trim();
@@ -3326,7 +3324,7 @@ async function _offrSpeciesCount(cc){
   const cache=_offrCountCache(), hit=cache[cc];
   if(hit&&Date.now()-hit.ts<30*864e5) return hit.n;
   if(!navigator.onLine) return null;
-  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,{timeout:9000,label:'Bird lists',fetchOpts:_EBIRD_HDRS});
+  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,{timeout:9000,label:'Bird lists'});
   if(!Array.isArray(codes)) return null;
   cache[cc]={n:codes.length,ts:Date.now()};
   try{ localStorage.setItem('birden_spp_count',JSON.stringify(cache)); }catch{}
@@ -3558,12 +3556,10 @@ function _prefetchMacaulayTaxonomy() {
       }
     }
   } catch {}
-  _mlTaxonomyPromise = fetch(
-    `${API.ebird}/ref/taxonomy/ebird?fmt=json`,
-    { headers: { 'X-eBirdApiToken': EBIRD_KEY } }
-  ).then(r => r.json()).then(d => {
+  _mlTaxonomyPromise = fetchJSON(`${API.ebird}/ref/taxonomy/ebird?fmt=json`, { timeout: 20000 }).then(d => {
+    if (!Array.isArray(d)) { _mlTaxonomyLoaded = true; return; } // don't keep a failed answer
     const idx = {};
-    (d || []).filter(x => x.category === 'species').forEach(x => {
+    d.filter(x => x.category === 'species').forEach(x => {
       const k = x.sciName.toLowerCase();
       _mlCodeCache.set(k, x.speciesCode);
       idx[k] = x.speciesCode;
@@ -4336,13 +4332,15 @@ function _rareDays(){
   [3,10,358,365,372,726,733].forEach(n=>{const d=new Date();d.setDate(d.getDate()-n);d.setDate(d.getDate()-d.getDay());out.push(_localDay(d));});
   return [...new Set(out)];
 }
+// The exact spot never leaves the phone for this: two decimals is about 1 km.
+const _nearLL=()=>`lat=${(+loc.lat).toFixed(2)}&lng=${(+loc.lng).toFixed(2)}`;
 async function _loadRare(){
   if(!loc||loc.lat==null||!navigator.onLine)return;
   const key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
   if(_rareFor===key)return;
   _rareFor=key;_notable=new Set();_notableDays=null;
-  const hdr={timeout:10000,fetchOpts:_EBIRD_HDRS};
-  const n=await fetchJSON(`${API.ebird}/data/obs/geo/recent/notable?lat=${loc.lat}&lng=${loc.lng}&dist=30&back=7`,hdr);
+  const hdr={timeout:10000};
+  const n=await fetchJSON(`${API.ebird}/data/obs/geo/recent/notable?${_nearLL()}&dist=30&back=7`,hdr);
   if(_rareFor!==key)return;
   if(!Array.isArray(n)){_rareFor=null;return;}
   if(!n.length)return;
@@ -4403,8 +4401,8 @@ async function fetchEB(opts){
   window._radarFailed=!navigator.onLine;
   if(navigator.onLine)try{
     const d=await fetchJSON(
-      `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&maxResults=80&dist=30&back=7`,
-      {timeout:9000,label:"Nearby sightings",fetchOpts:{headers:{"X-eBirdApiToken":EBIRD_KEY}}}
+      `${API.ebird}/data/obs/geo/recent?${_nearLL()}&maxResults=80&dist=30&back=7`,
+      {timeout:9000,label:"Nearby sightings"}
     );
     if(Array.isArray(d)){
       _ebRaw=d; // store raw for radar
@@ -4497,8 +4495,8 @@ async function _idLoadExtras(){
   if(_idExtrasFor===key)return;
   _idExtrasFor=key;ebMonth=[];idChecklist=null;
   const month=navigator.onLine?fetchJSON(
-    `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&dist=50&back=30`,
-    {timeout:10000,label:"Nearby sightings",fetchOpts:_EBIRD_HDRS}):Promise.resolve(null);
+    `${API.ebird}/data/obs/geo/recent?${_nearLL()}&dist=50&back=30`,
+    {timeout:10000,label:"Nearby sightings"}):Promise.resolve(null);
   const [m,cl]=await Promise.all([month,_idLoadChecklist().catch(()=>null)]);
   if(_idExtrasFor!==key)return; // location changed while we waited
   ebMonth=Array.isArray(m)?m:[];
@@ -9721,7 +9719,7 @@ window._subnationalNames = {}; // cache: countryCode -> {regionCode: name}
 async function _fetchSubnationalNames(countryCode){
   if(window._subnationalNames[countryCode])return window._subnationalNames[countryCode];
   try{
-    const data=await fetchJSON(`${API.ebird}/ref/region/list/subnational1/${countryCode}?key=${EBIRD_KEY}`,{timeout:7000});
+    const data=await fetchJSON(`${API.ebird}/ref/region/list/subnational1/${countryCode}`,{timeout:7000});
     const map={};
     if(Array.isArray(data))data.forEach(item=>{if(item.code&&item.name)map[item.code]=item.name;});
     window._subnationalNames[countryCode]=map;
@@ -9732,7 +9730,7 @@ async function _fetchSubnationalNames(countryCode){
 async function _fetchEbirdRegionCount(isoCode){
   if(_ebirdRegionCache.has(isoCode))return _ebirdRegionCache.get(isoCode);
   try{
-    const data=await fetchJSON(`${API.ebird}/product/spplist/${isoCode}`,{timeout:8000,fetchOpts:{headers:{'X-eBirdApiToken':EBIRD_KEY}}});
+    const data=await fetchJSON(`${API.ebird}/product/spplist/${isoCode}`,{timeout:8000});
     const count=Array.isArray(data)?data.length:null;
     _ebirdRegionCache.set(isoCode,count);
     return count;

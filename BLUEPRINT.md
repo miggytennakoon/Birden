@@ -11,7 +11,7 @@ nudges), and remove the pressuring ones (streak-guilt, leaderboards, grind).
 self-contained, with a clear "Done when." Check items off as we go. Phases 0–3 make
 the app *worth* shipping; Phase 4 ships it; Phase 5 is post-launch.
 
-**Where we are (18 Dec 2026):** v102 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
+**Where we are (18 Dec 2026):** v103 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
 we're in Phase 4. The ordered to-do list is in `CONTEXT.md` section 0; this file keeps the history and detail.
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
@@ -58,7 +58,7 @@ Goal: a trustworthy baseline before building on it.
       and lazy-load via IntersectionObserver — fixes slow loads + ~40% blank cards
 - [ ] **Verify end-to-end:** sign up on 2 devices, import CSV, confirm counts converge
 - [x] **"Confirm email" is off** in Supabase (checked 18 Dec 2026). Keep it off.
-- [x] Automated checks: 34 Playwright files in `tests/`
+- [x] Automated checks: 35 Playwright files in `tests/`
 
 **Done when:** two devices show the same life list after a sign-in round-trip, with no console errors.
 
@@ -90,6 +90,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v100: Share moment rebuilt. One finished picture, openly licensed photo with credit, place off by default.
 - [x] v101: "Forgot password?" note, Change password in Settings, Apple encryption answer and privacy manifest. Better Share moment photos.
 - [x] v102: community numbers and feed hidden until 10 people have joined.
+- [ ] v103: eBird key moved to a server function. Code and tests done; new key, secret and deploy still to do (`docs/EBIRD_PROXY.md`).
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
@@ -430,8 +431,8 @@ radar, songs) show one calm line, no errors, no blank cards.
    viable — no blank cards — provided (a) and (b) are done. Spike scripts:
    `scratchpad/license-spike*.mjs`.
 
-2. **eBird is already integrated — lower risk, but verify key volume.** `EBIRD_KEY` is a
-   single hardcoded client-side key (`birden_v78.html:1725`) already used for radar / region
+2. **eBird is already integrated — lower risk, but verify key volume.** (Since v103 the key is on our server, and shared
+   answers cut the number of calls.) At the time, `EBIRD_KEY` was a single hardcoded client-side key (`birden_v78.html:1725`) already used for radar / region
    counts / All Birds Near You. Pack downloads turn occasional live lookups into systematic
    "every species in a country" pulls across all users on one shared key. Confirm the key's
    account permits that volume before shipping (CARTO already broke this way — see §9
@@ -469,7 +470,7 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
 
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v102.html` (identical to `index.html`).
+- **Single file:** `birden_v103.html` (identical to `index.html`).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
 - **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** removed (v81).

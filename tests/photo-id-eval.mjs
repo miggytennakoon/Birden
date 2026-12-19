@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process'; import { randomUUID } from 'n
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const URL_ = process.env.PHOTO_ID_URL || html.match(/SUPA_URL="([^"]+)"/)[1] + '/functions/v1/identify-bird';
 const KEY = html.match(/SUPA_KEY="([^"]+)"/)[1];       // the publishable key, already in the app
-const EBIRD = html.match(/EBIRD_KEY\s*[:=]\s*"([^"]+)"/)?.[1];
+const EBIRD = html.match(/ebird:"([^"]+)"/)[1];       // our eBird function
 const PLACES = { uk: { place: 'London', lat: 51.5, lng: -0.1 }, my: { place: 'Melaka, Malaysia', lat: 2.2, lng: 102.25 }, lk: { place: 'Sri Lanka', lat: 7.0, lng: 80.0 } };
 const token = process.env.BIRDEN_TOKEN;
 
@@ -31,8 +31,7 @@ const shrink = f => {
   return fs.readFileSync(out).toString('base64');
 };
 const nearby = async p => {
-  if (!EBIRD) return [];
-  const r = await fetch(`https://api.ebird.org/v2/data/obs/geo/recent?lat=${p.lat}&lng=${p.lng}&dist=50&back=30`, { headers: { 'X-eBirdApiToken': EBIRD } }).catch(() => null);
+  const r = await fetch(`${EBIRD}/data/obs/geo/recent?lat=${p.lat}&lng=${p.lng}&dist=50&back=30`).catch(() => null);
   return r?.ok ? (await r.json()).filter(o => !/\bsp\.|\/| x /.test(o.sciName)).slice(0, 300).map(o => ({ sci: o.sciName, name: o.comName })) : [];
 };
 

@@ -1,8 +1,8 @@
-// Runs the photo ID server tests with plain Node (24+), for machines without Deno:
+// Runs the edge functions' tests with plain Node (24+), for machines without Deno:
 //   node tests/run-handler-tests.mjs
 const tests = [];
 globalThis.Deno = { test: (name, fn) => tests.push([name, fn]) };
-await import('../supabase/functions/identify-bird/handler_test.ts');
+for (const f of ['identify-bird', 'ebird']) await import(`../supabase/functions/${f}/handler_test.ts`);
 let bad = 0;
 for (const [name, fn] of tests) {
   try { await fn(); console.log('PASS', name); } catch (e) { bad++; console.log('FAIL', name, '\n    ', e.message); }

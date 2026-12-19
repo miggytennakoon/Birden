@@ -9,7 +9,7 @@
 // Run: node tests/pack-ui.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v102.html';
+const BASE = 'http://localhost:8777/birden_v103.html';
 const IMG = Buffer.from([0xff, 0xd8, 0xff, 0xdb, 0, 1, 2, 3, 0xff, 0xd9]);
 
 const run = async () => {
@@ -47,7 +47,7 @@ const run = async () => {
       return route.fulfill({ contentType: 'image/jpeg', body: IMG });
     }
     // keep the rest of the app quiet during the test
-    if (/api\.ebird\.org|inaturalist|wikipedia|wikimedia|supabase|ipwho|ipapi|ip-api|sunrise|open-meteo|xeno-canto|hf\.space|tile/.test(url)) return json({});
+    if (/functions\/v1\/ebird|inaturalist|wikipedia|wikimedia|supabase|ipwho|ipapi|ip-api|sunrise|open-meteo|xeno-canto|hf\.space|tile/.test(url)) return json({});
     return route.continue();
   });
 
