@@ -3,8 +3,8 @@
 Birden used to carry its eBird key inside the app. From v103 the app asks our own Supabase function,
 `supabase/functions/ebird`, and the function asks eBird. The key lives only in a Supabase secret.
 
-**Until steps 1 to 3 are done, v103 can't show nearby birds.** That's why v103 isn't copied into Xcode yet
-(Xcode keeps v102), and why pull request #19 shouldn't be merged before then.
+**Where this is (19 Dec 2026):** steps 1 to 3 are done and the function is live. v103 is in Xcode and showed nearby
+birds in the Simulator. Left: try it on the iPhone, then step 5 at the very end.
 
 Never write the key into a file, a commit or a chat.
 

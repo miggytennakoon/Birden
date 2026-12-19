@@ -16,8 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v103**, on branch `v94-photo-id`, pull request #19 (open, not merged). **Needs the `ebird` function deployed first** |
-| In Xcode | **v102**, until that function is live (`docs/EBIRD_PROXY.md`) |
+| Newest version | **v103**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -40,7 +39,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   tried had a good one) and no longer shows a drawing.
 - **v102** The community numbers and feed stay hidden until 10 people have joined.
 - **v103** eBird calls go through our own server function. The key is out of the app, and only a rough place
-  (about 1 km) is sent. Written and tested; the owner still has to set the key and deploy it.
+  (about 1 km) is sent. Live since 19 Dec 2026 with a new key; nearby birds checked in the Simulator.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -66,15 +65,15 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. Try **Share moment** (v100, including Save Image) and **Change password** (v101) on the iPhone.
+1. On the iPhone (v103), try nearby birds, an offline region download, **Share moment** (including Save Image) and
+   **Change password**.
 2. Check that one account on two devices ends up with the same list.
 3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
    puts the corrected `/privacy/` and `/support/` pages live; until then the live ones show the old address.
 
 *Before a public launch*
-4. Finish moving the eBird key: the code is done (v103), the steps left are in `docs/EBIRD_PROXY.md` (new key,
-   secret, deploy, test, `npm run cap:sync`). **Don't merge #19 before the function is live**, or the website loses
-   nearby birds. Retire the old key last: the live v93 website still uses it.
+4. Ask eBird to switch off the **old** key. Only once v103 is on the website and every phone: the live v93
+   website still uses it. The new key is already on the server (`docs/EBIRD_PROXY.md`).
 5. Measure photo ID accuracy with the owner's own photos (`node tests/photo-id-eval.mjs`). Goal: the right bird
    is in the three suggestions 95% of the time. Optionally compare Sonnet with the cheaper Haiku.
 6. Join the Apple Developer Program, then the App Store listing, privacy answers, screenshots and TestFlight.

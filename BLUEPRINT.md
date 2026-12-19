@@ -90,7 +90,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v100: Share moment rebuilt. One finished picture, openly licensed photo with credit, place off by default.
 - [x] v101: "Forgot password?" note, Change password in Settings, Apple encryption answer and privacy manifest. Better Share moment photos.
 - [x] v102: community numbers and feed hidden until 10 people have joined.
-- [ ] v103: eBird key moved to a server function. Code and tests done; new key, secret and deploy still to do (`docs/EBIRD_PROXY.md`).
+- [x] v103: eBird key moved to a server function, live 19 Dec 2026 with a new key. Left: retire the old key once v103 is everywhere (`docs/EBIRD_PROXY.md`).
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
