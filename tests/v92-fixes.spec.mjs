@@ -135,6 +135,17 @@ ok('leaving early makes it final (v93)', await rob() === '1,1,2025-10-01,1', awa
 ok('place filter is not remembered', await page.evaluate(() => _where === null));
 ok('no page errors', !errs.length, errs.join('\n'));
 const q = await open({ quiet: true });
+// v95: Rare first goes by the labels on the cards, not Birden's own list.
+const rareFirst = extra => q.page.evaluate(extra => { go('discover'); const p = s => ({ ...POOL.find(b => b.rarity === s) }), keep = ebBirds; ebBirds = extra.map(p); ebMonth = []; _ebRaw = []; POOL.splice(0, POOL.length, ...window.__pool); window._sortRareFirst = true; buildRender();
+  const cards = [...document.querySelectorAll('#blist .bcard')].map(c => ({ n: c.dataset.name, raw: ebBirds.find(b => b.sci === c.dataset.sci)?.rarity, pill: c.querySelector('.rpip')?.textContent || '' })); ebBirds = keep; return { cards, desc: document.getElementById('blist-desc').textContent }; }, extra);
+await q.page.evaluate(() => { window.__pool = [...POOL]; });
+for (const set of [['rare', 'common', 'uncommon'], ['rare', 'common'], ['rare']]) {
+  const r = await rareFirst(set);
+  ok(`Rare first, ${set.join('+')}: an unconfirmed rare never leads blank`, (r.cards[0].pill ? r.cards[0].raw !== 'rare' : r.cards.every(c => !c.pill)) && r.cards.find(c => c.raw === 'rare').pill === '', JSON.stringify(r));
+  if (set.length === 3) ok('unconfirmed sits between Uncommon and Common', r.cards.map(c => c.raw).filter(Boolean).join() === 'uncommon,rare,common', JSON.stringify(r));
+  ok('subtitle follows the sort', /rarer birds first/.test(r.desc), r.desc);
+}
+ok('subtitle goes back', /common birds first/.test(await q.page.evaluate(() => { window._sortRareFirst = false; buildRender(); return document.getElementById('blist-desc').textContent; })));
 ok('thin data: nothing is called Rare', await q.page.evaluate(() => ![...document.querySelectorAll('.rpill')].some(x => /rare/i.test(x.textContent)) && !document.getElementById('rare-alert').classList.contains('show')));
 // Signed in: a removed bird leaves the account once undo has passed, and doesn't come back.
 {

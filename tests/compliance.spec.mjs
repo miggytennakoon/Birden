@@ -5,7 +5,7 @@
 import pkg from 'playwright';
 import { readFileSync } from 'fs';
 const { chromium } = pkg;
-const FILE = 'birden_v93.html';
+const FILE = 'birden_v103.html';
 const BASE = 'http://localhost:8777/' + FILE;
 
 const run = async () => {
@@ -34,7 +34,7 @@ const run = async () => {
     const toastText = () => document.getElementById('toast-msg')?.textContent || '';
     const calls = [];
     const fakeSupa = (rpcError) => ({
-      rpc: async name => { calls.push('rpc:' + name); return { error: rpcError || null }; },
+      rpc: async name => { calls.push('rpc:' + name); if (name === 'community_stats') return { data: { birders: 12, sightings: 40, species: 20, week: 3 }, error: null }; return { error: rpcError || null }; },
       auth: { signOut: async () => { calls.push('signOut'); return {}; } },
       from: () => ({ select: () => ({ gte: () => ({ order: () => ({ limit: async () => ({ data: [], error: null }) }) }), eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
     });
@@ -72,7 +72,7 @@ const run = async () => {
     document.getElementById('bconfirm-no').click(); await p;
 
     // 7. web: feed shown; native: feed hidden, stats kept
-    go('profile'); await wait(50);
+    go('profile'); await wait(50); await loadCommunitySightings();
     out.webFeedShown = vis('comm-feed-wrap');
     const realNative = window.BirdenNative;
     window.BirdenNative = { on: true, haptic() {} };

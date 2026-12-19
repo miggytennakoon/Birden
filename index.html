@@ -485,25 +485,26 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
 /* ── AI MODAL ── */
 .ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.ai-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:14px;border:1.5px dashed var(--border2);background:var(--bg);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;}
+.ai-btn{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:9px 8px;border-radius:14px;border:1.5px dashed var(--border2);background:var(--bg);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.3;font-weight:500;color:var(--text2);cursor:pointer;}
 .ai-btn:active{border-color:var(--green);color:var(--green);background:var(--green-lt);}
-.ai-preview-wrap{margin-bottom:12px;}
-.ai-result-card{background:var(--bg2);border-radius:14px;padding:14px;margin-bottom:10px;}
-.ai-bird-name{font-family:'Lora',serif;font-size:20px;font-weight:600;color:var(--text);margin-bottom:2px;}
-.ai-bird-sci{font-size:13px;color:var(--text3);margin-bottom:10px;font-style:italic;}
-.ai-conf-row{display:flex;align-items:center;gap:7px;margin-bottom:10px;}
-.ai-conf-badge{padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;}
-.ai-conf-high{background:var(--green-lt);color:var(--green);}
-.ai-conf-medium{background:var(--amber-lt);color:var(--amber);}
-.ai-conf-low{background:var(--bg3);color:var(--text3);}
-.ai-fact{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:4px;padding-left:10px;border-left:2px solid var(--green-md);}
-.ai-tip{font-size:14px;color:var(--text2);background:var(--green-lt);border-radius:9px;padding:8px 10px;margin-top:8px;line-height:1.5;}
-.ai-alt-list{margin-top:12px;}
-.ai-alt-title{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;}
-.ai-alt-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--surface);border-radius:11px;margin-bottom:6px;cursor:pointer;box-shadow:var(--shadow);}
-.ai-alt-item:active{background:var(--green-lt);}
-.ai-alt-name{font-size:15px;font-weight:500;color:var(--text);}
-.ai-alt-pct{font-size:13px;color:var(--green);font-weight:600;}
+.ai-link{display:block;width:100%;padding:12px;margin-top:8px;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--green);cursor:pointer;}
+.ai-crop{position:relative;width:100%;max-width:min(100%,46dvh);aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--bg3);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
+.ai-crop img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none;}
+.ai-zoom{width:100%;margin:12px 0 4px;accent-color:var(--green);}
+.ai-card{display:flex;gap:12px;width:100%;padding:12px;margin-bottom:8px;background:var(--bg);border:1px solid var(--border);border-radius:14px;text-align:left;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer;}
+.ai-card:active{background:var(--green-lt);}
+.ai-card-ph{width:84px;height:84px;flex-shrink:0;border-radius:11px;overflow:hidden;background:linear-gradient(135deg,var(--bg3),var(--bg2));}
+.ai-card-ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s;}
+.ai-card-ph img.loaded{opacity:1;}
+.ai-card-name{font-family:'Lora',serif;font-size:17px;font-weight:600;line-height:1.3;}
+.ai-card-conf{font-size:13px;font-weight:600;color:var(--green);margin-top:1px;}
+.ai-card-conf.low{color:var(--text3);}
+.ai-card-ft{font-size:14px;color:var(--text2);line-height:1.45;margin-top:4px;}
+.ai-card-loc{font-size:13px;color:var(--text3);margin-top:4px;}
+.ai-hint{font-size:14px;color:var(--text2);line-height:1.55;margin-bottom:12px;}
+.ai-pad{padding:0 18px calc(18px + env(safe-area-inset-bottom,0px));}
+.ai-pad .sheet-title,.ai-pad .sheet-sub{padding:0;}
+.prof-photo-note{font-size:12px;color:var(--text3);line-height:1.55;text-align:center;padding:0 24px 10px;}
 .ai-handoff{background:var(--bg2);border-radius:14px;padding:14px;text-align:center;}
 .ai-handoff-title{font-family:'Lora',serif;font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;}
 .ai-handoff-body{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:12px;}
@@ -569,9 +570,17 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
 /* ── TOAST ── */
 #toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:700;display:none;}
-#toast.show{display:block;animation:fade-up .2s ease;}
+/* Their own keyframes: an animation replaces the transform, so it has to keep the centring. */
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toast-out{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,8px)}}
+#toast.show{display:block;animation:toast-in .24s ease-out;}
+#toast.bye{display:block;animation:toast-out .2s ease-in forwards;}
 #undo-bar{position:fixed;bottom:calc(152px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:701;display:none;align-items:center;gap:4px;background:var(--text);color:#fff;border-radius:24px;padding:2px 6px 2px 18px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);}
-#undo-bar.show{display:flex;animation:fade-up .2s ease;}
+#undo-bar.show{display:flex;animation:toast-in .24s ease-out;}
+@media (prefers-reduced-motion:reduce){
+  @keyframes toast-in{from{opacity:0;transform:translate(-50%,0)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes toast-out{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,0)}}
+}
 #undo-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #undo-btn{min-height:44px;padding:0 14px;border:none;background:none;color:#9AD9BA;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;}
 .toast-inner{background:var(--text);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;display:flex;align-items:center;gap:6px;width:max-content;max-width:min(390px,calc(100vw - 32px));line-height:1.35;box-sizing:border-box;}
@@ -592,37 +601,18 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 #share-modal.open{display:flex;}
 .share-sheet{background:var(--surface);border-radius:22px 22px 0 0;width:100%;max-width:430px;margin:0 auto;padding:20px 18px calc(34px + env(safe-area-inset-bottom,0px));animation:sheet-up .26s cubic-bezier(.34,1,.64,1);}
 .share-handle{width:34px;height:4px;background:var(--bg3);border-radius:99px;margin:0 auto 18px;}
-.share-preview-wrap{width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;position:relative;background:var(--bg2);margin-bottom:16px;}
-.share-preview-img{width:100%;height:100%;object-fit:cover;display:block;}
-.share-preview-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,14,9,.85) 0%,transparent 55%);}
-.share-preview-text{position:absolute;bottom:0;left:0;right:0;padding:16px 18px;}
-.share-preview-name{font-family:'Lora',serif;font-size:20px;font-weight:600;color:#fff;margin-bottom:4px;}
-.share-preview-loc{font-size:13px;color:rgba(255,255,255,.8);}
-.share-preview-brand{position:absolute;top:14px;left:16px;display:flex;align-items:baseline;}
-.share-preview-brand span:first-child{font-family:'Lora',serif;font-style:italic;font-size:15px;font-weight:600;color:#5BAE87;}
-.share-preview-brand span:last-child{font-family:'Lora',serif;font-style:normal;font-size:15px;font-weight:600;color:rgba(255,255,255,.8);}
-.share-preview-nophoto{position:absolute;inset:0;background:linear-gradient(160deg,#1e3328,#0d1c14);}
-.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-.share-btn-primary{padding:13px 10px;background:var(--green);color:#fff;border-radius:13px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s;}
+.share-title{font-family:'Lora',serif;font-size:19px;font-weight:600;color:var(--text);margin-bottom:12px;}
+.share-preview-wrap{width:min(100%,44vh);aspect-ratio:4/5;margin:0 auto 14px;border-radius:14px;overflow:hidden;position:relative;background:var(--bg2);box-shadow:0 2px 14px rgba(0,0,0,.1);}
+#share-preview-img{width:100%;height:100%;object-fit:cover;display:block;}
+.share-place{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--text);margin-bottom:14px;}
+.share-place small{display:block;font-size:13px;color:var(--text3);margin-top:1px;}
+.share-btn-primary{width:100%;padding:13px 10px;background:var(--green);color:#fff;border-radius:13px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;}
 .share-btn-primary:active{transform:scale(.97);}
+.share-btn-primary:disabled{opacity:.5;}
 .share-btn-secondary{padding:13px 10px;background:var(--bg2);color:var(--text2);border-radius:13px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;border:1.5px solid var(--border);cursor:pointer;}
-.share-generating{text-align:center;padding:18px;font-size:13px;color:var(--text3);display:none;align-items:center;justify-content:center;gap:8px;}
+.share-generating{position:absolute;inset:0;font-size:13px;color:var(--text3);display:none;align-items:center;justify-content:center;gap:8px;background:var(--bg2);}
 .share-generating.show{display:flex;}
 .share-generating .s{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;}
-
-/* ── HIDDEN MOMENT CARD (export) ── */
-#moment-card{position:fixed;left:-9999px;top:0;width:1080px;height:1920px;overflow:hidden;font-family:'DM Sans',sans-serif;z-index:-100;background:#1C2B22;}
-#mc-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;}
-#mc-no-photo{position:absolute;inset:0;background:linear-gradient(160deg,#1e3328 0%,#0d1c14 100%);}
-#mc-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,14,9,.92) 0%,rgba(5,14,9,.4) 52%,rgba(5,14,9,.05) 100%);}
-#mc-content{position:absolute;bottom:0;left:0;right:0;padding:72px 80px 108px;}
-#mc-sublabel{font-size:26px;letter-spacing:3.5px;color:rgba(255,255,255,.5);text-transform:uppercase;margin-bottom:16px;font-weight:400;}
-#mc-birdname{font-family:'Lora',serif;font-size:102px;font-weight:600;color:#fff;line-height:1.0;margin-bottom:28px;letter-spacing:-1px;}
-#mc-loc{font-size:34px;color:rgba(255,255,255,.72);margin-bottom:10px;font-weight:400;}
-#mc-date{font-size:28px;color:rgba(255,255,255,.44);margin-bottom:60px;font-weight:300;}
-#mc-brand{display:flex;align-items:baseline;}
-#mc-brand-b{font-family:'Lora',serif;font-style:italic;font-size:42px;font-weight:600;color:#5BAE87;}
-#mc-brand-e{font-family:'Lora',serif;font-style:normal;font-size:42px;font-weight:600;color:rgba(255,255,255,.85);}
 
 /* ── LEAFLET POPUP ── */
 .birden-popup .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.15);border:1px solid rgba(0,0,0,.08);padding:0;}
@@ -758,6 +748,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .where-item{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 20px;border:none;border-top:1px solid var(--border);background:none;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);text-align:left;cursor:pointer;}
 .where-item .n{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--text3);}
 .where-item.on{color:var(--green);font-weight:600;}
+.place-row{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:3px 16px 7px;padding:10px 12px;border:none;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-family:'DM Sans',sans-serif;text-align:left;cursor:pointer;}
+.place-name{display:block;font-size:14px;font-weight:600;color:var(--text);}
+.place-sub{display:block;font-size:13px;color:var(--text3);margin-top:2px;}
 .where-flag{font-size:20px;width:24px;flex-shrink:0;text-align:center;}
 .yr-pill-sm{padding:5px 0;font-size:13px;}
 .yr-pill.active{background:var(--green);color:#fff;}
@@ -883,6 +876,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .auth-view-login,.auth-view-signup{display:flex;flex-direction:column;gap:10px;}
 .auth-toggle-row{text-align:center;margin-top:4px;}
 .auth-toggle-btn{background:none;border:none;font-family:"DM Sans",sans-serif;font-size:14px;color:var(--green);cursor:pointer;font-weight:500;}
+.auth-forgot{align-self:center;min-height:44px;padding:0 14px;color:var(--text2);}
 .auth-privacy-note{font-size:12px;color:var(--text3);text-align:center;margin-top:6px;line-height:1.5;padding:0 8px;}
 .quiet-link{background:none;border:none;padding:0;font:inherit;color:var(--green);font-weight:600;cursor:pointer;}
 .quiet-line{padding:14px 24px 4px;text-align:center;font-size:14px;color:var(--text3);line-height:1.5;}
@@ -896,11 +890,25 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .set-sw[aria-checked="true"]{background:var(--green);}
 .set-sw[aria-checked="true"]::after{transform:translateX(18px);}
 .set-btn{padding:8px 14px;margin:0 6px 6px 0;border:none;border-radius:99px;background:var(--bg2);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;}
-.prof-footer{display:flex;justify-content:center;gap:10px;padding:6px 16px calc(110px + env(safe-area-inset-bottom));font-size:13px;color:var(--text3);}
+.prof-fold{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:-10px 0;padding:0;background:none;border:none;font-family:inherit;text-align:left;cursor:pointer;}
+.prof-fold span{font-size:13px;color:var(--text3);}
+.prof-fold span::before{content:"▸";}
+.prof-fold[aria-expanded="true"] span::before{content:"▾";}
+.idea-box{padding:2px 16px 14px;}
+.idea-line{font-size:14px;color:var(--text2);line-height:1.5;}
+#idea-txt{display:block;width:100%;margin:8px 0;padding:10px 12px;border:1px solid var(--border2);border-radius:12px;background:var(--surface);font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.45;color:var(--text);resize:vertical;outline:none;}
+#idea-txt:focus{border-color:var(--green);}
+#idea-send{background:var(--green);color:#fff;}
+#idea-send:disabled{background:var(--bg2);color:var(--text3);cursor:default;}
+#idea-msg{min-height:21px;}
+.ebird-credit{font-size:12px;color:var(--text3);padding:0 16px 6px;}
+.ebird-credit a{color:inherit;}
+.prof-end{padding-bottom:calc(110px + env(safe-area-inset-bottom));} /* clears the tab bar */
+.prof-footer{display:flex;justify-content:center;gap:10px;padding:6px 16px 0;font-size:13px;color:var(--text3);}
 .prof-footer a{color:var(--text3);text-decoration:none;}
 .prof-footer a:active{color:var(--green);}
 .prof-delete-btn{background:none;border:none;color:var(--text3);font-family:"DM Sans",sans-serif;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 12px;}
-#bconfirm{z-index:600;}
+#bconfirm{z-index:620;}
 .bconfirm-sheet .sheet-title,.bconfirm-sheet .handle{margin-left:0;margin-right:auto;padding-left:0;padding-right:0;}
 .bconfirm-sheet .handle{margin:10px auto 14px;}
 .bconfirm-sheet{padding:0 20px calc(20px + env(safe-area-inset-bottom));}
@@ -992,9 +1000,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .range-water{fill:#EAE4DA;}
 
 
-.ai-prob-bar-wrap{position:relative;height:20px;background:var(--bg2);border-radius:99px;margin:6px 0 10px;overflow:hidden;}
-.ai-prob-bar{height:100%;background:var(--green);border-radius:99px;transition:width .4s ease;}
-.ai-prob-label{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--text2);}
 
 
 /* ── SHINY RARE CARDS ── */
@@ -1202,6 +1207,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
     <!-- 6. IDENTIFY -->
     <div class="id-compact">
+      <div class="sec-title" style="font-size:15px;margin:0 0 10px">Identify a bird</div>
+      <div class="ai-grid" id="photo-tiles" style="margin-bottom:16px">
+        <button class="ai-btn ai-cam" onclick="triggerCamera()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>Take a photo</button>
+        <button class="ai-btn ai-gal" onclick="triggerUpload()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>Choose a photo</button>
+      </div>
       <!-- SIZE CHIPS: always visible -->
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 10px 0;">
         <div class="sec-title" style="font-size:15px;margin:0">How big was it?</div>
@@ -1262,6 +1272,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         </div>
       </div>
     <div class="sec-desc" id="blist-desc">Ordered by common → rare · based on your region</div>
+    <div class="ebird-credit">Sightings from <a href="https://ebird.org" onclick="event.preventDefault();_openExternal(this.href)">eBird.org</a></div>
     <div id="blist"></div>
     <!-- RARE NEAR YOU strip -->
     <div id="rare-near-sec" style="display:none;margin:8px 0 0;">
@@ -1329,6 +1340,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div id="reflect-recap"></div>
     <div id="reflect-onthisday"></div>
     <div id="reflect-regulars"></div>
+    <div id="reflect-places"></div>
     <div id="reflect-milestones"></div>
     <div id="ach-list" style="display:none"></div>
   </div>
@@ -1350,7 +1362,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     </div>
     <div id="prof-thismonth" style="text-align:center;font-size:13px;color:var(--text3);margin-top:8px;min-height:15px;"></div>
 
-    <!-- Community Stats -->
+    <!-- Community numbers: hidden until COMMUNITY_MIN_BIRDERS have joined (loadCommunityStats) -->
+    <div id="comm-wrap" hidden>
     <div style="padding:10px 16px 0;font-size:13px;color:var(--text3);font-style:italic;line-height:1.5;">The figures below reflect the whole Birden community, not just your own sightings.</div>
     <div class="comm-stats" id="comm-stats">
       <div class="comm-stat"><div class="comm-stat-n" id="cs-birders">–</div><div class="comm-stat-l">Birders</div></div>
@@ -1358,43 +1371,58 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="comm-stat"><div class="comm-stat-n" id="cs-species">–</div><div class="comm-stat-l">Species Logged</div></div>
       <div class="comm-stat"><div class="comm-stat-n" id="cs-week">–</div><div class="comm-stat-l">This Week</div></div>
     </div>
+    </div>
 
     <!-- Community Sightings Feed (web only — hidden in the iOS app, see _hideCommunityFeedIfNative) -->
-    <div id="comm-feed-wrap">
+    <div id="comm-feed-wrap" hidden>
     <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Community Sightings</div><button class="sec-action" onclick="loadCommunitySightings()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh</button></div>
     <div id="comm-feed"><div class="comm-loading"><div class="s"></div>Loading birders…</div></div>
     </div>
 
     <!-- Settings (v89) -->
-    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Settings</div></div>
-    <div class="set-card">
+    <div class="sec-hd" style="margin-top:8px"><button type="button" class="sec-title prof-fold" id="fold-settings" aria-expanded="false" aria-controls="prof-settings" onclick="_profFold('settings')">Settings<span aria-hidden="true"></span></button></div>
+    <div class="set-card" id="prof-settings" hidden>
+      <div class="set-row"><div class="set-txt"><div class="set-t">Photo ID suggestions</div><div class="set-s">Uses Claude, made by Anthropic, to suggest a bird from your photo. Turn it off and photos never leave your phone.</div></div>
+        <button class="set-sw" id="set-photo-sw" role="switch" aria-checked="true" aria-label="Photo ID suggestions" onclick="togglePhotoId()"></button></div>
       <div class="set-row"><div class="set-txt"><div class="set-t">Reminder</div><div class="set-s" id="set-notif-sub">Off</div><div class="set-s">One gentle note a day. Nothing else.</div></div>
         <button class="set-sw" id="set-notif-sw" role="switch" aria-checked="false" aria-label="Daily reminder" onclick="toggleNudge()"></button></div>
       <button class="set-btn" id="set-notif-change" style="display:none" onclick="openNudgeSheet()">Change the time</button>
       <button class="set-btn" id="set-notif-cal" style="display:none" onclick="addNudgeToCalendar()">Add to my calendar</button>
       <button class="set-btn" id="set-notif-open" style="display:none" onclick="openIosSettings()">Open iOS Settings</button>
-      <button class="set-btn" id="set-notif-test" style="display:none" onclick="sendTestNotif()">Send a test notification</button>
-      <div class="set-row"><div class="set-txt"><div class="set-t">Gentle vibrations</div><div class="set-s">A soft tap when you log a bird. Your phone's own System Haptics setting (Settings → Sounds &amp; Haptics) needs to be on too.</div></div>
+      <div class="set-row"><div class="set-txt"><div class="set-t">Gentle vibrations</div><div class="set-s">A short, soft buzz when you log a bird.</div></div>
         <button class="set-sw" id="set-hap-sw" role="switch" aria-checked="true" aria-label="Gentle vibrations" onclick="toggleHaptics()"></button></div>
-      <button class="set-btn" id="set-hap-test" onclick="testVibration()">Test vibration</button>
+      <button class="set-btn" id="set-pw-btn" style="display:none;margin-top:8px" onclick="openPasswordSheet()">Change password</button>
     </div>
 
     <!-- Offline regions (Phase 5; last on Profile since v85) -->
-    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Offline regions</div></div>
+    <div class="sec-hd" style="margin-top:8px"><button type="button" class="sec-title prof-fold" id="fold-offline" aria-expanded="false" aria-controls="prof-offline" onclick="_profFold('offline')">Offline regions<span aria-hidden="true"></span></button></div>
+    <div id="prof-offline" hidden>
     <div class="offr-intro">Save a country's birds to this device so you can browse them without signal.</div>
     <div class="offr-list" id="offr-list"></div>
     <div class="offr-store" id="offr-store"></div>
-
-    <!-- Account deletion (signed in only; Apple guideline 5.1.1(v)) -->
-    <div id="prof-delete-wrap" style="display:none;padding:28px 16px 8px;text-align:center">
-      <button class="prof-delete-btn" onclick="openDeleteAccount()">Delete account</button>
     </div>
 
+    <!-- Share an idea (v95) -->
+    <div class="sec-hd" style="margin-top:8px"><label class="sec-title" for="idea-txt">Share an idea</label></div>
+    <div class="idea-box">
+      <div class="idea-line">Something you'd like Birden to do, or do differently? I read every one.</div>
+      <textarea id="idea-txt" rows="4" maxlength="1000" oninput="document.getElementById('idea-send').disabled=!this.value.trim()"></textarea>
+      <button type="button" class="set-btn" id="idea-send" onclick="sendIdea()" disabled>Send</button>
+      <div class="idea-line" id="idea-msg" role="status"></div>
+    </div>
     <!-- Footer: privacy policy + support (public pages on the site) -->
+    <div class="prof-photo-note">Photo ID sends your photo, the date and your rough location to Claude, made by Anthropic, to suggest a bird. Birden doesn't keep the photo, and it isn't used to train AI models.</div>
+    <div class="prof-photo-note">Bird sightings from <a style="color:inherit" href="https://ebird.org" onclick="event.preventDefault();_openExternal(this.href)">eBird.org</a> (Cornell Lab of Ornithology)</div>
+    <div class="prof-end">
     <div class="prof-footer">
       <a href="https://birden-app.netlify.app/privacy/" target="_blank" rel="noopener">Privacy</a>
       <span aria-hidden="true">·</span>
       <a href="https://birden-app.netlify.app/support/" target="_blank" rel="noopener">Support</a>
+    </div>
+    <!-- Account deletion: always last on Profile (signed in only; Apple guideline 5.1.1(v)) -->
+    <div id="prof-delete-wrap" style="display:none;padding:12px 16px 0;text-align:center">
+      <button class="prof-delete-btn" onclick="openDeleteAccount()">Delete account</button>
+    </div>
     </div>
   </div>
 </div>
@@ -1440,6 +1468,21 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 </div>
 
 <!-- CONFIRM SHEET — one calm in-app confirm (replaces window.confirm) -->
+<div id="pw-sheet" class="overlay" onclick="if(event.target===this)closePasswordSheet()">
+  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="pw-title">Change password</div>
+    <form class="auth-view" style="margin-top:10px" onsubmit="event.preventDefault();savePassword()">
+      <input type="text" id="pw-user" autocomplete="username" hidden>
+      <input class="auth-input" id="pw-new" type="password" placeholder="New password (8+ characters)" aria-label="New password, 8 or more characters" autocomplete="new-password">
+      <input class="auth-input" id="pw-new2" type="password" placeholder="New password again" aria-label="New password again" autocomplete="new-password">
+      <div class="auth-err" id="pw-err" role="alert"></div>
+      <button class="bconfirm-yes" id="pw-save" type="submit">Change password</button>
+    </form>
+    <button class="ghost-btn" type="button" onclick="closePasswordSheet()">Not now</button>
+  </div>
+</div>
+
 <div id="bconfirm" class="overlay" onclick="if(event.target===this)_bconfirmDone(false)">
   <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="bconfirm-title">
     <div class="handle"></div>
@@ -1451,7 +1494,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 </div>
 
 
-<button id="id-fab" onclick="goIdentify()" aria-label="Identify a bird from a photo" title="Identify a bird">
+<button id="id-fab" onclick="goIdentify()" aria-label="Go to Identify a bird" title="Identify a bird">
   <!-- Binoculars — the Identify mark (Birden green FAB, white glyph). -->
   <svg width="26" height="26" viewBox="796 796 200 200" fill="white" aria-hidden="true">
     <path d="M990.047,906.386c0.028,0.041,0.045,0.065,0.045,0.065l-21.113-43.591c-0.299-0.637-0.618-1.264-0.955-1.878l-0.024-0.047v0.002c-4.397-7.982-11.835-14.06-20.737-16.677l-7.659-15.578l-0.019,0.018c-3.283-6.246-9.828-10.521-17.362-10.521c-10.812,0-19.608,8.798-19.608,19.611v20.027c0,3.65-2.959,6.609-6.609,6.612c-0.002,0-0.003,0-0.004,0c-0.002,0-0.003,0-0.004,0c-3.651-0.003-6.608-2.962-6.608-6.612V837.79c0-10.813-8.798-19.611-19.611-19.611c-7.533,0-14.077,4.275-17.361,10.521l-0.019-0.018l-7.658,15.578c-8.903,2.617-16.341,8.693-20.737,16.676l-0.002-0.001l-0.023,0.046c-0.337,0.615-0.654,1.242-0.955,1.878l-21.113,43.592c0,0,0.017-0.024,0.045-0.065c-3.274,6.345-5.137,13.531-5.137,21.15c0,25.521,20.765,46.285,46.286,46.285c20.187,0,37.386-12.995,43.699-31.056c0.026-0.065,0.051-0.121,0.077-0.193c1.849-5.078,5.639-7.282,9.122-7.282s7.274,2.204,9.12,7.282c0.028,0.072,0.053,0.128,0.078,0.193c6.313,18.061,23.513,31.056,43.7,31.056c25.521,0,46.286-20.764,46.286-46.285C995.185,919.917,993.323,912.73,990.047,906.386z M843.02,961.993c-18.808,0-34.054-15.247-34.054-34.054c0-18.806,15.246-34.053,34.054-34.053c18.807,0,34.053,15.247,34.053,34.053C877.072,946.746,861.826,961.993,843.02,961.993z M948.927,961.993c-18.806,0-34.053-15.247-34.053-34.054c0-18.806,15.247-34.053,34.053-34.053c18.808,0,34.054,15.247,34.054,34.053C982.98,946.746,967.734,961.993,948.927,961.993z"/>
@@ -1581,7 +1624,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="logged-title" id="lm-title"></div>
     <div class="logged-sub" id="lm-sub"></div>
     <div class="logged-btns">
-      <button class="logged-share-btn" id="lm-share-btn" onclick="openShareModal()">
+      <button class="logged-share-btn" id="lm-share-btn" onclick="openShare(_loggedBird)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         Share moment
       </button>
@@ -1619,109 +1662,66 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="first-body" id="first-body">You paused and noticed something alive in the world around you.<br>That simple act of attention is what Birden is really for.<br><em>Notice more. Worry less.</em></div>
     <div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px;">
       <button class="first-close-btn" onclick="closeFirstModal();go('lifelist')" style="background:var(--green);color:#fff;">View My Birds</button>
-      <button class="first-close-btn" onclick="closeFirstModal();setTimeout(()=>{if(window._lastLoggedBirdForShare)openShare(window._lastLoggedBirdForShare);},200)" style="background:var(--bg2);color:var(--text);border:1.5px solid var(--border2);">Share this sighting</button>
+      <button class="first-close-btn" onclick="closeFirstModal();setTimeout(()=>openShare(window._lastLoggedBirdForShare),200)" style="background:var(--bg2);color:var(--text);border:1.5px solid var(--border2);">Share this sighting</button>
       <button onclick="closeFirstModal()" style="background:none;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--text3);cursor:pointer;padding:6px;">Continue exploring</button>
     </div>
   </div>
 </div>
 
-<!-- HIDDEN MOMENT CARD for export -->
-<div id="moment-card">
-  <img id="mc-photo" src="" alt="" crossorigin="anonymous" style="display:none">
-  <div id="mc-no-photo"></div>
-  <div id="mc-overlay"></div>
-  <div id="mc-content">
-    <div id="mc-sublabel">I noticed this today</div>
-    <div id="mc-birdname"></div>
-    <div id="mc-loc"></div>
-    <div id="mc-date"></div>
-    <div id="mc-brand"><span id="mc-brand-b">Bird</span><span id="mc-brand-e">en</span></div>
-  </div>
-</div>
-
 <!-- SHARE BOTTOM SHEET -->
 <div id="share-modal" onclick="if(event.target===this)closeShareModal()">
-  <div class="share-sheet">
+  <div class="share-sheet" role="dialog" aria-modal="true" aria-labelledby="share-title">
     <div class="share-handle"></div>
-    <div class="share-preview-wrap" id="share-preview-wrap">
-      <img id="share-preview-img" class="share-preview-img" style="display:none" alt="">
-      <div id="share-preview-nophoto" class="share-preview-nophoto" style="display:block"></div>
-      <div class="share-preview-overlay"></div>
-      <div class="share-preview-brand"><span>Bird</span><span>en</span></div>
-      <div class="share-preview-text">
-        <div class="share-preview-name" id="sp-name"></div>
-        <div class="share-preview-loc" id="sp-loc"></div>
-      </div>
+    <div class="share-title" id="share-title">Share this moment</div>
+    <div class="share-preview-wrap">
+      <img id="share-preview-img" alt="" style="visibility:hidden">
+      <div class="share-generating" id="share-generating" role="status"><div class="s"></div>Making your picture…</div>
     </div>
-    <div class="share-generating" id="share-generating">
-      <div class="s"></div>Creating your moment…
+    <div class="share-place" id="share-place">
+      <div>Show the place<small id="share-place-name"></small></div>
+      <button class="set-sw" id="share-place-sw" role="switch" aria-checked="false" aria-label="Show the place" onclick="toggleSharePlace()"></button>
     </div>
-    <div class="share-actions" id="share-actions">
-      <button class="share-btn-primary" onclick="doShare()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        Share
-      </button>
-      <button class="share-btn-primary" id="download-btn" onclick="doDownload()" style="background:var(--blue)">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Save image
-      </button>
-    </div>
-    <button class="share-btn-secondary" style="width:100%;margin-top:8px" onclick="closeShareModal()">Cancel</button>
+    <button class="share-btn-primary" id="share-go" onclick="doShare()" disabled>Share</button>
+    <button class="share-btn-secondary" style="width:100%;margin-top:8px" onclick="closeShareModal()">Not now</button>
   </div>
 </div>
 
 <!-- AI -->
 <div id="ai-modal" class="overlay" onclick="if(event.target===this)closeAI()">
-  <div class="sheet" style="max-height:92dvh;overflow-y:auto;">
-    <div class="handle"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Identify a bird" style="max-height:92dvh;overflow-y:auto;display:block;">
+    <div class="handle" style="margin-top:10px"></div>
+    <div class="ai-pad">
 
-    <!-- STEP 1: Choose photo source -->
-    <div id="ai-step-choose">
-      <div class="sheet-title" style="display:flex;align-items:center;gap:8px;">
-        <svg width="22" height="22" viewBox="796 796 200 200" fill="var(--green)" style="flex-shrink:0;" aria-hidden="true">
-          <path d="M990.047,906.386c0.028,0.041,0.045,0.065,0.045,0.065l-21.113-43.591c-0.299-0.637-0.618-1.264-0.955-1.878l-0.024-0.047v0.002c-4.397-7.982-11.835-14.06-20.737-16.677l-7.659-15.578l-0.019,0.018c-3.283-6.246-9.828-10.521-17.362-10.521c-10.812,0-19.608,8.798-19.608,19.611v20.027c0,3.65-2.959,6.609-6.609,6.612c-0.002,0-0.003,0-0.004,0c-0.002,0-0.003,0-0.004,0c-3.651-0.003-6.608-2.962-6.608-6.612V837.79c0-10.813-8.798-19.611-19.611-19.611c-7.533,0-14.077,4.275-17.361,10.521l-0.019-0.018l-7.658,15.578c-8.903,2.617-16.341,8.693-20.737,16.676l-0.002-0.001l-0.023,0.046c-0.337,0.615-0.654,1.242-0.955,1.878l-21.113,43.592c0,0,0.017-0.024,0.045-0.065c-3.274,6.345-5.137,13.531-5.137,21.15c0,25.521,20.765,46.285,46.286,46.285c20.187,0,37.386-12.995,43.699-31.056c0.026-0.065,0.051-0.121,0.077-0.193c1.849-5.078,5.639-7.282,9.122-7.282s7.274,2.204,9.12,7.282c0.028,0.072,0.053,0.128,0.078,0.193c6.313,18.061,23.513,31.056,43.7,31.056c25.521,0,46.286-20.764,46.286-46.285C995.185,919.917,993.323,912.73,990.047,906.386z M843.02,961.993c-18.808,0-34.054-15.247-34.054-34.054c0-18.806,15.246-34.053,34.054-34.053c18.807,0,34.053,15.247,34.053,34.053C877.072,946.746,861.826,961.993,843.02,961.993z M948.927,961.993c-18.806,0-34.053-15.247-34.053-34.054c0-18.806,15.247-34.053,34.053-34.053c18.808,0,34.054,15.247,34.054,34.053C982.98,946.746,967.734,961.993,948.927,961.993z"/>
-        </svg>Identify a bird</div>
-      <div class="sheet-sub">Any photo works — blurry, distant, backlit. The AI will do its best.</div>
-      <div class="ai-grid" style="margin-top:4px">
-        <button class="ai-btn ai-cam" onclick="triggerCamera()">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>
-          Take photo
-        </button>
-        <button class="ai-btn ai-gal" onclick="triggerUpload()">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>
-          Upload photo
-        </button>
-      </div>
-      <button class="ghost-btn" onclick="closeAI()" style="margin-top:10px;width:100%">Close</button>
+    <!-- Crop -->
+    <div id="ai-step-crop" style="display:none">
+      <div class="sheet-title">Move the bird into the square</div>
+      <div class="sheet-sub">A closer crop helps. Drag to move, pinch or slide to zoom.</div>
+      <div class="ai-crop" id="ai-crop"><img id="ai-crop-img" alt="Your photo"></div>
+      <input type="range" class="ai-zoom" id="ai-zoom" min="0" max="100" value="0" aria-label="Zoom">
+      <button class="log-btn" onclick="_aiUse(true)" style="margin-top:6px">Use this crop</button>
+      <button class="ghost-btn" onclick="_aiUse(false)">Use the whole photo</button>
     </div>
 
-    <!-- STEP 2: Preview + scanning -->
+    <!-- Shown once, before the first photo is sent -->
+    <div id="ai-step-note" style="display:none">
+      <div class="sheet-title">Before your first photo</div>
+      <div class="ai-hint" style="margin-top:8px">To suggest a bird, Birden sends this photo with the date and rough location to Claude, made by Anthropic. Birden doesn't keep the photo, and it isn't used to train AI models.</div>
+      <button class="log-btn" onclick="_aiNoteOk()">Continue</button>
+    </div>
+
     <div id="ai-step-scan" style="display:none">
-      <div class="ai-preview-wrap">
-        <img id="id-preview" alt="" style="width:100%;border-radius:14px;max-height:240px;object-fit:cover;display:block;">
-      </div>
-      <div id="id-spin" style="display:none;flex-direction:column;align-items:center;gap:8px;padding:20px 0">
+      <img id="id-preview" alt="" style="width:100%;border-radius:14px;max-height:240px;object-fit:contain;background:var(--bg2);display:block;">
+      <div id="id-spin" role="status" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 0">
         <div class="s" style="width:28px;height:28px;border-width:3px"></div>
-        <div style="font-size:14px;color:var(--text3)">Looking for a bird…</div>
+        <div style="font-size:14px;color:var(--text3)">Looking at your photo…</div>
       </div>
     </div>
 
-    <!-- STEP 3a: Successful result -->
-    <div id="ai-step-result" style="display:none">
-      <div id="ai-result-inner"></div>
-    </div>
+    <div id="ai-step-result" style="display:none"><div id="ai-result-inner"></div></div>
+    <div id="ai-step-fail" style="display:none"><div id="ai-fail-inner"></div></div>
 
-    <!-- STEP 3b: Low confidence / failed — gentle handoff -->
-    <div id="ai-step-fail" style="display:none">
-      <div id="ai-fail-inner"></div>
-    </div>
-
-    <div id="ai-actions" style="display:none;margin-top:12px;">
-      <button id="id-retry" onclick="resetAI()" class="ghost-btn" style="width:100%;margin-bottom:8px">Try another photo</button>
-      <button class="ghost-btn" onclick="closeAI()">Close</button>
-    </div>
-    <div id="ai-close-only" style="display:none;margin-top:12px">
-      <button class="ghost-btn" onclick="closeAI()">Close</button>
+    <button id="id-retry" onclick="closeAI();goIdentify()" class="ai-link" style="display:none">Try another photo</button>
+    <button class="ghost-btn" onclick="closeAI()">Close</button>
     </div>
   </div>
 </div>
@@ -1787,7 +1787,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
      logged_at timestamptz default now()
    );
    alter table public.sightings enable row level security;
-   create policy "Public sightings" on public.sightings for select using (true);
+   create policy "Own sightings read" on public.sightings for select to authenticated using ((select auth.uid())=user_id);
+   -- community_stats() and community_feed(): supabase/migrations/20261220_private_sightings.sql
    create policy "Own sightings insert" on public.sightings for insert with check (auth.uid()=user_id);
    create policy "Own sightings delete" on public.sightings for delete using (auth.uid()=user_id);
 
@@ -1818,6 +1819,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
+const BUILD="v103"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -1831,14 +1833,14 @@ default:`<svg viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="60" rx="17"
 function getSil(b){return "";} // silhouettes removed — real photos or placeholder bg only
 
 // ── CONSTANTS ──
-const EBIRD_KEY="ig3pq229kj2s";
 
 // ── 3a: EXTERNAL SERVICE CONFIG — one place to see/swap every data endpoint ──
 // Supabase (SUPA_URL/SUPA_KEY, in its own init block) and the Leaflet / Google
-// Fonts CDNs are declared elsewhere; the eBird key is EBIRD_KEY above.
+// Fonts CDNs are declared elsewhere. The eBird key is on the server (docs/EBIRD_PROXY.md), never here.
+const COMMUNITY_MIN_BIRDERS=10; // community numbers and feed stay hidden until this many people have joined
 const API={
   inat:"https://api.inaturalist.org/v1",
-  ebird:"https://api.ebird.org/v2",
+  ebird:"https://lkbwrphnwanvwgcjkmjd.supabase.co/functions/v1/ebird", // our edge function: same paths as eBird's API v2
   wikiAction:"https://en.wikipedia.org/w/api.php",
   wikiRest:"https://en.wikipedia.org/api/rest_v1",
   nominatim:"https://nominatim.openstreetmap.org", // one-off lookups only: its policy forbids type-ahead
@@ -2203,17 +2205,17 @@ const ACH=[
   {id:105,name:"World Birder",desc:"Birded in 5 different countries",icon:"5c",fam:"countries",n:5,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=5},
   {id:106,name:"Global Lister",desc:"Birded in 10 different countries",icon:"10c",fam:"countries",n:10,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=10},
   // ── BIRDS IN ONE DAY LADDER (fam:oneDay) ──
-  {id:57,name:"Flock Member",desc:"Log 3 birds in one day",icon:"3/d",fam:"oneDay",n:3,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=3);}},
-  {id:58,name:"An Attentive Day",desc:"Log 10 birds in one day",icon:"10/d",fam:"oneDay",n:10,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=10);}},
-  {id:59,name:"Deeply Present",desc:"Log 20 birds in one day",icon:"20/d",fam:"oneDay",n:20,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=x.date.slice(0,10);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=20);}},
+  {id:57,name:"Flock Member",desc:"Log 3 birds in one day",icon:"3/d",fam:"oneDay",n:3,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=_localDay(x.date);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=3);}},
+  {id:58,name:"An Attentive Day",desc:"Log 10 birds in one day",icon:"10/d",fam:"oneDay",n:10,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=_localDay(x.date);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=10);}},
+  {id:59,name:"Deeply Present",desc:"Log 20 birds in one day",icon:"20/d",fam:"oneDay",n:20,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=_localDay(x.date);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=20);}},
   // ── RETURNING (fam:returning) ──
-  {id:107,name:"Return Visit",desc:"Spotted the same species on 3 different trips",icon:"×3",fam:"returning",n:3,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=3;})},
-  {id:108,name:"Old Favourite",desc:"Spotted the same species on 5 different trips",icon:"×5",fam:"returning",n:5,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>d.slice(0,10)));return dates.size>=5;})},
+  {id:107,name:"Return Visit",desc:"Spotted the same species on 3 different trips",icon:"×3",fam:"returning",n:3,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>_localDay(d)));return dates.size>=3;})},
+  {id:108,name:"Old Favourite",desc:"Spotted the same species on 5 different trips",icon:"×5",fam:"returning",n:5,chk:(b)=>b.some(x=>{const dates=new Set([(x.date||''),(x.history||[]).map(h=>h.date||'')].flat().filter(Boolean).map(d=>_localDay(d)));return dates.size>=5;})},
   {id:109,name:"Far and Wide",desc:"Spotted the same species in 3 different regions",icon:"3R",fam:"returning",n:3,chk:(b)=>b.some(x=>{const regions=new Set([(x.isoSubdivision||''),(x.history||[]).map(h=>h.isoSubdivision||'')].flat().filter(Boolean));return regions.size>=3;})},
   // ── DISCOVERIES — one-off badges, shown in a collapsible row (fam:discoveries) ──
-  {id:2,name:"Early Bird",desc:"Log a bird before 8am",icon:"◑",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=4&&h<8;})},
-  {id:3,name:"Night Owl",desc:"Log a bird after 8pm",icon:"◐",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=20;})},
-  {id:4,name:"Dawn Chorus",desc:"Log 3 birds before 9am",icon:"♩",fam:"discoveries",chk:(b)=>b.filter(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h<9;}).length>=3},
+  {id:2,name:"Early Bird",desc:"Log a bird before 8am",icon:"◑",fam:"discoveries",chk:(b)=>b.some(x=>_hours(x).some(h=>h>=4&&h<8))},
+  {id:3,name:"Night Owl",desc:"Log a bird after 8pm",icon:"◐",fam:"discoveries",chk:(b)=>b.some(x=>_hours(x).some(h=>h>=20))},
+  {id:4,name:"Dawn Chorus",desc:"Log 3 birds before 9am",icon:"♩",fam:"discoveries",chk:(b)=>b.filter(x=>_hours(x).some(h=>h<9)).length>=3},
   {id:5,name:"Weekend Birder",desc:"Log birds on a Saturday or Sunday",icon:"☀",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const d=_parseDay(x.date).getDay();return d===0||d===6;})},
   {id:26,name:"Tiny Watcher",desc:"Log 5 tiny birds",icon:"·5",fam:"discoveries",chk:(b)=>b.filter(x=>x.size==="tiny").length>=5},
   {id:27,name:"Big Bird",desc:"Log a large bird",icon:"XL",fam:"discoveries",chk:(b)=>b.some(x=>x.size==="large")},
@@ -2232,7 +2234,7 @@ const ACH=[
   {id:40,name:"Heron Watch",desc:"Log a heron or egret",icon:"↕",fam:"discoveries",chk:(b)=>b.some(x=>/heron|egret|stork/i.test(x.name))},
   {id:47,name:"Daily Special",desc:"Log the Bird of the Day",icon:"★",fam:"discoveries",chk:(b)=>b.some(x=>x.botd)},
   {id:48,name:"Day Tripper",desc:"Log the Bird of the Day 5 times",icon:"5★",fam:"discoveries",chk:(b)=>b.filter(x=>x.botd).length>=5},
-  {id:49,name:"Observer",desc:"Use AI photo identification",icon:"AI",fam:"discoveries",chk:(_,f)=>f&&f.usedAI},
+  {id:49,name:"Observer",desc:"Identify a bird from a photo",icon:"×1",fam:"discoveries",chk:(_,f)=>f&&f.usedAI},
   {id:60,name:"Jungle Royalty",desc:"Log Sri Lanka Junglefowl",icon:"LK",fam:"discoveries",chk:(b)=>b.some(x=>x.sci==="Gallus lafayettii")},
   {id:61,name:"Blue Jewel",desc:"Log a Sri Lanka Blue Magpie",icon:"◈",fam:"discoveries",chk:(b)=>b.some(x=>x.sci==="Urocissa ornata")},
   {id:62,name:"Green Giant",desc:"Log a Sri Lanka Green Pigeon",icon:"◆",fam:"discoveries",chk:(b)=>b.some(x=>/green pigeon/i.test(x.name))},
@@ -2244,12 +2246,12 @@ const ACH=[
   {id:72,name:"Dive Bomber",desc:"Log a diving bird",icon:"v",fam:"discoveries",chk:(b)=>b.some(x=>/kingfisher|cormorant|gannet|tern/i.test(x.name))},
   {id:73,name:"Ground Crew",desc:"Log 3 ground-dwelling birds",icon:"_3",fam:"discoveries",chk:(b)=>b.filter(x=>x.beh&&x.beh.includes("ground")).length>=3},
   {id:74,name:"Treecreeper",desc:"Log a bird seen in a tree",icon:"|",fam:"discoveries",chk:(b)=>b.some(x=>x.beh&&(x.beh.includes("tree")||x.beh.includes("bush")))},
-  {id:76,name:"Lunch Break",desc:"Log a bird between 12–2pm",icon:"pm",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=12&&h<14;})},
-  {id:77,name:"Golden Hour",desc:"Log a bird during golden hour (5–7pm)",icon:"dusk",fam:"discoveries",chk:(b)=>b.some(x=>{if(!x.date)return false;const h=new Date(x.date).getHours();return h>=17&&h<19;})},
-  {id:78,name:"Persistent",desc:"Log birds in 3 different months",icon:"3mo",fam:"discoveries",chk:(b)=>{const months=new Set(b.map(x=>x.date?x.date.slice(0,7):"").filter(Boolean));return months.size>=3;}},
+  {id:76,name:"Lunch Break",desc:"Log a bird between 12–2pm",icon:"pm",fam:"discoveries",chk:(b)=>b.some(x=>_hours(x).some(h=>h>=12&&h<14))},
+  {id:77,name:"Golden Hour",desc:"Log a bird during golden hour (5–7pm)",icon:"dusk",fam:"discoveries",chk:(b)=>b.some(x=>_hours(x).some(h=>h>=17&&h<19))},
+  {id:78,name:"Persistent",desc:"Log birds in 3 different months",icon:"3mo",fam:"discoveries",chk:(b)=>{const months=new Set(b.map(x=>x.date?_localDay(x.date).slice(0,7):"").filter(Boolean));return months.size>=3;}},
   {id:79,name:"Through the Seasons",desc:"Log birds in all 4 seasons",icon:"4s",fam:"discoveries",chk:(b)=>{const seasons=new Set(b.map(x=>{if(!x.date)return null;const m=_parseDay(x.date).getMonth();return m<3?"winter":m<6?"spring":m<9?"summer":"autumn";}).filter(Boolean));return seasons.size>=4;}},
-  {id:90,name:"Shutterbug",desc:"Use AI photo ID 5 times",icon:"×5",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=5},
-  {id:91,name:"Careful Observer",desc:"Use AI photo ID 20 times",icon:"×20",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=20},
+  {id:90,name:"Shutterbug",desc:"Identify 5 birds from photos",icon:"×5",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=5},
+  {id:91,name:"Careful Observer",desc:"Identify 20 birds from photos",icon:"×20",fam:"discoveries",chk:(_,f)=>f&&(f.aiCount||0)>=20},
   {id:94,name:"Flamingo Dreamer",desc:"Log any flamingo",icon:"fl",fam:"discoveries",chk:(b)=>b.some(x=>/flamingo/i.test(x.name))},
   {id:95,name:"Pelican Brief",desc:"Log a pelican",icon:"pe",fam:"discoveries",chk:(b)=>b.some(x=>/pelican/i.test(x.name))},
   {id:96,name:"Eagle Eye",desc:"Log 3 eagle species",icon:"3e",fam:"discoveries",chk:(b)=>b.filter(x=>/eagle/i.test(x.name)).length>=3},
@@ -2421,8 +2423,22 @@ function detectRegion(p){
   if(asiaCC.includes(cc))return"asia";
   return"global";
 }
-// A sighting's day is the person's own calendar day, never UTC.
-function _localDay(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function _dayIsPlain(s){return !/^\d{4}-\d\d-\d\dT/.test(s)||/T00:00:00(\.0+)?(Z|\+00(:?00)?)$/.test(s)||isNaN(new Date(s));}
+// A sighting's day is the person's own calendar day, never UTC. Takes a Date, a full ISO time or a plain
+// "2026-12-10". Midnight UTC is how the account stores a plain date, so that is only ever its own day.
+function _localDay(d=new Date()){
+  if(!(d instanceof Date)){
+    const s=String(d||"");
+    if(_dayIsPlain(s))return s.slice(0,10);
+    d=new Date(s);
+  }
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function _day(d){return _localDay(d||"");} // a stored date; nothing stored → ""
+// The hour a bird was logged (0–23), kept only when it's logged for today: a plain date has no time, and a
+// backdated one is unknown. It stays on this phone.
+function _hourNow(day){const now=new Date();return day===_localDay(now)?{hour:now.getHours()}:{};}
+function _hours(b){return (b.history?.length?b.history:[b]).map(h=>h.hour??(h.date&&!_dayIsPlain(String(h.date))?new Date(h.date).getHours():null)).filter(h=>h!=null);}
 // "2026-12-10" → local midnight that day (new Date("2026-12-10") is UTC: the 9th in the Americas).
 function _parseDay(v){const m=/^(\d{4})-(\d{2})-(\d{2})(?!T|\d)/.exec(String(v||""));return m?new Date(+m[1],m[2]-1,+m[3]):new Date(v);}
 const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(_pendDel?_pendDel.stored():LL));localStorage.setItem("birden_fl",JSON.stringify(FL));};
@@ -2841,22 +2857,29 @@ async function _packResolvePhoto(species, {allowNC=false, timeout=7000}={}){
     }
   }catch(_){/* fall through to Wikipedia */}
 
-  // 2 — Wikipedia lead image, but only if its Commons licence is clean. The
-  // pageimages thumbnail doesn't say; verify via imageinfo extmetadata so we
-  // never bundle a non-free/fair-use image under a false CC-BY-SA claim.
+  // 2 — Wikipedia's lead image, if its Commons licence is clean.
+  const w=await _wikiLeadPhoto([sci,name],{clean,timeout}); if(w) return w;
+
+  // 3 — nothing license-clean: caller falls back to built-in POOL art.
+  return null;
+}
+
+// Wikipedia's lead photo, hand-picked by its editors. pageimages doesn't give the licence, so it is checked
+// through imageinfo: never a non-free image under a false claim. Scientific names are redirects ("Carduelis
+// carduelis" → "European goldfinch"); one into a section of another article is not this bird's own page.
+async function _wikiLeadPhoto(titles,{clean=_PACK_CLEAN_LICENSES,timeout=7000,size=500}={}){
   try{
-    for(const title of [sci,name].filter(Boolean)){
-      const d=await fetchJSON(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=thumbnail|name&pithumbsize=500&format=json&origin=*`,{timeout,label:"Bird photos"});
+    for(const title of titles.filter(Boolean)){
+      const d=await fetchJSON(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=${size}&format=json&origin=*`,{timeout,label:"Bird photos"});
+      if((d?.query?.redirects||[]).some(x=>x.tofragment)) continue;
       const pg=Object.values(d?.query?.pages||{})[0];
       const url=pg?.thumbnail?.source, file=pg?.pageimage;
       if(!url||!_isGoodPhoto(url)) continue;
       const lic=file?await _packWikiImageLicense(file,timeout):null;
-      if(lic&&(clean.has(lic.code)||_PACK_CLEAN_LICENSES.has(lic.code)))
+      if(lic&&clean.has(lic.code))
         return {url, license:lic.code, attribution:lic.credit||"Wikimedia Commons", source:"wikipedia"};
     }
   }catch(_){}
-
-  // 3 — nothing license-clean: caller falls back to built-in POOL art.
   return null;
 }
 
@@ -2869,7 +2892,7 @@ async function _packWikiImageLicense(fileName, timeout=6000){
     const pg=Object.values(d?.query?.pages||{})[0];
     const em=pg?.imageinfo?.[0]?.extmetadata||{};
     const short=(em.LicenseShortName?.value||"").toLowerCase();
-    const author=(em.Artist?.value||"").replace(/<[^>]*>/g,"").trim();
+    const author=(em.Artist?.value||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,60);
     let code=null;
     if(/cc0|public domain/.test(short)) code="cc0";
     else if(/cc[\s-]?by[\s-]?sa/.test(short)) code="cc-by-sa";
@@ -3094,7 +3117,6 @@ if(typeof window!=='undefined') Object.assign(window, {
 // belong in a species pack (the licence spike saw ~20% of raw codes were these).
 // Returns [{sci, name, code}] or null on total failure; partial on chunk misses.
 // ──────────────────────────────────────────────────────────────────────────
-const _EBIRD_HDRS = { headers: { 'X-eBirdApiToken': EBIRD_KEY } };
 // Names that slip through category:"species" but still aren't bundleable species.
 const _PACK_BAD_SCI = /\s+x\s+|\s+\/\s+|\bsp\.$|\bspp\.$/i;
 
@@ -3103,7 +3125,7 @@ async function _packFetchSpeciesList(country){
   if(!cc) return null;
   // 1 — species codes for the country
   const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,
-    { timeout:12000, label:'Bird lists', fetchOpts:_EBIRD_HDRS });
+    { timeout:12000, label:'Bird lists' });
   if(!Array.isArray(codes)||!codes.length) return null;
 
   // 2 — resolve names via taxonomy, chunked to keep each URL short
@@ -3111,7 +3133,7 @@ async function _packFetchSpeciesList(country){
   for(let i=0;i<codes.length;i+=CHUNK){
     const slice=codes.slice(i,i+CHUNK);
     const tax=await fetchJSON(`${API.ebird}/ref/taxonomy/ebird?species=${slice.join(',')}&fmt=json`,
-      { timeout:12000, label:'Bird lists', fetchOpts:_EBIRD_HDRS });
+      { timeout:12000, label:'Bird lists' });
     for(const t of (tax||[])){
       if(t.category!=='species') continue;              // hybrids/slashes/spuhs/forms out
       const sci=(t.sciName||'').trim();
@@ -3302,7 +3324,7 @@ async function _offrSpeciesCount(cc){
   const cache=_offrCountCache(), hit=cache[cc];
   if(hit&&Date.now()-hit.ts<30*864e5) return hit.n;
   if(!navigator.onLine) return null;
-  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,{timeout:9000,label:'Bird lists',fetchOpts:_EBIRD_HDRS});
+  const codes=await fetchJSON(`${API.ebird}/product/spplist/${cc}`,{timeout:9000,label:'Bird lists'});
   if(!Array.isArray(codes)) return null;
   cache[cc]={n:codes.length,ts:Date.now()};
   try{ localStorage.setItem('birden_spp_count',JSON.stringify(cache)); }catch{}
@@ -3534,12 +3556,10 @@ function _prefetchMacaulayTaxonomy() {
       }
     }
   } catch {}
-  _mlTaxonomyPromise = fetch(
-    `${API.ebird}/ref/taxonomy/ebird?fmt=json`,
-    { headers: { 'X-eBirdApiToken': EBIRD_KEY } }
-  ).then(r => r.json()).then(d => {
+  _mlTaxonomyPromise = fetchJSON(`${API.ebird}/ref/taxonomy/ebird?fmt=json`, { timeout: 20000 }).then(d => {
+    if (!Array.isArray(d)) { _mlTaxonomyLoaded = true; return; } // don't keep a failed answer
     const idx = {};
-    (d || []).filter(x => x.category === 'species').forEach(x => {
+    d.filter(x => x.category === 'species').forEach(x => {
       const k = x.sciName.toLowerCase();
       _mlCodeCache.set(k, x.speciesCode);
       idx[k] = x.speciesCode;
@@ -4312,13 +4332,15 @@ function _rareDays(){
   [3,10,358,365,372,726,733].forEach(n=>{const d=new Date();d.setDate(d.getDate()-n);d.setDate(d.getDate()-d.getDay());out.push(_localDay(d));});
   return [...new Set(out)];
 }
+// The exact spot never leaves the phone for this: two decimals is about 1 km.
+const _nearLL=()=>`lat=${(+loc.lat).toFixed(2)}&lng=${(+loc.lng).toFixed(2)}`;
 async function _loadRare(){
   if(!loc||loc.lat==null||!navigator.onLine)return;
   const key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
   if(_rareFor===key)return;
   _rareFor=key;_notable=new Set();_notableDays=null;
-  const hdr={timeout:10000,fetchOpts:_EBIRD_HDRS};
-  const n=await fetchJSON(`${API.ebird}/data/obs/geo/recent/notable?lat=${loc.lat}&lng=${loc.lng}&dist=30&back=7`,hdr);
+  const hdr={timeout:10000};
+  const n=await fetchJSON(`${API.ebird}/data/obs/geo/recent/notable?${_nearLL()}&dist=30&back=7`,hdr);
   if(_rareFor!==key)return;
   if(!Array.isArray(n)){_rareFor=null;return;}
   if(!n.length)return;
@@ -4379,8 +4401,8 @@ async function fetchEB(opts){
   window._radarFailed=!navigator.onLine;
   if(navigator.onLine)try{
     const d=await fetchJSON(
-      `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&maxResults=80&dist=30&back=7`,
-      {timeout:9000,label:"Nearby sightings",fetchOpts:{headers:{"X-eBirdApiToken":EBIRD_KEY}}}
+      `${API.ebird}/data/obs/geo/recent?${_nearLL()}&maxResults=80&dist=30&back=7`,
+      {timeout:9000,label:"Nearby sightings"}
     );
     if(Array.isArray(d)){
       _ebRaw=d; // store raw for radar
@@ -4473,8 +4495,8 @@ async function _idLoadExtras(){
   if(_idExtrasFor===key)return;
   _idExtrasFor=key;ebMonth=[];idChecklist=null;
   const month=navigator.onLine?fetchJSON(
-    `${API.ebird}/data/obs/geo/recent?lat=${loc.lat}&lng=${loc.lng}&dist=50&back=30`,
-    {timeout:10000,label:"Nearby sightings",fetchOpts:_EBIRD_HDRS}):Promise.resolve(null);
+    `${API.ebird}/data/obs/geo/recent?${_nearLL()}&dist=50&back=30`,
+    {timeout:10000,label:"Nearby sightings"}):Promise.resolve(null);
   const [m,cl]=await Promise.all([month,_idLoadChecklist().catch(()=>null)]);
   if(_idExtrasFor!==key)return; // location changed while we waited
   ebMonth=Array.isArray(m)?m:[];
@@ -4719,7 +4741,7 @@ function renderBirds(){
   let birds=getFiltered(); // text query (if any) already applied as a hard filter
   // Month/checklist tiers are for identifying, not for the everyday list.
   if(!scoredMode&&!window._describeQ)birds=birds.filter(b=>b._tag!=="month"&&b._tag!=="region");
-  const rarityRank={common:0,uncommon:1,rare:2,epic:3};
+  const rarityRank={common:0,uncommon:1,rare:2,epic:3},rareFirst=window._sortRareFirst===true;
 
   const titleEl=document.getElementById("blist-title");
   const descEl=document.getElementById("blist-desc");
@@ -4731,10 +4753,11 @@ function renderBirds(){
     if(titleEl)titleEl.textContent="Closest matches";
     if(descEl)descEl.textContent="Best guesses for what you described — tap any to compare photos";
   }else{
-    const dir=window._sortRareFirst===true?-1:1;
-    birds.sort((a,b)=>dir*((rarityRank[a.rarity]||0)-(rarityRank[b.rarity]||0)));
+    // Sorted by the rarity the card prints, so the order and the labels agree. Not sure sits above Common.
+    const dir=rareFirst?-1:1,rank=new Map(birds.map(b=>{const r=_rarityNow(b);return [b,r?{uncommon:1,rare:3}[r]||0:.5];}));
+    birds.sort((a,b)=>dir*(rank.get(a)-rank.get(b)));
     if(titleEl)titleEl.textContent="All Birds Near You";
-    if(descEl)descEl.textContent=_recentSciSet()?"Reported near you this month first, common birds first":"Ordered by common → rare · based on your region";
+    if(descEl)descEl.textContent=_recentSciSet()?`Reported near you this month first, ${rareFirst?"rarer":"common"} birds first`:`Ordered by ${rareFirst?"rare → common":"common → rare"} · based on your region`;
   }
 
   const el=document.getElementById("blist");
@@ -4746,11 +4769,13 @@ function renderBirds(){
   const bands=scoredMode?bandBirds(uniq):null;
   // Plain list: birds reported nearby in the last month lead; the rest wait behind one quiet row.
   const recent=scoredMode?null:_recentSciSet();
-  const mainB=recent?uniq.filter(b=>recent.has(b.sci)||LL.some(x=>x.sci&&x.sci===b.sci)):uniq;
+  let mainB=recent?uniq.filter(b=>recent.has(b.sci)||LL.some(x=>x.sci&&x.sci===b.sci)):uniq;
+  // Nothing uncommon here: a bird with no label still doesn't lead.
+  if(!scoredMode&&rareFirst&&mainB.length&&!_rarityNow(mainB[0]))mainB=[...mainB.filter(b=>_rarityNow(b)),...mainB.filter(b=>!_rarityNow(b))];
   const offB=recent?uniq.filter(b=>!mainB.includes(b)):[];
   document.getElementById("bcount").textContent = scoredMode ? "" : `${mainB.length} species`;
   const sb=document.getElementById("sort-btn");
-  if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=window._sortRareFirst===true?"Rare first ✓":"Common first ✓";}
+  if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=rareFirst?"Rare first ✓":"Common first ✓";}
 
   el.innerHTML="";
   const ff=document.getElementById("filter-foot");
@@ -5288,7 +5313,7 @@ function _sightingPlace(p){
 }
 // Old sightings have no history array; give them a one-item one so they can be edited.
 function _ensureHistory(e){
-  if(!e.history?.length)e.history=[{date:e.date||e.dates?.[0]?.slice(0,10)||null,city:e.city??null,lat:e.lat??null,lng:e.lng??null,isoSubdivision:e.isoSubdivision||null,subdivisionLabel:e.subdivisionLabel||null}];
+  if(!e.history?.length)e.history=[{date:e.date||_localDay(e.dates?.[0]||"")||null,city:e.city??null,lat:e.lat??null,lng:e.lng??null,isoSubdivision:e.isoSubdivision||null,subdivisionLabel:e.subdivisionLabel||null}];
   return e.history;
 }
 // The bird's own date/place always mirror its most recent sighting.
@@ -5381,7 +5406,7 @@ async function getAudio(xid){
   try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Bird calls",timeout:6000});const rec=d&&d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
 }
 function playAudio(){if(curAudio)new Audio(curAudio).play();}
-function closeDet(){if(_shPicker){_shPicker.destroy();_shPicker=null;}if(_logPicker){_logPicker.destroy();_logPicker=null;}document.getElementById("det-modal").classList.remove("open");restoreScroll();}
+function closeDet(){if(_shPicker){_shPicker.destroy();_shPicker=null;}if(_logPicker){_logPicker.destroy();_logPicker=null;}document.getElementById("det-modal").classList.remove("open");restoreScroll();_aiBack();}
 
 // ── HAPTICS ── one small vocabulary, see BirdenNative.feel: first / log / tap.
 function _feel(kind){try{window.BirdenNative?.feel(kind);}catch(_){}}
@@ -5391,13 +5416,6 @@ function toggleHaptics(){
   localStorage.setItem("birden_haptics",on?"on":"off");
   renderHapticsRow(); if(on)_feel("log");
 }
-// Runs even when the switch is off: it's a check of the phone, and it reports what happened.
-async function testVibration(){
-  const r=await window.BirdenNative?.feel("first",true);
-  toast(r==="ok"?"Sent two soft taps. If you felt nothing, check System Haptics in iOS Settings."
-    :r==="error"?"The phone refused the vibration. Try rebuilding the app.":"Vibration isn't available here.");
-}
-
 // ── LOG / RESIGHT / DELETE ──
 function logBird(){
   if(!curBird)return;
@@ -5413,7 +5431,7 @@ function logBird(){
   const isBotd=window._botdKey&&window._botdKey===key;
   const awardedXp=isBotd?(bird.xp||20)*2:(bird.xp||20);
   const subLocation=document.getElementById('log-subloc')?.value?.trim()||null;
-  const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,...at,subLocation}],botd:isBotd||undefined,subLocation};
+  const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,..._hourNow(today),...at,subLocation}],botd:isBotd||undefined,subLocation};
   if(_rareHere(bird.sci)){entry.rarity="rare";entry.rareOk=true;}
   _logPlace=null;
   if(place&&!place.region)_placeRegion(place).then(r=>{ // the region can arrive after you've tapped the button
@@ -5428,6 +5446,7 @@ function logBird(){
   const seenKey="bird_seen_"+(bird.sci||bird.name).replace(/\s/g,"_");
   const seenCount=(parseInt(localStorage.getItem(seenKey)||"0")||0)+1;
   localStorage.setItem(seenKey,seenCount);
+  _aiLogged(key);
   save();closeDet();closeAI();showLogged(bird,isBotd,awardedXp);updateUI();renderBirds();buildMissions();
   if(isBotd)initBotd();
   // Cloud sync + social
@@ -5442,8 +5461,8 @@ function _ordinal(n){const v=n%100;return n+(["th","st","nd","rd"][(v-20)%10]||[
 function _repeatLine(entry,date){
   const base=`Another ${entry.name}, noted`;
   const month=_localDay().slice(0,7);
-  if(String(date||"").slice(0,7)!==month)return base; // backdated: "this month" wouldn't be true
-  const n=(entry.history||[]).filter(h=>String(h.date||"").slice(0,7)===month).length;
+  if(_day(date).slice(0,7)!==month)return base; // backdated: "this month" wouldn't be true
+  const n=(entry.history||[]).filter(h=>_day(h.date).slice(0,7)===month).length;
   return n>1?`${base} · ${_ordinal(n)} time this month`:base;
 }
 
@@ -5456,8 +5475,9 @@ function addSighting(){
   const _dp=document.getElementById("log-date-pick");
   const today=_dp?.value||_localDay();
   _ensureHistory(entry);
-  entry.history.push({date:today,..._sightingPlace(null),subLocation:document.getElementById("log-subloc")?.value?.trim()||null});
+  entry.history.push({date:today,..._hourNow(today),..._sightingPlace(null),subLocation:document.getElementById("log-subloc")?.value?.trim()||null});
   _syncLatest(entry);
+  _aiLogged(key);
   _feel("log");
   save();renderCTA(entry,curBird);renderBirds();
   toast(_repeatLine(entry,today));
@@ -5605,215 +5625,295 @@ function _renderEndemics(){
 function closeEndemics(){document.getElementById("end-modal").classList.remove("open");}
 
 // ── AI ──
-// Native (iOS app): use @capacitor/camera, then feed the photo into the same
-// photo-ID path as the web file inputs (handleImg). Returns true if handled.
+// Native (iOS app): @capacitor/camera, then the same path as the web file inputs (handleImg).
+// Not getPhoto: it's outdated, and refuses to run without a "save to library" permission Birden has no use for.
+// Full size, so a small distant bird still has detail after cropping.
 async function _nativePickPhoto(source){
-  const Cam=window.BirdenNative?.on ? window.BirdenNative.plugin("Camera") : null;
-  if(!Cam) return false;
+  const Cam=window.BirdenNative.plugin("Camera"),cam=source==="CAMERA";
   try{
-    const photo=await Cam.getPhoto({ quality:85, resultType:"uri", source, width:1600, correctOrientation:true,
-      promptLabelHeader:"Photo of a bird", promptLabelPhoto:"Choose from library", promptLabelPicture:"Take a photo" });
-    const res=await fetch(photo.webPath);
-    const blob=await res.blob();
-    const file=new File([blob],"bird."+(photo.format||"jpeg"),{type:blob.type||"image/jpeg"});
-    await handleImg({files:[file],value:""});
+    const photo=cam?await Cam.takePhoto({quality:90,correctOrientation:true}):(await Cam.chooseFromGallery({mediaType:0})).results[0];
+    if(!photo)return;
+    const blob=await(await fetch(photo.webPath)).blob();
+    await handleImg({files:[blob],value:""});
   }catch(e){
-    // Cancelled by the user (or no permission) — stay on the choose step, no error.
-    if(!/cancel/i.test(String(e?.message||e))) toast("Couldn't open the camera just now.");
+    const why=String(e?.message||e);
+    if(/cancel/i.test(why))return; // changed their mind
+    if(/access|permission|denied/i.test(why))toast(`Allow ${cam?"the camera":"photos"} for Birden in iPhone Settings first.`);
+    else toast(cam?"Couldn't open the camera just now.":"Couldn't open your photos just now.");
   }
-  return true;
 }
-function triggerCamera(){
+// ── PHOTO ID SWITCH (v96) ── on unless turned off. The choice lives on the phone, and on the
+// account when there is one. birden_photo_id_unsaved marks a change the account hasn't got yet.
+const _photoIdOn=()=>localStorage.getItem("birden_photo_id")!=="off";
+function renderPhotoIdRow(){
+  const on=_photoIdOn();
+  document.getElementById("set-photo-sw").setAttribute("aria-checked",String(on));
+  document.getElementById("photo-tiles").style.display=on?"":"none";
+}
+function _setPhotoId(on){
+  localStorage.setItem("birden_photo_id",on?"on":"off");
+  if(!on){_ai.opened=null;closeAI();}
+  renderPhotoIdRow();
+}
+function togglePhotoId(){
+  _feel("tap");
+  localStorage.setItem("birden_photo_id_unsaved","1");
+  _setPhotoId(!_photoIdOn());
+  _savePhotoId();
+}
+let _photoIdSaving=false;
+async function _savePhotoId(){
+  if(_photoIdSaving||!supa||!sbUser||!localStorage.getItem("birden_photo_id_unsaved"))return;
+  _photoIdSaving=true;
+  const on=_photoIdOn(),uid=sbUser.id;let ok=false;
+  try{ok=!(await supa.from("profiles").update({photo_id_on:on}).eq("id",uid)).error;}catch(_){}
+  _photoIdSaving=false;
+  if(!ok)return; // tried again the next time the profile loads
+  if(sbUser?.id!==uid||on!==_photoIdOn())return _savePhotoId(); // changed meanwhile
+  localStorage.removeItem("birden_photo_id_unsaved");
+}
+// The profile has loaded: a change this phone still owes the account goes up, otherwise the account decides.
+function _syncPhotoId(){
+  if(localStorage.getItem("birden_photo_id_unsaved"))_savePhotoId();
+  else if(typeof sbProfile?.photo_id_on==="boolean"&&sbProfile.photo_id_on!==_photoIdOn())_setPhotoId(sbProfile.photo_id_on);
+}
+function _aiPick(source,inputId){
+  if(!_photoIdOn())return;
+  _aiForget();_ai.opened=null;
+  if(!navigator.onLine){_aiOffline();return;}
+  if(window.BirdenNative?.on){_nativePickPhoto(source);return;}
+  document.getElementById(inputId).click(); // the sheet opens once there's a photo
+}
+function triggerCamera(){_aiPick("CAMERA","cam-in");}
+function triggerUpload(){_aiPick("PHOTOS","upl-in");}
+function closeAI(){document.getElementById("ai-modal").classList.remove("open");_aiForget();}
+
+// ── PHOTO ID (v94) ── photo → crop → the identify-bird edge function (Claude) → up to three
+// cards → the bird's normal log step. The photo lives in memory only while the sheet is open.
+// run: goes up whenever the sheet closes or restarts, so a late answer is ignored.
+// opened: the bird whose card was tapped, until it's logged or its sheet is closed.
+const _ai={run:0,b64:null,url:null,opened:null,w:0,h:0,s:1,min:1,x:0,y:0};
+const _AI_EDGE=1568,_AI_WAIT=20000;
+
+function _aiShow(step){
+  ["crop","note","scan","result","fail"].forEach(k=>{document.getElementById("ai-step-"+k).style.display=k===step?"block":"none";});
+  document.getElementById("id-retry").style.display=step==="result"||step==="fail"?"block":"none";
   document.getElementById("ai-modal").classList.add("open");
-  resetAI();
-  if(window.BirdenNative?.on){ _nativePickPhoto("PROMPT"); return; }
-  setTimeout(()=>document.getElementById("cam-in").click(),120);
+  document.querySelector("#ai-modal .sheet").scrollTop=0;
 }
-function triggerUpload(){
-  document.getElementById("ai-modal").classList.add("open");
-  resetAI();
-  if(window.BirdenNative?.on){ _nativePickPhoto("PHOTOS"); return; }
-  setTimeout(()=>document.getElementById("upl-in").click(),120);
+function _aiForget(){
+  _ai.run++;_ai.b64=null;
+  if(_ai.url)URL.revokeObjectURL(_ai.url);_ai.url=null;
+  ["ai-crop-img","id-preview"].forEach(id=>document.getElementById(id).removeAttribute("src"));
 }
-function closeAI(){document.getElementById("ai-modal").classList.remove("open");}
-
-function showAIStep(id,show){
-  const el=document.getElementById(id);
-  if(el)el.style.display=show?(id==="id-spin"?"flex":"block"):"none";
-}
-function resetAI(){
-  showAIStep("ai-step-choose",true);
-  showAIStep("ai-close-only",false); // no extra close btn needed at step 1 — sheet has handle
-  ["ai-step-scan","ai-step-result","ai-step-fail","ai-actions","id-spin"].forEach(id=>showAIStep(id,false));
-  ["cam-in","upl-in"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
-}
-
-async function handleImg(inp){
-  const file=inp.files[0];if(!file)return;
-  // Photo ID is live-only: say so calmly and offer Describe (works offline).
-  if(!navigator.onLine){
-    inp.value="";
-    showAIStep("ai-step-choose",false);
-    document.getElementById("ai-fail-inner").innerHTML=`
-      <div class="ai-handoff">
-        <div class="ai-handoff-title">Photo ID needs a connection</div>
-        <div class="ai-handoff-body">${_offlineLine()} You can describe what you saw instead.</div>
-        <button class="ai-handoff-btn" onclick="handoffToDescribe()">Describe what you saw instead →</button>
-      </div>`;
-    showAIStep("ai-step-fail",true);
-    showAIStep("ai-actions",true);
-    showAIStep("ai-close-only",false);
-    return;
-  }
-  showAIStep("ai-step-choose",false);
-  showAIStep("ai-step-scan",true);
-  showAIStep("id-spin",true);
-  showAIStep("ai-close-only",true);
-  const reader=new FileReader();
-  reader.onload=async ev=>{
-    const prev=document.getElementById("id-preview");
-    prev.src=ev.target.result;
-    let parsed=null;
-    try{
-      // Step 1: iNaturalist Computer Vision — free, no API key, great for birds
-      const formData=new FormData();
-      formData.append("image",file);
-      // Add location bias if available
-      const inatUrl=loc
-        ? `${API.inat}/computervision/score_image?lat=${loc.lat}&lng=${loc.lng}&locale=en`
-        : `${API.inat}/computervision/score_image?locale=en`;
-      const res=await fetch(inatUrl,{method:"POST",body:formData});
-      const data=await res.json();
-      const results=data.results||[];
-      // Filter to birds (taxon rank species, iconic_taxon_name Aves)
-      const birds=results.filter(r=>r.taxon?.iconic_taxon_name==="Aves"||r.taxon?.ancestor_ids?.includes(3));
-      if(birds.length>0){
-        const top=birds[0];
-        const topName=top.taxon?.preferred_common_name||top.taxon?.name||"Unknown bird";
-        const topSci=top.taxon?.name||"";
-        const topPct=Math.round((top.combined_score||0)*100);
-        const alts=birds.slice(1,4).map(r=>({
-          name:r.taxon?.preferred_common_name||r.taxon?.name,
-          pct:Math.round((r.combined_score||0)*100)
-        }));
-        // Find in POOL for rarity/endemic info
-        const poolMatch=POOL.find(p=>p.sci===topSci||p.name.toLowerCase()===topName.toLowerCase());
-        parsed={
-          identified:topPct>5,
-          name:topName,sci:topSci,
-          confidence:topPct>70?"high":topPct>35?"medium":"low",
-          pct:topPct,alternatives:alts,
-          facts:[`${topName} is identified with ${topPct}% confidence`],
-          tip:"Tap the bird name below to see its full profile",
-          rarity:poolMatch?.rarity||"common",
-          endemic_sl:poolMatch?.endemic||false,
-          size:poolMatch?.size||"medium"
-        };
-      } else {
-        parsed={identified:false,reason:"No bird detected in this photo. Try a clearer, closer shot.",alternatives:[]};
-      }
-    }catch(_){parsed={identified:false,reason:"Something went wrong. Please try again.",alternatives:[]};}
-    showAIStep("id-spin",false);
-    if(parsed?.identified===true){showAIResult(parsed);FL.usedAI=true;save();}
-    else showAIFail(parsed);
-  };
-  reader.readAsDataURL(file);
-}
-
-function showAIResult(p){
-  const confClass=p.confidence==="high"?"ai-conf-high":p.confidence==="medium"?"ai-conf-medium":"ai-conf-low";
-  const confLabel=p.confidence==="high"?"High confidence":p.confidence==="medium"?"Probably this":"Possible match";
-  const pct=p.pct?` — ${p.pct}%`:"";
-  const safeN=(p.name||"").replace(/['"<>&]/g,"");
-  const safeS=(p.sci||"").replace(/['"<>&]/g,"");
-  const learnTxt=(p.facts||[]).join(" ").replace(/['"]/g,"").slice(0,220);
-  const alts=(p.alternatives||[]).filter(a=>a.name&&a.pct);
-  const mainLog=`logAIBird('${safeN}','${safeS}','${p.rarity||"common"}',${!!p.endemic_sl},'${p.size||"medium"}','${learnTxt}')`;
-  const mainKey=(p.sci||p.name||"").replace(/['"<>&]/g,"");
-  const altRows=alts.map(a=>{
-    const pb=POOL.find(x=>x.name.toLowerCase()===a.name.toLowerCase());
-    const an=(a.name||"").replace(/['"<>&]/g,"");
-    const as=(pb?.sci||"").replace(/['"<>&]/g,"");
-    const key=(as||an).replace(/['"<>&]/g,"");
-    return `<div class="ai-alt-item">
-      <div>
-        <div class="ai-alt-name">${a.name}</div>
-        <div style="font-size:13px;color:var(--text3)">${a.pct}% chance</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-        <button class="ai-handoff-btn" style="padding:5px 9px;font-size:13px;border-radius:999px;" onclick="event.stopPropagation();pickSearch('${key}')">View card</button>
-        <button class="ai-handoff-btn" style="padding:5px 9px;font-size:13px;border-radius:999px;background:var(--green);color:#fff;" onclick="event.stopPropagation();logAIBird('${an}','${as}','${pb?.rarity||"common"}',false,'${pb?.size||"medium"}','')">Log</button>
-      </div>
-    </div>`;
-  }).join("");
-  document.getElementById("ai-result-inner").innerHTML=`
-    <div class="ai-result-card">
-      <div class="ai-conf-row"><span class="ai-conf-badge ${confClass}">${confLabel}</span>${p.endemic_sl?'<span style="font-size:13px;color:var(--amber);font-weight:600;margin-left:6px">Endemic</span>':""}</div>
-      <div class="ai-bird-name">${p.name||""}</div>
-      <div class="ai-bird-sci">${p.sci||""}</div>
-      ${p.pct?`<div class="ai-prob-bar-wrap"><div class="ai-prob-bar" style="width:${Math.min(p.pct,100)}%"></div><span class="ai-prob-label">${p.pct}% match</span></div>`:""}
-      ${(p.facts||[]).slice(0,2).map(f=>`<div class="ai-fact">${f}</div>`).join("")}
-      ${p.tip?`<div class="ai-tip"><strong>Tip:</strong> ${p.tip}</div>`:""}
-    </div>
-    ${alts.length?`<div class="ai-alt-list"><div class="ai-alt-title">Other possibilities</div>
-      <div class="ai-alt-item">
-        <div>
-          <div class="ai-alt-name">${p.name||""}</div>
-          <div style="font-size:13px;color:var(--text3)">${p.pct||""}% chance</div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-          <button class="ai-handoff-btn" style="padding:5px 9px;font-size:13px;border-radius:999px;" onclick="event.stopPropagation();pickSearch('${mainKey}')">View card</button>
-          <button class="ai-handoff-btn" style="padding:5px 9px;font-size:13px;border-radius:999px;background:var(--green);color:#fff;" onclick="event.stopPropagation();${mainLog}">Log</button>
-        </div>
-      </div>
-      ${altRows}</div>`:""}
-    <button class="log-btn" style="width:100%;margin-top:10px" onclick="${mainLog}">Log ${p.name} ✓</button>
-    <button class="ai-handoff-btn" style="width:100%;margin-top:10px" onclick="handoffToDescribe()">Not quite right? Describe what you saw instead →</button>`;
-  showAIStep("ai-step-result",true);
-  showAIStep("ai-actions",true);
-  showAIStep("ai-close-only",false);
-}
-
-function logAIBird(name,sci,rarity,endemic,size,learn){
-  curBird={name,sci,rarity,xp:30,endemic,size,colors:[],beh:[],hab:[],learn};
-  logBird();
-}
-
-function showAIFail(p){
-  const alts=(p.alternatives||[]);
-  const altHtml=alts.length?`<div class="ai-alt-list" style="margin-top:12px">
-    <div class="ai-alt-title">Could it be one of these?</div>
-    ${alts.map(a=>{const pb=POOL.find(x=>x.name.toLowerCase()===a.name.toLowerCase());const an=(a.name||"").replace(/['"<>&]/g,"");const as=(pb?.sci||"").replace(/['"<>&]/g,"");return `<div class="ai-alt-item" onclick="logAIBird('${an}','${as}','${pb?.rarity||"common"}',false,'${pb?.size||"medium"}','')"><span class="ai-alt-name">${a.name}</span><span style="font-size:13px;color:var(--text3)">Tap to log</span></div>`;}).join("")}
-  </div>`:"";
+function _aiSay(title,body,again){ // again: [label, what it calls]
   document.getElementById("ai-fail-inner").innerHTML=`
     <div class="ai-handoff">
-      <div class="ai-handoff-title">Couldn't identify this bird</div>
-      <div class="ai-handoff-body">${p.reason||"We couldn't confidently identify this bird."} Let's try another way.</div>
-      <button class="ai-handoff-btn" onclick="handoffToDescribe()">Describe what you saw instead →</button>
-    </div>${altHtml}`;
-  showAIStep("ai-step-fail",true);
-  showAIStep("ai-actions",true);
-  showAIStep("ai-close-only",false);
+      <div class="ai-handoff-title">${title}</div>
+      <div class="ai-handoff-body">${body}</div>
+      <button class="ai-handoff-btn" onclick="handoffToDescribe()">Describe what you saw</button>
+      ${again?`<button class="ai-link" onclick="${again[1]}">${again[0]}</button>`:""}
+    </div>`;
+  _aiShow("fail");
+}
+const _aiOffline=()=>_aiSay("Photo ID needs a connection",`${_offlineLine()} You can describe what you saw instead.`);
+const _aiBusy=()=>_aiSay("Couldn't check this photo just now","Try again in a moment, or describe what you saw.",["Try again","_aiSend()"]);
+
+async function handleImg(inp){
+  const file=inp.files[0];if(!file||!_photoIdOn())return;
+  if(!navigator.onLine){inp.value="";_aiOffline();return;}
+  const run=++_ai.run,img=document.getElementById("ai-crop-img"),url=_ai.url=URL.createObjectURL(file);
+  const ok=await new Promise(res=>{img.onload=()=>res(true);img.onerror=()=>res(false);img.src=url;});
+  inp.value="";
+  if(run!==_ai.run)return;
+  if(!ok||!img.naturalWidth){_aiSay("Couldn't open this photo","Try another one, or describe what you saw.");return;}
+  _ai.w=img.naturalWidth;_ai.h=img.naturalHeight;
+  _aiShow("crop");
+  if(!ebMonth.length&&loc){_idExtrasFor=null;_idLoadExtras();} // the nearby list didn't load earlier: try again while they crop
+  // Start with the photo filling the square, centred.
+  const f=document.getElementById("ai-crop").clientWidth;
+  _ai.min=_ai.s=f/Math.min(_ai.w,_ai.h);
+  _ai.x=(f-_ai.w*_ai.s)/2;_ai.y=(f-_ai.h*_ai.s)/2;
+  _aiPlace();
 }
 
-function handoffToDescribe(){
-  closeAI();
-  setTimeout(()=>{
-    const compact=document.querySelector(".id-compact");
-    if(compact)compact.scrollIntoView({behavior:"smooth",block:"center"});
-    const panel=document.getElementById("id-filters");
-    const link=document.querySelector(".id-more-link");
-    if(panel&&!panel.classList.contains("open")){
-      panel.classList.add("open");
-      if(link)link.textContent="Hide filters ↑";
-    }
-  },380);
+// The square is the frame; the photo moves and scales behind it and always fills it.
+const _AI_ZOOM=8;
+function _aiPlace(){
+  const f=document.getElementById("ai-crop").clientWidth,img=document.getElementById("ai-crop-img");
+  _ai.x=Math.min(0,Math.max(f-_ai.w*_ai.s,_ai.x));_ai.y=Math.min(0,Math.max(f-_ai.h*_ai.s,_ai.y));
+  img.style.width=_ai.w+"px";img.style.height=_ai.h+"px";
+  img.style.transform=`translate(${_ai.x}px,${_ai.y}px) scale(${_ai.s})`;
+  document.getElementById("ai-zoom").value=100*Math.log(_ai.s/_ai.min)/Math.log(_AI_ZOOM);
+}
+function _aiZoomTo(s,cx,cy){ // keep the point under cx,cy where it is
+  s=Math.min(_ai.min*_AI_ZOOM,Math.max(_ai.min,s));
+  _ai.x=cx-(cx-_ai.x)*s/_ai.s;_ai.y=cy-(cy-_ai.y)*s/_ai.s;_ai.s=s;
+  _aiPlace();
+}
+(function(){
+  const box=document.getElementById("ai-crop"),pts=new Map();
+  const mid=()=>{const p=[...pts.values()],r=box.getBoundingClientRect();
+    return{x:p.reduce((a,q)=>a+q.x,0)/p.length-r.left,y:p.reduce((a,q)=>a+q.y,0)/p.length-r.top,d:p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0};};
+  box.addEventListener("pointerdown",e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{box.setPointerCapture(e.pointerId);}catch(_){}});
+  box.addEventListener("pointermove",e=>{
+    if(!pts.has(e.pointerId))return;
+    const a=mid();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const b=mid();
+    _ai.x+=b.x-a.x;_ai.y+=b.y-a.y;
+    _aiZoomTo(a.d&&b.d?_ai.s*b.d/a.d:_ai.s,b.x,b.y);
+  });
+  ["pointerup","pointercancel"].forEach(t=>box.addEventListener(t,e=>pts.delete(e.pointerId)));
+  box.addEventListener("wheel",e=>{e.preventDefault();const r=box.getBoundingClientRect();_aiZoomTo(_ai.s*Math.exp(-e.deltaY/300),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  document.getElementById("ai-zoom").addEventListener("input",e=>{const c=box.clientWidth/2;_aiZoomTo(_ai.min*Math.pow(_AI_ZOOM,e.target.value/100),c,c);});
+})();
+
+// Draw the chosen part at 1568 px or less. Redrawing also drops the photo's hidden details (GPS, camera).
+function _aiUse(crop){
+  const f=document.getElementById("ai-crop").clientWidth,side=f/_ai.s;
+  const [sx,sy,sw,sh]=crop?[-_ai.x/_ai.s,-_ai.y/_ai.s,side,side]:[0,0,_ai.w,_ai.h];
+  const k=Math.min(1,_AI_EDGE/Math.max(sw,sh)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+  const data=(()=>{try{c.getContext("2d").drawImage(document.getElementById("ai-crop-img"),sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.85);}catch(_){return"";}})();
+  if(!data.startsWith("data:image/jpeg")){_aiBusy();return;}
+  _ai.b64=data.split(",")[1];
+  document.getElementById("id-preview").src=data;
+  if(localStorage.getItem("birden_photo_note"))_aiSend();
+  else _aiShow("note");
+}
+function _aiNoteOk(){
+  try{localStorage.setItem("birden_photo_note","1");}catch(_){}
+  _aiSend();
+}
+
+// A random id for the daily count when signed out. It says nothing about the person.
+function _aiDevice(){
+  let id=localStorage.getItem("birden_device");
+  if(!id){id=crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+    try{localStorage.setItem("birden_device",id);}catch(_){}}
+  return id;
+}
+async function _aiSend(){
+  if(!_ai.b64||!_photoIdOn())return;
+  if(!navigator.onLine){_aiOffline();return;}
+  if(!supa){_aiBusy();return;}
+  const run=++_ai.run;
+  _aiShow("scan");
+  const body={image:_ai.b64,date:_localDay()};
+  if(loc&&loc.lat!=null){body.lat=Math.round(loc.lat*100)/100;body.lng=Math.round(loc.lng*100)/100;if(loc.label)body.place=loc.label;}
+  const near=ebMonth.filter(o=>o&&o.sciName&&!/\bsp\.|\/| x /.test(o.sciName)).slice(0,300).map(o=>({sci:o.sciName,name:o.comName}));
+  if(near.length)body.nearby=near;
+  let data=null,status=0,t;
+  try{
+    const r=await Promise.race([
+      supa.functions.invoke("identify-bird",{body,headers:{"x-birden-device":_aiDevice()}}),
+      new Promise((_,no)=>{t=setTimeout(()=>no(new Error("timeout")),_AI_WAIT);})]);
+    if(r.error){status=r.error.context?.status||0;data=await Promise.resolve(r.error.context?.json?.()).catch(()=>null);}
+    else{data=r.data;status=200;}
+  }catch(_){}
+  clearTimeout(t);
+  if(run!==_ai.run)return; // closed, or another photo since
+  if(status===429){
+    _aiSay(data?.scope==="everyone"?"Photo ID has reached its limit for today":"That's today's five photo IDs","Describe still works, and photo ID is back tomorrow.");
+  }else if(status!==200||!data){
+    if(navigator.onLine)_aiBusy();else _aiOffline();
+  }else if(!data.is_bird||!data.candidates?.length){
+    _aiSay("Birden couldn't find a bird in this photo","A closer crop may help.",["Crop it again","_aiShow('crop')"]);
+  }else _aiResults(data.candidates);
+}
+
+// The bird as Birden knows it, so its card and log step are the usual ones.
+function _aiBird(c){
+  const sci=c.scientific_name,name=c.common_name.toLowerCase(),all=[...(allB||[]),...POOL];
+  return all.find(b=>b.sci===sci)||all.find(b=>b.name.toLowerCase()===name)
+    ||enrichTraits({name:c.common_name,sci,rarity:"common",xp:20,endemic:false,colors:[],beh:[],hab:[],learn:null,regions:[]});
+}
+function _aiResults(list){
+  const el=document.getElementById("ai-result-inner");
+  el.innerHTML=`<div class="sheet-title" style="margin-bottom:8px">Is it one of these?</div>
+    ${list[0].confidence==="low"?`<div class="ai-hint">This one's hard to tell from the photo. Compare the options, or describe what you saw.</div>`:""}
+    <div id="ai-cards"></div>
+    <button class="ghost-btn" onclick="handoffToDescribe()">None of these</button>`;
+  const cards=document.getElementById("ai-cards");
+  list.slice(0,3).forEach(c=>{
+    const b=_aiBird(c),near=c.on_local_list||ebMonth.some(o=>o.sciName===b.sci); // the list we send stops at 300
+    const btn=document.createElement("button");btn.type="button";btn.className="ai-card";
+    btn.innerHTML=`<span class="ai-card-ph"><img alt=""></span><span style="flex:1;min-width:0;display:block">
+      <span class="ai-card-name" style="display:block">${escapeHTML(b.name)}</span>
+      <span class="ai-card-conf ${c.confidence==="low"?"low":""}" style="display:block">${{high:"Good match",medium:"Possible"}[c.confidence]||"Less likely"}</span>
+      ${c.features?.length?`<span class="ai-card-ft" style="display:block">${escapeHTML(c.features.join(", "))}</span>`:""}
+      ${c.on_local_list==null?"":`<span class="ai-card-loc" style="display:block">${near?"Seen near here recently":"Not often recorded near here"}</span>`}</span>`;
+    const img=btn.querySelector("img");img.onload=()=>img.classList.add("loaded");
+    btn.onclick=()=>{
+      _ai.opened=b.sci||b.name;
+      document.getElementById("ai-modal").classList.remove("open"); // kept, so closing the bird comes back here
+      openDet(b);
+    };
+    cards.appendChild(btn);
+    _lazyThumb(img,b);
+  });
+  _aiShow("result");
+}
+// Called when a sighting is really saved: only then does a photo count towards the badges.
+function _aiLogged(key){
+  if(!_ai.opened)return;
+  if(_ai.opened===key){FL.usedAI=true;FL.aiCount=(FL.aiCount||0)+1;}
+  _ai.opened=null;
+}
+// Closing the bird without saving returns to the suggestions.
+function _aiBack(){
+  if(!_ai.opened)return;
+  _ai.opened=null;
+  document.getElementById("ai-modal").classList.add("open");
+}
+function handoffToDescribe(){closeAI();goDescribe();}
+
+// ── PROFILE: folding sections and ideas (v95) ── both sections start closed; the choice is remembered.
+// To send someone to a section from elsewhere, call _profFold(name,true) first.
+function _profFold(name,open){
+  const btn=document.getElementById("fold-"+name),on=open??btn.getAttribute("aria-expanded")!=="true";
+  btn.setAttribute("aria-expanded",String(on));
+  document.getElementById("prof-"+name).hidden=!on;
+  try{localStorage.setItem(`birden_prof_${name}_open`,on?"1":"0");}catch(_){}
+}
+renderPhotoIdRow();
+["settings","offline"].forEach(n=>{if(localStorage.getItem(`birden_prof_${n}_open`)==="1")_profFold(n,true);});
+
+const IDEAS_A_DAY=3;
+async function sendIdea(){
+  const box=document.getElementById("idea-txt"),btn=document.getElementById("idea-send"),msg=document.getElementById("idea-msg"),body=box.value.trim();
+  if(!body||btn.disabled)return;
+  let sent={};try{sent=JSON.parse(localStorage.getItem("birden_ideas")||"{}")||{};}catch(_){}
+  const day=_localDay(),n=sent.day===day?sent.n:0;
+  if(n>=IDEAS_A_DAY){msg.textContent="That's three for today. Keep this one for tomorrow.";return;}
+  btn.disabled=true;msg.textContent="";
+  let ok=false,t;
+  if(supa&&navigator.onLine)try{
+    const r=await Promise.race([
+      supa.from("suggestions").insert({body,user_id:sbUser?.id||null,app_version:BUILD,platform:window.BirdenNative?.on?"ios":"web"}),
+      new Promise((_,no)=>{t=setTimeout(()=>no(new Error("timeout")),15000);})]);
+    ok=!r.error;
+  }catch(_){}
+  clearTimeout(t);
+  if(!ok){btn.disabled=false;msg.textContent="Couldn't send just now. Try again when you're online.";return;}
+  try{localStorage.setItem("birden_ideas",JSON.stringify({day,n:n+1}));}catch(_){}
+  box.value="";msg.textContent="Thank you, it's on its way.";
+  setTimeout(()=>{if(msg.textContent.startsWith("Thank you"))msg.textContent="";},5000);
 }
 
 // ── TABS ──
+// The binoculars button: the whole Identify card, just below the floating header.
 function goIdentify(){
-  // Always go to Discover pane first
-  go('discover');
+  go("discover");
+  setTimeout(()=>{ // once the pane is showing
+    const el=document.querySelector(".id-compact");
+    el.style.scrollMarginTop=`${Math.round(document.getElementById("header").getBoundingClientRect().bottom)+12}px`;
+    el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    el.style.transition="box-shadow .25s";
+    el.style.boxShadow="0 0 0 2.5px var(--green)";
+    setTimeout(()=>{el.style.boxShadow="";},1400);
+  },60);
+}
+function goDescribe(){
   // Collapse more-filters panel if open
   const mfp=document.getElementById('more-filters-panel');
   if(mfp)mfp.style.display='none';
@@ -5826,18 +5926,7 @@ function goIdentify(){
   if(moreLink)moreLink.textContent='Describe instead \u2193';
   // Reset chip filters
   clearFilters();
-  // Scroll to id-compact section smoothly after pane transition
-  setTimeout(()=>{
-    const el=document.querySelector('.id-compact');
-    const pane=document.getElementById('p-discover');
-    if(el&&pane){
-      pane.scrollTop=el.offsetTop-80;
-      // Brief flash highlight
-      el.style.transition='box-shadow .25s';
-      el.style.boxShadow='0 0 0 2.5px var(--green)';
-      setTimeout(()=>{el.style.boxShadow='';},900);
-    }
-  },120);
+  goIdentify();
 }
 function go(tab){
   document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));
@@ -5859,7 +5948,7 @@ function go(tab){
   if(tab==="profile"){
     loadCommunitySightings();
     try{ renderOfflineRegions(); }catch(_){}
-    try{ renderNotifRow(); renderHapticsRow(); }catch(_){}
+    try{ renderNotifRow(); renderHapticsRow(); renderPhotoIdRow(); }catch(_){}
   }
 }
 
@@ -5916,7 +6005,7 @@ function buildMissions(){
   const wrap=document.getElementById("missions-list");if(!wrap)return;
   wrap.innerHTML="";let done=0;
   const t=_localDay();
-  const today=LL.filter(b=>b.date===t);
+  const today=LL.filter(b=>_day(b.date)===t);
   picks.forEach(m=>{
     const complete=m.check(today,_missionPrev,LL);if(complete)done++;
     const card=document.createElement("div");card.className="mission-card"+(complete?" mission-done":"");
@@ -5966,141 +6055,119 @@ function buildWalkingNudge(radarData){
 }
 
 
-// ── BIRD MOMENTS ──
-let _momentBlob=null;
-
-function openShareModal(){
-  if(!_loggedBird)return;
+// ── SHARE A MOMENT (v100) ── one picture, made before you share it, so what you see is what goes out.
+// Only openly licensed photos, with their credit on the picture. The place is left off unless switched on.
+let _share=null; // {name,sci,date,city,place,photo,credit,blob,url}
+async function openShare(bird){
+  if(!bird)return;
+  const e=LL.find(b=>(b.sci||b.name)===(bird.sci||bird.name))||bird;
   closeLogged();
-  const bird=_loggedBird;
-  const loc2=loc?.label||"";
-  const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  // Populate preview text
-  document.getElementById("sp-name").textContent=bird.name;
-  document.getElementById("sp-loc").textContent=loc2||today;
-  // Populate export card text
-  document.getElementById("mc-birdname").textContent=bird.name.toUpperCase();
-  document.getElementById("mc-loc").textContent=loc2;
-  document.getElementById("mc-date").textContent=today;
-  const prevImg=document.getElementById("share-preview-img");
-  const prevNp=document.getElementById("share-preview-nophoto");
-  const mcPhoto=document.getElementById("mc-photo");
-  const mcNp=document.getElementById("mc-no-photo");
-  // Start with no-photo placeholders
-  prevImg.style.display="none";prevNp.style.display="block";
-  mcPhoto.style.display="none";mcNp.style.display="block";
-  getPhotosAsync(bird).then(urls=>{if(urls&&urls.length){const url=urls[0];prevImg.onload=()=>{prevImg.style.display="block";prevNp.style.display="none";};prevImg.src=url;mcPhoto.onload=()=>{mcPhoto.style.display="block";mcNp.style.display="none";};mcPhoto.onerror=()=>{mcPhoto.style.display="none";mcNp.style.display="block";};mcPhoto.src=url;}});
+  if(_share?.url)URL.revokeObjectURL(_share.url);
+  const s=_share={name:bird.name,sci:bird.sci||"",date:_day(e.date)||_localDay(),city:e.city||"",place:false,photo:null,credit:"",blob:null,url:null};
+  document.getElementById("share-place").style.display=s.city?"":"none";
+  document.getElementById("share-place-name").textContent=s.city;
+  document.getElementById("share-place-sw").setAttribute("aria-checked","false");
+  document.getElementById("share-preview-img").style.visibility="hidden";
+  document.getElementById("share-generating").classList.add("show");
+  document.getElementById("share-go").disabled=true;
   document.getElementById("share-modal").classList.add("open");
-  document.getElementById("share-generating").classList.remove("show");
-  document.getElementById("share-actions").style.display="";
-  _momentBlob=null;
+  await Promise.race([_sharePhoto(s),new Promise(ok=>setTimeout(ok,9000))]); // slow or offline: a picture without the photo
+  if(_share===s)await _shareRender(s);
 }
-
-async function generateMomentImage(){
-  const bird=_loggedBird||curBird||{name:"Unknown Bird",xp:20,rarity:"common"};
-  const canvas=document.createElement("canvas");
-  canvas.width=1080;canvas.height=1080;
-  const ctx=canvas.getContext("2d");
-  // Background
-  ctx.fillStyle="#1C2B22";ctx.fillRect(0,0,1080,1080);
-  ctx.fillStyle="#F7F4EF";ctx.fillRect(40,40,1000,1000);
-  // Photo area
-  ctx.fillStyle="#2D4A38";ctx.fillRect(40,40,1000,500);
-  const photos=await getPhotosAsync(bird);
-  if(photos.length){
-    await new Promise(res=>{
-      const img=new Image();img.crossOrigin="anonymous";
-      img.onload=()=>{
-        const ar=img.naturalWidth/img.naturalHeight;
-        let sx=0,sy=0,sw=img.naturalWidth,sh=img.naturalHeight;
-        if(ar>1){sw=sh;sx=(img.naturalWidth-sw)/2;}
-        else{sh=sw;sy=(img.naturalHeight-sh)/2;}
-        ctx.save();
-        ctx.beginPath();ctx.rect(40,40,1000,500);ctx.clip();
-        ctx.drawImage(img,sx,sy,sw,sh,40,40,1000,500);
-        ctx.restore();
-        ctx.fillStyle="rgba(0,0,0,.25)";ctx.fillRect(40,40,1000,500);
-        res();
-      };
-      img.onerror=()=>res();
-      img.src=photos[0];
-    });
-  }
-  // Wordmark on photo
-  ctx.font="600 54px Georgia,serif";
-  ctx.fillStyle="rgba(255,255,255,.9)";
-  ctx.fillText("Birden",80,110);
-  // Bird name + sci
-  ctx.font="bold 88px Georgia,serif";
-  ctx.fillStyle="#1C1A17";
-  ctx.fillText(bird.name||"",80,630);
-  ctx.font="italic 42px Georgia,serif";
-  ctx.fillStyle="#6B6355";
-  ctx.fillText(bird.sci||"",80,690);
-  // Pills
-  const rc={common:["#EAF3EE","#3D7A5C"],uncommon:["#F5EEE4","#967550"],rare:["#EAF3EE","#2D6B47"],epic:["#ECF0F6","#5B7EA8"]};
-  const rar=_detRarity(bird);
-  if(rar){const [bg,fg]=rc[rar]||rc.common;
-  ctx.fillStyle=bg;roundRect(ctx,80,730,220,70,35);ctx.fill();
-  ctx.fillStyle=fg;ctx.font="600 36px sans-serif";
-  ctx.fillText(rar.charAt(0).toUpperCase()+rar.slice(1),110,775);}
-  ctx.fillStyle="#EAF3EE";roundRect(ctx,320,730,200,70,35);ctx.fill();
-  // Location
-  if(loc?.label){ctx.font="38px sans-serif";ctx.fillStyle="#6B6355";ctx.fillText(loc.label,80,880);}
-  // Date
-  ctx.font="36px sans-serif";ctx.fillStyle="#70675A";
-  ctx.fillText(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),80,940);
-  // Tagline
-  ctx.font="italic 40px Georgia,serif";ctx.fillStyle="#70675A";
-  ctx.fillText("Notice more. Worry less.",80,1005);
-  return new Promise(res=>canvas.toBlob(b=>res(b),"image/png",0.95));
-}
-
-function roundRect(ctx,x,y,w,h,r){
-  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
-  ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);
-  ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);
-  ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);
-  ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
-}
-
-async function doShare(){
-  document.getElementById("share-generating").classList.add("show");
-  document.getElementById("share-actions").style.display="none";
+async function _sharePhoto(s){
+  const load=async url=>{
+    const res=await fetch(url,{cache:"reload"}); // the list's cached copy may not be allowed on a canvas
+    if(!res.ok)throw new Error("photo "+res.status);
+    const u=URL.createObjectURL(await res.blob()),img=new Image();
+    try{img.src=u;await img.decode();return img;}finally{setTimeout(()=>URL.revokeObjectURL(u),20000);}
+  };
+  const use=async(url,credit)=>{const img=await load(url);s.credit=credit;s.photo=img;};
+  if(navigator.onLine)try{ // Wikipedia first: its lead photos are chosen to show the bird well
+    const w=await _wikiLeadPhoto([s.sci||s.name],{timeout:4000,size:960});
+    if(w){await use(w.url,w.attribution);return;}
+  }catch(_){}
   try{
-    _momentBlob=await generateMomentImage();
-    const file=new File([_momentBlob],"birden-moment.png",{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:`${_loggedBird?.name||"Bird"} — Birden`});
-    }else{
-      // Fallback to download
-      doDownloadBlob(_momentBlob);
-    }
-  }catch(e){
-    if(e.name!=="AbortError"&&_momentBlob)doDownloadBlob(_momentBlob);
+    const saved=await _packPhotoUrlFor(s.sci); // saved regions hold only openly licensed photos
+    if(saved){await use(saved,_packUrlCredit.get(saved)||"iNaturalist");return;}
+  }catch(_){}
+  if(!navigator.onLine)return;
+  try{
+    const d=await _packResolvePhoto(s); if(!d)return;
+    const big=d.source==="inat"?d.url.replace("/medium.","/large."):d.url;
+    await use(big,d.attribution).catch(()=>use(d.url,d.attribution));
+  }catch(_){}
+}
+// No photo: a plain green card with the bird's name, no drawing.
+function _shareWords(x,s,W,H){
+  const P=96;x.fillStyle="#3D7A5C";x.fillRect(0,0,W,H);x.textBaseline="alphabetic";
+  let size=136,lines;
+  do{
+    x.font=`600 ${size}px Lora,Georgia,serif`;lines=[""];
+    for(const w of s.name.split(" ")){const l=lines[lines.length-1],t=l?l+" "+w:w;if(l&&x.measureText(t).width>W-2*P)lines.push(w);else lines[lines.length-1]=t;}
+  }while((lines.length>3||lines.some(l=>x.measureText(l).width>W-2*P))&&(size-=6)>54);
+  const lh=size*1.12,top=(H-160-lines.length*lh)/2+size*.8;
+  x.fillStyle="#D5E6DC";x.font="400 38px 'DM Sans',sans-serif";x.fillText("I noticed this bird",P,top-size*.8-26);
+  x.fillText([s.place&&s.city,_niceDay(s.date)].filter(Boolean).join(" · "),P,top+(lines.length-1)*lh+84,W-2*P);
+  x.fillStyle="#FFFFFF";x.font=`600 ${size}px Lora,Georgia,serif`;lines.forEach((l,i)=>x.fillText(l,P,top+i*lh));
+  x.fillStyle="rgba(255,255,255,.25)";x.fillRect(P,H-190,W-2*P,2);
+  x.fillStyle="#FFFFFF";x.font="italic 600 46px Lora,Georgia,serif";x.fillText("Bird",P,H-104);
+  const bw=x.measureText("Bird").width;x.font="600 46px Lora,Georgia,serif";x.fillText("en",P+bw,H-104);
+  x.font="italic 400 34px Lora,Georgia,serif";x.fillStyle="#D5E6DC";x.textAlign="right";x.fillText("Notice more. Worry less.",W-P,H-106);x.textAlign="left";
+}
+async function _shareRender(s){
+  try{await Promise.all(["600 80px Lora","italic 600 46px Lora","italic 400 34px Lora","400 36px 'DM Sans'"].map(f=>document.fonts.load(f)));}catch(_){}
+  const W=1080,H=1350,P=76,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d"),photo=s.photo,credit=s.credit;
+  const fit=(t,max)=>{if(x.measureText(t).width<=max)return t;while(t&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t.trimEnd()+"…";};
+  if(!photo)_shareWords(x,s,W,H);else{
+  x.fillStyle="#F7F4EF";x.fillRect(0,0,W,H);
+  const ph=870;
+  const k=Math.max(W/photo.naturalWidth,ph/photo.naturalHeight),w=W/k,h=ph/k;
+  x.drawImage(photo,(photo.naturalWidth-w)/2,(photo.naturalHeight-h)*.25,w,h,0,0,W,ph);
+  x.textBaseline="alphabetic";
+  x.font="400 32px 'DM Sans',sans-serif";x.fillStyle="#70675A";x.fillText("I noticed this bird",P,ph+78);
+  let size=80;do{x.font=`600 ${size}px Lora,Georgia,serif`;}while(x.measureText(s.name).width>W-2*P&&(size-=4)>48);
+  x.fillStyle="#1C1A17";x.fillText(fit(s.name,W-2*P),P,ph+168);
+  x.font="400 36px 'DM Sans',sans-serif";x.fillStyle="#6B6355";
+  x.fillText(fit([s.place&&s.city,_niceDay(s.date)].filter(Boolean).join(" · "),W-2*P),P,ph+232);
+  x.fillStyle="#E4DED3";x.fillRect(P,ph+286,W-2*P,2);
+  x.font="italic 600 46px Lora,Georgia,serif";x.fillStyle="#3D7A5C";x.fillText("Bird",P,ph+364);
+  const bw=x.measureText("Bird").width;x.font="600 46px Lora,Georgia,serif";x.fillStyle="#1C1A17";x.fillText("en",P+bw,ph+364);
+  x.font="italic 400 34px Lora,Georgia,serif";x.fillStyle="#70675A";x.textAlign="right";x.fillText("Notice more. Worry less.",W-P,ph+362);x.textAlign="left";
+  let cs=24;do{x.font=`400 ${--cs}px 'DM Sans',sans-serif`;}while(x.measureText("Photo: "+credit).width>W-2*P&&cs>17); // keep the licence in view
+  x.fillStyle="#70675A";x.fillText(fit("Photo: "+credit,W-2*P),P,ph+428);
   }
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.92));
+  if(_share!==s||!blob)return;
+  if(s.url)URL.revokeObjectURL(s.url);
+  s.blob=blob;s.url=URL.createObjectURL(blob);
+  const img=document.getElementById("share-preview-img");
+  img.src=s.url;img.alt=`Picture to share: ${s.name}`;img.style.visibility="";
   document.getElementById("share-generating").classList.remove("show");
-  document.getElementById("share-actions").style.display="";
+  document.getElementById("share-go").disabled=false;
 }
-
-async function doDownload(){
-  document.getElementById("share-generating").classList.add("show");
-  document.getElementById("share-actions").style.display="none";
-  _momentBlob=await generateMomentImage();
-  doDownloadBlob(_momentBlob);
-  document.getElementById("share-generating").classList.remove("show");
-  document.getElementById("share-actions").style.display="";
+async function toggleSharePlace(){
+  const s=_share;if(!s)return;
+  s.place=!s.place;_feel("tap");
+  document.getElementById("share-place-sw").setAttribute("aria-checked",String(s.place));
+  if(!s.blob)return; // still being made: it will pick this up
+  document.getElementById("share-go").disabled=true;
+  await _shareRender(s);
 }
-
-function doDownloadBlob(blob){
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;
-  a.download=`birden-${(_loggedBird?.name||"moment").toLowerCase().replace(/\s+/g,"-")}.png`;
-  document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+async function doShare(){
+  const s=_share;if(!s?.blob)return;
+  const go=document.getElementById("share-go");go.disabled=true;
+  const r=await _shareFile(`Birden-${s.name.replace(/[^\p{L}\p{N}]+/gu,"-")}.jpg`,s.blob,"image/jpeg");
+  go.disabled=false;
+  if(r==="cancelled")return; // keep the picture, they may want another go
+  if(_share===s)closeShareModal();
+  if(r==="downloaded")toast("Picture saved");
 }
-
-function closeShareModal(){document.getElementById("share-modal").classList.remove("open");}
+function closeShareModal(){
+  document.getElementById("share-modal").classList.remove("open");
+  if(_share?.url)URL.revokeObjectURL(_share.url);
+  _share=null;
+}
 
 // ── MY BIRDS MAP ──
 let _llMarkers=[];
@@ -6232,8 +6299,8 @@ function calcStreak(ll){
   // Collect all dates something was logged (from date + history)
   const allDates=new Set();
   ll.forEach(b=>{
-    if(b.date)allDates.add(b.date);
-    if(b.history)b.history.forEach(h=>{if(h.date)allDates.add(h.date);});
+    if(b.date)allDates.add(_day(b.date));
+    if(b.history)b.history.forEach(h=>{if(h.date)allDates.add(_day(h.date));});
   });
   const sorted=[...allDates].sort().reverse(); // newest first
   const _dp=document.getElementById("log-date-pick");
@@ -6386,11 +6453,11 @@ function _friendlyDay(iso){
 function _onThisDay(){
   const now=new Date();const mmdd=`${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
   const curYr=now.getFullYear();
-  const hits=LL.filter(b=>{if(!b.date)return false;const d=b.date.slice(0,10);return d.slice(5)===mmdd&&parseInt(d.slice(0,4),10)<curYr;});
+  const hits=LL.filter(b=>{if(!b.date)return false;const d=_day(b.date);return d.slice(5)===mmdd&&parseInt(d.slice(0,4),10)<curYr;});
   if(!hits.length)return null;
   // Oldest first — "a year ago…" should surface the earliest
   hits.sort((a,b)=>a.date.localeCompare(b.date));
-  const b=hits[0];const yrs=curYr-parseInt(b.date.slice(0,4),10);
+  const b=hits[0];const yrs=curYr-parseInt(_day(b.date).slice(0,4),10);
   return {bird:b,years:yrs,count:hits.length};
 }
 // Escape user note text for safe HTML insertion.
@@ -6445,8 +6512,8 @@ function _mchip(a,label){
 // Never scolds, compares, ranks, or shows totals/percentages.
 function _allSightingDates(b){
   const ds=[];
-  if(b&&b.date)ds.push(String(b.date).slice(0,10));
-  (b&&b.history||[]).forEach(h=>{if(h&&h.date)ds.push(String(h.date).slice(0,10));});
+  if(b&&b.date)ds.push(_day(b.date));
+  (b&&b.history||[]).forEach(h=>{if(h&&h.date)ds.push(_day(h.date));});
   return ds;
 }
 function _dateInMonth(ds,year,mi){
@@ -6535,6 +6602,7 @@ function buildReflections(){
   }
   // Your regulars (2f) — birds noticed repeatedly
   const regCount=buildRegulars();
+  const placeCount=buildPlaces();
   // Milestones (2i) — one chip per ladder family (highest earned rung),
   // then a collapsible "Little discoveries" row for the one-off badges.
   const ms=document.getElementById("reflect-milestones");
@@ -6574,7 +6642,7 @@ function buildReflections(){
   // Empty state (step 5)
   const emptyEl=document.getElementById("reflect-empty");
   if(emptyEl){
-    const hasAny=o||regCount||famChips.length||discoveries.length;
+    const hasAny=o||regCount||placeCount||famChips.length||discoveries.length;
     emptyEl.innerHTML=hasAny?"":`<div style="padding:28px 16px;text-align:center;color:var(--text3);font-size:14px;line-height:1.5;">Your reflections will gather here as you notice birds.</div>`;
   }
 }
@@ -6583,7 +6651,7 @@ function buildRegulars(){
   // A "regular" = a bird noticed on 3+ occasions. Count distinct sighting
   // days so it stays consistent across devices (cloud dedups per day).
   const withTimes=LL.map(b=>{
-    const days=new Set([(b.date||""),...((b.history||[]).map(h=>h.date||""))].filter(Boolean).map(d=>d.slice(0,10)));
+    const days=new Set([(b.date||""),...((b.history||[]).map(h=>h.date||""))].filter(Boolean).map(_day));
     return {b,times:Math.max(days.size,b.count||1),firstDay:[...days].sort()[0]||b.date||null};
   }).filter(x=>x.times>=3).sort((a,b)=>b.times-a.times).slice(0,6);
   if(!withTimes.length){el.innerHTML="";return 0;}
@@ -6597,6 +6665,27 @@ function buildRegulars(){
         </div>`;
       }).join("");
   return withTimes.length;
+}
+// Your places (v95): where you've been out on 2 or more days. Grouped the way Where groups them.
+function buildPlaces(){
+  if(!document.querySelector("#p-achievements.active"))return 0; // go() rebuilds it when Reflections opens
+  const el=document.getElementById("reflect-places"),by=new Map();
+  LL.forEach(b=>_sightingPlaces(b).forEach(({h,p})=>{
+    const day=_day(h.date||b.date);
+    if(!p.cc||!day)return;
+    const k=p.cc+"|"+p.region,e=by.get(k)||{p,days:new Set(),sp:new Set()};
+    e.days.add(day);e.sp.add(b.sci||b.name);by.set(k,e);
+  }));
+  const top=[...by.values()].filter(e=>e.days.size>1)
+    .sort((a,b)=>b.days.size-a.days.size||b.sp.size-a.sp.size||a.p.label.localeCompare(b.p.label)).slice(0,4);
+  el.innerHTML=top.length?`<div style="padding:0 16px;margin:6px 0;font-size:13px;font-weight:700;color:var(--text2);">Your places</div>`:"";
+  top.forEach(({p,days,sp})=>{
+    const r=document.createElement("button");r.type="button";r.className="place-row";
+    r.innerHTML=`<span class="where-flag" aria-hidden="true">${_flagOf(p.cc)}</span><span><span class="place-name">${escapeHTML(p.label)}</span><span class="place-sub">${days.size} days · ${sp.size} species</span></span>`;
+    r.onclick=()=>{_setLLYr("all");setWhere({cc:p.cc,region:p.region,label:p.label});go("lifelist");}; // the row counts every year
+    el.appendChild(r);
+  });
+  return top.length;
 }
 function updateUI(){const _el=id=>{const e=document.getElementById(id);return e||{textContent:null,innerHTML:null,style:{},classList:{add:()=>{},remove:()=>{},toggle:()=>{}}};};
   const xp=LL.reduce((s,b)=>s+(b.xp||20),0);
@@ -6737,8 +6826,8 @@ function toast(msg,hold){ // hold: stays until the next toast (progress lines)
   clearTimeout(toastT);
   const t=document.getElementById("toast");
   document.getElementById("toast-msg").textContent=msg;
-  t.className="show";t.style.display="block";
-  if(!hold)toastT=setTimeout(()=>{t.style.display="none";t.className="";},3200);
+  t.className="show";
+  if(!hold)toastT=setTimeout(()=>{t.className="bye";toastT=setTimeout(()=>{t.className="";},200);},3200);
 }
 
 
@@ -6939,7 +7028,7 @@ function _whenText(d){
 // Profile → Reminder: the real state, read back from the system each time.
 async function renderNotifRow(){
   const sub=document.getElementById("set-notif-sub"); if(!sub)return;
-  const sw=document.getElementById("set-notif-sw"),open=document.getElementById("set-notif-open"),test=document.getElementById("set-notif-test");
+  const sw=document.getElementById("set-notif-sw"),open=document.getElementById("set-notif-open");
   const native=!!window.BirdenNative?.on,cfg=_nudgeCfg(),perm=await Notif.permission(),on=!!cfg&&perm==="granted";
   const blocked=Notif.supported()&&!!cfg&&perm==="denied";
   let text="Off";
@@ -6953,7 +7042,6 @@ async function renderNotifRow(){
   sub.textContent=text;
   sw.setAttribute("aria-checked",String(on));
   open.style.display=blocked&&native?"":"none";
-  test.style.display=on?"":"none";
   document.getElementById("set-notif-change").style.display=cfg?"":"none";
   document.getElementById("set-notif-cal").style.display=cfg?"":"none";
 }
@@ -6961,13 +7049,6 @@ function openIosSettings(){
   // Capacitor hands non-app links to iOS, and "app-settings:" opens Birden's own page there.
   window.location.href="app-settings:";
 }
-async function sendTestNotif(){
-  _feel("tap");
-  const ok=await Notif.schedule({id:NOTIF_ID_TEST,tag:"birden-test",at:new Date(Date.now()+5000),
-    title:"Birden",body:"Ten minutes outside? See what's about. (This is what your reminder will look like.)"});
-  toast(!ok?"That didn't schedule. Check notifications are allowed.":window.BirdenNative?.on?"Coming in 5 seconds. Go to your Home Screen to see it.":"Coming in 5 seconds.");
-}
-
 // Streak-reminder notifications removed (BLUEPRINT.md Phase 2a):
 // "don't break your streak" is the exact pressure loop a wellbeing app should
 // avoid. Gentle, nature-timed encouragement lives in scheduleBirdingTimeNotifs.
@@ -7058,7 +7139,7 @@ function logFirstBird(b){
   const bird={...b,colors:[],beh:[],hab:[],learn:null};
   const existing=LL.find(x=>x.sci===bird.sci);
   const count=(existing?.count||0)+1;
-  const entry={sci:bird.sci,name:bird.name,rarity:bird.rarity||"common",xp:bird.xp||10,endemic:false,count,date:_localDay(),city:loc?.label||null,dates:[new Date().toISOString()],history:[{date:_localDay(),city:loc?.label||null,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,lat:loc?.lat||null,lng:loc?.lng||null}],id:Date.now(),lat:loc?.lat||null,lng:loc?.lng||null,loc:loc?.label||null};
+  const entry={sci:bird.sci,name:bird.name,rarity:bird.rarity||"common",xp:bird.xp||10,endemic:false,count,date:_localDay(),city:loc?.label||null,dates:[new Date().toISOString()],history:[{date:_localDay(),..._hourNow(_localDay()),city:loc?.label||null,isoSubdivision:loc?.subdivisionCode||null,subdivisionLabel:loc?.subdivisionLabel||null,lat:loc?.lat||null,lng:loc?.lng||null}],id:Date.now(),lat:loc?.lat||null,lng:loc?.lng||null,loc:loc?.label||null};
   if(existing){
     _ensureHistory(existing);
     existing.history.push(entry.history[0]);
@@ -7077,7 +7158,6 @@ function logFirstBird(b){
 
 
 // ── NOTIFICATION IDS ── 1101–1107: the daily reminder (v91). 1001/1002 were dawn/dusk (removed in v91).
-const NOTIF_ID_TEST=1099;
 // Kept as a name so older callers keep working: the reminder doesn't depend on place any more.
 async function scheduleBirdingTimeNotifs(){return scheduleNudges();}
 async function onNotifBellTap(){
@@ -7561,6 +7641,43 @@ async function doSignIn(){
   btn.disabled=false;btn.textContent="Sign in";
 }
 
+// Accounts have no email, so there is nothing to send a reset link to. Signing in copies this phone's birds up.
+function forgotPassword(){
+  return birdenConfirm({title:"Forgot your password?",
+    body:`<p>Birden accounts have no email, so there's no reset link we can send.</p>
+          <p>The birds on this phone are safe. If you make a new account on this phone, the birds here are copied to it.</p>
+          <p>Still signed in on another device? You can change your password there, in Profile → Settings.</p>`,
+    yes:"OK",no:null});
+}
+function openPasswordSheet(){
+  if(!sbUser||!supa)return;
+  ["pw-new","pw-new2"].forEach(id=>{document.getElementById(id).value="";});
+  document.getElementById("pw-user").value=sbProfile?.username||"";
+  document.getElementById("pw-err").textContent="";
+  document.getElementById("pw-sheet").classList.add("open");
+}
+function closePasswordSheet(){
+  document.getElementById("pw-sheet").classList.remove("open");
+  ["pw-new","pw-new2"].forEach(id=>{document.getElementById(id).value="";}); // never left in the page
+}
+async function savePassword(){
+  const a=document.getElementById("pw-new").value,err=document.getElementById("pw-err"),btn=document.getElementById("pw-save");
+  if(btn.disabled||!sbUser||!supa)return;
+  err.textContent="";
+  if(a.length<8){err.textContent="Use at least 8 characters.";return;}
+  if(a!==document.getElementById("pw-new2").value){err.textContent="Those two don't match.";return;}
+  if(!navigator.onLine){err.textContent="This needs a connection. Nothing has changed.";return;}
+  btn.disabled=true;btn.textContent="Changing…";
+  let code="";
+  try{const {error}=await supa.auth.updateUser({password:a});if(error)code=error.code||"failed";}catch(_){code="failed";}
+  btn.disabled=false;btn.textContent="Change password";
+  if(!code){closePasswordSheet();toast("Password changed.");return;}
+  err.textContent=code==="same_password"?"That's already your password."
+    :code==="weak_password"?"That one is easy to guess. Try a longer one."
+    :/reauthentication|session/.test(code)?"Sign out, sign in again, then try once more."
+    :"We couldn't change it just now. Your old password still works.";
+}
+
 async function doSignUp(){
   const un=(document.getElementById("signup-username")?.value||"").trim().toLowerCase();
   const pw=document.getElementById("signup-password")?.value||"";
@@ -7581,6 +7698,7 @@ async function doSignUp(){
     if(existing){errEl.textContent="That username is taken.";btn.disabled=false;btn.textContent="Create account";return;}
     const email=un+"@birden.app";
     const color=AVATAR_COLORS[Math.floor(Math.random()*AVATAR_COLORS.length)];
+    if(!_photoIdOn())localStorage.setItem("birden_photo_id_unsaved","1"); // a new account starts with this phone's choice
     const {data,error}=await supa.auth.signUp({email,password:pw,options:{data:{username:un,avatar_color:color}}});
     if(error){errEl.textContent=error.message;btn.disabled=false;btn.textContent="Create account";return;}
     // Create profile row
@@ -7618,7 +7736,8 @@ function birdenConfirm({title,body,yes="Confirm",no="Keep it",danger=false}){
   document.getElementById("bconfirm-body").innerHTML=body||"";
   const y=document.getElementById("bconfirm-yes");
   y.textContent=yes; y.disabled=false; y.classList.toggle("danger",!!danger);
-  document.getElementById("bconfirm-no").textContent=no;
+  const n=document.getElementById("bconfirm-no");
+  n.textContent=no||""; n.style.display=no?"":"none"; // no:null = a note with one button
   el.classList.add("open");
   return new Promise(r=>{_bconfirmResolve=r;});
 }
@@ -7631,7 +7750,9 @@ function _bconfirmDone(v){
 // — docs/migrations/delete_my_account.sql. Local birds and offline packs stay.
 function _updateDeleteAccountUI(){
   const w=document.getElementById("prof-delete-wrap");
-  if(w) w.style.display=(typeof sbUser!=="undefined"&&sbUser)?"block":"none";
+  const on=typeof sbUser!=="undefined"&&!!sbUser;
+  if(w) w.style.display=on?"block":"none";
+  const pw=document.getElementById("set-pw-btn"); if(pw) pw.style.display=on?"":"none";
 }
 async function openDeleteAccount(){
   if(!sbUser||!supa) return;
@@ -7773,6 +7894,7 @@ async function _loadProfile(){
       }).select().single();
       sbProfile=np;
     }
+    _syncPhotoId();
     updateAuthUI();
     // Two-way convergence on sign-in:
     // 1) pull cloud → local, so this device gains birds logged on other devices
@@ -7789,7 +7911,6 @@ async function _loadProfile(){
 // Strategy: union (never delete local entries, add cloud entries that are missing locally).
 // Conflict on count: take the larger value (avoids losing sightings if two devices diverged).
 // Same species + same day = same sighting, everywhere in sync.
-const _day=d=>String(d||"").slice(0,10);
 const _sciOrName=(sci,name)=>String(sci||name||"").trim().toLowerCase();
 const _entryHistory=b=>{const h=b.history?.length?b.history:[{date:b.date||b.dates?.[0],city:b.city}];return h;};
 // An edited sighting is already in the account under its old day/place. Remember that, so the
@@ -7823,7 +7944,16 @@ function _loggedAgain(b){
 }
 // Rows saved with a real time can fall on a different day here than in UTC, so either counts.
 // Midnight UTC is how we save a plain date: that one is only ever its own day.
-const _rowDays=at=>{const d=_day(at);return !d||/T00:00:00(\.0+)?(Z|\+00(:?00)?)$/.test(at)?[d]:[d,_localDay(new Date(at))];};
+const _rowDays=at=>[...new Set([String(at||"").slice(0,10),_day(at)])];
+// The day a row stands for: its local day, unless this phone already holds it under a day it was
+// somewhere else (saved in UTC by an older version, or in another time zone). Otherwise a trip
+// abroad would copy old sightings.
+function _rowDay(at,held){
+  const days=_rowDays(at),local=days[days.length-1];
+  if(_dayIsPlain(at)||!held||held.has(local))return local;
+  const t=+new Date(at),utc=h=>new Date(t+h*3600000).toISOString().slice(0,10); // clocks run from UTC-12 to UTC+14
+  return [days[0],utc(14),utc(-12)].find(d=>held.has(d))||local;
+}
 function _staleMatcher(list){
   const keys=new Set(list.map(x=>x.k)),names=new Set(list.filter(x=>x.k.endsWith("|*")&&x.n).map(x=>x.n));
   return r=>{
@@ -7884,13 +8014,13 @@ async function pullSightingsFromCloud(){
         // Merge: add cloud sightings whose date is absent from local history
         const localDates=new Set(_entryHistory(existing).map(h=>_day(h.date)).filter(Boolean));
         const toAdd=rows.filter(s=>{
-          const d=(s.logged_at||"").substring(0,10);
+          const d=_rowDay(s.logged_at,localDates);
           return d&&!localDates.has(d);
         });
         if(toAdd.length){
           existing.history=_entryHistory(existing);
           toAdd.forEach(s=>existing.history.push({
-            date:(s.logged_at||"").substring(0,10)||null,
+            date:_day(s.logged_at)||null,
             city:s.location_name||null,
             lat:s.lat||null,
             lng:s.lng||null,
@@ -7907,7 +8037,7 @@ async function pullSightingsFromCloud(){
           ||POOL.find(p=>p.name.toLowerCase()===(s0.bird_name||"").toLowerCase());
         const base=poolMatch||{};
         const history=rows.map(s=>({
-          date:(s.logged_at||"").substring(0,10)||null,
+          date:_day(s.logged_at)||null,
           city:s.location_name||null,
           lat:s.lat||null,
           lng:s.lng||null,
@@ -8052,7 +8182,9 @@ async function _pushSightings(){
     }
     if(!await _removePrivate(uid,stale.filter(x=>x.rm)))return false;
     existing=existing.filter(r=>!isStale(r));
-    const seen=new Set(existing.map(s=>`${_sciOrName(s.bird_sci,s.bird_name)}|${_day(s.logged_at)}`));
+    const held=new Map();
+    LL.forEach(b=>{const k=_sciOrName(b.sci,b.name);held.set(k,new Set([...(held.get(k)||[]),..._entryHistory(b).map(h=>_day(h.date||b.date))]));});
+    const seen=new Set(existing.map(s=>{const k=_sciOrName(s.bird_sci,s.bird_name);return `${k}|${_rowDay(s.logged_at,held.get(k))}`;}));
     const toInsert=[];
     LL.forEach(bird=>_entryHistory(bird).forEach(h=>{
       let day=_day(h.date||bird.date);
@@ -8144,45 +8276,23 @@ function _hideCommunityFeedIfNative(){
   const w=document.getElementById("comm-feed-wrap"); if(w) w.style.display="none";
   return true;
 }
+// Community numbers and feed stay hidden, with nothing in their place, until enough people have joined:
+// with a handful of birders they look empty and can point at who someone is.
 async function loadCommunitySightings(){
-  if(_hideCommunityFeedIfNative()){ loadCommunityStats(); return; }
+  const native=_hideCommunityFeedIfNative();
+  if(!await loadCommunityStats()||native)return;
   const feedEl=document.getElementById("comm-feed");
   if(!feedEl)return;
   feedEl.innerHTML=`<div class="comm-loading"><div class="s"></div>Loading birders…</div>`;
-  if(!supa){feedEl.innerHTML=`<div class="comm-empty">Connecting to community…</div>`;loadCommunityStats();return;}
   try{
-    // Group recent sightings by user + location + day
-    const since=new Date(Date.now()-30*24*3600*1000).toISOString();
-    const {data,error}=await supa.from("sightings")
-      .select("user_id,location_name,logged_at,profiles(username,avatar_color)")
-      .gte("logged_at",since)
-      .order("logged_at",{ascending:false})
-      .limit(200);
-    if(error||!data?.length){
+    // Other people's sightings can't be read (v99). This returns names, places and counts, never coordinates.
+    const {data,error}=await supa.rpc("community_feed");
+    if(error)throw error;
+    if(!data?.length){
       feedEl.innerHTML=`<div class="comm-empty">No community sightings yet.<br><span style="font-size:13px;color:var(--text3)">Log a bird to appear here!</span></div>`;
-      loadCommunityStats();return;
+      return;
     }
-    // Group by user + location + day (5-min session window)
-    const groups=[];
-    const seen=new Set();
-    data.forEach(s=>{
-      const day=s.logged_at?.substring(0,10)||"";
-      const loc=s.location_name||"somewhere";
-      const key=`${s.user_id}|${loc}|${day}`;
-      if(!seen.has(key)){
-        seen.add(key);
-        const group=data.filter(x=>x.user_id===s.user_id&&(x.location_name||"somewhere")===loc&&x.logged_at?.substring(0,10)===day);
-        groups.push({
-          username:s.profiles?.username||"birder",
-          avatar_color:s.profiles?.avatar_color||"#3D7A5C",
-          location:loc,
-          count:group.length,
-          latest:s.logged_at
-        });
-      }
-    });
-    // Sort by latest
-    groups.sort((a,b)=>new Date(b.latest)-new Date(a.latest));
+    const groups=data.map(g=>({username:g.username||"birder",location:g.location_name||"somewhere",count:g.sightings,latest:g.latest}));
     feedEl.innerHTML=groups.slice(0,25).map(g=>{
       const t=commTimeAgo(g.latest);
       const countStr=g.count===1?"1 sighting":`${g.count} sightings`;
@@ -8199,27 +8309,21 @@ async function loadCommunitySightings(){
     feedEl.innerHTML=`<div class="comm-empty">Couldn't load feed right now.</div>`;
     console.warn("community feed error",e);
   }
-  loadCommunityStats();
 }
 
+// Resolves true when there are enough birders to show the community.
 async function loadCommunityStats(){
-  if(!supa)return;
+  let d=null;
   try{
-    const weekAgo=new Date(Date.now()-7*24*3600*1000).toISOString();
-    const[{count:birders},{count:total},{data:speciesData},{count:weekCount}]=await Promise.all([
-      supa.from("profiles").select("*",{count:"exact",head:true}),
-      supa.from("sightings").select("*",{count:"exact",head:true}),
-      supa.from("sightings").select("bird_sci").not("bird_sci","is",null),
-      supa.from("sightings").select("*",{count:"exact",head:true}).gte("logged_at",weekAgo)
-    ]);
-    const species=new Set((speciesData||[]).map(s=>s.bird_sci)).size;
-    const fmt=n=>n>=1000?(n/1000).toFixed(1)+"k":String(n??0);
-    const el=id=>document.getElementById(id);
-    if(el("cs-birders"))el("cs-birders").textContent=fmt(birders);
-    if(el("cs-sightings"))el("cs-sightings").textContent=fmt(total);
-    if(el("cs-species"))el("cs-species").textContent=fmt(species);
-    if(el("cs-week"))el("cs-week").textContent=fmt(weekCount);
+    if(supa&&navigator.onLine){const {data,error}=await supa.rpc("community_stats");if(!error)d=data;}
   }catch(e){console.warn("community stats error",e);}
+  const show=Number(d?.birders)>=COMMUNITY_MIN_BIRDERS;
+  if(show){
+    const fmt=n=>n>=1000?(n/1000).toFixed(1)+"k":String(n??0);
+    for(const k of ["birders","sightings","species","week"])document.getElementById("cs-"+k).textContent=fmt(d[k]);
+  }
+  for(const id of ["comm-wrap","comm-feed-wrap"])document.getElementById(id).hidden=!show;
+  return show;
 }
 
 function commTimeAgo(iso){
@@ -8229,7 +8333,7 @@ function commTimeAgo(iso){
   if(m<60)return m+"m ago";
   const h=Math.round(m/60);
   if(h<24)return h===1?"1 hour ago":h+" hours ago";
-  const d=Math.round(h/24);
+  const d=Math.max(1,Math.round((_parseDay(_localDay())-_parseDay(_day(iso)))/86400000)); // calendar days
   if(d===1)return "Yesterday";
   if(d<7)return d+" days ago";
   return new Date(iso).toLocaleDateString("en",{day:"numeric",month:"short"});
@@ -8844,6 +8948,7 @@ async function saveSightingEdit(key,idx,row){
   if(place){done.textContent="Saving…";await _placeRegion(place);if(_shPicker!==picker||!LL.includes(entry)||!entry.history.includes(h))return;} // sheet closed meanwhile = cancelled
   _markCloudStale(entry,h.date);
   if(place){Object.assign(h,_sightingPlace(place));delete h.noRegion;delete entry.noRegion;} // no region yet? _backfillRegions finds it later from the coordinates
+  if(date!==_day(h.date))delete h.hour; // moved to another day, so the time no longer fits
   h.date=date;
   _syncLatest(entry);
   save();updateUI();
@@ -8949,7 +9054,7 @@ const EBIRD_LINKS={
 // already exported TO eBird. Neither is sent again (unless "everything" is
 // asked for, which still never sends eBird's own sightings back).
 const _EB_LEDGER_KEY="birden_ebird_ledger",_EB_IN_KEY="birden_ebird_in";
-const _ebKey=(sci,name,date)=>`${String(sci||name||"").toLowerCase().trim()}|${String(date||"").slice(0,10)}`;
+const _ebKey=(sci,name,date)=>`${String(sci||name||"").toLowerCase().trim()}|${_day(date)}`;
 function _ebLedger(key){
   key=key||_EB_LEDGER_KEY;
   let raw=null;try{raw=localStorage.getItem(key);}catch(_){}
@@ -8970,7 +9075,7 @@ function _ebSightings(){
   const out=[];
   LL.forEach(b=>{
     const hs=(b.history&&b.history.length)?b.history:[{date:b.date,city:b.city,lat:b.lat,lng:b.lng,isoSubdivision:b.isoSubdivision}];
-    hs.forEach(h=>{if(!h||!(h.date||b.date))return;out.push({b,h,date:String(h.date||b.date).slice(0,10)});});
+    hs.forEach(h=>{if(!h||!(h.date||b.date))return;out.push({b,h,date:_day(h.date||b.date)});});
   });
   return out;
 }
@@ -9014,12 +9119,14 @@ function _ebRecordCSV(rows){
 
 // Hand a file to the user: iOS share sheet in the app, Web Share where
 // supported, plain download on desktop.
-async function _shareFile(name,text,mime){
+async function _shareFile(name,text,mime){ // text, or a Blob
   const N=window.BirdenNative;
   const FS=N?.on&&N.plugin("Filesystem"),SH=N?.on&&N.plugin("Share");
   if(FS&&SH){
     try{
-      const w=await FS.writeFile({path:name,data:text,directory:"CACHE",encoding:"utf8"});
+      const w=text instanceof Blob // no encoding = base64
+        ?await FS.writeFile({path:name,directory:"CACHE",data:await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(",")[1]);f.onerror=no;f.readAsDataURL(text);})})
+        :await FS.writeFile({path:name,data:text,directory:"CACHE",encoding:"utf8"});
       await SH.share({title:name,files:[w.uri]});
       return "shared";
     }catch(e){if(/cancel/i.test(String(e?.message||e)))return "cancelled";console.warn("[Birden] native share failed",e);}
@@ -9612,7 +9719,7 @@ window._subnationalNames = {}; // cache: countryCode -> {regionCode: name}
 async function _fetchSubnationalNames(countryCode){
   if(window._subnationalNames[countryCode])return window._subnationalNames[countryCode];
   try{
-    const data=await fetchJSON(`${API.ebird}/ref/region/list/subnational1/${countryCode}?key=${EBIRD_KEY}`,{timeout:7000});
+    const data=await fetchJSON(`${API.ebird}/ref/region/list/subnational1/${countryCode}`,{timeout:7000});
     const map={};
     if(Array.isArray(data))data.forEach(item=>{if(item.code&&item.name)map[item.code]=item.name;});
     window._subnationalNames[countryCode]=map;
@@ -9623,7 +9730,7 @@ async function _fetchSubnationalNames(countryCode){
 async function _fetchEbirdRegionCount(isoCode){
   if(_ebirdRegionCache.has(isoCode))return _ebirdRegionCache.get(isoCode);
   try{
-    const data=await fetchJSON(`${API.ebird}/product/spplist/${isoCode}`,{timeout:8000,fetchOpts:{headers:{'X-eBirdApiToken':EBIRD_KEY}}});
+    const data=await fetchJSON(`${API.ebird}/product/spplist/${isoCode}`,{timeout:8000});
     const count=Array.isArray(data)?data.length:null;
     _ebirdRegionCache.set(isoCode,count);
     return count;
@@ -9796,6 +9903,7 @@ function buildColorRow(containerId){
         <input class="auth-input" id="login-password" type="password" placeholder="Password" autocomplete="current-password">
         <div class="auth-err" id="login-err"></div>
         <button class="auth-btn-primary" id="login-btn" onclick="doSignIn()">Sign in</button>
+        <button type="button" class="auth-toggle-btn auth-forgot" onclick="forgotPassword()">Forgot password?</button>
       </div>
       <div class="auth-toggle-row" style="margin-top:12px;">
         <span style="font-size:14px;color:var(--text3);">No account? </span>
@@ -9904,12 +10012,12 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
   const BirdenNative={
     get on(){return isNative();},
     plugin,
-    // first = a species new to this person: MEDIUM, then a LIGHT 120 ms later. Chosen over
-    // notification SUCCESS, which is the pattern iOS uses for payments and unlocks: brisker
-    // and more "task done" than a quiet noticing. log = a repeat sighting. tap = a chip.
-    // Returns "ok" | "off" | "missing" | "error" so Test vibration can say what happened.
-    async feel(kind,force){
-      if(!force&&localStorage.getItem("birden_haptics")==="off")return "off";
+    // first = a species new to this person: 40 ms, a 120 ms pause, 20 ms. log = a repeat sighting:
+    // 30 ms. tap = a chip: silent in the app. Only vibrate() is used there: on the owner's iPhone
+    // impact and notification were accepted but never felt (tested in v96).
+    // Returns "ok" | "off" | "missing" | "error".
+    async feel(kind){
+      if(localStorage.getItem("birden_haptics")==="off")return "off";
       if(!isNative()){ // Android browsers only; iOS Safari has no vibrate
         if(!navigator.vibrate)return "missing";
         return navigator.vibrate(kind==="first"?[20,120,10]:kind==="log"?20:5)?"ok":"missing";
@@ -9917,11 +10025,9 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
       const H=plugin("Haptics");
       if(!H){warnHaptics("plugin missing: run npx cap sync ios and rebuild");return "missing";}
       try{
-        if(kind==="tap"){await H.selectionStart();await H.selectionChanged();await H.selectionEnd();}
-        else{
-          await H.impact({style:"MEDIUM"});
-          if(kind==="first"){await new Promise(r=>setTimeout(r,120));await H.impact({style:"LIGHT"});}
-        }
+        if(kind==="first"){ // vibrate() resolves as it starts, so wait out the 40 ms too
+          await H.vibrate({duration:40});await new Promise(r=>setTimeout(r,160));await H.vibrate({duration:20});
+        }else if(kind==="log")await H.vibrate({duration:30});
         return "ok";
       }catch(e){warnHaptics((e&&e.message)||e);return "error";}
     },

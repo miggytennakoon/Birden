@@ -1,8 +1,8 @@
 // Fetch eBird country/region species lists + taxonomy once (no runtime calls).
-// Usage: node scripts/fetch-checklists.mjs LK IN MY ... [US-NJ US-CO MY-04]
+// Usage: EBIRD_API_KEY=... node scripts/fetch-checklists.mjs LK IN MY ... [US-NJ US-CO MY-04]
 // Writes scripts/.cache/spplist-<code>.json and scripts/.cache/taxonomy.json
 import fs from "node:fs"; import path from "node:path";
-const KEY = "ig3pq229kj2s"; const H = { headers: { "X-eBirdApiToken": KEY } };
+const KEY = process.env.EBIRD_API_KEY; const H = { headers: { "X-eBirdApiToken": KEY } };
 const dir = path.join(path.dirname(new URL(import.meta.url).pathname), ".cache");
 fs.mkdirSync(dir, { recursive: true });
 const tp = path.join(dir, "taxonomy.json");

@@ -1,6 +1,6 @@
 // In-memory stand-in for vendor/supabase.js. window.__db holds the rows; window.__net logs calls.
 // window.__keepDb = true: the rows survive a reload, like a real account.
-window.__db = (window.__keepDb && JSON.parse(localStorage.getItem('fake_db') || 'null')) || window.__seedDb || { profiles: [], sightings: [], sighting_private: [] };
+window.__db = (window.__keepDb && JSON.parse(localStorage.getItem('fake_db') || 'null')) || window.__seedDb || { profiles: [], sightings: [], sighting_private: [], suggestions: [] };
 window.__net = []; window.__fail = {}; window.__delay = 15;
 window.supabase = { createClient() {
   let session = JSON.parse(localStorage.getItem('fake_session') || 'null'); const subs = [];
@@ -30,7 +30,12 @@ window.supabase = { createClient() {
     return b;
   };
   const login = async (email, data) => { const user = { id: 'u-' + email.split('@')[0], email, user_metadata: data || {} }; await set({ user }, 'SIGNED_IN'); return { data: { user, session }, error: null }; };
-  return { from, rpc: async () => ({ error: null }), channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+  // Edge functions go over the network, so a test can route **/functions/v1/* and see the real request.
+  const functions = { invoke: async (name, { body, headers } = {}) => {
+    const r = await fetch('https://fake.supabase.co/functions/v1/' + name, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session ? 'token-' + session.user.id : 'sb_publishable_fake'), ...headers }, body: JSON.stringify(body) }).catch(() => null);
+    return !r ? { data: null, error: { name: 'FunctionsFetchError' } } : r.ok ? { data: await r.json(), error: null } : { data: null, error: { name: 'FunctionsHttpError', context: r } }; } };
+  return { from, functions, rpc: async (name) => { window.__net.push({ rpc: name }); return window.__rpc?.[name] || { data: null, error: null }; }, channel: () => ({ on() { return this; }, subscribe() { return this; } }),
     auth: { getSession: async () => ({ data: { session } }), onAuthStateChange: f => { subs.push(f); return { data: { subscription: { unsubscribe() {} } } }; },
-      signUp: ({ email, options }) => login(email, options?.data), signInWithPassword: ({ email }) => login(email), signOut: async () => { await set(null, 'SIGNED_OUT'); return {}; } } };
+      signUp: ({ email, options }) => login(email, options?.data), signInWithPassword: ({ email }) => login(email), updateUser: async (o) => { await new Promise(r => setTimeout(r, window.__delay)); window.__net.push({ auth: 'updateUser', keys: Object.keys(o).join(), len: o.password?.length }); return window.__authFail ? { data: null, error: { code: window.__authFail, message: 'fake' } } : { data: { user: session?.user }, error: null }; },
+      signOut: async () => { await set(null, 'SIGNED_OUT'); return {}; } } };
 } };

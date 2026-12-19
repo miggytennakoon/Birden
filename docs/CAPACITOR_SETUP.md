@@ -77,7 +77,8 @@ App target → **Signing & Capabilities** → tick *Automatically manage signing
 
 Notes: geolocation is shimmed in `<head>` (v83) so the very first location call goes to the
 native plugin; without it WKWebView shows a "localhost would like to use your location" prompt.
-`Camera.getPhoto` is deprecated in Capacitor 9 (`takePhoto`/`chooseFromGallery`) but still works.
+Don't use `Camera.getPhoto`: it is deprecated in Capacitor 9, and on iOS it refuses to run unless
+`Info.plist` has `NSPhotoLibraryAddUsageDescription`. Use `takePhoto` / `chooseFromGallery`.
 
 After any change to `index.html`: `npm run cap:sync` (rebuilds `www/` and copies it
 into the native project).
@@ -105,13 +106,13 @@ Native permission prompts need honest descriptions:
 **Wired now** (feature-detected, web fallback intact):
 - Geolocation → native CoreLocation via a `navigator.geolocation` shim (covers
   `tryGPS`, `gpsLocate`, and the radar locate automatically).
-- Haptics → light tap on logging a bird (falls back to `navigator.vibrate` on web).
+- Haptics → a short vibration on logging a bird (v96: `vibrate()` only) (falls back to `navigator.vibrate` on web).
 - Splash screen hide + status-bar style on launch.
-- Camera (v81) → "Take a photo" uses `Camera.getPhoto({source:"PROMPT"})`, and "Choose
-  from library" uses `source:"PHOTOS"`. Either way the photo goes into the same
-  iNaturalist photo-ID path (`handleImg`). If you cancel, nothing happens.
-- Local notifications (v81) → the dawn/dusk nudges are real scheduled notifications
-  (ids 1001/1002), via the `Notif` layer. The bell requests permission. The web keeps
+- Camera (v81) → "Take a photo" uses `Camera.takePhoto`, and "Choose
+  a photo" uses `Camera.chooseFromGallery` (not the older `getPhoto`, which fails here). Either way the photo goes into the same
+  photo-ID path (`handleImg`: crop, then Claude). If you cancel, nothing happens.
+- Local notifications (v81) → the daily reminder (v91, was dawn/dusk) is a real scheduled notification
+  (ids 1101–1107), via the `Notif` layer. Turning it on requests permission. The web keeps
   its `Notification` API, and every use of it is guarded, so nothing throws in the
   web view.
 - No microphone anywhere (Sound ID code removed in v81).

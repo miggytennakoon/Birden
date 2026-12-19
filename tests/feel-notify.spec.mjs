@@ -16,13 +16,13 @@ const run = async () => {
         return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ status: 'OK', results: { sunrise: at(7, 2), sunset: at(17, 30) } }) }); }
       return u.includes('localhost') || u.startsWith('data:') ? r.continue() : r.abort().catch(() => {}); });
     await page.addInitScript((o) => {
-      localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_ob_v', '78');
+      localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_prof_settings_open', '1'); localStorage.setItem('birden_ob_v', '78');
       localStorage.setItem('birden_invite_v1', '{"shown":"2026-01-01","reminded":"2026-01-02"}');
       if (!o.ask) localStorage.setItem('birden_nudge_asked', '1');
       if (o.oldOptIn) { localStorage.setItem('birden_notif_asked', 'asked'); }
       localStorage.setItem('birden_loc', JSON.stringify({ loc: { lat: 51.45, lng: -2.59, label: 'Bristol', cc: 'GB' }, locRegion: 'uk' }));
       window.__h = []; window.__ln = { perm: o.perm || 'prompt', asks: 0, sched: [], pend: o.oldOptIn ? { 1001: { id: 1001, schedule: { at: new Date(Date.now() + 864e5) } } } : {} }; window.__app = {};
-      const H = {}; for (const m of ['impact', 'selectionStart', 'selectionChanged', 'selectionEnd', 'notification']) H[m] = async a => { __h.push(a?.style || m); };
+      const H = {}; for (const m of ['impact', 'selectionStart', 'selectionChanged', 'selectionEnd', 'notification', 'vibrate']) H[m] = async a => { __h.push(a?.style || a?.type || (a?.duration ? m + a.duration : m)); };
       window.Capacitor = { isNativePlatform: () => true, Plugins: {
         ...(o.noHaptics ? {} : { Haptics: H }),
         App: { addListener: (n, f) => { __app[n] = f; }, getLaunchUrl: async () => null },
@@ -43,16 +43,22 @@ const run = async () => {
   let p = await open();
   // Haptics
   await p.evaluate(() => { curBird = { ...POOL[0] }; logBird(); });
-  R.firstPattern = (await hits(p)) === 'MEDIUM,LIGHT';
+  R.firstPattern = (await hits(p)) === 'vibrate40,vibrate20';
   await p.evaluate(() => { curBird = { ...POOL[0] }; addSighting(); });
-  R.repeatPattern = (await hits(p)) === 'MEDIUM';
+  R.repeatPattern = (await hits(p)) === 'vibrate30';
   R.calmRepeat = await p.evaluate(() => document.getElementById('toast-msg').textContent === `Another ${POOL[0].name}, noted · 2nd time this month`);
   R.ordinals = await p.evaluate(() => [1, 2, 3, 4, 11, 12, 13, 21, 22, 111].map(_ordinal).join() === '1st,2nd,3rd,4th,11th,12th,13th,21st,22nd,111th');
   R.backdatedNoClaim = await p.evaluate(() => _repeatLine(LL[0], '2020-01-01') === `Another ${POOL[0].name}, noted`);
   await p.evaluate(() => document.querySelector('.chip[data-cat="size"]').click());
-  R.chipTap = (await hits(p)) === 'selectionStart,selectionChanged,selectionEnd';
+  R.chipSilent = (await hits(p)) === '';
   await p.evaluate(() => { closeFirstModal(); go('profile'); });
-  await p.click('#set-hap-test'); R.testVibration = (await hits(p)) === 'MEDIUM,LIGHT';
+  // The toast stays centred from its first frame, and fades out instead of vanishing.
+  const tw = () => p.evaluate(async () => { const t = document.getElementById('toast'), out = []; toast('Sent two soft taps, a long enough line to wrap on a small phone'); const t0 = performance.now();
+    while (performance.now() - t0 < 100) { const r = t.getBoundingClientRect(); out.push(Math.abs(r.left + r.width / 2 - innerWidth / 2)); await new Promise(requestAnimationFrame); } return Math.max(...out); });
+  R.toastCentred = await tw() <= 2;
+  await p.waitForTimeout(3180); R.toastFades = await p.evaluate(() => document.getElementById('toast').className === 'bye');
+  R.toastReplacedMidFade = await tw() <= 2 && await p.evaluate(() => document.getElementById('toast').className === 'show'); await p.waitForTimeout(3600);
+  R.toastGone = !(await p.locator('#toast').isVisible());
   await p.click('#set-hap-sw'); await hits(p);
   await p.evaluate(() => { curBird = { ...POOL[1] }; logBird(); addSighting(); tog(document.querySelector('.chip[data-cat="size"]')); });
   R.switchOffSilent = (await hits(p)) === '' && await p.evaluate(() => localStorage.getItem('birden_haptics') === 'off');
@@ -62,7 +68,7 @@ const run = async () => {
   const ids = p => p.evaluate(() => Object.keys(__ln.pend).map(Number).sort());
   const okSet = p => p.evaluate(() => { const ns = Object.values(__ln.pend); return ns.length > 0 && ns.every(n => { const d = new Date(n.schedule.at); return n.id >= 1101 && n.id <= 1107 && d > new Date() && d.getHours() >= 7 && d.getHours() < 21; }); });
   R.neverAskedAtLaunch = await p.evaluate(() => __ln.asks === 0 && __ln.sched.length === 0);
-  R.startsOff = (await sub(p)) === 'Off' && !(await p.locator('#set-notif-test').isVisible());
+  R.startsOff = (await sub(p)) === 'Off';
   await p.click('#set-notif-sw'); await p.waitForTimeout(200);
   R.switchOpensPicker = await p.locator('#nudge-sheet').isVisible() && await p.evaluate(() => __ln.asks === 0 && document.querySelector('input[name=nudge-when]:checked').value === 'lunch');
   if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + '/reminder-picker.png' });
@@ -74,8 +80,6 @@ const run = async () => {
   const desc = await p.evaluate(() => _nudgeDesc(_nudgeCfg()).replace(/^./, c => c.toUpperCase()));
   R.rowShowsNext = (await sub(p)) === `${desc}. Next: ${want}` && await p.locator('#set-notif-cal').isVisible();
   if (process.env.SHOT_DIR) { await p.locator('.set-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(3300); await p.screenshot({ path: process.env.SHOT_DIR + '/settings.png' }); }
-  await p.click('#set-notif-test'); await p.waitForTimeout(200);
-  R.testInFiveSeconds = await p.evaluate(() => { const n = __ln.sched.find(n => n.id === 1099); const ms = n && +new Date(n.schedule.at) - n.when; return ms > 4000 && ms <= 5100; });
   R.noDawnDusk = await p.evaluate(() => !__ln.pend[1001] && !__ln.pend[1002] && !/dawn|dusk/i.test(document.getElementById('p-profile').textContent));
   // Calendar: a weekly 15-minute block on weekdays
   const ics = await p.evaluate(async () => { let got = null; const real = _shareFile; _shareFile = async (n, t) => { got = t; return 'downloaded'; }; await addNudgeToCalendar(); _shareFile = real; return got; });
@@ -117,8 +121,6 @@ const run = async () => {
   await p.click('#set-notif-sw'); await p.waitForTimeout(200); await p.click('#nudge-yes'); await p.waitForTimeout(400);
   R.blockedState = (await sub(p)) === 'Blocked in iOS Settings' && await p.locator('#set-notif-open').isVisible() && await p.evaluate(() => __ln.sched.length === 0);
   R.warnsOnce = warns.length === 1;
-  await p.click('#set-hap-test'); await p.waitForTimeout(100);
-  R.testSaysMissing = (await p.locator('#toast-msg').textContent()) === "Vibration isn't available here.";
 
   R.noPageErrors = errs.length === 0;
   console.log(JSON.stringify({ R, errs, warns }, null, 1));

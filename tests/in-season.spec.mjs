@@ -21,7 +21,7 @@ async function open({ ebird = 'ok', ll = [], seed = {}, onboarding = false, cloc
   if (clock) await p.clock.install({ time: NOW });
   await p.route('**/*', r => { // one handler: fulfil eBird, abort everything else that isn't ours
     const u = r.request().url();
-    if (u.includes('api.ebird.org') && u.includes('/data/obs/geo/recent')) {
+    if (u.includes('/functions/v1/ebird/') && u.includes('/data/obs/geo/recent')) {
       if (ebird === 'fail') return r.fulfill({ status: 500, body: 'no' });
       if (ebird === 'none') return r.abort();
       return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(/back=30/.test(u) ? MONTH : WEEK) });
