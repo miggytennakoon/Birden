@@ -1,4 +1,4 @@
-// v99: the app never reads other people's sightings; community numbers and the feed come from two functions.
+// v102: the community stays hidden until 10 people have joined.  v99: the app never reads other people's sightings; community numbers and the feed come from two functions.
 //   python3 -m http.server 8777 & node tests/private-sightings.spec.mjs
 import pkg from 'playwright';
 import fs from 'node:fs';
@@ -20,13 +20,26 @@ await p.addInitScript(() => {
 });
 await p.goto(BASE, { waitUntil: 'load' }); await p.waitForTimeout(1000);
 const text = s => p.evaluate(s => document.querySelector(s).textContent, s);
-await p.evaluate(async () => { __net.length = 0; await loadCommunitySightings(); await new Promise(r => setTimeout(r, 100)); });
-R.numbers = await p.evaluate(() => ['birders', 'sightings', 'species', 'week'].map(k => document.getElementById('cs-' + k).textContent).join()) === '3,1.2k,87,5';
+const load = birders => p.evaluate(async n => { if (n !== null) __rpc.community_stats.data.birders = n; __net.length = 0; await loadCommunitySightings(); }, birders);
+const shown = () => p.evaluate(() => ['comm-wrap', 'comm-stats', 'comm-feed-wrap'].map(i => document.getElementById(i).getClientRects().length > 0).join());
+const askedFeed = () => p.evaluate(() => __net.some(n => n.rpc === 'community_feed'));
+const raw = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+R.hiddenFromTheStart = /id="comm-wrap" hidden/.test(raw) && /id="comm-feed-wrap" hidden/.test(raw) && raw.indexOf('id="comm-wrap"') < raw.indexOf('The figures below reflect');
+await p.click('#n-profile'); await p.waitForTimeout(400);
+R.threeIsHidden = await shown() === 'false,false,false' && !await askedFeed();
+await load(9); R.nineIsHidden = await shown() === 'false,false,false' && !await askedFeed();
+await load(10); R.tenIsShown = await shown() === 'true,true,true';
+await load(12); R.twelveIsShown = await shown() === 'true,true,true';
+R.numbers = await p.evaluate(() => ['birders', 'sightings', 'species', 'week'].map(k => document.getElementById('cs-' + k).textContent).join()) === '12,1.2k,87,5';
 const feed = await text('#comm-feed');
 R.feed = /@a<b>x/.test(feed) && /2 sightings in Melaka/.test(feed) && /1 sighting in somewhere/.test(feed);
 R.neverReadsTheTable = await p.evaluate(() => !__net.some(n => n.table === 'sightings' || n.table === 'profiles'));
-await p.evaluate(async () => { __rpc.community_feed = { data: null, error: { message: 'x' } }; __rpc.community_stats = { data: null, error: { message: 'x' } }; await loadCommunitySightings(); });
-R.calmWhenItFails = /Couldn't load feed/.test(await text('#comm-feed')) && await text('#cs-birders') === '3';
+await p.evaluate(async () => { __rpc.community_feed = { data: null, error: { message: 'x' } }; await loadCommunitySightings(); });
+R.calmWhenItFails = /Couldn't load feed/.test(await text('#comm-feed')) && await text('#cs-birders') === '12';
+const good = await p.evaluate(() => JSON.parse(JSON.stringify(__rpc.community_stats)));
+await p.evaluate(() => { __rpc.community_stats = { data: null, error: { message: 'x' } }; }); await load(null); R.errorHides = await shown() === 'false,false,false' && !await askedFeed();
+await p.evaluate(g => { __rpc.community_stats = g; }, good); await load(12); await p.context().setOffline(true); await load(12); R.offlineHides = await shown() === 'false,false,false'; await p.context().setOffline(false);
+await p.evaluate(() => { window.BirdenNative = { ...window.BirdenNative, on: true }; }); await load(12); R.iosShowsNumbersOnly = await shown() === 'true,true,false' && !await askedFeed();
 // The migration itself: no coordinates leave the functions, and reading is for the owner only.
 R.sqlNoCoords = !/\b(lat|lng|sub_location|notes)\b/.test(SQL) && !/select \*/i.test(SQL);
 R.sqlOwnerOnly = /drop policy if exists "Public sightings"/.test(SQL) && /for select to authenticated using \(\(select auth\.uid\(\)\) = user_id\)/.test(SQL);

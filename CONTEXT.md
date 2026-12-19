@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v101**). Last refreshed 18 Dec 2026.
+> to the newest `birden_vNN.html`, currently **v102**). Last refreshed 18 Dec 2026.
 > **Short on time? Read section 0.** It says where things stand and what is left.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v101**, on branch `v94-photo-id`, pull request #19 (open, not merged) |
+| Newest version | **v102**, on branch `v94-photo-id`, pull request #19 (open, not merged) |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v101 added**
+**What v94 to v102 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -37,9 +37,10 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 - **v101** "Forgot password?" explains plainly that there's no reset link. Change password in Settings. TestFlight
   tidy-ups: the encryption answer and a privacy manifest. Share moment uses Wikipedia's lead photos (30 of 30 birds
   tried had a good one) and no longer shows a drawing.
+- **v102** The community numbers and feed stay hidden until 10 people have joined.
 
 **Set up in the dashboards (done)**
-- Anthropic: key stored as a server secret, prepaid credit, 50 photos a day for everyone together.
+- Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
 - Supabase: photo ID, suggestions, photo ID switch and private sightings (v99) migrations applied. Private
   sightings was checked on 18 Dec 2026: a signed-out stranger gets 0 rows, the owner still sees all of theirs.
   The live v93 website's community numbers and feed are off until v99 goes there; sync still works.
@@ -76,9 +77,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 7. Get the privacy policy checked by someone who knows UK/EU law.
 
 **Waiting for the owner to decide**
-- Hide the community numbers on Profile until about 10 people have joined?
 - Close the old pull request #17 (v84)?
-- Is auto-reload off in the Anthropic Console? Worth a look, so prepaid credit can't top itself up.
 
 ---
 
@@ -235,6 +234,9 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   (and in the radar/rare strip, and CSV-imported names/cities) are escaped via
   `escapeHTML()` before innerHTML — stored-XSS guard added in Phase 4.
 - Sign in / Join / Sign out. **Delete account** (v80) sits at the bottom of Profile when you're signed in. It goes through an in-app sheet and calls the Supabase RPC `delete_my_account()`. The birds on the phone stay.
+- **Hidden until 10 people have joined (v102):** `COMMUNITY_MIN_BIRDERS`. `loadCommunityStats()` shows the numbers and
+  the feed only when `community_stats()` answers with at least that many. Fewer, an error or offline: hidden, with no
+  message, and `community_feed()` isn't called. Tests: `private-sightings`.
 - The community sightings feed is **web only**. The iOS app shows just the community stats (Apple 1.2).
 - **Offline regions** *(Phase 5, v79)* — save a country's birds to the device (like
   Merlin packs). The list shows your area first, then saved packs, then popular countries,
@@ -248,7 +250,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   of them should call `_profFold(name,true)` first.
 - **Share an idea (v95)** — one text box, signed in or out, 3 a day per device (v96). Saves to the Supabase table
   `suggestions` (`supabase/migrations/20261218_suggestions.sql`). The app can only add rows; read them in
-  Table Editor → suggestions. `BUILD` (now "v101") is sent along, so change it with every new version.
+  Table Editor → suggestions. `BUILD` (now "v102") is sent along, so change it with every new version.
 
 ### Identify (central FAB)
 - The binoculars button only scrolls: it opens Discover with the whole "Identify a bird" card just below
@@ -298,7 +300,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v101.html` (~10,100 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v102.html` (~10,100 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -636,7 +638,7 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94 to v101** (`index.html`, sw cache `birden-shell-v101`) are on the branch
+The website is on **v93**. **v94 to v102** (`index.html`, sw cache `birden-shell-v102`) are on the branch
 `v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
 remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.

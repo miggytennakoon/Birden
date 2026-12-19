@@ -1362,7 +1362,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     </div>
     <div id="prof-thismonth" style="text-align:center;font-size:13px;color:var(--text3);margin-top:8px;min-height:15px;"></div>
 
-    <!-- Community Stats -->
+    <!-- Community numbers: hidden until COMMUNITY_MIN_BIRDERS have joined (loadCommunityStats) -->
+    <div id="comm-wrap" hidden>
     <div style="padding:10px 16px 0;font-size:13px;color:var(--text3);font-style:italic;line-height:1.5;">The figures below reflect the whole Birden community, not just your own sightings.</div>
     <div class="comm-stats" id="comm-stats">
       <div class="comm-stat"><div class="comm-stat-n" id="cs-birders">–</div><div class="comm-stat-l">Birders</div></div>
@@ -1370,9 +1371,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="comm-stat"><div class="comm-stat-n" id="cs-species">–</div><div class="comm-stat-l">Species Logged</div></div>
       <div class="comm-stat"><div class="comm-stat-n" id="cs-week">–</div><div class="comm-stat-l">This Week</div></div>
     </div>
+    </div>
 
     <!-- Community Sightings Feed (web only — hidden in the iOS app, see _hideCommunityFeedIfNative) -->
-    <div id="comm-feed-wrap">
+    <div id="comm-feed-wrap" hidden>
     <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Community Sightings</div><button class="sec-action" onclick="loadCommunitySightings()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh</button></div>
     <div id="comm-feed"><div class="comm-loading"><div class="s"></div>Loading birders…</div></div>
     </div>
@@ -1817,7 +1819,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const BUILD="v101"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v102"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -1836,6 +1838,7 @@ const EBIRD_KEY="ig3pq229kj2s";
 // ── 3a: EXTERNAL SERVICE CONFIG — one place to see/swap every data endpoint ──
 // Supabase (SUPA_URL/SUPA_KEY, in its own init block) and the Leaflet / Google
 // Fonts CDNs are declared elsewhere; the eBird key is EBIRD_KEY above.
+const COMMUNITY_MIN_BIRDERS=10; // community numbers and feed stay hidden until this many people have joined
 const API={
   inat:"https://api.inaturalist.org/v1",
   ebird:"https://api.ebird.org/v2",
@@ -8275,19 +8278,21 @@ function _hideCommunityFeedIfNative(){
   const w=document.getElementById("comm-feed-wrap"); if(w) w.style.display="none";
   return true;
 }
+// Community numbers and feed stay hidden, with nothing in their place, until enough people have joined:
+// with a handful of birders they look empty and can point at who someone is.
 async function loadCommunitySightings(){
-  if(_hideCommunityFeedIfNative()){ loadCommunityStats(); return; }
+  const native=_hideCommunityFeedIfNative();
+  if(!await loadCommunityStats()||native)return;
   const feedEl=document.getElementById("comm-feed");
   if(!feedEl)return;
   feedEl.innerHTML=`<div class="comm-loading"><div class="s"></div>Loading birders…</div>`;
-  if(!supa){feedEl.innerHTML=`<div class="comm-empty">Connecting to community…</div>`;loadCommunityStats();return;}
   try{
     // Other people's sightings can't be read (v99). This returns names, places and counts, never coordinates.
     const {data,error}=await supa.rpc("community_feed");
     if(error)throw error;
     if(!data?.length){
       feedEl.innerHTML=`<div class="comm-empty">No community sightings yet.<br><span style="font-size:13px;color:var(--text3)">Log a bird to appear here!</span></div>`;
-      loadCommunityStats();return;
+      return;
     }
     const groups=data.map(g=>({username:g.username||"birder",location:g.location_name||"somewhere",count:g.sightings,latest:g.latest}));
     feedEl.innerHTML=groups.slice(0,25).map(g=>{
@@ -8306,22 +8311,21 @@ async function loadCommunitySightings(){
     feedEl.innerHTML=`<div class="comm-empty">Couldn't load feed right now.</div>`;
     console.warn("community feed error",e);
   }
-  loadCommunityStats();
 }
 
+// Resolves true when there are enough birders to show the community.
 async function loadCommunityStats(){
-  if(!supa)return;
+  let d=null;
   try{
-    const {data,error}=await supa.rpc("community_stats");
-    if(error||!data)return; // the dashes stay
-    const {birders,sightings:total,species,week:weekCount}=data;
-    const fmt=n=>n>=1000?(n/1000).toFixed(1)+"k":String(n??0);
-    const el=id=>document.getElementById(id);
-    if(el("cs-birders"))el("cs-birders").textContent=fmt(birders);
-    if(el("cs-sightings"))el("cs-sightings").textContent=fmt(total);
-    if(el("cs-species"))el("cs-species").textContent=fmt(species);
-    if(el("cs-week"))el("cs-week").textContent=fmt(weekCount);
+    if(supa&&navigator.onLine){const {data,error}=await supa.rpc("community_stats");if(!error)d=data;}
   }catch(e){console.warn("community stats error",e);}
+  const show=Number(d?.birders)>=COMMUNITY_MIN_BIRDERS;
+  if(show){
+    const fmt=n=>n>=1000?(n/1000).toFixed(1)+"k":String(n??0);
+    for(const k of ["birders","sightings","species","week"])document.getElementById("cs-"+k).textContent=fmt(d[k]);
+  }
+  for(const id of ["comm-wrap","comm-feed-wrap"])document.getElementById(id).hidden=!show;
+  return show;
 }
 
 function commTimeAgo(iso){
