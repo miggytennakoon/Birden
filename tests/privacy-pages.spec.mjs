@@ -16,10 +16,10 @@ const run = async () => {
   const results = {
     noScripts: noScripts(priv) && noScripts(sup),
     noRemoteResources: noRemoteResources(priv) && noRemoteResources(sup),
-    lastUpdated: /Last updated 19 December 2026/.test(priv) && /This goes through our server, so eBird doesn't see your IP address/.test(priv),
+    lastUpdated: /Last updated 21 December 2026/.test(priv) && /This goes through our server, so eBird doesn't see your IP address/.test(priv),
     contactReal: !/SUPPORT_EMAIL|hotmail/i.test(priv + sup) && /href="mailto:[^"@]+@[^"]+"/.test(priv) && /href="mailto:[^"@]+@[^"]+"/.test(sup),
     noTodos: !/TODO/.test(priv) && !/TODO/.test(sup),
-    communityFeedDisclosed: /username, the place names of your sightings and when they were logged/.test(priv),
+    communityFeedDisclosed: /username, the region or country of your sightings .*and when they were logged/.test(priv) && /never shows the place names you saved or your exact coordinates/.test(priv),
     deletionExplained: /Profile → Delete account/.test(priv) && /Profile → Delete account/.test(sup),
     ipProviders: /ipwho\.is/.test(priv) && /ipapi\.co/.test(priv) && !/ip-api/.test(priv),
     locationServices: ['eBird', 'iNaturalist', 'OpenStreetMap', 'Open-Meteo'].every(s => priv.includes(s)),

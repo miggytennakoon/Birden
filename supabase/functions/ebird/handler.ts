@@ -3,6 +3,7 @@
 // Nothing about the request is stored, except a daily count against a hashed IP address.
 
 export const IP_CAP = 1500; // new questions a day per address: a busy day is under 100, but phones can share one
+export const TOTAL_CAP = 20000; // new questions a day for everyone together, so the key never sees heavy use (EBIRD_DAILY_TOTAL)
 const EBIRD = "https://api.ebird.org/v2";
 const AGENT = "bird-sightings-app/1.0"; // eBird answers 418 to Deno's default User-Agent, even with a good key
 const MIN = 60, DAY = 86400;
@@ -10,7 +11,8 @@ const MIN = 60, DAY = 86400;
 export type Deps = {
   key: string | undefined; // EBIRD_API_KEY
   fetch: (url: string, init: RequestInit) => Promise<Response>;
-  claim: (subject: string, cap: number) => Promise<number>; // today's new count, -1 at the cap
+  claim: (subject: string, kind: "ip" | "total", cap: number) => Promise<number>; // today's new count, -1 at the cap
+  totalCap?: number; // defaults to TOTAL_CAP
   cache: Map<string, { body: string; until: number }>; // answers shared by everyone, while this instance is warm
   now: () => number;
 };
@@ -77,7 +79,9 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
   const ip = req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
   // If the counter itself is down, people still get their birds.
-  if (await deps.claim(await sha256("ebird-ip:" + ip), IP_CAP).catch(() => 0) < 0) return fail("limit", 429);
+  if (await deps.claim(await sha256("ebird-ip:" + ip), "ip", IP_CAP).catch(() => 0) < 0) return fail("limit", 429);
+  // One count for everyone, under its own name so it never touches photo ID's total.
+  if (await deps.claim("ebird-total", "total", deps.totalCap || TOTAL_CAP).catch(() => 0) < 0) return fail("limit", 429);
 
   try {
     const r = await deps.fetch(EBIRD + ask, { headers: { "X-eBirdApiToken": deps.key, "User-Agent": AGENT }, signal: AbortSignal.timeout(15_000) });

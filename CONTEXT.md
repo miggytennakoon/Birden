@@ -9,14 +9,14 @@
 
 ---
 
-## 0. Where we are (20 Dec 2026): start here
+## 0. Where we are (21 Dec 2026): start here
 
 **In one line:** the app is close to ready for a few friends to try; the App Store comes after that.
 
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v105**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v106** (part one committed, part two in progress), on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v105 added**
+**What v94 to v106 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -44,7 +44,21 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   one each day.
 - **v105** Text from the network can't run code: bird pages, lists, regions and map popups all escape it. The app no
   longer writes to the shared bird text. The old Friends code is deleted. Tapping an endemic on Profile opens it again.
-  Its migration, `20261221_lock_down.sql`, is **not applied yet**.
+  Its migration, `20261221_lock_down.sql`, was **applied by the owner on 21 Dec 2026** and checked: only the read
+  policy is left on the bird text, `friendships` is gone, the username check and both indexes are there.
+- **v106, part one (safety and data)**
+  - The website's community feed shows a region or country, never a place name (some ended in exact coordinates).
+    Place names lose any trailing coordinates in eBird imports, new sightings and the Where list.
+  - Regions found on the phone are added to the account's sightings (only the two region columns can be changed).
+  - Discover without eBird shows only birds tagged for the area ("Common birds for Malaysia"), no Mallard or Canada
+    Goose in Kuala Lumpur, and the eBird credit hides when nothing came from eBird.
+  - Bird pages: "From Wikipedia (CC BY-SA)" link, and the built-in fact shows if nothing answers in 6 seconds.
+  - The eBird function has a daily total for everyone (`EBIRD_DAILY_TOTAL`, default 20,000). Needs a redeploy.
+  - The iPhone privacy manifest lists what's collected (`docs/APP_STORE_PRIVACY.md` has the App Store answers).
+  - Text follows the iPhone's Larger Text setting, the website can be zoomed, tap areas are 44 pt, and the
+    binoculars button never covers the last row.
+  - Migration `20261222_feed_and_regions.sql` is **not applied yet**. Duplicate cleanup
+    (`docs/sql/remove_duplicate_sightings.sql`, 17 extra copies) **waits for the owner's yes**.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -70,9 +84,8 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-0. Apply `supabase/migrations/20261221_lock_down.sql` in the SQL Editor, then check the Security Advisor again. Until
-   then, any signed-in person can still change the shared bird text. v105 shows it as plain text, but the live v93
-   website would still run code hidden in it.
+0. Apply `supabase/migrations/20261222_feed_and_regions.sql` and redeploy the `ebird` function (v106). Decide on the
+   duplicate cleanup.
 1. On the iPhone (v105), check reminders show whole quotes, and try nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
 2. Check that one account on two devices ends up with the same list.
@@ -311,7 +324,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v105.html` (~9,950 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v106.html` (~10,050 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).

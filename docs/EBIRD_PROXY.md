@@ -63,3 +63,15 @@ v103 is on the website and on every phone, then ask eBird to switch the old key 
 - **Limit:** 1,500 new questions a day per IP address, stored as a hash, in the counter photo ID already uses
   (`claim_photo_id`). No new migration. Shared answers don't count. If the counter is down, birds still load.
 - **Tests:** `node tests/run-handler-tests.mjs` (the function) and `tests/ebird-proxy.spec.mjs` (the app).
+
+## Daily total (v106)
+
+Besides 1,500 a day per address, the function stops at **20,000 new questions a day for everyone together**, so a
+surge can't use the key heavily. It counts in the same table as photo ID, under its own name (`ebird-total`), so it
+never touches photo ID's limit. Answers already shared from the function's memory don't count. At the limit people
+get the same calm "limit" answer and the app shows its built-in birds. To change it, add a secret
+`EBIRD_DAILY_TOTAL` (a number). Redeploy after changing the function:
+
+```bash
+npx supabase@latest functions deploy ebird --project-ref lkbwrphnwanvwgcjkmjd
+```

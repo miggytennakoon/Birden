@@ -1,18 +1,19 @@
 // deno test supabase/functions/ebird/        (no network, no packages)
 // No Deno? node tests/run-handler-tests.mjs runs the same file.
-import { type Deps, handle, IP_CAP } from "./handler.ts";
+import { type Deps, handle, IP_CAP, TOTAL_CAP } from "./handler.ts";
 
 const KEY = "test-ebird-key";
 const eq = (a: unknown, b: unknown, what = "") => {
   if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`);
 };
 function world({ key = KEY as string | undefined, status = 200, body = '[{"a":1}]' } = {}) {
-  const w = { asked: [] as { url: string; token: string; agent: string }[], counts: new Map<string, number>(), t: 1e12, status, body, dbDown: false, deps: null as unknown as Deps };
+  const w = { asked: [] as { url: string; token: string; agent: string }[], counts: new Map<string, number>(), kinds: new Map<string, string>(), t: 1e12, status, body, dbDown: false, deps: null as unknown as Deps };
   w.deps = {
     key, cache: new Map(), now: () => w.t,
     fetch: (url, init) => { const h = init.headers as Record<string, string>; w.asked.push({ url, token: h["X-eBirdApiToken"], agent: h["User-Agent"] }); return Promise.resolve(new Response(w.body, { status: w.status })); },
-    claim: (s, cap) => {
+    claim: (s, kind, cap) => {
       if (w.dbDown) return Promise.reject(new Error("down"));
+      w.kinds.set(s, kind);
       const n = w.counts.get(s) || 0; if (n >= cap) return Promise.resolve(-1);
       w.counts.set(s, n + 1); return Promise.resolve(n + 1);
     },
@@ -75,7 +76,7 @@ Deno.test("cache headers: minutes for sightings, days for lists", async () => {
 Deno.test("people in the same place share one answer, until it's old", async () => {
   const w = world();
   await get(w, NEAR); await get(w, NEAR.replace("51.4567", "51.4561"), "8.8.8.8");
-  eq([w.asked.length, w.counts.size], [1, 1], "shared");
+  eq([w.asked.length, w.counts.size], [1, 2], "shared"); // one address, and the total
   w.t += 301_000; await get(w, NEAR); eq(w.asked.length, 2, "asked again");
 });
 
@@ -88,7 +89,7 @@ Deno.test("the shared answers stay within a size, oldest dropped first", async (
 Deno.test("daily limit per address, stored only as a hash", async () => {
   const w = world(), one = () => { w.deps.cache.clear(); return get(w, NEAR); };
   eq((await one()).status, 200);
-  const [s] = w.counts.keys(); eq(/^[0-9a-f]{64}$/.test(s), true, "hashed");
+  const [s] = w.counts.keys(); eq(/^[0-9a-f]{64}$/.test(s), true, "hashed"); eq(w.kinds.get(s), "ip");
   w.counts.set(s, IP_CAP);
   const r = await one(); eq([r.status, r.text, r.cache], [429, '{"error":"limit"}', "no-store"]);
   eq((await get(w, NEAR, "8.8.8.8")).status, 200, "someone else is fine");
@@ -100,4 +101,17 @@ Deno.test("eBird failing is a 502 that nobody keeps", async () => {
     const w = world(o), r = await get(w, "/product/spplist/GB");
     eq([r.status, r.text, r.cache, w.deps.cache.size], [502, '{"error":"upstream"}', "no-store", 0]);
   }
+});
+
+Deno.test("one daily total for everyone, separate from photo ID's", async () => {
+  const w = world(), one = (ip: string) => { w.deps.cache.clear(); return get(w, NEAR, ip); };
+  eq(TOTAL_CAP, 20000);
+  eq((await one("1.1.1.1")).status, 200);
+  eq([w.kinds.get("ebird-total"), w.counts.get("ebird-total")], ["total", 1]);
+  w.counts.set("ebird-total", TOTAL_CAP);
+  const r = await one("2.2.2.2"); eq([r.status, r.text, r.cache], [429, '{"error":"limit"}', "no-store"]);
+  w.deps.totalCap = 5; w.counts.set("ebird-total", 4); eq((await one("3.3.3.3")).status, 200, "a lower cap from the setting");
+  eq((await one("4.4.4.4")).status, 429, "and it holds");
+  w.deps.cache.clear(); w.deps.cache.set("/product/spplist/GB", { body: "[]", until: w.t + 1e9 });
+  eq((await get(w, "/product/spplist/GB", "5.5.5.5")).status, 200, "a shared answer costs nothing, even at the cap");
 });

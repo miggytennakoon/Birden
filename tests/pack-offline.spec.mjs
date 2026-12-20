@@ -14,7 +14,7 @@
 // Run: node tests/pack-offline.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v105.html';
+const BASE = 'http://localhost:8777/birden_v106.html';
 // A real (tiny, solid green) PNG so the saved photo actually renders.
 const IMG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAIAAABqVuVZAAAAeklEQVR4nO3QMQ0AIADAMISiASGoxgEPBzuaTMDSMffSpfH9IB4gQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQG8dFGLh0i5ikDQAAAAASUVORK5CYII=', 'base64');
 
@@ -112,7 +112,7 @@ const run = async () => {
       savedLabel: /Saved/.test(document.getElementById('dp-rar')?.innerText || '') && !/Seen often here/.test(document.getElementById('dp-rar')?.innerText || ''),
       credit: /Photo: \(c\) Photographer/.test(gtext),
       text: /reed beds/.test(document.getElementById('dp-learn')?.innerText || ''),
-      textCredit: /Text: Wikipedia \(CC BY-SA\)/.test(document.getElementById('dp-learn')?.innerText || ''),
+      textCredit: /From Wikipedia \(CC BY-SA\)/.test(document.getElementById('dp-learn')?.innerText || ''),
     };
 
     // E2 — a listed bird with no saved photo gets the offline silhouette, not a blank

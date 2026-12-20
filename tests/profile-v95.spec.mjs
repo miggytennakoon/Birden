@@ -20,7 +20,10 @@ const shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/$
 const vis = (p, s) => p.locator(s).isVisible();
 
 let p = await open();
+// v106: the credit shows only when eBird sent birds
+await p.evaluate(() => { ebBirds = [{ sci: 'Erithacus rubecula', name: 'European Robin' }]; renderBirds(); });
 R.creditOnDiscover = /^Sightings from eBird\.org$/.test((await p.locator('#p-discover .ebird-credit').innerText()).trim()) && await vis(p, '#p-discover .ebird-credit')
+  && await p.evaluate(() => { ebBirds = []; renderBirds(); return document.querySelector('#p-discover .ebird-credit').hidden; })
   && await p.evaluate(() => { let u; const o = window.open; window.open = x => { u = x; }; document.querySelector('#p-discover .ebird-credit a').click(); window.open = o; return u === 'https://ebird.org/' && getComputedStyle(document.querySelector('.ebird-credit')).fontSize === '12px'; });
 await p.click('#n-profile');
 R.creditOnProfile = /Bird sightings from eBird\.org \(Cornell Lab of Ornithology\)/.test(await p.locator('#p-profile').innerText());
@@ -40,7 +43,7 @@ R.emptyCantSend = await p.locator('#idea-send').isDisabled(); await p.fill('#ide
 R.nothingSentYet = (await rows()).length === 0;
 await send('  A map of quiet parks  '); await p.locator('#idea-msg').scrollIntoViewIfNeeded(); await shot(p, 'idea-sent');
 const one = await rows();
-R.oneRow = one.length === 1 && one[0].body === 'A map of quiet parks' && one[0].user_id === null && one[0].app_version === 'v105' && one[0].platform === 'web';
+R.oneRow = one.length === 1 && one[0].body === 'A map of quiet parks' && one[0].user_id === null && one[0].app_version === 'v106' && one[0].platform === 'web';
 R.thanks = await msg() === "Thank you, it's on its way." && await p.inputValue('#idea-txt') === '' && await p.locator('#idea-send').isDisabled();
 await p.evaluate(() => { window.__fail['suggestions:insert'] = true; }); await send('Keep me');
 R.failureKeepsText = await msg() === "Couldn't send just now. Try again when you're online." && await p.inputValue('#idea-txt') === 'Keep me' && await p.locator('#idea-send').isEnabled();

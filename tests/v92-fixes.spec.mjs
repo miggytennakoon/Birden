@@ -56,7 +56,8 @@ const stored = p => p.evaluate(() => JSON.parse(localStorage.birden_ll).map(b =>
 
 const { page, errs, hits } = await open();
 // 1 — zoom
-ok('viewport locks page zoom', /maximum-scale=1.*user-scalable=no.*viewport-fit=cover/.test(await page.getAttribute('meta[name=viewport]', 'content')));
+// v106: the website can be pinch-zoomed; the iPhone app sets its own fixed scale (tests/safety-v106.spec.mjs)
+ok('website viewport allows zoom', !/user-scalable=no|maximum-scale/.test(await page.getAttribute('meta[name=viewport]', 'content')));
 ok('fields are 16px or more', await page.evaluate(() => [...document.querySelectorAll('input,select,textarea')].every(e => parseFloat(getComputedStyle(e).fontSize) >= 16)));
 ok('double-tap zoom off on buttons', await page.evaluate(() => getComputedStyle(document.querySelector('button')).touchAction === 'manipulation'));
 // 6 — rare
