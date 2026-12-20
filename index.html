@@ -959,36 +959,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .auth-username-status{font-size:13px;min-height:18px;text-align:center;}
 .auth-username-status.ok{color:var(--green);}
 .auth-username-status.err{color:var(--red);}
-/* Friend modal */
-.friend-result{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;}
-.friend-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.friend-name{font-size:14px;font-weight:600;color:var(--text);}
-.friend-add-btn{margin-left:auto;background:var(--green-lt);border:none;color:var(--green);font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;cursor:pointer;font-family:"DM Sans",sans-serif;}
-/* Logged together */
-.together-card{background:var(--surface);border-radius:20px;padding:28px 24px;text-align:center;max-width:300px;margin:0 auto;box-shadow:var(--shadow-lg);}
-.together-birds{display:flex;justify-content:center;margin-bottom:12px;}
-.together-title{font-family:"Lora",serif;font-size:20px;font-weight:700;color:var(--green);margin-bottom:8px;}
-.together-msg{font-size:14px;color:var(--text2);line-height:1.6;}
-@keyframes bird-fly{0%{transform:translateX(0);}50%{transform:translateX(8px);}100%{transform:translateX(0);}}
-.bird-l{animation:bird-fly 1.2s ease-in-out infinite;}
-.bird-r{animation:bird-fly 1.2s ease-in-out infinite reverse;}
-
 
 .prof-auth-cta{background:var(--green);color:#fff;border:none;border-radius:12px;padding:9px 20px;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;}
 .prof-av{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:6px;}
 .sec-action{background:none;border:1px solid var(--border2);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;font-family:"DM Sans",sans-serif;display:flex;align-items:center;gap:4px;}
-/* Friend feed */
-.feed-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:15px;color:var(--text2);}
-.feed-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.feed-body{flex:1;line-height:1.4;}
-.feed-who{font-weight:600;color:var(--text);}
-.feed-bird{color:var(--green);font-weight:600;cursor:pointer;}
-.feed-loc{color:var(--text3);}
-.feed-ago{font-size:13px;color:var(--text3);flex-shrink:0;}
-.feed-empty{padding:24px 16px;text-align:center;font-size:14px;color:var(--text3);line-height:1.8;}
-.feed-add-btn{background:var(--green-lt);border:none;color:var(--green);font-size:13px;font-weight:600;padding:6px 14px;border-radius:99px;cursor:pointer;font-family:"DM Sans",sans-serif;margin-top:8px;}
-
-
 /* ── WORLD RANGE MAP ── */
 .dp-range-title{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
 .dp-range-map{width:100%;border-radius:12px;overflow:hidden;position:relative;background:none;min-height:auto;}
@@ -1759,7 +1733,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
    create table if not exists public.profiles (
      id uuid references auth.users primary key,
-     username text unique not null,
+     username text unique not null check (username ~ '^[a-z0-9_]{3,20}$'),
      avatar_color text default '#3D7A5C',
      join_date timestamptz default now(),
      total_sightings int default 0,
@@ -1768,8 +1742,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    );
    alter table public.profiles enable row level security;
    create policy "Public profiles" on public.profiles for select using (true);
-   create policy "Own profile insert" on public.profiles for insert with check (auth.uid()=id);
-   create policy "Own profile update" on public.profiles for update using (auth.uid()=id);
+   create policy "Own profile insert" on public.profiles for insert with check ((select auth.uid())=id);
+   create policy "Own profile update" on public.profiles for update using ((select auth.uid())=id);
 
    create table if not exists public.sightings (
      id bigserial primary key,
@@ -1789,8 +1763,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    alter table public.sightings enable row level security;
    create policy "Own sightings read" on public.sightings for select to authenticated using ((select auth.uid())=user_id);
    -- community_stats() and community_feed(): supabase/migrations/20261220_private_sightings.sql
-   create policy "Own sightings insert" on public.sightings for insert with check (auth.uid()=user_id);
-   create policy "Own sightings delete" on public.sightings for delete using (auth.uid()=user_id);
+   create policy "Own sightings insert" on public.sightings for insert with check ((select auth.uid())=user_id);
+   create policy "Own sightings delete" on public.sightings for delete using ((select auth.uid())=user_id);
 
    create table if not exists public.bird_info_cache (
      id bigserial primary key,
@@ -1805,21 +1779,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    );
    alter table public.bird_info_cache enable row level security;
    create policy "Public cache read" on public.bird_info_cache for select using (true);
-   create policy "Authenticated cache write" on public.bird_info_cache for insert with check (auth.role()='authenticated');
-   create policy "Authenticated cache update" on public.bird_info_cache for update using (auth.role()='authenticated');
-
-   create table if not exists public.friendships (
-     user_a uuid references public.profiles(id) on delete cascade,
-     user_b uuid references public.profiles(id) on delete cascade,
-     created_at timestamptz default now(),
-     primary key (user_a, user_b)
-   );
-   alter table public.friendships enable row level security;
-   create policy "Friendships visible" on public.friendships for select using (true);
-   create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
+   -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v104"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v105"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2630,8 +2593,8 @@ function buildKeyFeaturesCard(bird) {
   return `
     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:18px 16px;background:var(--bg2);border-radius:16px;">
       <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:8px;">📴 Offline · Key Features</div>
-      <div style="font-family:'Lora',serif;font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;">${bird.name}</div>
-      ${features.map(f=>`<div style="font-size:13px;color:var(--text2);margin-bottom:4px;line-height:1.5;">• ${f}</div>`).join('')}
+      <div style="font-family:'Lora',serif;font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;">${escapeHTML(bird.name)}</div>
+      ${features.map(f=>`<div style="font-size:13px;color:var(--text2);margin-bottom:4px;line-height:1.5;">• ${escapeHTML(f)}</div>`).join('')}
       <div style="font-size:12px;color:var(--text3);margin-top:8px;line-height:1.4;">Connect to the internet to load photos.</div>
     </div>`;
 }
@@ -4809,7 +4772,7 @@ function renderBirds(){
     if(b.name)card.dataset.name=b.name;
     card.appendChild(makeThumb(b));
     const bd=document.createElement("div");bd.className="bcard-body";
-    bd.innerHTML=`<div class="bcard-name">${b.name}</div>`;
+    bd.innerHTML=`<div class="bcard-name">${escapeHTML(b.name)}</div>`;
     if(scoredMode){const why=_whyMatch(b);if(why){const w=document.createElement("div");w.className="bcard-why";w.textContent=why;bd.appendChild(w);}}
     const tg=document.createElement("div");tg.className="bcard-tags";
     if(b.size)tg.innerHTML+=`<span class="btag">${b.size}</span>`;
@@ -5618,10 +5581,15 @@ function _renderEndemics(){
     return;
   }
   el.innerHTML=pills+endemics.map(b=>`
-    <div style="display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--border);cursor:pointer" onclick="closeEndemics();setTimeout(()=>openDet(POOL.find(x=>x.sci===\`${b.sci}\`)||${JSON.stringify({name:b.name,sci:b.sci,rarity:b.rarity,xp:b.xp,endemic:true,country:b.country,size:b.size,beh:b.beh||[],hab:b.hab||[],learn:b.learn||""})}),200)">
+    <div style="display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--border);cursor:pointer" data-key="${escapeHTML(b.sci||b.name)}" onclick="openEndemic(this.dataset.key)">
       <div style="width:42px;height:42px;background:linear-gradient(135deg,var(--bg3),var(--bg2));border-radius:10px;flex-shrink:0;position:relative;overflow:hidden"></div>
       <div style="flex:1"><div style="font-size:14px;font-weight:600">${escapeHTML(b.name)}</div><div style="font-size:13px;color:var(--text3);margin-top:2px">${escapeHTML(b.country||"")} · ${escapeHTML(b.date||"")}</div></div>
     </div>`).join("");
+}
+function openEndemic(key){
+  const b=POOL.find(x=>x.sci===key)||LL.find(x=>(x.sci||x.name)===key);
+  closeEndemics();
+  if(b)setTimeout(()=>openDet(b),200);
 }
 function closeEndemics(){document.getElementById("end-modal").classList.remove("open");}
 
@@ -6266,7 +6234,7 @@ function updateLLMap(){
       const firstDate=b.date?_parseDay(b.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
       const sightCount=b.count||1;
       const rarC={common:"#6B9E7A",uncommon:"#3D7A5C",rare:"#5B7EA8",epic:"#7A5B9E"}[_rarityLogged(b)]||"#6B9E7A";
-      return `<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.05);cursor:pointer" onclick="window._mapOpenBird('${(b.sci||b.name).replace(/'/g,"\'")}')">
+      return `<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.05);cursor:pointer" data-key="${escapeHTML(b.sci||b.name)}" onclick="window._mapOpenBird(this.dataset.key)">
         <div style="width:7px;height:7px;border-radius:50%;background:${rarC};flex-shrink:0"></div>
         <span style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:#1C1A17;flex:1">${escapeHTML(b.name)}</span>
         <span style="font-family:'DM Sans',sans-serif;font-size:12px;color:#70675A;flex-shrink:0">${sightCount>1?sightCount+"× · ":""}${firstDate}</span>
@@ -6274,7 +6242,7 @@ function updateLLMap(){
     }).join("");
     const more=cl.birds.length>8?`<div style="font-family:'DM Sans',sans-serif;font-size:12px;color:#70675A;padding-top:4px">+${cl.birds.length-8} more</div>`:"";
     const popHtml=`<div style="font-family:'DM Sans',sans-serif;min-width:200px;max-width:250px">
-      <div style="font-family:'Lora',serif;font-size:14px;font-weight:600;color:#1C1A17;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #EAF3EE">${locTitle}</div>
+      <div style="font-family:'Lora',serif;font-size:14px;font-weight:600;color:#1C1A17;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #EAF3EE">${escapeHTML(locTitle)}</div>
       <div style="font-size:12px;color:#70675A;margin-bottom:6px;font-weight:500;letter-spacing:.4px;text-transform:uppercase">${count} species</div>
       ${listItems}${more}
     </div>`;
@@ -6483,11 +6451,11 @@ window.editBirdNote=editBirdNote;
 function _renderDetNote(llEntry){
   const el=document.getElementById("dp-note");if(!el)return;
   if(!llEntry){el.innerHTML="";return;}
-  const key=(llEntry.sci||llEntry.name).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  const key=escapeHTML(llEntry.sci||llEntry.name);
   el.innerHTML = llEntry.note
     ? `<div style="font-size:14px;color:var(--text2);font-style:italic;line-height:1.45;">“${_escNote(llEntry.note)}”</div>
-       <a onclick="editBirdNote('${key}')" style="display:inline-block;margin-top:4px;font-size:13px;color:var(--green);font-weight:600;cursor:pointer;">Edit note</a>`
-    : `<a onclick="editBirdNote('${key}')" style="display:inline-block;font-size:13px;color:var(--green);font-weight:600;cursor:pointer;">+ Add a note</a>`;
+       <a data-key="${key}" onclick="editBirdNote(this.dataset.key)" style="display:inline-block;margin-top:4px;font-size:13px;color:var(--green);font-weight:600;cursor:pointer;">Edit note</a>`
+    : `<a data-key="${key}" onclick="editBirdNote(this.dataset.key)" style="display:inline-block;font-size:13px;color:var(--green);font-weight:600;cursor:pointer;">+ Add a note</a>`;
 }
 window._renderDetNote=_renderDetNote;
 // Tap a milestone chip → quiet toast of its description, no modal.
@@ -6597,7 +6565,7 @@ function buildReflections(){
     od.innerHTML = o
       ? `<div style="margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--green-lt);">
            <div style="font-size:12px;font-weight:700;color:var(--green);letter-spacing:.3px;text-transform:uppercase;margin-bottom:3px;">On this day</div>
-           <div style="font-size:14px;color:var(--text);line-height:1.45;">${o.years===1?"A year":`${o.years} years`} ago you noticed ${o.count>1?`${o.count} birds, including the`:"the"} <strong>${o.bird.name}</strong>.</div>
+           <div style="font-size:14px;color:var(--text);line-height:1.45;">${o.years===1?"A year":`${o.years} years`} ago you noticed ${o.count>1?`${o.count} birds, including the`:"the"} <strong>${escapeHTML(o.bird.name)}</strong>.</div>
          </div>`
       : "";
   }
@@ -6661,7 +6629,7 @@ function buildRegulars(){
         const since=firstDay?new Date(firstDay+"T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"}):null;
         const sinceStr=since?` since ${since}`:"";
         return `<div style="margin:3px 16px 7px;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);">
-          <div style="font-size:14px;font-weight:600;color:var(--text);">${b.name}</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);">${escapeHTML(b.name)}</div>
           <div style="font-size:13px;color:var(--text3);margin-top:2px;">Seen ${times} times${sinceStr}</div>
         </div>`;
       }).join("");
@@ -7409,7 +7377,7 @@ function soSearch(q){
   }
 
   if(!matches.length){
-    results.innerHTML=`<div class="so-empty">No birds matching "<strong>${q}</strong>"<br><span style="font-size:13px;color:var(--text3)">Try the scientific name or a partial match</span></div>`;
+    results.innerHTML=`<div class="so-empty">No birds matching "<strong>${escapeHTML(q)}</strong>"<br><span style="font-size:13px;color:var(--text3)">Try the scientific name or a partial match</span></div>`;
     return;
   }
 
@@ -8359,7 +8327,7 @@ async function loadBirdWikiInfo(bird){
   };
   if(!navigator.onLine&&packInfo&&packInfo.description){ showPackInfo(); return; }
   try{
-    // 1. Check Supabase cache
+    // 1. Check the shared cache (read only: the app never writes to it)
     if(supa){
       const key=bird.sci||bird.name;
       const {data:cached}=await supa.from("bird_info_cache")
@@ -8373,21 +8341,11 @@ async function loadBirdWikiInfo(bird){
     if(!json){throw new Error("wiki 404");}
     if(json.type==="disambiguation"||json.type==="standard"===false){throw new Error("wrong page");}
     const info=processWikiSummary(json,bird);
-    // 3. Cache in Supabase
-    if(supa&&(bird.sci||bird.name)){
-      supa.from("bird_info_cache").upsert({
-        bird_sci:bird.sci||null,bird_name:bird.name,
-        description:info.description,habitat:info.habitat,
-        range:info.range,behaviour:info.behaviour,
-        conservation_status:info.conservation_status,
-        cached_at:new Date().toISOString()
-      }).then(()=>{}).catch(()=>{});
-    }
     renderWikiInfo(el,info,bird);
   }catch(e){
     // Fallback: saved offline-pack text, then the built-in fact
     if(packInfo&&packInfo.description){showPackInfo();}
-    else if(hasLocal){el.innerHTML=`<strong>About this bird:</strong> ${bird.learn}`;}
+    else if(hasLocal){el.innerHTML=`<strong>About this bird:</strong> ${escapeHTML(bird.learn)}`;}
     else{el.style.display="none";}
   }
 }
@@ -8413,112 +8371,30 @@ function processWikiSummary(json,bird){
   return{description:desc,habitat,range,behaviour,conservation_status};
 }
 
+// The only conservation labels that can be shown, with their colours.
+const WIKI_STATUS={"Least Concern":"wc-lc","Near Threatened":"wc-nt","Vulnerable":"wc-vu","Endangered":"wc-en","Critically Endangered":"wc-cr","Extinct in the Wild":"wc-cr","Extinct":"wc-cr"};
+// Everything here can come from the network, so every field is escaped.
 function renderWikiInfo(el,info,bird){
   if(!el)return;
   let html="";
   if(info.description){
-    html+=`<div class="wiki-section"><div class="wiki-section-lbl">About this bird</div><div class="wiki-section-body">${info.description}</div></div>`;
+    html+=`<div class="wiki-section"><div class="wiki-section-lbl">About this bird</div><div class="wiki-section-body">${escapeHTML(info.description)}</div></div>`;
   }
   if(info.habitat){
-    html+=`<div class="wiki-section"><div class="wiki-section-lbl">Habitat</div><div class="wiki-section-body">${info.habitat}</div></div>`;
+    html+=`<div class="wiki-section"><div class="wiki-section-lbl">Habitat</div><div class="wiki-section-body">${escapeHTML(info.habitat)}</div></div>`;
   }
   if(info.range){
-    html+=`<div class="wiki-section"><div class="wiki-section-lbl">Range</div><div class="wiki-section-body">${info.range}</div></div>`;
+    html+=`<div class="wiki-section"><div class="wiki-section-lbl">Range</div><div class="wiki-section-body">${escapeHTML(info.range)}</div></div>`;
   }
   if(info.behaviour){
-    html+=`<div class="wiki-section"><div class="wiki-section-lbl">Behaviour</div><div class="wiki-section-body">${info.behaviour}</div></div>`;
+    html+=`<div class="wiki-section"><div class="wiki-section-lbl">Behaviour</div><div class="wiki-section-body">${escapeHTML(info.behaviour)}</div></div>`;
   }
-  if(info.conservation_status){
-    const cls={"Least Concern":"wc-lc","Near Threatened":"wc-nt","Vulnerable":"wc-vu","Endangered":"wc-en","Critically Endangered":"wc-cr"}[info.conservation_status]||"wc-lc";
-    html+=`<div style="margin-bottom:10px;"><span class="wiki-conservation ${cls}">${info.conservation_status}</span></div>`;
-  }
-  if(!html&&bird.learn){html=`<div class="wiki-section"><div class="wiki-section-body">${bird.learn}</div></div>`;}
+  const status=Object.keys(WIKI_STATUS).find(k=>k.toLowerCase()===String(info.conservation_status||"").toLowerCase());
+  if(status)html+=`<div style="margin-bottom:10px;"><span class="wiki-conservation ${WIKI_STATUS[status]}">${status}</span></div>`;
+  if(!html&&bird.learn){html=`<div class="wiki-section"><div class="wiki-section-body">${escapeHTML(bird.learn)}</div></div>`;}
   if(html){el.style.display="block";el.innerHTML=html;}
   else{el.style.display="none";}
 }
-
-// ── FRIENDS ──
-function openFriendModal(){
-  if(!sbUser){openAuth();return;}
-  document.getElementById("friend-modal").classList.add("open");
-  document.getElementById("friend-results").innerHTML="";
-  document.getElementById("friend-search-in").value="";
-}
-
-async function searchFriends(q){
-  const el=document.getElementById("friend-results");
-  if(!q||q.length<2){el.innerHTML="";return;}
-  const {data}=await supa.from("profiles").select("*").ilike("username",`%${q}%`).neq("id",sbUser?.id||"").limit(10);
-  el.innerHTML="";
-  if(!data?.length){el.innerHTML=`<div style="padding:16px;color:var(--text3);font-size:14px;text-align:center">No users found</div>`;return;}
-  data.forEach(user=>{
-    const row=document.createElement("div");row.className="friend-result";
-    row.innerHTML=`<div class="friend-av" style="background:${user.avatar_color||"var(--green)"}">
-      <svg viewBox="0 0 100 100" width="24" height="24" fill="none"><path d="M28 68 Q34 56 46 52 Q70 40 76 44 Q80 47 77 51 Q65 51 52 60 Q46 66 44 68 Z" fill="none" opacity=".9"/><circle cx="76" cy="43" r="6" fill="none" opacity=".9"/></svg>
-    </div>
-    <div class="friend-name">@${user.username}</div>
-    <button class="friend-add-btn" onclick="addFriend('${user.id}','${user.username}',this)">Follow</button>`;
-    el.appendChild(row);
-  });
-}
-
-async function addFriend(friendId,friendUsername,btn){
-  if(!sbUser)return;
-  const a=sbUser.id<friendId?sbUser.id:friendId;
-  const b=sbUser.id<friendId?friendId:sbUser.id;
-  const {error}=await supa.from("friendships").upsert({user_a:a,user_b:b});
-  if(!error){btn.textContent="Following";btn.disabled=true;toast("Now following @"+friendUsername);}
-}
-
-async function loadFriendFeed(){/* disabled */}
-
-function timeAgo(iso){
-  const d=Math.round((Date.now()-new Date(iso))/(1000*60));
-  if(d<1)return "just now";if(d<60)return d+"m";
-  const h=Math.round(d/60);if(h<24)return h+"h";
-  return Math.round(h/24)+"d";
-}
-
-// ── LOGGED TOGETHER DETECTION ──
-async function checkLoggedTogether(birdSci,birdName){
-  if(!sbUser||!supa||!loc)return;
-  const {data:friends}=await supa.from("friendships").select("user_a,user_b").or(`user_a.eq.${sbUser.id},user_b.eq.${sbUser.id}`);
-  if(!friends?.length)return;
-  const friendIds=friends.map(f=>f.user_a===sbUser.id?f.user_b:f.user_a);
-  // Check if a friend logged the same bird in the last 10 mins + within 500m
-  const tenMinsAgo=new Date(Date.now()-10*60*1000).toISOString();
-  const {data:matches}=await supa.from("sightings")
-    .select("*,profiles(username)")
-    .in("user_id",friendIds)
-    .eq("bird_sci",birdSci||null)
-    .gte("logged_at",tenMinsAgo);
-  if(!matches?.length)return;
-  // Check proximity
-  const nearby=matches.filter(m=>{
-    if(!m.lat||!m.lng||!loc)return false;
-    return haversineKm(loc.lat,loc.lng,m.lat,m.lng)<0.5;
-  });
-  if(!nearby.length)return;
-  const friend=nearby[0].profiles?.username||"a friend";
-  showLoggedTogether(friend,birdName);
-  // Update the sighting to mark it as logged together
-  await supa.from("sightings").update({with_friend_id:nearby[0].user_id})
-    .eq("user_id",sbUser.id).eq("bird_sci",birdSci||null).order("logged_at",{ascending:false}).limit(1);
-}
-
-function showLoggedTogether(friendUsername,birdName){
-  const el=document.getElementById("together-anim");
-  document.getElementById("together-msg").textContent=`You and @${friendUsername} both spotted a ${birdName} — out in nature together.`;
-  el.style.display="flex";
-  setTimeout(()=>el.style.display="none",4500);
-}
-
-// ── FRIEND PRESENCE (notify when friend is birding nearby) ──
-let _presenceChannel=null;
-async function startFriendPresence(){/* disabled */}
-
-// logBird hooks are defined inline in logBird() body
-
 
 // ── ACHIEVEMENT SVG ICONS ──
 function getAchSVG(id){
@@ -9765,7 +9641,7 @@ function _renderRegionsModal(){
   const _regionLabels={};     // isoCode -> readable label (for GB counties etc.)
   filtLL.forEach(b=>{
     if(!b.isoSubdivision)return;
-    const cc=b.isoSubdivision.split('-')[0];
+    const cc=b.isoSubdivision.split('-')[0].replace(/[^A-Za-z0-9]/g,''); // used in element ids
     if(!countryMap.has(cc))countryMap.set(cc,new Map());
     const rm=countryMap.get(cc);
     rm.set(b.isoSubdivision,(rm.get(b.isoSubdivision)||0)+1);
@@ -9796,7 +9672,7 @@ function _renderRegionsModal(){
     hdr.innerHTML=`
       <span style="font-size:24px;line-height:1;">${flag}</span>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:14px;font-weight:700;color:var(--text);font-family:'DM Sans',sans-serif;">${countryName}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--text);font-family:'DM Sans',sans-serif;">${escapeHTML(countryName)}</div>
         <div id="${cTxtId}" style="font-size:13px;color:var(--text3);margin-top:1px;">${speciesSeen} species</div>
       </div>
       <button class="reg-arr" id="rarr-${cc}" aria-label="expand">
@@ -9817,7 +9693,7 @@ function _renderRegionsModal(){
       const row=document.createElement('div');row.className='reg-region-row';
       row.innerHTML=`
         <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px;">
-          <div id="${rNameId}" style="font-size:14px;font-weight:600;color:var(--text);font-family:'DM Sans',sans-serif;">${humanName}</div>
+          <div id="${rNameId}" style="font-size:14px;font-weight:600;color:var(--text);font-family:'DM Sans',sans-serif;">${escapeHTML(humanName)}</div>
           <div id="${rTxtId}" style="font-size:13px;color:var(--text3);flex-shrink:0;margin-left:10px;">${count} species</div>
         </div>`;
       body.appendChild(row);
@@ -9949,31 +9825,6 @@ function buildColorRow(containerId){
       <button class="auth-sign-out-btn" onclick="doSignOut()">Sign out</button>
       <button class="ghost-btn" onclick="closeAuth()" style="margin-top:8px;">Close</button>
     </div>
-  </div>
-</div>
-
-<!-- FRIEND SEARCH MODAL -->
-<div id="friend-modal" class="overlay" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="auth-sheet">
-    <div class="auth-handle"></div>
-    <div class="auth-title">Add a friend</div>
-    <div class="auth-sub">Search by username</div>
-    <input class="auth-input" id="friend-search-in" type="text" placeholder="Enter username…" oninput="searchFriends(this.value)">
-    <div id="friend-results"></div>
-  </div>
-</div>
-
-<!-- LOGGED TOGETHER ANIMATION -->
-<div id="together-anim" style="display:none;position:fixed;inset:0;z-index:800;pointer-events:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);backdrop-filter:blur(4px)">
-  <div class="together-card">
-    <div class="together-birds">
-      <svg viewBox="0 0 120 60" width="120" height="60">
-        <path class="bird-l" d="M20 30 Q30 20 40 30 Q30 25 20 30Z" fill="var(--green)"/>
-        <path class="bird-r" d="M80 30 Q90 20 100 30 Q90 25 80 30Z" fill="var(--green)"/>
-      </svg>
-    </div>
-    <div class="together-title">Out birding together!</div>
-    <div class="together-msg" id="together-msg"></div>
   </div>
 </div>
 

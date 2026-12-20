@@ -11,7 +11,7 @@ nudges), and remove the pressuring ones (streak-guilt, leaderboards, grind).
 self-contained, with a clear "Done when." Check items off as we go. Phases 0–3 make
 the app *worth* shipping; Phase 4 ships it; Phase 5 is post-launch.
 
-**Where we are (20 Dec 2026):** v104 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
+**Where we are (20 Dec 2026):** v105 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
 we're in Phase 4. The ordered to-do list is in `CONTEXT.md` section 0; this file keeps the history and detail.
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
@@ -92,6 +92,8 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v102: community numbers and feed hidden until 10 people have joined.
 - [x] v103: eBird key moved to a server function, live 19 Dec 2026 with a new key. Left: retire the old key once v103 is everywhere (`docs/EBIRD_PROXY.md`).
 - [x] v104: reminder quotes are never cut short (whole quotes only, about two lines).
+- [x] v105: bird pages can't be changed by others, network text is always escaped, old Friends code removed.
+- [ ] Apply `20261221_lock_down.sql` (bird text, friendships, usernames, faster checks), then re-check the Security Advisor.
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
@@ -122,7 +124,8 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
       nature-timed dawn/dusk nudges (`scheduleBirdingTimeNotifs`) only.
 - [x] Parked the friends & leaderboard UI — `openFriendModal` has no entry point,
       `loadFriendFeed`/`startFriendPresence` disabled, and the last live social hook
-      (`checkLoggedTogether`) is commented out. `friendships` table stays in DB.
+      (`checkLoggedTogether`) is commented out. Code deleted in v105, and the
+      `friendships` table goes with `20261221_lock_down.sql`.
 - [x] Pruned grind achievements: removed region-% completion ids 111/112/113; kept
       exploration-count milestones (just "got out to new places").
 - **Done when:** nothing in the app creates FOMO, guilt, or comparison-to-others.
@@ -471,9 +474,9 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
 
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v104.html` (identical to `index.html`).
+- **Single file:** `birden_v105.html` (identical to `index.html`).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
-- **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache, friendships.
+- **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache.
 - **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** removed (v81).
 - **Data:** eBird (nearby/radar), iNaturalist (photos), Wikipedia (bird info), Xeno-canto (audio), Nominatim (geocode).
 - **Map:** Leaflet + OpenStreetMap tiles.

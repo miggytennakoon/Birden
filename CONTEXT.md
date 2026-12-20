@@ -3,20 +3,20 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v104**). Last refreshed 20 Dec 2026.
+> to the newest `birden_vNN.html`, currently **v105**). Last refreshed 20 Dec 2026.
 > **Short on time? Read section 0.** It says where things stand and what is left.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
 
-## 0. Where we are (19 Dec 2026): start here
+## 0. Where we are (20 Dec 2026): start here
 
 **In one line:** the app is close to ready for a few friends to try; the App Store comes after that.
 
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v104**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v105**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v104 added**
+**What v94 to v105 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -42,6 +42,9 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   (about 1 km) is sent. Live since 19 Dec 2026 with a new key; nearby birds checked in the Simulator.
 - **v104** Reminder notes are never cut short: only whole quotes of 72 characters or fewer (17 of the 26), a different
   one each day.
+- **v105** Text from the network can't run code: bird pages, lists, regions and map popups all escape it. The app no
+  longer writes to the shared bird text. The old Friends code is deleted. Tapping an endemic on Profile opens it again.
+  Its migration, `20261221_lock_down.sql`, is **not applied yet**.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -67,7 +70,10 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. On the iPhone (v104), check reminders show whole quotes, and try nearby birds, an offline region download, **Share moment** (including Save Image) and
+0. Apply `supabase/migrations/20261221_lock_down.sql` in the SQL Editor, then check the Security Advisor again. Until
+   then, any signed-in person can still change the shared bird text. v105 shows it as plain text, but the live v93
+   website would still run code hidden in it.
+1. On the iPhone (v105), check reminders show whole quotes, and try nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
 2. Check that one account on two devices ends up with the same list.
 3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
@@ -255,7 +261,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   of them should call `_profFold(name,true)` first.
 - **Share an idea (v95)** — one text box, signed in or out, 3 a day per device (v96). Saves to the Supabase table
   `suggestions` (`supabase/migrations/20261218_suggestions.sql`). The app can only add rows; read them in
-  Table Editor → suggestions. `BUILD` (now "v104") is sent along, so change it with every new version.
+  Table Editor → suggestions. `BUILD` (now "v105") is sent along, so change it with every new version.
 
 ### Identify (central FAB)
 - The binoculars button only scrolls: it opens Discover with the whole "Identify a bird" card just below
@@ -305,7 +311,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v104.html` (~10,100 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v105.html` (~9,950 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -342,11 +348,14 @@ Project ref **`lkbwrphnwanvwgcjkmjd`** (Mumbai / ap-south-1). All tables have RL
   sightings: totals, and username + place name + count + time. Never query `sightings` for anyone but the
   signed-in person; only the owner can read their rows.
 - **suggestions** — Share an idea: `body`, `app_version`, `platform`, `user_id`. The app can only add.
-- **bird_info_cache** — Wikipedia-sourced bird info cached by `bird_sci`.
+- **bird_info_cache** — Wikipedia-sourced bird info by `bird_sci`. The app only reads it (v105); only the server may
+  write. Always escape it.
 - **`delete_my_account()`** — RPC for account deletion (`SECURITY DEFINER`, acts only on
   `auth.uid()`). SQL in `docs/migrations/delete_my_account.sql`; **applied 9 Dec 2026** (execute granted to `authenticated` only).
-- **friendships** (`user_a`, `user_b`) — schema exists for a future social layer, but social/leaderboard
-  UI is **parked** (anti-ethos). Table can stay unused.
+- **friendships** — removed in v105 with the old Friends code (dropped by `20261221_lock_down.sql`).
+  `sightings.with_friend_id` is left over and always empty.
+- **Escaping (v105):** any name, place or text from the network goes through `escapeHTML` before `innerHTML`. For a tap,
+  put the key in `data-key` and read `this.dataset.key`; never build it into an `onclick` string.
 
 **Sync model:** local life list lives in `localStorage` (`birden_ll`); on sign-in the
 app **pulls** cloud→local then **pushes** local→cloud (dedup by species+date), so every
@@ -647,7 +656,7 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94 to v104** (`index.html`, sw cache `birden-shell-v104`) are on the branch
+The website is on **v93**. **v94 to v105** (`index.html`, sw cache `birden-shell-v105`) are on the branch
 `v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
 remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
