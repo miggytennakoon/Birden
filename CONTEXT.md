@@ -3,7 +3,7 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v103**). Last refreshed 19 Dec 2026.
+> to the newest `birden_vNN.html`, currently **v104**). Last refreshed 20 Dec 2026.
 > **Short on time? Read section 0.** It says where things stand and what is left.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v103**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v104**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v103 added**
+**What v94 to v104 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -40,6 +40,8 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 - **v102** The community numbers and feed stay hidden until 10 people have joined.
 - **v103** eBird calls go through our own server function. The key is out of the app, and only a rough place
   (about 1 km) is sent. Live since 19 Dec 2026 with a new key; nearby birds checked in the Simulator.
+- **v104** Reminder notes are never cut short: only whole quotes of 72 characters or fewer (17 of the 26), a different
+  one each day.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -65,7 +67,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. On the iPhone (v103), try nearby birds, an offline region download, **Share moment** (including Save Image) and
+1. On the iPhone (v104), check reminders show whole quotes, and try nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
 2. Check that one account on two devices ends up with the same list.
 3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
@@ -253,7 +255,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   of them should call `_profFold(name,true)` first.
 - **Share an idea (v95)** — one text box, signed in or out, 3 a day per device (v96). Saves to the Supabase table
   `suggestions` (`supabase/migrations/20261218_suggestions.sql`). The app can only add rows; read them in
-  Table Editor → suggestions. `BUILD` (now "v103") is sent along, so change it with every new version.
+  Table Editor → suggestions. `BUILD` (now "v104") is sent along, so change it with every new version.
 
 ### Identify (central FAB)
 - The binoculars button only scrolls: it opens Discover with the whole "Identify a bird" card just below
@@ -303,7 +305,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v103.html` (~10,100 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v104.html` (~10,100 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -576,6 +578,8 @@ Recently fixed/shipped:
   onboarding only stores a preferred time (`birden_nudge_pref`). Old dawn/dusk opt-ins became an 8:30
   daily reminder once. Profile → Reminder: change time, "Add to my calendar" (.ics, weekly 15 min).
   Sun times (`birden_sun`) only add "Light until…" to the copy.
+  **Never cut (v104):** a note is at most `NOTE_MAX` (72) characters, about two lines. Only quotes that fit whole
+  are used, and "Light until…" is left off if it would make the note too long.
 - **Step outside (added v91, removed v93):** taken out to keep Birden simple. "Days outside" means days
   with at least one sighting again (`_daysOutsideSet()`). Break data already on a phone
   (`birden_sessions`, `birden_session_now`) is left alone and never read. Discover shows the
@@ -643,7 +647,7 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94 to v103** (`index.html`, sw cache `birden-shell-v103`) are on the branch
+The website is on **v93**. **v94 to v104** (`index.html`, sw cache `birden-shell-v104`) are on the branch
 `v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
 remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.

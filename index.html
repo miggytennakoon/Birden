@@ -1819,7 +1819,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    create policy "Own friendship insert" on public.friendships for insert with check (auth.uid()=user_a or auth.uid()=user_b);
    ────────────────────────────────────────────── */
 
-const BUILD="v103"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v104"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -1917,12 +1917,13 @@ function _curatedQuoteOfDay(){
   const doy=Math.floor((now-new Date(now.getFullYear(),0,0))/86400000); // 1..366
   return CURATED_QUOTES[doy%CURATED_QUOTES.length];
 }
-// A short quote line for notifications (<=64 chars, truncated on a word boundary).
-function _shortNudgeQuote(){
-  const q=_curatedQuoteOfDay();
-  let t=q.t;
-  if(t.length>64){ t=t.slice(0,63); t=t.slice(0,t.lastIndexOf(" "))+"…"; }
-  return t;
+// Notifications show about two lines before iOS adds "…", so a note is never longer than this,
+// and only quotes that fit whole are used. Nothing is ever cut short.
+const NOTE_MAX=72;
+function _shortNudgeQuote(at){
+  const fits=CURATED_QUOTES.filter(q=>q.t.length<=NOTE_MAX);
+  const day=Math.floor((Date.UTC(at.getFullYear(),at.getMonth(),at.getDate())-Date.UTC(at.getFullYear(),0,0))/86400000);
+  return fits[day%fits.length].t;
 }
 const CHALLENGES=[
   {text:"Notice a bird you haven't seen before",xp:20,type:"new_species"},
@@ -6915,13 +6916,16 @@ function _nearestSpot(){
 }
 function _nudgeBody(at,i){
   const sp=_nearestSpot();
-  const lines=["Ten minutes outside? See what's about.","A few minutes outside. Even a pigeon counts.",sp?`${sp.name} had ${sp.n} kinds of bird this week.`:null,_shortNudgeQuote()].filter(Boolean);
+  const lines=["Ten minutes outside? See what's about.","A few minutes outside. Even a pigeon counts.",sp?`${sp.name} had ${sp.n} kinds of bird this week.`:null,_shortNudgeQuote(at)].filter(l=>l&&l.length<=NOTE_MAX);
   let body=lines[(at.getDate()+i)%lines.length];
   try{ // winter afternoons: say when the light goes, from the last sunrise/sunset we fetched for here
     const sun=JSON.parse(localStorage.getItem("birden_sun")||"null");
     if(sun&&loc&&Math.abs(sun.lat-loc.lat)<2&&Math.abs(sun.lng-loc.lng)<2){
       const ss=new Date(sun.results.sunset),set=new Date(at);set.setHours(ss.getHours(),ss.getMinutes(),0,0);
-      if(set.getHours()<18&&at<set&&set-at<4*3600e3)body+=` Light until ${set.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} today.`;
+      if(set.getHours()<18&&at<set&&set-at<4*3600e3){
+        const light=` Light until ${set.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} today.`;
+        if(body.length+light.length<=NOTE_MAX)body+=light;
+      }
     }
   }catch(_){}
   return body;

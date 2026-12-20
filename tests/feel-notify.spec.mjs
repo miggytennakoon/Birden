@@ -75,6 +75,12 @@ const run = async () => {
   await p.click('#nudge-yes'); await p.waitForTimeout(600);
   const exp = await p.evaluate(() => { const n = new Date(), out = []; for (let i = 0; out.length < 7 && i < 8; i++) { const d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + i, 12, 30); if (d > n) out.push(d); } return out.filter(d => d.getDay() > 0 && d.getDay() < 6).length; });
   R.weekdaysAt1230 = await p.evaluate(e => { const ns = Object.values(__ln.pend); return __ln.asks === 1 && ns.length === e && ns.every(n => { const d = new Date(n.schedule.at); return d.getHours() === 12 && d.getMinutes() === 30 && d.getDay() > 0 && d.getDay() < 6; }); }, exp) && await okSet(p);
+  // v104: every note is whole and short enough for two lines, on any day of the year
+  R.notesNeverCut = await p.evaluate(() => {
+    const whole = new Set(CURATED_QUOTES.map(q => q.t)), seen = new Set(); let ok = true;
+    for (let d = 0; d < 366; d++) for (const i of [0, 1]) { const at = new Date(2027, 0, 1 + d, 15, 0), b = _nudgeBody(at, i); seen.add(_shortNudgeQuote(at)); if (b.length > 72 || b.includes('\u2026')) ok = false; }
+    return ok && seen.size >= 10 && [...seen].every(q => whole.has(q));
+  });
   R.stored = await p.evaluate(() => localStorage.getItem('birden_nudge') === '{"time":"12:30","weekdays":true}');
   const want = await p.evaluate(() => _whenText(new Date(Math.min(...Object.values(__ln.pend).map(n => +new Date(n.schedule.at))))));
   const desc = await p.evaluate(() => _nudgeDesc(_nudgeCfg()).replace(/^./, c => c.toUpperCase()));
