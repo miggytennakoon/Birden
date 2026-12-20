@@ -97,8 +97,14 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v106 part one: private community feed (region or country only), no coordinates in place names, regions sent to
       the account, Discover fallback stays local, Wikipedia credit and 6-second fallback, eBird daily total, privacy
       manifest filled, Larger Text, website zoom, 44 pt tap areas, room below the binoculars button.
-- [ ] Apply `20261222_feed_and_regions.sql`, redeploy `ebird`. Decide on `docs/sql/remove_duplicate_sightings.sql`
-      (17 exact copies; adds a unique index so two phones can't both add the same day).
+- [x] v106 part two: onboarding words, UK counties, capped photo cache, endemics sheet, separate photo and close
+      buttons, "is it around, and where to look", undo after logging, remembered place, photo date and place,
+      place search, call play/stop with credit, whole-bird photos.
+- [ ] Apply `20261222_feed_and_regions.sql`, redeploy `ebird`, run `docs/sql/remove_duplicate_sightings.sql`
+      (owner said yes on 21 Dec 2026: 17 exact copies go, and a unique index stops two phones adding the same day).
+- [ ] Later: a 12-month strip on the bird card (which months it's reported near you), from eBird's
+      historic or bar-chart data, cached per area. Park until the "where to look" line has been tried on the iPhone.
+- [ ] "Hear its call" needs recording IDs: no built-in bird has `xenoId`, so the button rarely appears.
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.

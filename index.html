@@ -296,6 +296,28 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .btag.green{background:var(--green-lt);color:var(--green);}
 .bcard-photo{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:0;transition:opacity .3s;}
 .bcard-photo.loaded{opacity:1;}
+.call-credit{flex-basis:100%;font-size:0.75rem;color:var(--text3);margin-top:-2px;}
+.dp-around{margin:10px 0 4px;}
+.around-line{font-size:0.875rem;font-weight:600;color:var(--green);margin-bottom:6px;}
+.around-hd{font-size:0.75rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 4px;}
+.around-spot{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 0;border:none;border-top:1px solid var(--border);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;}
+.around-name{font-size:0.875rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.around-meta{font-size:0.8125rem;color:var(--text3);flex-shrink:0;}
+.around-credit{font-size:0.75rem;color:var(--text3);margin-top:4px;}
+.dp-btns{position:absolute;top:12px;right:12px;z-index:10;display:flex;gap:10px;}
+.dp-btn{position:relative;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#1C1A17;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18);padding:0;}
+.dp-btn[hidden]{display:none;}
+.dp-btn:active{transform:scale(.94);}
+.dp-btn::before{content:"";position:absolute;inset:-4px;} /* 44 pt tap area */
+.end-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:11px 18px;border:none;border-top:1px solid var(--border);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.04);}
+.end-row:active{background:var(--bg2);}
+.end-thumb{width:42px;height:42px;border-radius:10px;flex-shrink:0;overflow:hidden;background:linear-gradient(135deg,var(--bg3),var(--bg2));}
+.end-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.end-thumb img:not([src]){visibility:hidden;}
+.end-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+.end-name{font-size:0.875rem;font-weight:600;}
+.end-sub{font-size:0.8125rem;color:var(--text3);margin-top:2px;}
+.end-group{font-size:0.75rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:14px 18px 6px;}
 .endem-pip{position:absolute;top:5px;left:5px;background:var(--green);color:#fff;font-size:0.75rem;font-weight:700;padding:2px 5px;border-radius:99px;z-index:2;}
 .bcard-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:10px 12px 10px 0;gap:3px;flex-shrink:0;min-width:64px;background:transparent;}
 .bcard-xp{font-size:0.8125rem;font-weight:600;color:var(--green);font-family:'DM Sans',sans-serif;}
@@ -438,12 +460,14 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .dp-gallery{height:260px;position:relative;overflow:hidden;flex-shrink:0;background:var(--bg2);border-radius:16px;margin:4px 0 12px;}
 .dp-slide{position:absolute;inset:0;}
 .dp-sil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;}
-.dp-img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;}
+/* Whole-bird photos (v106): the full photo, with a soft dark blur of itself filling the space around it. */
+.dp-slide::before,.fs-slide::before{content:"";position:absolute;inset:-24px;background:var(--ph,none) center/cover no-repeat;filter:blur(22px) brightness(.62);transform:translateZ(0);}
+.dp-slide{overflow:hidden;}
+.dp-img{position:relative;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .4s;}
 .dp-img.loaded{opacity:1;}
 .dp-dots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:4px;}
 .dp-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);}
 .dp-dot.on{background:#fff;}
-.dp-expand{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.35);border-radius:8px;padding:5px;cursor:pointer;display:flex;}
 .dp-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.38);backdrop-filter:blur(4px);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5;color:#fff;transition:opacity .15s,background .15s;-webkit-tap-highlight-color:transparent;}
 .dp-arrow:active{opacity:.65;}
 .dp-arrow-l{left:8px;}
@@ -601,7 +625,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 #fs-overlay.open{display:flex;}
 #fs-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.2);border:none;border-radius:99px;padding:8px;cursor:pointer;z-index:10;}
 #fs-scroll{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;}
-#fs-scroll img{width:100vw;flex-shrink:0;object-fit:contain;scroll-snap-align:start;}
+.fs-slide{position:relative;width:100vw;flex-shrink:0;scroll-snap-align:start;overflow:hidden;}
+#fs-scroll .fs-img{position:relative;width:100%;height:100%;object-fit:contain;display:block;}
 .fs-sil{width:100vw;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--bg2);}
 #fs-dots{display:flex;justify-content:center;gap:6px;padding:12px;}
 #fs-dots .dp-dot{background:rgba(255,255,255,.4);}
@@ -782,7 +807,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .sh-sub{display:block;font-size:0.8125rem;color:var(--text2);font-style:italic;overflow-wrap:anywhere;}
 
 /* ── EXPAND BUTTON (gallery) ── */
-.dp-expand{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.45);border-radius:8px;padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:4px;border:none;color:white;font-size:0.8125rem;font-family:'DM Sans',sans-serif;font-weight:500;backdrop-filter:blur(4px);}
 
 /* ── COLOUR FILTER SECTION LABEL ── */
 .filter-sect-lbl{font-size:0.75rem;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin:10px 0 6px;padding:0 2px;}
@@ -1086,7 +1110,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <div class="ob-slide" id="ob1">
     <div class="ob-icon" style="width:80px;height:80px;background:var(--green-lt);border-radius:50%;display:flex;align-items:center;justify-content:center;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9l2 2 4-4"/></svg></div>
     <div class="ob-title">One tap to log a bird</div>
-    <div class="ob-body">No checklists. No timers. No counts. Tap a bird, press <strong>"I saw this bird ✓"</strong> — done.</div>
+    <div class="ob-body">No checklists. No timers. No pressure. Tap a bird, press <strong>"I saw this bird ✓"</strong> — done.</div>
     <button class="ob-btn" onclick="obNext()">Next</button>
     <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
     <div class="ob-skip" onclick="obFinish()">Skip</div>
@@ -1275,7 +1299,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <!-- MY BIRDS -->
   <div id="p-lifelist" class="pane">
     <div style="display:flex;align-items:center;gap:8px;padding:10px 16px 2px;">
-      <input id="ll-search" type="search" placeholder="Search my birds…" oninput="filterLL(this.value)"
+      <input id="ll-search" type="search" placeholder="Search birds or places…" oninput="filterLL(this.value)"
         style="flex:1;padding:8px 12px;border-radius:99px;border:1px solid var(--border2);background:var(--bg2);font-size:1rem;font-family:'DM Sans',sans-serif;outline:none;color:var(--text);">
       <span id="ll-sub" style="font-size:0.8125rem;color:var(--text3);white-space:nowrap;flex-shrink:0;"></span>
     </div>
@@ -1505,7 +1529,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 <div id="det-modal" class="overlay" onclick="if(event.target===this)closeDet()">
   <div class="sheet">
     <div class="handle"></div>
-    <button onclick="closeDet()" style="position:absolute;top:12px;right:14px;z-index:10;background:var(--bg2);border:none;border-radius:50%;width:30px;height:30px;font-size:1.125rem;cursor:pointer;color:var(--text2);display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:var(--shadow)">×</button>
+    <div class="dp-btns">
+      <button type="button" id="dp-expand" class="dp-btn" aria-label="View photo larger" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+      <button type="button" id="dp-close" class="dp-btn" aria-label="Close" onclick="closeDet()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     <div id="dp-load" class="dp-loading" style="display:none"><div class="s"></div></div>
     <div id="dp-gallery" class="dp-gallery" style="display:none"><div id="dp-scroll" class="dp-scroll"></div><div id="dp-dots" class="dp-dots"></div></div>
     <div id="dp-body" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 18px 0;">
@@ -1517,6 +1544,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div id="dp-range" class="dp-range-text"></div>
       <div id="dp-acts" class="dp-acts"></div>
       <div id="dp-learn" class="dp-learn" style="display:none"></div>
+      <div id="dp-around" class="dp-around" hidden></div>
       <!-- WORLD RANGE MAP -->
       <div id="dp-range-wrap" style="display:none;margin-bottom:14px">
         <div class="dp-range-title">Where to find this bird</div>
@@ -5033,23 +5061,25 @@ async function openDet(bird){
   rememberScroll();
   bird=getBirdSafe(bird);
   const _prevBird=curBird;
-  if(!_prevBird||(_prevBird.sci||_prevBird.name)!==(bird.sci||bird.name)||!document.getElementById("det-modal").classList.contains("open"))_logPlace=null;
+  if(!_prevBird||(_prevBird.sci||_prevBird.name)!==(bird.sci||bird.name)||!document.getElementById("det-modal").classList.contains("open")){_logPlace=_rememberedPlace();_logDay=null;}
   curBird=bird;
   window.currentBird=bird;      // globally accessible for debugging
   window._lastOpenedBird=bird;  // alias used by diagnostics
-  curAudio=null;
+  curAudio=null;stopAudio();
   const rc=bird._packOnly?{l:"Saved",desc:"On this device",c:"rc-common"}:RC[_detRarity(bird)]||null;
   const modal=document.getElementById("det-modal");if(!modal)return;
   modal.classList.add("open");
   const dpLoad=document.getElementById("dp-load");if(dpLoad)dpLoad.style.display="flex";
   const dpGallery=document.getElementById("dp-gallery");
   if(dpGallery){dpGallery.style.display="none";dpGallery.innerHTML="";}
+  const dpExp=document.getElementById("dp-expand");if(dpExp){dpExp.hidden=true;dpExp.onclick=null;}
   const dpScroll=document.getElementById("dp-scroll");if(dpScroll)dpScroll.innerHTML="";
   const dpRar=document.getElementById("dp-rar");
   if(dpRar){
     dpRar.className=`dp-rar ${rc?rc.c:"rc-common"}`;
     dpRar.style.display=rc||bird.endemic?"":"none";
-    dpRar.innerHTML=!rc?(bird.endemic?`<span style="color:var(--amber);font-weight:600">Endemic</span>`:""):`<span style="font-weight:700">${rc.l}</span><span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:0.75rem;color:var(--text3);margin-left:6px">${rc.desc||""}</span>${bird.endemic?` <span style="color:var(--amber);font-weight:600">· Endemic</span>`:""}`;
+    const endTxt=bird.endemic?(_endemicCountry(bird)?`Found only in ${escapeHTML(_endemicCountry(bird))}`:"Endemic"):"";
+    dpRar.innerHTML=!rc?(endTxt?`<span style="color:var(--amber);font-weight:600">${endTxt}</span>`:""):`<span style="font-weight:700">${rc.l}</span><span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:0.75rem;color:var(--text3);margin-left:6px">${rc.desc||""}</span>${endTxt?` <span style="color:var(--amber);font-weight:600;text-transform:none;letter-spacing:0">· ${endTxt}</span>`:""}`;
   }
   const dpName=document.getElementById("dp-name");if(dpName)dpName.textContent=bird.name;
   const dpSci=document.getElementById("dp-sci");if(dpSci)dpSci.textContent=bird.sci||"";
@@ -5065,6 +5095,7 @@ async function openDet(bird){
   buildRangeMap(bird);
   // Load Wikipedia info (with Supabase cache)
   loadBirdWikiInfo(bird);
+  _renderAround(bird);
   const key=bird.sci||bird.name;
   const safeLL=Array.isArray(LL)?LL:[];
   const llEntry=key?safeLL.find(x=>{const k=x.sci||x.name;return k&&k===key;}):null;
@@ -5081,7 +5112,8 @@ async function openDet(bird){
     // "include songs" pack add-on.
     const audio=bird.xenoId?((await _packAudioFor(bird.sci))||(navigator.onLine?await getAudio(bird.xenoId):null)):null;
     if(curBird!==bird) return; // user opened another bird meanwhile
-    if(audio&&dpActs){curAudio=audio;dpActs.innerHTML+=`<button class="dp-act da-audio" onclick="playAudio()">▶ Hear its call</button>`;}
+    if(audio&&dpActs){curAudio=audio;dpActs.innerHTML+=`<button type="button" class="dp-act da-audio" aria-pressed="false" onclick="playAudio()">▶ Hear its call</button>`
+      +(audio.by?`<span class="call-credit">Recording: ${escapeHTML(audio.by)}, xeno-canto${audio.lic?` (${escapeHTML(audio.lic)})`:""}</span>`:"");}
     else if(bird.xenoId&&!navigator.onLine&&dpActs){dpActs.innerHTML+=`<span class="dp-act" style="cursor:default;opacity:.75">Calls need a connection</span>`;}
     if(bird.lat&&bird.lng&&dpActs)dpActs.innerHTML+=`<a class="dp-act da-map" href="https://maps.google.com?q=${bird.lat},${bird.lng}" target="_blank" rel="noreferrer">Map sighting</a>`;
   }catch(e){
@@ -5146,8 +5178,8 @@ function buildGallery(bird,photos){
     // Full size here. The first loads now, the next once it's in, the rest as you swipe.
     const full=_sizedPhoto(src,"full");
     const next=()=>{const n=wrapper.children[i+1]?.querySelector("img[data-lazy-src]");if(i===0&&n){n.src=n.dataset.lazySrc;delete n.dataset.lazySrc;}};
-    if(i===0&&quick){slide.style.backgroundImage=`url("${_sizedPhoto(quick,"list")}")`;slide.style.backgroundSize="cover";slide.style.backgroundPosition="center";}
-    img.onload=()=>{img.classList.add("loaded");next();};
+    if(i===0&&quick){slide.style.backgroundImage=`url("${_sizedPhoto(quick,"list")}")`;slide.style.backgroundSize="cover";slide.style.backgroundPosition="center";slide.style.setProperty("--ph",`url("${_sizedPhoto(quick,"list")}")`);}
+    img.onload=()=>{img.classList.add("loaded");slide.style.backgroundImage="";slide.style.setProperty("--ph",`url("${img.currentSrc||img.src}")`);next();};
     img.onerror=()=>{if(full!==src&&img.src!==src){img.src=src;return;}img.onerror=null;img.classList.add("loaded");next();};
     if(i===0)img.src=full; else img.dataset.lazySrc=full;
     slide.appendChild(img);
@@ -5187,11 +5219,9 @@ function buildGallery(bird,photos){
   gallery.appendChild(credit);
 
   // Expand button
-  const expBtn=document.createElement("button");
-  expBtn.className="dp-expand";
-  expBtn.innerHTML=`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Expand`;
-  expBtn.onclick=()=>openFS(bird,slideItems);
-  gallery.appendChild(expBtn);
+  // Expand sits beside ✕ at the top of the card (v106), only when there's a photo
+  const expBtn=document.getElementById("dp-expand");
+  if(expBtn){expBtn.onclick=()=>openFS(bird,slideItems);expBtn.hidden=false;}
 
   // Swipe logic with lazy loading of off-screen slides
   let currentSlide=0;
@@ -5262,7 +5292,7 @@ function openFS(bird,photos){
     if(url==="__sil__"){
       // no silhouette in fullscreen — placeholder bg handled by CSS
     }else{
-      const img=document.createElement("img");img.className="fs-img";img.alt=bird.name;img.loading=i?"lazy":"eager";const full=_sizedPhoto(url,"full");img.onerror=()=>{img.onerror=null;img.src=url;};img.src=full;sl.appendChild(img);
+      const img=document.createElement("img");img.className="fs-img";img.alt=bird.name;img.loading=i?"lazy":"eager";const full=_sizedPhoto(url,"full");img.onerror=()=>{img.onerror=null;img.src=url;};img.onload=()=>sl.style.setProperty("--ph",`url("${img.currentSrc||img.src}")`);img.src=full;sl.appendChild(img);
     }
     sc.appendChild(sl);
     if(photos.length>1){const dot=document.createElement("div");dot.className="fs-dot"+(i===0?" on":"");dt.appendChild(dot);}
@@ -5282,15 +5312,29 @@ function openFS(bird,photos){
 function closeFS(){document.getElementById("fs-overlay").classList.remove("open");}
 
 // The place for the sighting being logged, if it isn't where the app is. Never moves the app.
-let _logPlace=null,_logPicker=null;
+let _logPlace=null,_logPicker=null,_logDay=null; // _logDay: a day from a chosen photo
+// A place you pick by hand is remembered for 2 hours (v106), so a walk's worth of birds all land there.
+const _PLACE_KEEP_MS=2*3600*1000;
+function _rememberedPlace(){
+  try{const v=JSON.parse(localStorage.getItem("birden_logplace")||"null");
+    if(v&&v.p&&Date.now()-v.at<_PLACE_KEEP_MS&&isFinite(v.p.lat))return v.p;}catch(_){}
+  return null;
+}
+function _rememberPlace(p){try{localStorage.setItem("birden_logplace",JSON.stringify({p:{label:p.label,lat:p.lat,lng:p.lng,region:p.region||null},at:Date.now()}));}catch(_){}}
+function _logPlaceRow(){
+  const el=document.getElementById("log-place-lbl");if(!el)return;
+  const p=_logPlace;
+  el.innerHTML=p?`${p.fromPhoto?"From your photo":"At"}: <strong id="log-place">${escapeHTML([p.label,p.fromPhoto&&p.day?_shortDay(p.day).replace(/ \d{4}$/,""):""].filter(Boolean).join(", "))}</strong>`
+    :`Location: <strong id="log-place">${escapeHTML(loc?.label||"Not set")}</strong>`;
+}
 function toggleLogPlace(){
   _feel("tap");
   const btn=document.getElementById("log-place-btn");
   if(_logPicker){_logPicker.destroy();_logPicker=null;btn.textContent="Change";return;}
   btn.textContent="Cancel";
   _logPicker=createPlacePicker(document.getElementById("log-place-picker"),{label:"Where did you see it?",bias:()=>_logPlace||loc,onPick:p=>{
-    _logPlace=p;_placeRegion(p);
-    document.getElementById("log-place").textContent=p.label;
+    _logPlace=p;_placeRegion(p).then(reg=>{if(reg&&_logPlace===p)_rememberPlace(p);});_rememberPlace(p);
+    _logPlaceRow();
     _logPicker.destroy();_logPicker=null;btn.textContent="Change";
   }});
   _logPicker.input.focus();
@@ -5320,19 +5364,18 @@ function renderCTA(llEntry,bird){
   const cta=document.getElementById("dp-cta");
   const key=bird.sci||bird.name;
   const isBotd=window._botdKey&&window._botdKey===key;
-  const logLocLabel=_logPlace?.label||loc?.label||"Not set";
   const todayVal=_localDay();
 
   // Unified sighting form — same fields whether first or Nth log
   const sightingForm=`
     <div class="log-loc-row">
-      <span style="min-width:0">Location: <strong id="log-place">${escapeHTML(logLocLabel)}</strong></span>
+      <span style="min-width:0" id="log-place-lbl"></span>
       <button type="button" class="log-loc-change" id="log-place-btn" onclick="toggleLogPlace()">Change</button>
     </div>
     <div id="log-place-picker"></div>
     <div class="log-loc-row" style="border-top:none;padding-top:0;margin-top:0">
       <span style="color:var(--text2)">Date</span>
-      <input type="date" id="log-date-pick" aria-label="Date" value="${todayVal}" max="${todayVal}" onchange="_feel('tap');_noFuture(this)">
+      <input type="date" id="log-date-pick" aria-label="Date" value="${_logDay||todayVal}" max="${todayVal}" onchange="_feel('tap');_noFuture(this)">
     </div>
     `;
 
@@ -5391,13 +5434,33 @@ function renderCTA(llEntry,bird){
       ${sightingForm}
       <!-- log button is in sticky footer -->`; 
   }
+  _logPlaceRow();
 }
 
 async function getAudio(xid){
-  try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Bird calls",timeout:6000});const rec=d&&d.recordings?.[0];return rec?("https:"+rec.file):null;}catch{return null;}
+  try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Bird calls",timeout:6000});const rec=d&&d.recordings?.[0];
+    if(!rec||!rec.file)return null;
+    const lic=(String(rec.lic||"").match(/licenses\/([a-z-]+)\//)||[])[1];
+    return {url:/^https?:/.test(rec.file)?rec.file:"https:"+rec.file,by:String(rec.rec||"").slice(0,60),lic:lic?"CC "+lic.toUpperCase():""};}catch{return null;}
 }
-function playAudio(){if(curAudio)new Audio(curAudio).play();}
-function closeDet(){if(_shPicker){_shPicker.destroy();_shPicker=null;}if(_logPicker){_logPicker.destroy();_logPicker=null;}document.getElementById("det-modal").classList.remove("open");restoreScroll();_aiBack();}
+// "Hear its call" plays and stops (v106). It stops on its own when the card closes, another bird opens,
+// or Birden goes into the background. The recordist is credited under the button.
+let _callPlayer=null;
+function _callBtn(){return document.querySelector("#dp-acts .da-audio");}
+function stopAudio(){
+  if(_callPlayer){_callPlayer.pause();_callPlayer.onended=null;_callPlayer=null;}
+  const b=_callBtn();if(b){b.textContent="▶ Hear its call";b.setAttribute("aria-pressed","false");}
+}
+function playAudio(){
+  if(_callPlayer){stopAudio();return;}
+  const src=curAudio&&(curAudio.url||curAudio);if(!src)return;
+  const a=_callPlayer=new Audio(src);
+  a.onended=stopAudio;
+  a.play().catch(()=>{if(_callPlayer===a){stopAudio();toast("Couldn't play the call just now.");}});
+  const b=_callBtn();if(b){b.textContent="■ Stop";b.setAttribute("aria-pressed","true");}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")stopAudio();});
+function closeDet(){stopAudio();if(_shPicker){_shPicker.destroy();_shPicker=null;}if(_logPicker){_logPicker.destroy();_logPicker=null;}document.getElementById("det-modal").classList.remove("open");restoreScroll();_aiBack();}
 
 // ── HAPTICS ── one small vocabulary, see BirdenNative.feel: first / log / tap.
 function _feel(kind){try{window.BirdenNative?.feel(kind);}catch(_){}}
@@ -5424,7 +5487,7 @@ function logBird(){
   const subLocation=document.getElementById('log-subloc')?.value?.trim()||null;
   const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,..._hourNow(today),...at,subLocation}],botd:isBotd||undefined,subLocation};
   if(_rareHere(bird.sci)){entry.rarity="rare";entry.rareOk=true;}
-  _logPlace=null;
+  _logPlace=null;_logDay=null;
   if(place&&!place.region)_placeRegion(place).then(r=>{ // the region can arrive after you've tapped the button
     if(!r)return;const h=entry.history[0];
     if(h.lat!==at.lat||h.lng!==at.lng)return; // moved since
@@ -5438,11 +5501,16 @@ function logBird(){
   const seenCount=(parseInt(localStorage.getItem(seenKey)||"0")||0)+1;
   localStorage.setItem(seenKey,seenCount);
   _aiLogged(key);
+  _commitRemoval(); // anything still waiting is final now
+  _pendDel={key,text:`${bird.name} added`,stored:()=>LL, // v106: about 6 seconds to take it back
+    undo(){const i=LL.indexOf(entry);if(i>=0)LL.splice(i,1);localStorage.setItem(seenKey,seenCount-1);
+      ["logged-modal","first-modal"].forEach(id=>document.getElementById(id)?.classList.remove("open"));
+      buildMissions();if(isBotd)initBotd();},
+    // One path to the cloud (deduped by species + day), so a backdated bird can't be sent twice.
+    commit(){if(sbUser&&supa)syncSightingsToCloud();}};
   save();closeDet();closeAI();showLogged(bird,isBotd,awardedXp);updateUI();renderBirds();buildMissions();
   if(isBotd)initBotd();
-  // Cloud sync + social
-  // One path to the cloud (deduped by species + day), so a backdated bird can't be sent twice.
-  if(sbUser&&supa)syncSightingsToCloud();
+  _showUndo(_pendDel);
   _inviteAfterLog();
   _maybeAskNudge();
 }
@@ -5464,18 +5532,20 @@ function addSighting(){
   if(_pendDel?.key===key)_commitRemoval();
   entry.count=(entry.count||1)+1;
   const _dp=document.getElementById("log-date-pick");
-  const today=_dp?.value||_localDay();
+  const today=_dp?.value||_logDay||_localDay(); // a chosen photo's day, when there is one
   _ensureHistory(entry);
-  entry.history.push({date:today,..._hourNow(today),..._sightingPlace(null),subLocation:document.getElementById("log-subloc")?.value?.trim()||null});
+  _commitRemoval();
+  const h={date:today,..._hourNow(today),..._sightingPlace(_logPlace),subLocation:document.getElementById("log-subloc")?.value?.trim()||null};
+  entry.history.push(h);
   _syncLatest(entry);
   _aiLogged(key);
   _feel("log");
+  // v106: a few seconds to take it back. Repeat sightings reach the account when that time is up.
+  _pendDel={key,text:_repeatLine(entry,today)+(_logPlace?.label?` · at ${_logPlace.label}`:""),stored:()=>LL, // says where, when it isn't here
+    undo(){const i=entry.history.indexOf(h);if(i>=0){entry.history.splice(i,1);entry.count=Math.max(1,(entry.count||2)-1);_syncLatest(entry);}},
+    commit(){if(sbUser&&supa)syncSightingsToCloud();}};
   save();renderCTA(entry,curBird);renderBirds();
-  toast(_repeatLine(entry,today));
-  // 2f — repeat sightings must reach the account too, or they never sync
-  // across devices. syncSightingsToCloud dedups per species+day and updates
-  // the profile counters, so the new history entry propagates cleanly.
-  if(sbUser&&supa)syncSightingsToCloud();
+  _showUndo(_pendDel);
   _inviteAfterLog();
   _maybeAskNudge();
 }
@@ -5490,10 +5560,14 @@ function _removeWithUndo(p){
   _commitRemoval();          // an earlier one still waiting is now final
   _pendDel=p;
   _afterRemoval();
-  const el=document.getElementById("undo-bar");
+  _showUndo(p);
+}
+// The same bar and rules serve a removal and a new log (v106): Undo within about 6 seconds,
+// final when the time is up or you leave the app.
+function _showUndo(p){
   document.getElementById("undo-txt").textContent=p.text;
-  el.classList.add("show");
-  p.t=setTimeout(_commitRemoval,_UNDO_MS);
+  document.getElementById("undo-bar").classList.add("show");
+  clearTimeout(p.t);p.t=setTimeout(_commitRemoval,_UNDO_MS);
 }
 function _undoRemoval(){
   const p=_pendDel;if(!p)return;
@@ -5594,6 +5668,9 @@ function openEndemics(){
   _renderEndemics();
   document.getElementById("end-modal").classList.add("open");
 }
+// Where an endemic lives: the built-in list knows, a saved bird may not (v106).
+function _endemicCountry(b){return (POOL.find(x=>x.sci&&x.sci===b.sci)||{}).country||b.country||"";}
+const _shortDay=d=>d?_parseDay(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
 function _renderEndemics(){
   const curYear=new Date().getFullYear();
   const source=_endYrFilter==='year'?LL.filter(b=>b.date&&_parseDay(b.date).getFullYear()===curYear):LL;
@@ -5607,16 +5684,26 @@ function _renderEndemics(){
     el.innerHTML=pills+`<div class="empty" style="padding:0 18px 16px;"><div class="empty-t">No endemics yet</div><div class="empty-b">Log your first endemic species to see it here.</div></div>`;
     return;
   }
-  el.innerHTML=pills+endemics.map(b=>`
-    <div style="display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--border);cursor:pointer" data-key="${escapeHTML(b.sci||b.name)}" onclick="openEndemic(this.dataset.key)">
-      <div style="width:42px;height:42px;background:linear-gradient(135deg,var(--bg3),var(--bg2));border-radius:10px;flex-shrink:0;position:relative;overflow:hidden"></div>
-      <div style="flex:1"><div style="font-size:0.875rem;font-weight:600">${escapeHTML(b.name)}</div><div style="font-size:0.8125rem;color:var(--text3);margin-top:2px">${escapeHTML(b.country||"")} · ${escapeHTML(b.date||"")}</div></div>
-    </div>`).join("");
+  const groups=new Map();
+  endemics.forEach(b=>{const c=_endemicCountry(b);groups.set(c,[...(groups.get(c)||[]),b]);});
+  const many=groups.size>1;
+  const row=b=>{const c=_endemicCountry(b);return `
+    <button type="button" class="end-row" data-key="${escapeHTML(b.sci||b.name)}" onclick="openEndemic(this.dataset.key)">
+      <span class="end-thumb"><img alt="" data-key="${escapeHTML(b.sci||b.name)}"></span>
+      <span class="end-txt"><span class="end-name">${escapeHTML(b.name)}</span><span class="end-sub">${escapeHTML([c,_shortDay(b.date)].filter(Boolean).join(" · "))}</span></span>
+    </button>`;};
+  el.innerHTML=pills+[...groups].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([c,list])=>
+    (many?`<div class="end-group">${escapeHTML(c||"Other places")} · ${list.length}</div>`:"")+list.map(row).join("")).join("");
+  el.querySelectorAll(".end-thumb img").forEach(img=>{
+    const b=endemics.find(x=>(x.sci||x.name)===img.dataset.key);
+    if(b)_lazyThumb(img,POOL.find(x=>x.sci===b.sci)||b,"list");
+  });
 }
 function openEndemic(key){
-  const b=POOL.find(x=>x.sci===key)||LL.find(x=>(x.sci||x.name)===key);
+  const own=LL.find(x=>(x.sci||x.name)===key),p=POOL.find(x=>x.sci===key);
+  const b=p?{...own,...p}:own;
   closeEndemics();
-  if(b)setTimeout(()=>openDet(b),200);
+  if(b)requestAnimationFrame(()=>setTimeout(()=>openDet(b),120));
 }
 function closeEndemics(){document.getElementById("end-modal").classList.remove("open");}
 
@@ -5627,10 +5714,10 @@ function closeEndemics(){document.getElementById("end-modal").classList.remove("
 async function _nativePickPhoto(source){
   const Cam=window.BirdenNative.plugin("Camera"),cam=source==="CAMERA";
   try{
-    const photo=cam?await Cam.takePhoto({quality:90,correctOrientation:true}):(await Cam.chooseFromGallery({mediaType:0})).results[0];
+    const photo=cam?await Cam.takePhoto({quality:90,correctOrientation:true}):(await Cam.chooseFromGallery({mediaType:0,includeMetadata:true})).results[0];
     if(!photo)return;
     const blob=await(await fetch(photo.webPath)).blob();
-    await handleImg({files:[blob],value:""});
+    await handleImg({files:[blob],value:""},cam?null:photo.metadata); // a photo just taken is here and now
   }catch(e){
     const why=String(e?.message||e);
     if(/cancel/i.test(why))return; // changed their mind
@@ -5698,7 +5785,7 @@ function _aiShow(step){
   document.querySelector("#ai-modal .sheet").scrollTop=0;
 }
 function _aiForget(){
-  _ai.run++;_ai.b64=null;
+  _ai.run++;_ai.b64=null;_ai.exif=null;
   if(_ai.url)URL.revokeObjectURL(_ai.url);_ai.url=null;
   ["ai-crop-img","id-preview"].forEach(id=>document.getElementById(id).removeAttribute("src"));
 }
@@ -5715,8 +5802,50 @@ function _aiSay(title,body,again){ // again: [label, what it calls]
 const _aiOffline=()=>_aiSay("Photo ID needs a connection",`${_offlineLine()} You can describe what you saw instead.`);
 const _aiBusy=()=>_aiSay("Couldn't check this photo just now","Try again in a moment, or describe what you saw.",["Try again","_aiSend()"]);
 
-async function handleImg(inp){
+// ── Photo date and place (v106) ── read on the phone from the photo's EXIF, never sent anywhere.
+// Returns {day:"YYYY-MM-DD"|null, lat, lng} or null. Handles both byte orders; ignores anything odd.
+async function _readExif(blob){
+  try{
+    const buf=await blob.slice(0,256*1024).arrayBuffer(),v=new DataView(buf);
+    if(v.getUint16(0)!==0xFFD8)return null;
+    let o=2;
+    while(o+4<v.byteLength){
+      if(v.getUint8(o)!==0xFF)return null;
+      const m=v.getUint8(o+1),len=v.getUint16(o+2);
+      if(m===0xE1&&v.getUint32(o+4)===0x45786966)return _exifTiff(v,o+10); // "Exif"
+      if(m===0xDA)return null; // image data: no EXIF before it
+      o+=2+len;
+    }
+  }catch(_){}
+  return null;
+}
+function _exifTiff(v,t){
+  const le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(t+p,le),u32=p=>v.getUint32(t+p,le);
+  const tags=ifd=>{const n=u16(ifd),out={};for(let i=0;i<n&&i<200;i++){const e=ifd+2+i*12;out[u16(e)]={type:u16(e+2),count:u32(e+4),at:e+8};}return out;};
+  const str=e=>{const p=e.count>4?u32(e.at):e.at;let x="";for(let i=0;i<e.count-1;i++)x+=String.fromCharCode(v.getUint8(t+p+i));return x;};
+  const dms=e=>{const p=u32(e.at),r=i=>u32(p+i*8)/(u32(p+i*8+4)||1);return r(0)+r(1)/60+r(2)/3600;};
+  const ifd0=tags(u32(4)),out={day:null,lat:null,lng:null};
+  if(ifd0[0x8769]){const ex=tags(u32(ifd0[0x8769].at)),d=ex[0x9003]||ex[0x9004];
+    const m=d&&str(d).match(/^(\d{4}):(\d{2}):(\d{2})/);if(m)out.day=`${m[1]}-${m[2]}-${m[3]}`;}
+  if(ifd0[0x8825]){const g=tags(u32(ifd0[0x8825].at));
+    if(g[2]&&g[4]){let lat=dms(g[2]),lng=dms(g[4]);
+      if(g[1]&&str({...g[1],count:2})==="S")lat=-lat;if(g[3]&&str({...g[3],count:2})==="W")lng=-lng;
+      if(isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat||lng)){out.lat=+lat.toFixed(5);out.lng=+lng.toFixed(5);}}}
+  return out.day||out.lat!=null?out:null;
+}
+// The iPhone's own photo details, when the picker gives them instead of the original file.
+function _exifFromMeta(meta){
+  if(!meta)return null;
+  const out={day:null,lat:null,lng:null};
+  if(meta.creationDate&&!isNaN(new Date(meta.creationDate)))out.day=_localDay(new Date(meta.creationDate));
+  try{const e=typeof meta.exif==="string"?JSON.parse(meta.exif):meta.exif,g=e&&(e["{GPS}"]||e.GPS);
+    if(g&&isFinite(g.Latitude)&&isFinite(g.Longitude)){out.lat=+(g.LatitudeRef==="S"?-g.Latitude:g.Latitude);out.lng=+(g.LongitudeRef==="W"?-g.Longitude:g.Longitude);}}catch(_){}
+  return out.day||out.lat!=null?out:null;
+}
+async function handleImg(inp,meta){
   const file=inp.files[0];if(!file||!_photoIdOn())return;
+  _ai.exif=null;
+  _readExif(file).then(x=>{_ai.exif=x||_exifFromMeta(meta);});
   if(!navigator.onLine){inp.value="";_aiOffline();return;}
   const run=++_ai.run,img=document.getElementById("ai-crop-img"),url=_ai.url=URL.createObjectURL(file);
   const ok=await new Promise(res=>{img.onload=()=>res(true);img.onerror=()=>res(false);img.src=url;});
@@ -5843,11 +5972,23 @@ function _aiResults(list){
       _ai.opened=b.sci||b.name;
       document.getElementById("ai-modal").classList.remove("open"); // kept, so closing the bird comes back here
       openDet(b);
+      _usePhotoDetails(_ai.exif);
     };
     cards.appendChild(btn);
     _lazyThumb(img,b);
   });
   _aiShow("result");
+}
+// "From your photo: Kepong, 14 Dec · Change" (v106). Only a chosen photo's day and place; never sent anywhere.
+function _usePhotoDetails(x){
+  if(!x)return;
+  const dp=document.getElementById("log-date-pick");
+  if(x.day&&x.day<=_localDay()){_logDay=x.day;if(dp)dp.value=x.day;}
+  if(x.lat==null)return; // a date but no place: the date is enough
+  const p={label:"Your photo's place",lat:x.lat,lng:x.lng,fromPhoto:true,day:x.day};
+  _logPlace=p;_logPlaceRow();
+  reverseGeocode(x.lat,x.lng).then(name=>{if(name&&_logPlace===p){p.label=_cleanPlace(name)||p.label;_logPlaceRow();}}).catch(()=>{});
+  _placeRegion(p);
 }
 // Called when a sighting is really saved: only then does a photo count towards the badges.
 function _aiLogged(key){
@@ -6118,8 +6259,14 @@ async function _shareRender(s){
   if(!photo)_shareWords(x,s,W,H);else{
   x.fillStyle="#F7F4EF";x.fillRect(0,0,W,H);
   const ph=870;
+  // The whole bird (v106): the photo fits inside, over a soft, darkened blur of itself.
   const k=Math.max(W/photo.naturalWidth,ph/photo.naturalHeight),w=W/k,h=ph/k;
-  x.drawImage(photo,(photo.naturalWidth-w)/2,(photo.naturalHeight-h)*.25,w,h,0,0,W,ph);
+  const tiny=document.createElement("canvas");tiny.width=36;tiny.height=29; // drawn small and stretched: a blur that works everywhere
+  tiny.getContext("2d").drawImage(photo,(photo.naturalWidth-w)/2,(photo.naturalHeight-h)/2,w,h,0,0,36,29);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(tiny,0,0,W,ph);
+  x.fillStyle="rgba(0,0,0,.32)";x.fillRect(0,0,W,ph);
+  const f=Math.min(W/photo.naturalWidth,ph/photo.naturalHeight),fw=photo.naturalWidth*f,fh=photo.naturalHeight*f;
+  x.drawImage(photo,(W-fw)/2,(ph-fh)/2,fw,fh);
   x.textBaseline="alphabetic";
   x.font="400 32px 'DM Sans',sans-serif";x.fillStyle="#70675A";x.fillText("I noticed this bird",P,ph+78);
   let size=80;do{x.font=`600 ${size}px Lora,Georgia,serif`;}while(x.measureText(s.name).width>W-2*P&&(size-=4)>48);
@@ -8377,6 +8524,52 @@ function commTimeAgo(iso){
 // The text about a bird: the shared cache, then Wikipedia, credited. Nothing waits more than 6 seconds (v106):
 // then the offline-pack text or the built-in fact shows instead.
 const _wikiUrl=sci=>"https://en.wikipedia.org/wiki/"+encodeURIComponent(String(sci||"").replace(/ /g,"_"));
+// ── Is it around, and where? (v106) ──
+// One calm line from what's already loaded, then up to three public hotspots where people saw it this month.
+// Nothing is said when we don't know. Private spots never show: eBird only returns hotspots here.
+function _aroundLine(bird){
+  if(!bird.sci)return "";
+  if(!navigator.onLine)return _packRow(bird.sci)?"In your offline region's list":"";
+  const near=_recentSpecies([...(_ebRaw||[]),...(ebMonth||[])]).find(x=>x.sci===bird.sci);
+  if(near&&near.km<=30&&near.ageDays<=30)return "Seen nearby recently";
+  if((ebMonth||[]).length>=40)return "Not usually here this month"; // a full month's list for the area, without it
+  return "";
+}
+function _speciesCode(sci){
+  const k=String(sci||"").toLowerCase(),row=[...(_ebRaw||[]),...(ebMonth||[])].find(o=>(o.sciName||"").toLowerCase()===k);
+  return row?.speciesCode||_mlCodeCache.get(k)||_packRow(sci)?.code||null;
+}
+const _daysAgo=n=>n<1?"today":n<2?"yesterday":`${Math.floor(n)} days ago`;
+async function _renderAround(bird){
+  const el=document.getElementById("dp-around");if(!el)return;
+  const key=bird.sci||bird.name;el.dataset.for=key;
+  const line=_aroundLine(bird);
+  el.innerHTML=line?`<div class="around-line">${escapeHTML(line)}</div>`:"";
+  el.hidden=!line;
+  const code=_speciesCode(bird.sci);
+  if(!navigator.onLine||!code||!loc||loc.lat==null)return;
+  const rows=await fetchJSON(`${API.ebird}/data/obs/geo/recent/${encodeURIComponent(code)}?${_nearLL()}&dist=30&back=30&hotspot=true`,{timeout:8000,label:"Where to look"}).catch(()=>null);
+  if(el.dataset.for!==key||!Array.isArray(rows)||!rows.length)return;
+  const spots=new Map();
+  rows.forEach(o=>{
+    if(!o||o.lat==null||!o.locName)return;
+    const age=o.obsDt?(Date.now()-new Date(String(o.obsDt).replace(" ","T")).getTime())/86400000:99,k=o.locId||o.locName;
+    const cur=spots.get(k);
+    if(!cur||age<cur.age)spots.set(k,{name:String(o.locName).replace(/--.*$/,"").trim().slice(0,60),lat:+o.lat,lng:+o.lng,age,km:radarDistKm(+o.lat,+o.lng)});
+  });
+  const top=[...spots.values()].sort((a,b)=>a.age-b.age||a.km-b.km).slice(0,3);
+  if(!top.length)return;
+  if(!line)el.innerHTML=`<div class="around-line">Seen nearby recently</div>`;
+  el.insertAdjacentHTML("beforeend",`<div class="around-hd">Where to look</div>`+top.map(p=>
+    `<button type="button" class="around-spot" data-lat="${p.lat}" data-lng="${p.lng}" data-name="${escapeHTML(p.name)}" onclick="_openSpot(this.dataset)">
+      <span class="around-name">${escapeHTML(p.name)}</span><span class="around-meta">${p.km<1?"under 1":Math.round(p.km)} km · ${_daysAgo(p.age)}</span></button>`).join("")
+    +`<div class="around-credit">Public hotspots from eBird.org</div>`);
+  el.hidden=false;
+}
+function _openSpot(d){
+  const lat=+d.lat,lng=+d.lng;if(!isFinite(lat)||!isFinite(lng))return;
+  _openExternal(`https://maps.apple.com/?ll=${lat.toFixed(4)},${lng.toFixed(4)}&q=${encodeURIComponent(d.name||"Birding spot")}`);
+}
 async function loadBirdWikiInfo(bird){
   const el=document.getElementById("dp-learn");
   if(!el)return;
@@ -8696,17 +8889,19 @@ function _setLLSort(v){
 // ── WHERE (v92) ── country → region filter for My Birds. Kept for this visit only.
 const _LONDON=/^((city of )?london|city of westminster|westminster|barking and dagenham|barnet|bexley|brent|bromley|camden|croydon|ealing|enfield|greenwich|hackney|hammersmith and fulham|haringey|harrow|havering|hillingdon|hounslow|islington|kensington and chelsea|kingston upon thames|lambeth|lewisham|merton|newham|redbridge|richmond upon thames|southwark|sutton|tower hamlets|waltham forest|wandsworth)$/i;
 // OpenStreetMap names some English places by council, not county. Shown here under the county.
-const _UK_COUNTY={"bath and north east somerset":"Somerset","north somerset":"Somerset","bedford":"Bedfordshire","central bedfordshire":"Bedfordshire","luton":"Bedfordshire","blackburn with darwen":"Lancashire","blackpool":"Lancashire","bournemouth, christchurch and poole":"Dorset","bracknell forest":"Berkshire","reading":"Berkshire","slough":"Berkshire","west berkshire":"Berkshire","windsor and maidenhead":"Berkshire","wokingham":"Berkshire","brighton and hove":"East Sussex","cheshire east":"Cheshire","cheshire west and chester":"Cheshire","halton":"Cheshire","warrington":"Cheshire","darlington":"County Durham","hartlepool":"County Durham","stockton-on-tees":"County Durham","derby":"Derbyshire","herefordshire, county of":"Herefordshire","leicester":"Leicestershire","medway":"Kent","middlesbrough":"North Yorkshire","redcar and cleveland":"North Yorkshire","york":"North Yorkshire","milton keynes":"Buckinghamshire","north east lincolnshire":"Lincolnshire","north lincolnshire":"Lincolnshire","north northamptonshire":"Northamptonshire","west northamptonshire":"Northamptonshire","nottingham":"Nottinghamshire","peterborough":"Cambridgeshire","plymouth":"Devon","torbay":"Devon","portsmouth":"Hampshire","southampton":"Hampshire","south gloucestershire":"Gloucestershire","southend-on-sea":"Essex","thurrock":"Essex","stoke-on-trent":"Staffordshire","swindon":"Wiltshire","telford and wrekin":"Shropshire","kingston upon hull":"East Riding of Yorkshire","city of kingston upon hull":"East Riding of Yorkshire","westmorland and furness":"Cumbria","cumberland":"Cumbria"};
+// v106: metropolitan boroughs and more unitary authorities go to the county people know.
+const _UK_COUNTY={"bradford":"West Yorkshire","calderdale":"West Yorkshire","kirklees":"West Yorkshire","leeds":"West Yorkshire","wakefield":"West Yorkshire","bolton":"Greater Manchester","bury":"Greater Manchester","manchester":"Greater Manchester","oldham":"Greater Manchester","rochdale":"Greater Manchester","salford":"Greater Manchester","stockport":"Greater Manchester","tameside":"Greater Manchester","trafford":"Greater Manchester","wigan":"Greater Manchester","barnsley":"South Yorkshire","doncaster":"South Yorkshire","rotherham":"South Yorkshire","sheffield":"South Yorkshire","birmingham":"West Midlands","coventry":"West Midlands","dudley":"West Midlands","sandwell":"West Midlands","solihull":"West Midlands","walsall":"West Midlands","wolverhampton":"West Midlands","knowsley":"Merseyside","liverpool":"Merseyside","sefton":"Merseyside","st helens":"Merseyside","st. helens":"Merseyside","wirral":"Merseyside","gateshead":"Tyne and Wear","newcastle upon tyne":"Tyne and Wear","newcastle":"Tyne and Wear","north tyneside":"Tyne and Wear","south tyneside":"Tyne and Wear","sunderland":"Tyne and Wear","east riding of yorkshire":"East Yorkshire","city of york":"North Yorkshire","bristol":"Bristol","city of bristol":"Bristol","isle of wight":"Isle of Wight","rutland":"Rutland","shropshire":"Shropshire","wiltshire":"Wiltshire","cornwall":"Cornwall","isles of scilly":"Cornwall","county durham":"County Durham","durham":"County Durham","northumberland":"Northumberland","buckinghamshire":"Buckinghamshire","dorset":"Dorset","north yorkshire":"North Yorkshire","somerset":"Somerset","leicester city":"Leicestershire","brighton & hove":"East Sussex","kingston upon hull, city of":"East Yorkshire","bristol, city of":"Bristol","bath and north east somerset":"Somerset","north somerset":"Somerset","bedford":"Bedfordshire","central bedfordshire":"Bedfordshire","luton":"Bedfordshire","blackburn with darwen":"Lancashire","blackpool":"Lancashire","bournemouth, christchurch and poole":"Dorset","bracknell forest":"Berkshire","reading":"Berkshire","slough":"Berkshire","west berkshire":"Berkshire","windsor and maidenhead":"Berkshire","wokingham":"Berkshire","brighton and hove":"East Sussex","cheshire east":"Cheshire","cheshire west and chester":"Cheshire","halton":"Cheshire","warrington":"Cheshire","darlington":"County Durham","hartlepool":"County Durham","stockton-on-tees":"County Durham","derby":"Derbyshire","herefordshire, county of":"Herefordshire","leicester":"Leicestershire","medway":"Kent","middlesbrough":"North Yorkshire","redcar and cleveland":"North Yorkshire","york":"North Yorkshire","milton keynes":"Buckinghamshire","north east lincolnshire":"Lincolnshire","north lincolnshire":"Lincolnshire","north northamptonshire":"Northamptonshire","west northamptonshire":"Northamptonshire","nottingham":"Nottinghamshire","peterborough":"Cambridgeshire","plymouth":"Devon","torbay":"Devon","portsmouth":"Hampshire","southampton":"Hampshire","south gloucestershire":"Gloucestershire","southend-on-sea":"Essex","thurrock":"Essex","stoke-on-trent":"Staffordshire","swindon":"Wiltshire","telford and wrekin":"Shropshire","kingston upon hull":"East Riding of Yorkshire","city of kingston upon hull":"East Riding of Yorkshire","westmorland and furness":"Cumbria","cumberland":"Cumbria"};
 function _placeOf(o){
   const iso=String(o?.isoSubdivision||""),cc=iso.split("-")[0].toUpperCase();
   if(!/^[A-Z]{2}$/.test(cc))return {cc:"",region:"",label:"Unknown place"};
   let label=o.subdivisionLabel||_REGION_NAMES[iso]||(iso.includes("-")?iso.slice(3):"");
+  if(/^[A-Z0-9]{1,3}$/.test(label.trim())||/^[A-Z]{2}-/.test(label))label=""; // never a bare code like "23" or "ENG" (v106)
   if(cc==="GB"){
     const bare=label.replace(/^(London|Royal) Borough of /i,"");
     label=_LONDON.test(bare)?"Greater London":_UK_COUNTY[label.toLowerCase()]||label;
-    return {cc,region:label.toLowerCase(),label:label||"Somewhere in the UK"};
+    return {cc,region:label.toLowerCase(),label:label||_countryName(cc)}; // no county: the region stays empty
   }
-  return {cc,region:iso.includes("-")?iso:"",label:label||_countryName(cc)};
+  return {cc,region:iso.includes("-")&&label?iso:"",label:label||_countryName(cc)};
 }
 var _dispCC=null;
 function _countryName(cc){
@@ -8813,15 +9008,29 @@ function _filteredLL(){
   return list;
 }
 
+// v106: a search matches the bird's name or any place it was seen (the spot, the county or state, the country).
+function _llPlaceText(){
+  const m=new Map();
+  LL.forEach(b=>{
+    const words=new Set();
+    _entryHistory(b).concat([b]).forEach(h=>{
+      [h.city,h.subdivisionLabel].forEach(x=>x&&words.add(String(x).toLowerCase()));
+      const cc=String(h.isoSubdivision||"").split("-")[0].toUpperCase();if(/^[A-Z]{2}$/.test(cc))words.add(_countryName(cc).toLowerCase());
+    });
+    m.set(String(b.name||"").toLowerCase(),[...words].join(" | "));
+  });
+  return m;
+}
 function filterLL(q){
-  const lq=(q||"").toLowerCase().trim();
+  const lq=(q||"").toLowerCase().trim(),places=lq?_llPlaceText():new Map();
+  const hit=nm=>!lq||nm.includes(lq)||(places.get(nm)||"").includes(lq);
   document.querySelectorAll("#ll-cards .bcard").forEach(card=>{
     const nm=(card.querySelector(".bcard-name")?.textContent||"").toLowerCase();
-    card.style.display=(lq&&!nm.includes(lq))?"none":"";
+    card.style.display=hit(nm)?"":"none";
   });
   document.querySelectorAll("#ll-grid .gc").forEach(card=>{
     const nm=(card.querySelector(".gc-name")?.textContent||"").toLowerCase();
-    card.style.display=(lq&&!nm.includes(lq))?"none":"";
+    card.style.display=hit(nm)?"":"none";
   });
 }
 

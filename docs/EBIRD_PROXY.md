@@ -54,7 +54,7 @@ v103 is on the website and on every phone, then ask eBird to switch the old key 
 
 ## How it works
 
-- **Allowed requests only:** nearby and notable sightings, one past day for a region, a region's species list,
+- **Allowed requests only:** nearby and notable sightings, one species near you at public hotspots (v106, kept an hour), one past day for a region, a region's species list,
   a country's regions, and the taxonomy. Anything else is a 404. Parameters are checked and unknown ones dropped.
 - **Rough place only:** the app rounds coordinates to two decimals (about 1 km). The function does too.
 - **Fewer calls to eBird:** nearby sightings are kept for 5 minutes, a past day for 1 day, species lists for 7 days,

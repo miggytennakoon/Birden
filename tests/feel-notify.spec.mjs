@@ -46,7 +46,8 @@ const run = async () => {
   R.firstPattern = (await hits(p)) === 'vibrate40,vibrate20';
   await p.evaluate(() => { curBird = { ...POOL[0] }; addSighting(); });
   R.repeatPattern = (await hits(p)) === 'vibrate30';
-  R.calmRepeat = await p.evaluate(() => document.getElementById('toast-msg').textContent === `Another ${POOL[0].name}, noted · 2nd time this month`);
+  // v106: the line sits in the Undo bar, so the sighting can be taken back
+  R.calmRepeat = await p.evaluate(() => document.getElementById('undo-txt').textContent === `Another ${POOL[0].name}, noted · 2nd time this month` && document.getElementById('undo-bar').classList.contains('show'));
   R.ordinals = await p.evaluate(() => [1, 2, 3, 4, 11, 12, 13, 21, 22, 111].map(_ordinal).join() === '1st,2nd,3rd,4th,11th,12th,13th,21st,22nd,111th');
   R.backdatedNoClaim = await p.evaluate(() => _repeatLine(LL[0], '2020-01-01') === `Another ${POOL[0].name}, noted`);
   await p.evaluate(() => document.querySelector('.chip[data-cat="size"]').click());

@@ -35,6 +35,8 @@ const REGION = "[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}";
 const ROUTES: { path: RegExp; need?: string[]; params: Record<string, Check>; ttl: number; fixed?: string }[] = [
   { path: /^\/data\/obs\/geo\/recent$/, need: ["lat", "lng"], params: { ...AREA, maxResults: int(10000) }, ttl: 5 * MIN },
   { path: /^\/data\/obs\/geo\/recent\/notable$/, need: ["lat", "lng"], params: AREA, ttl: 5 * MIN },
+  // One species near you, public hotspots only ("Where to look" on a bird's card). Never "notable" (matched above).
+  { path: /^\/data\/obs\/geo\/recent\/[a-z0-9]{3,12}$/, need: ["lat", "lng"], params: { ...AREA, hotspot: (v) => v === "true" ? "true" : null }, ttl: 60 * MIN },
   { path: new RegExp(`^/data/obs/${REGION}/historic/\\d{4}/\\d{1,2}/\\d{1,2}$`), params: {}, ttl: DAY },
   { path: new RegExp(`^/product/spplist/${REGION}$`), params: {}, ttl: 7 * DAY },
   { path: /^\/ref\/region\/list\/subnational1\/[A-Z]{2}$/, params: {}, ttl: 30 * DAY },

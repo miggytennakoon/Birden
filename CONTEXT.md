@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v106** (part one committed, part two in progress), on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v106**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -57,8 +57,25 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - The iPhone privacy manifest lists what's collected (`docs/APP_STORE_PRIVACY.md` has the App Store answers).
   - Text follows the iPhone's Larger Text setting, the website can be zoomed, tap areas are 44 pt, and the
     binoculars button never covers the last row.
-  - Migration `20261222_feed_and_regions.sql` is **not applied yet**. Duplicate cleanup
-    (`docs/sql/remove_duplicate_sightings.sql`, 17 extra copies) **waits for the owner's yes**.
+  - Migration `20261222_feed_and_regions.sql` is **not applied yet**. The owner said yes (21 Dec 2026) to the
+    duplicate cleanup (`docs/sql/remove_duplicate_sightings.sql`, 17 extra copies); they run it themselves.
+- **v106, part two (polish and small comforts)**
+  - Onboarding: "No checklists. No timers. No pressure." UK metropolitan boroughs and unitary authorities show
+    their county; a place is never shown as a bare code (the country instead).
+  - Photos and map tiles have their own cache of about 300, oldest out first, kept across updates.
+  - Endemics sheet: photo thumbnails, "Sri Lanka · 1 Apr 2026", grouped by country, rows are real buttons.
+    The bird card says "Found only in Sri Lanka".
+  - Bird card: round ⤢ and ✕ buttons side by side at the top right; only ✕ when there's no photo.
+  - "Seen nearby recently" / "Not usually here this month" (nothing when unknown), and "Where to look": up to three
+    public eBird hotspots within 30 km in the last 30 days, each opening Apple Maps. Offline with a pack: "In your
+    offline region's list". Needs the `ebird` redeploy (new route, cached an hour).
+  - Undo for about 6 seconds after logging (same rules as removing; nothing reaches the account until it's final),
+    with a soft tap. A hand-picked place is remembered for 2 hours ("At: Taman Tugu · Change").
+  - "Choose a photo" reads the photo's own date and place on the phone ("From your photo: Kepong, 14 Dec").
+    Whether iPhone keeps the location in a chosen photo depends on the picker; the date usually comes through.
+  - My Birds search matches places too. "Hear its call" plays and stops, credits the recordist, and stops when the
+    card closes or Birden goes to the background. (No built-in bird has a recording ID yet, so it rarely shows.)
+  - Photos show the whole bird over a soft blur of themselves: on the card, full screen and in Share moment.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.

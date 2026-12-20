@@ -45,7 +45,7 @@ Deno.test("works under the short path the function sees in production", async ()
 
 Deno.test("anything else is refused and never reaches eBird", async () => {
   const w = world();
-  for (const p of ["", "/", "/product/lists/GB", "/product/spplist/GB/extra", "/product/spplist/gb", "/ref/hotspot/geo?lat=1&lng=1", "/data/obs/geo/recent/eurgol?lat=1&lng=1", "/ref/taxonomy/ebird/../../product/top100/GB/2026/1/1", "/data/obs/GB/historic/2026/1/1%2F..", "//evil.test/product/spplist/GB"]) {
+  for (const p of ["", "/", "/product/lists/GB", "/product/spplist/GB/extra", "/product/spplist/gb", "/ref/hotspot/geo?lat=1&lng=1", "/data/obs/geo/recent/EURGOL?lat=1&lng=1", "/data/obs/geo/recent/eu?lat=1&lng=1", "/ref/taxonomy/ebird/../../product/top100/GB/2026/1/1", "/data/obs/GB/historic/2026/1/1%2F..", "//evil.test/product/spplist/GB"]) {
     eq((await get(w, p)).status, 404, p);
   }
   eq((await get(w, "/product/spplist/GB", "1.1.1.1", "POST")).status, 405);
@@ -114,4 +114,14 @@ Deno.test("one daily total for everyone, separate from photo ID's", async () => 
   eq((await one("4.4.4.4")).status, 429, "and it holds");
   w.deps.cache.clear(); w.deps.cache.set("/product/spplist/GB", { body: "[]", until: w.t + 1e9 });
   eq((await get(w, "/product/spplist/GB", "5.5.5.5")).status, 200, "a shared answer costs nothing, even at the cap");
+});
+
+Deno.test("one species near you, at public hotspots: rounded and kept an hour", async () => {
+  const w = world();
+  const r = await get(w, "/data/obs/geo/recent/eurrob1?lat=51.4567&lng=-2.5879&dist=30&back=30&hotspot=true&sneaky=1");
+  eq([r.status, r.cache], [200, "public, max-age=3600"]);
+  eq(w.asked[0].url, "https://api.ebird.org/v2/data/obs/geo/recent/eurrob1?lat=51.46&lng=-2.59&dist=30&back=30&hotspot=true");
+  eq((await get(w, "/data/obs/geo/recent/eurrob1?lat=51.46&lng=-2.59&hotspot=false")).status, 400, "hotspot is true or left out");
+  eq((await get(w, "/data/obs/geo/recent/eurrob1")).status, 400, "needs a place");
+  eq((await get(w, "/data/obs/geo/recent/notable?lat=1&lng=1&hotspot=true")).cache, "public, max-age=300", "notable keeps its own rules");
 });
