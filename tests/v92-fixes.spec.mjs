@@ -38,7 +38,7 @@ async function open({ quiet = false } = {}) {
     if (u.includes('/geo/recent')) return json(RECENT);
     if (u.includes('/reverse')) return json({ address: { city: 'Singapore', country: 'Singapore', country_code: 'sg' } });
     if (u.includes('wikipedia.org/w/api')) { const t = (new URL(u).searchParams.get('titles') || '').split('|'); return json({ query: { pages: Object.fromEntries(t.filter(x => x !== 'Parus major').map((x, i) => [i, { title: x, thumbnail: { source: 'https://upload.wikimedia.org/t/330px-' + encodeURIComponent(x) + '.jpg' } }])) } }); }
-    if (u.includes('inaturalist.org/v1/taxa')) { const p = n => ({ medium_url: `https://static.inaturalist.org/photos/${n}/medium.jpg` }); const q = new URL(u).searchParams.get('q') || 'Pelargopsis capensis';
+    if (u.includes('inaturalist.org/v1/taxa')) { const p = n => ({ medium_url: `https://static.inaturalist.org/photos/${n}/medium.jpg`, license_code: 'cc-by', attribution: `(c) obs${n}, some rights reserved (CC BY)` }); const q = new URL(u).searchParams.get('q') || 'Pelargopsis capensis';
       return json({ results: [{ id: 7, name: q, default_photo: p(1), taxon_photos: [1, 2, 3].map(n => ({ photo: p(n) })) }] }); }
     if (/upload\.wikimedia|static\.inaturalist/.test(u)) return r.fulfill({ status: 200, contentType: 'image/png', body: PX });
     return r.abort().catch(() => {});

@@ -26,11 +26,13 @@ a{color:var(--green);}
 .card p:last-child{margin:0;}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--border);font-size:14px;color:var(--text3);}
 footer a{margin-right:14px;}
+.lang{margin-top:18px;font-size:14px;color:var(--text3);}
 </style>
 </head>
 <body>
 <main class="wrap">
 <a class="brand" href="/"><span>Bird</span><em>en</em></a>
+<div class="lang"><strong>English</strong> · <a href="ms/" hreflang="ms" lang="ms">Bahasa Malaysia</a></div>
 <h1>Privacy</h1>
 <div class="meta">Last updated 21 December 2026 · Questions: <a href="mailto:birden.app@gmail.com">birden.app@gmail.com</a></div>
 
@@ -88,12 +90,11 @@ footer a{margin-right:14px;}
 <ul>
 <li><strong>eBird</strong> (Cornell Lab of Ornithology) — your approximate location (to about 1 km), to get nearby sightings and a country's species list. This goes through our server, so eBird doesn't see your IP address. To limit how many requests one address can make, our server keeps a daily count against a scrambled code for your IP address.</li>
 <li><strong>Anthropic</strong> (Claude) — <strong>photos you choose to identify</strong>, with the date and your rough location (see Photo ID above).</li>
-<li><strong>iNaturalist</strong> — the names of birds, to fetch their photos.</li>
+<li><strong>iNaturalist</strong> — the names of birds, to fetch their photos (only openly licensed ones).</li>
 <li><strong>OpenStreetMap</strong> — map tiles, and turning coordinates into place names (Nominatim).</li>
 <li><strong>Photon</strong> (komoot) — what you type when you search for a place, with a rough area (to about 10 km) so nearby places come first.</li>
 <li><strong>Open-Meteo</strong> — turning coordinates into a place name, as a backup to OpenStreetMap.</li>
 <li><strong>Wikipedia</strong> — bird descriptions and some photos.</li>
-<li><strong>Macaulay Library</strong> — bird photos.</li>
 <li><strong>Wikimedia Commons</strong> — recorded bird calls. Birden asks for a bird's scientific name only.</li>
 <li><strong>Sunrise-Sunset.org</strong> — your approximate location, to say how long the light lasts in the optional daily reminder.</li>
 <li><strong>ipwho.is</strong> and <strong>ipapi.co</strong> — your IP address, for an approximate location.</li>
@@ -102,7 +103,7 @@ footer a{margin-right:14px;}
 
 <h2>Photo and text credits</h2>
 <p>Bird sightings from <a href="https://ebird.org">eBird.org</a> (Cornell Lab of Ornithology).</p>
-<p>Bird photos belong to their photographers. Photos saved in offline regions are only ones with open licences (CC0, CC BY or CC BY-SA), and each one shows its photographer's credit. Bird descriptions come from Wikipedia (CC BY-SA) and are credited where they appear. Bird calls come from Wikimedia Commons, only with open licences (CC0, CC BY or CC BY-SA, or public domain), and show their recordist's credit.</p>
+<p>Bird photos belong to their photographers. Birden only shows photos from iNaturalist and Wikimedia Commons whose photographers chose an open licence (CC0, CC BY or CC BY-SA, and while Birden is free, CC BY-NC or CC BY-NC-SA), and each photo shows its photographer's name and licence. Photos saved in offline regions are only CC0, CC BY or CC BY-SA. Bird descriptions come from Wikipedia (CC BY-SA) and are credited where they appear. Bird calls come from Wikimedia Commons, only with open licences (CC0, CC BY or CC BY-SA, or public domain), and show their recordist's credit.</p>
 <p>Bird sizes in Describe come from body weights in <strong>AVONET</strong> (Tobias, J.A. et al. 2022, “AVONET: morphological, ecological and geographical data for all birds”, <em>Ecology Letters</em> 25: 581–597), used under CC BY 4.0. These are built into the app; nothing about you is sent anywhere for this.</p>
 
 <h2>What we don't do</h2>
@@ -116,7 +117,31 @@ footer a{margin-right:14px;}
 <p>If you turn them on, Birden sends one gentle reminder a day, at a time you choose. It's scheduled on your device. You can change it or turn it off in Profile, or in your phone's or browser's settings.</p>
 
 <h2>Children</h2>
-<p>Birden is suitable for all ages. It doesn't ask for names, emails or other personal details. The only identifier is an optional username you choose.</p>
+<p>Birden is made for adults and teens. Children under 13 should use it with a parent or guardian. It doesn't ask for names, emails or other personal details. The only identifier is an optional username you choose.</p>
+
+<h2>Who's responsible</h2>
+<p>Birden is run by [OWNER NAME], [COUNTRY]. We decide how your data is used (in legal terms, we're the "controller"). You can reach us at <a href="mailto:birden.app@gmail.com">birden.app@gmail.com</a>.</p>
+
+<h2>Why we use your data</h2>
+<ul>
+<li><strong>Your account and syncing</strong> — to give you the service you asked for (in legal terms, to perform our contract with you).</li>
+<li><strong>Photo ID</strong> — because you chose to use it (your consent). You can switch it off any time in Profile → Settings.</li>
+<li><strong>Daily limits for photo ID and eBird, and the counters that stop misuse</strong> — to keep Birden working and fair for everyone (our legitimate interests).</li>
+</ul>
+
+<h2>How long we keep things</h2>
+<ul>
+<li><strong>Your account and synced sightings</strong> — until you delete them, or your account.</li>
+<li><strong>Photo ID records and the daily counters for photo ID and eBird</strong> — 90 days, then deleted automatically.</li>
+<li><strong>Ideas you send</strong> — until we've read them, and at most 2 years.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>You can ask us for a copy of your data, ask us to correct or delete it, or object to how we use it. Email <a href="mailto:birden.app@gmail.com">birden.app@gmail.com</a>; we'll reply within a month. You can delete your account yourself in the app at any time.</p>
+<p>If you're unhappy with how we've handled your data, you can complain to a data protection authority: the <a href="https://ico.org.uk">Information Commissioner's Office</a> in the UK, Malaysia's <a href="https://www.pdp.gov.my">Personal Data Protection Commissioner</a>, or your local data protection authority in the EU.</p>
+
+<h2>Where your data is stored</h2>
+<p>Your account and synced sightings are stored by Supabase on servers in <strong>India (Mumbai)</strong>. Photos you choose to identify go to Anthropic in the <strong>United States</strong>. These transfers are protected by the providers' standard contract terms for sending personal data abroad.</p>
 
 <h2>Changes</h2>
 <p>If this policy changes, we'll update it here and change the date at the top.</p>

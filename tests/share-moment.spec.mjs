@@ -44,7 +44,7 @@ R.sharesAJpeg = await p.evaluate(() => __sent.length === 1 && /^Birden-.*\.jpg$/
 
 // Wikipedia's lead photo comes first (follows the scientific name's redirect), but only with an open licence.
 const wikiShare = async w => { wiki = w; await texts(); await p.evaluate(() => openShare({ name: 'Goldfinch', sci: 'Carduelis carduelis' })); await ready(); await p.evaluate(() => closeShareModal()); return texts(); };
-R.wikipediaFirst = (await wikiShare({ licence: 'CC BY-SA 4.0' })).includes('Photo: Wiki Person · Wikimedia Commons (CC BY-SA 4.0)') && asked[0].includes('redirects=1') && asked[0].includes('Carduelis%20carduelis');
+R.wikipediaFirst = (await wikiShare({ licence: 'CC BY-SA 4.0' })).includes('Photo: © Wiki Person, CC BY-SA 4.0') && asked[0].includes('redirects=1') && asked[0].includes('Carduelis%20carduelis');
 R.closedLicenceSkipped = (await wikiShare({ licence: 'Fair use' })).includes('Photo: (c) Ana Lee');
 R.otherArticleSkipped = (await wikiShare({ licence: 'CC BY 4.0', section: true })).includes('Photo: (c) Ana Lee');
 wiki = null;

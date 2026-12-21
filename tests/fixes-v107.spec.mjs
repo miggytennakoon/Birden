@@ -4,7 +4,7 @@
 //  - One tap works on "Use where I am now" and on Download while the offline list is still filling in
 //  - A location arrow before "Use where I am now"; photo ID takes one photo
 //  - My Birds: search and Where on one row; the species count under the stats; no Community Sightings feed
-//   python3 -m http.server 8777 & node tests/fixes-v107.spec.mjs
+//   python3 -m http.server 8777 & node tests/fixes-v108.spec.mjs
 import pkg from 'playwright';
 import fs from 'node:fs';
 const { chromium } = pkg;
@@ -81,6 +81,7 @@ await p.context().close();
 // ── 4. Gallery: counter, dots, arrows and the larger-photo button straight away; a gentle peek once
 p = await open({ signedIn: false });
 const gal = await p.evaluate(async () => {
+  ['a', 'b', 'c'].forEach(n => _keepPhoto(`https://x/${n}.jpg`, '© T, CC BY')); // v108: photos are shown only with a credit
   window.getPhotosAllAsync = async () => ['https://x/a.jpg', 'https://x/b.jpg', 'https://x/c.jpg'];
   await openDet({ name: 'Common Myna', sci: 'Acridotheres tristis', rarity: 'common' }); await new Promise(r => setTimeout(r, 500));
   const vis = sel => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && cs.visibility !== 'hidden' && +cs.opacity > 0.5 && cs.display !== 'none'; };

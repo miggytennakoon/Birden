@@ -1,7 +1,7 @@
 // v106 part one: the feed shows only a region or country, place names never carry coordinates, regions reach the
 // account, Discover without eBird stays local, Wikipedia is credited and never kept waiting, the website can be
 // zoomed, text follows Larger Text in the app, and tap areas are 44 pt.
-//   python3 -m http.server 8777 & node tests/safety-v107.spec.mjs
+//   python3 -m http.server 8777 & node tests/safety-v108.spec.mjs
 import pkg from 'playwright';
 import fs from 'node:fs';
 const { chromium } = pkg;
@@ -120,5 +120,5 @@ R.noPageErrors = errs.length === 0;
 await browser.close();
 console.log(JSON.stringify(R, null, 1)); errs.forEach(e => console.log('ERR', e));
 const pass = Object.values(R).every(Boolean);
-console.log(pass ? '\n✅ SAFETY v107 PASSED' : '\n❌ SAFETY v107 FAILED: ' + Object.keys(R).filter(k => !R[k]));
+console.log(pass ? '\n✅ SAFETY v108 PASSED' : '\n❌ SAFETY v108 FAILED: ' + Object.keys(R).filter(k => !R[k]));
 process.exit(pass ? 0 : 1);

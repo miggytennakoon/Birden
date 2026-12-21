@@ -1,7 +1,7 @@
 // v106 part two: calmer onboarding words, UK counties, a capped photo cache, clearer endemics, separate photo and
 // close buttons, "is it around, and where", undo after logging, a remembered place, a photo's own date and place,
 // searching places, a call that stops, and whole-bird photos.
-//   python3 -m http.server 8777 & node tests/comforts-v107.spec.mjs
+//   python3 -m http.server 8777 & node tests/comforts-v108.spec.mjs
 import pkg from 'playwright';
 import fs from 'node:fs';
 const { chromium } = pkg;
@@ -82,6 +82,7 @@ await p.evaluate(() => closeDet());
 
 // ── 12c: photo and close buttons
 const btns = await p.evaluate(async () => {
+  _keepPhoto('https://upload.wikimedia.org/test/bird.jpg', '© T, CC BY'); // v108: photos are shown only with a credit
   window.getPhotosAllAsync = async b => b.sci === 'Acridotheres tristis' ? ['https://upload.wikimedia.org/test/bird.jpg'] : [];
   await openDet({ name: 'Common Myna', sci: 'Acridotheres tristis', rarity: 'common', photos: ['https://upload.wikimedia.org/test/bird.jpg'] });
   for (let i = 0; i < 100 && document.getElementById('dp-expand').hidden; i++) await new Promise(r => setTimeout(r, 100));
@@ -210,6 +211,7 @@ await p.evaluate(() => closeDet());
 
 // ── 12f: whole-bird photos, thumbnails still filled
 const fit = await p.evaluate(async () => {
+  _keepPhoto('https://upload.wikimedia.org/test/bird.jpg', '© T, CC BY'); // v108: photos are shown only with a credit
   window.getPhotosAllAsync = async b => b.sci === 'Acridotheres tristis' ? ['https://upload.wikimedia.org/test/bird.jpg'] : [];
   await openDet({ name: 'Common Myna', sci: 'Acridotheres tristis', rarity: 'common', photos: ['https://upload.wikimedia.org/test/bird.jpg'] }); for (let i = 0; i < 100 && document.getElementById('dp-expand').hidden; i++) await new Promise(r => setTimeout(r, 100));
   const img = document.querySelector('#dp-scroll .dp-img') || document.querySelector('.dp-img'), slide = img?.closest('.dp-slide');
@@ -226,5 +228,5 @@ R.noPageErrors = errs.length === 0;
 await browser.close();
 console.log(JSON.stringify(R, null, 1)); errs.forEach(e => console.log('ERR', e));
 const pass = Object.values(R).every(Boolean);
-console.log(pass ? '\n✅ COMFORTS v107 PASSED' : '\n❌ COMFORTS v107 FAILED: ' + Object.keys(R).filter(k => !R[k]));
+console.log(pass ? '\n✅ COMFORTS v108 PASSED' : '\n❌ COMFORTS v108 FAILED: ' + Object.keys(R).filter(k => !R[k]));
 process.exit(pass ? 0 : 1);

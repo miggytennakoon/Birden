@@ -66,7 +66,7 @@ const run = async () => {
 
     // 2. Search rows — seed the saved thumbnail cache, then search (v92: rows fill in as they're seen).
     results.search = await page.evaluate(async (png) => {
-      POOL.forEach(b => _thumbCacheSet(b.sci, png));
+      _keepPhoto(png, '© T, CC BY'); POOL.forEach(b => _thumbCacheSet(b.sci, png)); // v108: saved thumbnails keep their credit
       openSearch(); soSearch('robin');
       const row = [...document.querySelectorAll('#so-results .so-item')].find(r => /Robin/.test(r.querySelector('.so-name')?.textContent || ''));
       const img = row?.querySelector('.so-thumb img');

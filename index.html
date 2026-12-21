@@ -477,6 +477,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 /* v107: the controls sit on their own layer above the photos, so iPhone shows them on first open, not after a tap */
 #dp-slide-wrap{z-index:0;}
 .dp-dots,.dp-arrow,#dp-photo-count{z-index:6;transform:translateZ(0);}
+.dp-photo-credit{position:absolute;bottom:8px;left:8px;right:8px;font-size:0.75rem;line-height:1.3;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.5);font-family:'DM Sans',sans-serif;z-index:5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
 .dp-dots{position:absolute;bottom:30px;left:50%;right:auto;transform:translate(-50%,0) translateZ(0);display:flex;justify-content:center;gap:5px;padding:4px 7px;border-radius:99px;background:rgba(0,0,0,.28);}
 .dp-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);}
 .dp-dot.on{background:#fff;}
@@ -651,6 +652,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .fs-slide{position:relative;width:100vw;flex-shrink:0;scroll-snap-align:start;overflow:hidden;}
 #fs-scroll .fs-img{position:relative;width:100%;height:100%;object-fit:contain;display:block;}
 .fs-sil{width:100vw;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--bg2);}
+.fs-credit{position:absolute;left:12px;right:12px;bottom:10px;font-size:0.75rem;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
 #fs-dots{display:flex;justify-content:center;gap:6px;padding:12px;}
 #fs-dots .dp-dot{background:rgba(255,255,255,.4);}
 #fs-dots .dp-dot.on{background:#fff;}
@@ -1837,7 +1839,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v107"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v108"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -1864,8 +1866,6 @@ const API={
   nominatim:"https://nominatim.openstreetmap.org", // one-off lookups only: its policy forbids type-ahead
   photon:"https://photon.komoot.io/api/", // place search as you type (OSM data, fair use)
   openMeteoGeo:"https://geocoding-api.open-meteo.com/v1",
-  macaulaySearch:"https://search.macaulaylibrary.org/api/v1/search",
-  macaulayAsset:"https://cdn.download.ams.birds.cornell.edu/api/v1/asset",
   xenoCanto:"https://xeno-canto.org/api/2",
   sunrise:"https://api.sunrise-sunset.org/json",
   ipGeo:["https://ipwho.is/","https://ipapi.co/json/"],
@@ -2576,12 +2576,12 @@ async function fieldCacheGet(sci) {
   } catch { return null; }
 }
 
-async function fieldCacheSet(sci, dataUrl) {
+async function fieldCacheSet(sci, dataUrl, credit) {
   try {
     const db = await _openFieldCache();
     if (!db) return;
     const tx = db.transaction(FIELD_CACHE_STORE, 'readwrite');
-    tx.objectStore(FIELD_CACHE_STORE).put({ sci, dataUrl, ts: Date.now() });
+    tx.objectStore(FIELD_CACHE_STORE).put({ sci, dataUrl, credit: credit || null, ts: Date.now() });
   } catch {}
 }
 
@@ -2619,15 +2619,15 @@ async function proactivelyCacheBirds(birds) {
     if (!b.sci) continue;
     // Skip if already cached in IndexedDB
     const existing = await fieldCacheGet(b.sci);
-    if (existing) continue;
+    if (existing && existing.credit) continue;   // v108: copies saved before credits were kept are replaced
     // Ensure photo URL is loaded
     if (!_photoCache.has(b.sci)) {
       await _resolveThumb(b).catch(() => {});
     }
-    const url = _getThumbnailUrl(b);
-    if (!url) continue;
+    const url = _getThumbnailUrl(b), credit = _creditOf(_photoCache.get(b.sci));
+    if (!url || !credit) continue;
     const dataUrl = await _fetchThumbnailDataUrl(url);
-    if (dataUrl) await fieldCacheSet(b.sci, dataUrl);
+    if (dataUrl) await fieldCacheSet(b.sci, dataUrl, credit);
     // Yield to browser between each bird to avoid blocking
     await new Promise(r => setTimeout(r, 120));
   }
@@ -2689,17 +2689,80 @@ function _releasePhotoSlot(){
 // and the IndexedDB cache was consulted ONLY when offline — so online, every
 // page load re-fetched all ~70 photos from scratch. Here we persist the primary
 // URL (a tiny string) so repeat loads are instant and hit the network zero times.
-function _thumbCacheGet(sci){ try{ return sci?localStorage.getItem('bth:'+sci):null; }catch{ return null; } }
-function _thumbCacheSet(sci,url){ try{ if(sci&&url) localStorage.setItem('bth:'+sci,url); }catch{} }
+// ── PHOTO LICENCES AND CREDITS (v108) ──
+// Every photo Birden shows must be openly licensed and credited to its photographer. Macaulay Library photos
+// are no longer used (they need the contributor's permission), and iNaturalist or Wikipedia photos are only
+// used when their own licence allows it.
+// ALLOW_NC also allows CC BY-NC and CC BY-NC-SA photos. That's fine only while Birden is free, with no ads.
+// It MUST be set to false before any paid plan, supporter tier or ads.
+var ALLOW_NC = true;
+var _PHOTO_OK = new Set(["cc0","cc-by","cc-by-sa"].concat(ALLOW_NC?["cc-by-nc","cc-by-nc-sa"]:[]));
+var _photoCredits = new Map(); // photo key → "© Jane Doe, CC BY"
+// The same photo comes in several sizes (…/small.jpg, …/medium.jpg): one credit for all of them.
+function _photoKey(url){ return String(url||"").replace(/\/(square|small|thumb|medium|large|original)\.(jpe?g|png|gif)(\?.*)?$/i,"/•.$2").replace(/\/\d+px-([^/]+)$/,"/•-$1"); }
+function _keepPhoto(url,credit){ if(url&&credit) _photoCredits.set(_photoKey(url),credit); return url; }
+function _creditOf(url){ if(!url) return null; let c=_photoCredits.get(_photoKey(url)); if(!c){ try{ c=_packUrlCredit.get(url); }catch(_){} } return c||null; }
+function _licLabel(code){ return ({"cc0":"CC0","cc-by":"CC BY","cc-by-sa":"CC BY-SA","cc-by-nc":"CC BY-NC","cc-by-nc-sa":"CC BY-NC-SA"})[code]||String(code||"").toUpperCase(); }
+function _inatPhotoOk(p){ return !!p&&_PHOTO_OK.has(String(p.license_code||"").toLowerCase()); }
+// "(c) Jane Doe, some rights reserved (CC BY)" → "© Jane Doe, CC BY"
+function _inatPhotoCredit(p){
+  const code=String(p?.license_code||"").toLowerCase();
+  let who=String(p?.attribution_name||"").trim();
+  if(!who){ const m=/^\(c\)\s*(.+?)(?:,\s*(?:some|all|no) rights reserved.*)?$/i.exec(String(p?.attribution||"").trim()); who=m?m[1].trim():""; }
+  who=who.slice(0,40)||"an iNaturalist member";
+  return code==="cc0"?`${who}, CC0`:`© ${who}, ${_licLabel(code)}`;
+}
+// A Commons file's licence from its imageinfo extmetadata: {code, credit} or null when it isn't open.
+function _licFromMeta(em){
+  const short=String(em?.LicenseShortName?.value||"").toLowerCase();
+  const author=String(em?.Artist?.value||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,60);
+  let code=null;
+  if(/cc0|public domain/.test(short)) code="cc0";
+  else if(/\bnd\b|no ?deriv/.test(short)) code=null;          // no-derivatives: never
+  else if(/cc[\s-]?by[\s-]?nc[\s-]?sa/.test(short)) code="cc-by-nc-sa";
+  else if(/cc[\s-]?by[\s-]?nc/.test(short)) code="cc-by-nc";  // (v107 and before read these as plain CC BY)
+  else if(/cc[\s-]?by[\s-]?sa/.test(short)) code="cc-by-sa";
+  else if(/cc[\s-]?by/.test(short)) code="cc-by";
+  if(!code) return null;
+  const lic=em?.LicenseShortName?.value||_licLabel(code);
+  return {code, credit:(code==="cc0"?`${author||"Wikimedia Commons"}, CC0`:`© ${author||"Wikimedia Commons"}, ${lic}`)};
+}
+// Many Commons files at once (50 a request): Map of file name → {code, credit}.
+async function _commonsLicenses(files,timeout=7000){
+  const out=new Map(), names=[...new Set(files.filter(Boolean))];
+  for(let i=0;i<names.length;i+=50){
+    const chunk=names.slice(i,i+50);
+    try{
+      const d=await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(chunk.map(f=>"File:"+f).join("|"))}&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName|Artist&format=json&origin=*`,{timeout,label:"Bird photos"});
+      const back={}; (d?.query?.normalized||[]).forEach(x=>{back[x.to]=x.from;});
+      Object.values(d?.query?.pages||{}).forEach(pg=>{
+        const lic=_licFromMeta(pg?.imageinfo?.[0]?.extmetadata);
+        const asked=chunk.length===1?chunk[0]:(back[pg.title]||pg.title||"").replace(/^File:/,"");
+        if(lic) chunk.forEach(f=>{ if(f===asked||f.replace(/_/g," ")===asked.replace(/_/g," ")) out.set(f,lic); });
+      });
+    }catch(_){}
+  }
+  return out;
+}
+
+// Thumbnails remembered between launches, with their credit (v108: a new key, so the old unchecked ones
+// are never shown again; they're cleared once at start-up).
+function _thumbCacheGet(sci){ try{ const v=sci&&JSON.parse(localStorage.getItem('bth2:'+sci)||"null"); return v&&v.u&&v.c?_keepPhoto(v.u,v.c):null; }catch{ return null; } }
+function _thumbCacheSet(sci,url){ try{ const c=_creditOf(url); if(sci&&url&&c) localStorage.setItem('bth2:'+sci,JSON.stringify({u:url,c})); }catch{} }
+(function _dropUncheckedPhotos(){ try{
+  if(localStorage.getItem('birden_photos_v108')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith('bth:')).forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem('birden_photos_v108','1');
+}catch(_){} })();
 
 // ── FAST SINGLE-REQUEST THUMBNAIL RESOLVER ──
 // For the life-list/grid we only need ONE photo per bird, fast. This does a
 // single iNaturalist search (default_photo), falling back to one Wikipedia call —
-// no multi-photo gallery expansion, no Macaulay round-trip. Used for thumbnails;
+// no multi-photo gallery expansion. Only openly licensed photos (v108). Used for thumbnails;
 // the detail sheet still loads the full gallery via _loadPhoto/getPhotosAllAsync.
 async function _fetchOneThumb(b){
   const sci=(b.sci||'').trim(), name=(b.name||'').trim();
-  // 1 — iNaturalist taxa search (one request, use the taxon's default photo)
+  // 1 — iNaturalist: the taxon's default photo if its licence is open, else the first open one of its photos.
   try{
     const q=sci||name;
     const r=await fetch(`${API.inat}/taxa?q=${encodeURIComponent(q)}&rank=species&per_page=5`,{signal:AbortSignal.timeout(6000)});
@@ -2713,20 +2776,19 @@ async function _fetchOneThumb(b){
     }
     if(!tx&&sciLc) tx=(d.results||[]).find(t=>(t.name||'').toLowerCase().startsWith(sciLc))||null;
     if(!tx) tx=(d.results||[])[0]||null; // last resort so common birds don't come back blank
-    const u=tx?.default_photo?.medium_url||tx?.default_photo?.square_url;
-    if(u&&_isGoodPhoto(u)) return u;
-  }catch{}
-  // 2 — Wikipedia pageimages (one request) as fallback
-  try{
-    for(const title of [sci,name].filter(Boolean)){
-      const r=await fetch(`${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=400&format=json&origin=*`,{signal:AbortSignal.timeout(5000)});
-      const d=await r.json();
-      const pg=Object.values(d?.query?.pages||{})[0];
-      const u=pg?.thumbnail?.source;
-      if(u&&_isGoodPhoto(u)) return u;
+    const dp=tx?.default_photo, u=dp?.medium_url||dp?.square_url;
+    if(u&&_isGoodPhoto(u)&&_inatPhotoOk(dp)) return _keepPhoto(u,_inatPhotoCredit(dp));
+    if(tx?.id){
+      const full=await fetch(`${API.inat}/taxa/${tx.id}`,{signal:AbortSignal.timeout(6000)}).then(x=>x.json());
+      for(const tp of (full?.results?.[0]?.taxon_photos||[])){
+        const p=tp.photo, pu=p?.medium_url;
+        if(pu&&_isGoodPhoto(pu)&&_inatPhotoOk(p)) return _keepPhoto(pu,_inatPhotoCredit(p));
+      }
     }
   }catch{}
-  return null;
+  // 2 — Wikipedia's lead photo, if its Commons licence is open
+  const w=await _wikiLeadPhoto([sci,name],{clean:_PHOTO_OK,timeout:5000,size:400});
+  return w?_keepPhoto(w.url,w.attribution):null;
 }
 
 // ── BATCH LOOKUP (v92) ── one Wikipedia request answers up to 50 birds at once, so a
@@ -2741,21 +2803,21 @@ async function _wikiFlush(){
   const out={};
   try{
     const titles=[...new Set(job.map(j=>j.sci))];
-    const r=await fetch(`${API.wikiAction}?action=query&titles=${encodeURIComponent(titles.join("|"))}&redirects=1&prop=pageimages&piprop=thumbnail&pilimit=50&pithumbsize=330&format=json&origin=*`,{signal:AbortSignal.timeout(4000)});
+    const r=await fetch(`${API.wikiAction}?action=query&titles=${encodeURIComponent(titles.join("|"))}&redirects=1&prop=pageimages&piprop=thumbnail|name&pilimit=50&pithumbsize=330&format=json&origin=*`,{signal:AbortSignal.timeout(4000)});
     const q=(await r.json())?.query||{},to={},img={};
     [...(q.normalized||[]),...(q.redirects||[])].forEach(x=>{to[x.from]=x.to;});
-    Object.values(q.pages||{}).forEach(p=>{const u=p.thumbnail?.source;if(u&&_isGoodPhoto(u)&&!/\.(svg|gif|tiff?)\b/i.test(u))img[p.title]=u;});
+    const pics=Object.values(q.pages||{}).filter(p=>{const u=p.thumbnail?.source;return u&&p.pageimage&&_isGoodPhoto(u)&&!/\.(svg|gif|tiff?)\b/i.test(u);});
+    const lics=await _commonsLicenses(pics.map(p=>p.pageimage));   // v108: only openly licensed photos, with their credit
+    pics.forEach(p=>{const l=lics.get(p.pageimage); if(l&&_PHOTO_OK.has(l.code)) img[p.title]=_keepPhoto(p.thumbnail.source,l.credit);});
     titles.forEach(t=>{let k=t;for(let i=0;i<4&&to[k];i++)k=to[k];out[t]=img[k]||null;});
   }catch(_){/* each bird falls back to its own lookup */}
   job.forEach(j=>j.res(out[j.sci]||null));
 }
 
-// Small picture for small places: iNaturalist 240px, Macaulay 320px. Grid tiles use
-// iNaturalist 500px / Macaulay 480px. Other hosts are already stored small.
+// Small picture for small places: iNaturalist 240px; grid tiles 500px. Other hosts are already stored small.
 function _sizedPhoto(url,size){
   if(!url||!/^https?:/.test(url))return url;
   if(/inaturalist/.test(url))return url.replace(/\/(square|small|medium|large|original)\.(jpe?g|png)/i,`/${size==="full"?"large":size==="grid"?"medium":"small"}.$2`);
-  if(url.startsWith(API.macaulayAsset))return url.replace(/\/\d+$/,size==="full"?"/1200":size==="grid"?"/480":"/320");
   return url;
 }
 
@@ -2815,7 +2877,7 @@ function _setThumb(img,url){
 // and stored attribution. Policy (BLUEPRINT Phase 5): strict CC0 / CC-BY /
 // CC-BY-SA only — no NC, no ND, no all-rights-reserved.
 //
-// Unlike _fetchOneThumb (which takes iNat's auto-picked default_photo, ~60% of
+// Unlike _fetchOneThumb (which tries iNat's default_photo first, ~60% of
 // which are NC), this scans ALL of a taxon's photos for the first clean one.
 // Spike (UK, 980 spp): default_photo → ~15% clean; scanning taxon_photos → ~67%
 // (≈83% of non-hybrid species), 0% left with no option. Returns a descriptor
@@ -2906,20 +2968,7 @@ async function _wikiLeadPhoto(titles,{clean=_PACK_CLEAN_LICENSES,timeout=7000,si
 // Returns {code:"cc-by-sa", credit:"…"} or null. Maps the LicenseShortName
 // text to our lowercase codes; anything not clearly CC0/BY/BY-SA returns null.
 async function _packWikiImageLicense(fileName, timeout=6000){
-  try{
-    const d=await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent("File:"+fileName)}&prop=imageinfo&iiprop=extmetadata&format=json&origin=*`,{timeout,label:"Bird photos"});
-    const pg=Object.values(d?.query?.pages||{})[0];
-    const em=pg?.imageinfo?.[0]?.extmetadata||{};
-    const short=(em.LicenseShortName?.value||"").toLowerCase();
-    const author=(em.Artist?.value||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,60);
-    let code=null;
-    if(/cc0|public domain/.test(short)) code="cc0";
-    else if(/cc[\s-]?by[\s-]?sa/.test(short)) code="cc-by-sa";
-    else if(/cc[\s-]?by/.test(short)) code="cc-by";
-    if(!code) return null;
-    const credit=(author?author+" · ":"")+"Wikimedia Commons ("+(em.LicenseShortName?.value||code.toUpperCase())+")";
-    return {code, credit};
-  }catch(_){ return null; }
+  return (await _commonsLicenses([fileName],timeout)).get(fileName)||null;
 }
 
 // Concurrency-gated wrapper (reuses the thumbnail semaphore) for use inside a
@@ -3597,7 +3646,7 @@ const _mlCodeCache = new Map();
 let _mlTaxonomyLoaded = false;
 let _mlTaxonomyPromise = null;
 
-function _prefetchMacaulayTaxonomy() {
+function _prefetchSpeciesCodes() {
   if (_mlTaxonomyPromise) return;
   const CACHE_KEY = 'birden_ebird_tax2';
   const CACHE_AGE = 14 * 24 * 3600 * 1000;
@@ -3624,23 +3673,6 @@ function _prefetchMacaulayTaxonomy() {
     _mlTaxonomyLoaded = true;
     try { localStorage.setItem('birden_ebird_tax2', JSON.stringify({ ts: Date.now(), data: idx })); } catch {}
   }).catch(() => { _mlTaxonomyLoaded = true; });
-}
-
-async function _getMacaulayPhotos(sci) {
-  if (!sci || !_mlTaxonomyLoaded) return [];
-  const code = _mlCodeCache.get(sci.toLowerCase());
-  if (!code) return [];
-  try {
-    const r = await fetch(
-      `${API.macaulaySearch}?taxonCode=${code}&mediaType=p&sort=rating_rank_desc&count=12`,
-      { signal: AbortSignal.timeout(7000) }
-    );
-    const d = await r.json();
-    return (d?.results?.content || [])
-      .filter(p => String(p.valid) === 'true')
-      .map(p => `${API.macaulayAsset}/${p.assetId}/900`)
-      .filter(Boolean);
-  } catch { return []; }
 }
 
 // ── Internal: reject non-adult-bird photos by filename/url keyword ──
@@ -3670,18 +3702,6 @@ async function _loadPhotoRaw(b) {
     return primary;
   };
 
-  // 1 — Macaulay Library / eBird (Cornell Lab verified, community-rated photos)
-  // Taxonomy must be pre-fetched; if not ready yet, falls through to iNaturalist.
-  if (sci && _mlTaxonomyLoaded) {
-    try {
-      const mlPhotos = await _getMacaulayPhotos(sci);
-      if (mlPhotos.length) {
-        console.log('[Birden photos] ML:', mlPhotos.length, 'for', sci);
-        return commit(mlPhotos);
-      }
-    } catch { /* silent — Macaulay API may block browser CORS; iNat is the reliable fallback */ }
-  }
-
   // 2 — iNaturalist taxa API (fallback with species-match verification)
   // all_photos=true ensures taxon_photos array is fully populated in the response.
   try {
@@ -3706,12 +3726,12 @@ async function _loadPhotoRaw(b) {
       tx = (d.results || []).find(t => (t.name || '').toLowerCase().startsWith(sciLc)) || null;
     }
     if (tx) {
+      // v108: only photos whose own licence is open, each kept with its photographer's credit
       const collected = [];
-      const m = tx.default_photo?.medium_url;
-      if (m && _isGoodPhoto(m)) collected.push(m);
+      const take = p => { const u = p?.medium_url; if (u && _isGoodPhoto(u) && _inatPhotoOk(p) && !collected.includes(u)) collected.push(_keepPhoto(u, _inatPhotoCredit(p))); };
+      take(tx.default_photo);
       for (const tp of (tx.taxon_photos || []).slice(0, 12)) {
-        const u = tp.photo?.medium_url;
-        if (u && _isGoodPhoto(u) && !collected.includes(u)) collected.push(u);
+        take(tp.photo);
         if (collected.length >= 8) break;
       }
       // Fetch the full taxon record by ID — includes the complete taxon_photos array.
@@ -3724,9 +3744,8 @@ async function _loadPhotoRaw(b) {
           );
           const td = await rt.json();
           const fullTaxon = (td.results || [])[0];
-          for (const tp of (fullTaxon?.taxon_photos || []).slice(0, 14)) {
-            const u = tp.photo?.medium_url;
-            if (u && _isGoodPhoto(u) && !collected.includes(u)) collected.push(u);
+          for (const tp of (fullTaxon?.taxon_photos || []).slice(0, 30)) {
+            take(tp.photo);
             if (collected.length >= 12) break;
           }
         } catch { /* silent */ }
@@ -3738,22 +3757,9 @@ async function _loadPhotoRaw(b) {
     }
   } catch { /* silent */ }
 
-  // 3 — Wikipedia pageimages fallback (single image — last resort)
-  // If both ML and iNat miss, this gives at least one photo. Gallery degrades to 1 dot gracefully.
-  console.log('[Birden photos] iNat returned 0 for', sci, '— trying Wikipedia fallback (single image)');
-  try {
-    const titles = [sci, name].filter(Boolean);
-    for (const title of titles) {
-      const r = await fetch(
-        `${API.wikiAction}?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=600&format=json&origin=*`,
-        { signal: AbortSignal.timeout(5000) }
-      );
-      const d = await r.json();
-      const pg = Object.values(d?.query?.pages || {})[0];
-      const u = pg?.thumbnail?.source;
-      if (u && _isGoodPhoto(u)) { console.log('[Birden photos] Wiki: 1 for', sci); return commit([u]); }
-    }
-  } catch { /* silent */ }
+  // 3 — Wikipedia's lead photo, if its Commons licence is open (last resort, one photo)
+  const w = await _wikiLeadPhoto([sci, name], { clean: _PHOTO_OK, timeout: 5000, size: 600 });
+  if (w) return commit([_keepPhoto(w.url, w.attribution)]);
 
   // 3 — commit empty (no broken fallback image shown)
   return commit([]);
@@ -3789,7 +3795,8 @@ async function getPhotosAsync(b) {
   // If offline, check IndexedDB field cache first
   if (!navigator.onLine) {
     const cached = await fieldCacheGet(b.sci);
-    if (cached && cached.dataUrl) {
+    if (cached && cached.dataUrl && cached.credit) {   // v108: only a copy that kept its credit
+      _keepPhoto(cached.dataUrl, cached.credit);
       _photoCache.set(b.sci, cached.dataUrl);
       _photoCacheAll.set(b.sci, [cached.dataUrl]);
       return [cached.dataUrl];
@@ -5223,7 +5230,8 @@ function buildGallery(bird,photos){
 
   getPhotosAllAsync(bird).then(resolvedPhotos => {
   if(!curBird||(curBird.sci||curBird.name)!==(bird.sci||bird.name)||!gallery.contains(skeleton))return; // another bird was opened meanwhile
-  const items=resolvedPhotos.length?resolvedPhotos:(photos&&photos.length?photos:[]);
+  // v108: a photo is shown only when Birden knows its licence and who took it
+  const items=(resolvedPhotos.length?resolvedPhotos:(photos&&photos.length?photos:[])).filter(u=>_creditOf(u));
   if(!items.length){
     // Offline + no cached photo → show Key Features identification card
     const sk=document.getElementById("dp-gallery-skeleton");
@@ -5287,14 +5295,11 @@ function buildGallery(bird,photos){
     gallery.appendChild(countBadge);
   }
 
-  // Photo attribution — iNat photos carry per-photo CC licences; Macaulay are Cornell-verified
-  // A deeper per-image attribution would be needed if this gallery is publicly redistributed.
+  // Each photo's own credit, on its own slide (v108): "© Jane Doe, CC BY"
   const credit=document.createElement("div");
-  credit.style.cssText="position:absolute;bottom:8px;left:8px;font-size:0.6875rem;color:rgba(255,255,255,.8);font-family:'DM Sans',sans-serif;z-index:5;letter-spacing:.1px;pointer-events:none;";
-  // A saved offline-pack photo carries its own licence → show its own credit.
-  const packCredit=_packUrlCredit.get(slideItems[0]);
-  credit.textContent=packCredit?("Photo: "+packCredit):/wikimedia/.test(slideItems[0])?"Photo: Wikimedia Commons":"Photos: iNaturalist · Macaulay Library";
-  if(packCredit){ credit.style.color="rgba(255,255,255,.75)"; credit.style.right="8px"; credit.style.whiteSpace="nowrap"; credit.style.overflow="hidden"; credit.style.textOverflow="ellipsis"; }
+  credit.id="dp-photo-credit"; credit.className="dp-photo-credit";
+  const showCredit=i=>{ const c=_creditOf(slideItems[i]); credit.textContent=c?("Photo: "+c):""; };
+  showCredit(0);
   gallery.appendChild(credit);
 
   // Expand button
@@ -5310,6 +5315,7 @@ function buildGallery(bird,photos){
     currentSlide=Math.max(0,Math.min(idx,slideItems.length-1));
     wrapper.classList.remove("peek"); // a swipe or arrow beats the peek
     wrapper.style.transform=`translateX(-${currentSlide*100}%)`;
+    showCredit(currentSlide);
     const allDots=dots.querySelectorAll(".dp-dot");
     allDots.forEach((d,j)=>d.classList.toggle("on",j===currentSlide));
     // Update count badge
@@ -5377,6 +5383,7 @@ function openFS(bird,photos){
       // no silhouette in fullscreen — placeholder bg handled by CSS
     }else{
       const img=document.createElement("img");img.className="fs-img";img.alt=bird.name;img.loading=i?"lazy":"eager";const full=_sizedPhoto(url,"full");img.onerror=()=>{img.onerror=null;img.src=url;};img.onload=()=>sl.style.setProperty("--ph",`url("${img.currentSrc||img.src}")`);img.src=full;sl.appendChild(img);
+      const c=_creditOf(url); if(c){const cr=document.createElement("div");cr.className="fs-credit";cr.textContent="Photo: "+c;sl.appendChild(cr);} // v108: each photo's own credit
     }
     sc.appendChild(sl);
     if(photos.length>1){const dot=document.createElement("div");dot.className="fs-dot"+(i===0?" on":"");dt.appendChild(dot);}
@@ -5389,8 +5396,8 @@ function openFS(bird,photos){
   }
   document.getElementById("fs-overlay").classList.add("open");
   // Sync to same slide currently showing in gallery
-  const gScroll=document.getElementById("dp-scroll");
-  const curIdx=Math.round(gScroll.scrollLeft/gScroll.offsetWidth);
+  const wrap=document.getElementById("dp-slide-wrap");
+  const curIdx=wrap?Math.round(-(new DOMMatrix(getComputedStyle(wrap).transform).m41)/(wrap.offsetWidth||1)):0;
   if(curIdx>0)setTimeout(()=>sc.scrollTo({left:curIdx*sc.offsetWidth,behavior:"instant"}),40);
 }
 function closeFS(){document.getElementById("fs-overlay").classList.remove("open");}
@@ -7505,7 +7512,7 @@ buildRender();
 const LEVEL_NAMES=["Fledgling","Observer","Spotter","Watcher","Field Birder","Lister","Twitcher","Naturalist","Ornithologist","Master Birder"];
 updateUI();
 buildMissions();
-_prefetchMacaulayTaxonomy(); // background-load eBird taxonomy for Macaulay Library photos
+_prefetchSpeciesCodes(); // background-load eBird species codes (for eBird links and lookups)
 
 // ── NAV SHRINK ON SCROLL ──
 (function(){
@@ -7950,8 +7957,7 @@ async function doSignUp(){
   btn.disabled=true;btn.textContent="Creating account…";
   try{
     // Check username availability
-    const {data:existing}=await supa.from("profiles").select("id").eq("username",un).maybeSingle();
-    if(existing){errEl.textContent="That username is taken.";btn.disabled=false;btn.textContent="Create account";return;}
+    if(!(await _usernameFree(un))){errEl.textContent="That username is taken.";btn.disabled=false;btn.textContent="Create account";return;}
     const email=un+"@birden.app";
     const color=AVATAR_COLORS[Math.floor(Math.random()*AVATAR_COLORS.length)];
     if(!_photoIdOn())localStorage.setItem("birden_photo_id_unsaved","1"); // a new account starts with this phone's choice
@@ -8118,10 +8124,16 @@ function onUsernameInput(){
   if(hasProfanity(val)){statusEl.textContent="Please choose a different username.";statusEl.className="auth-username-status err";_unValid=false;return;}
   statusEl.textContent="Checking…";statusEl.className="auth-username-status";
   _unDebounce=setTimeout(async()=>{
-    const {data}=await supa.from("profiles").select("id").eq("username",val).maybeSingle();
-    if(data){statusEl.textContent="@"+val+" is taken.";statusEl.className="auth-username-status err";_unValid=false;}
+    if(!(await _usernameFree(val))){statusEl.textContent="@"+val+" is taken.";statusEl.className="auth-username-status err";_unValid=false;}
     else{statusEl.textContent="@"+val+" is available ✓";statusEl.className="auth-username-status ok";_unValid=false;}
   },400);
+}
+
+// Is a username free? (v108) Profiles are private now, so the server answers yes or no and shows nothing
+// else. Until that function is set up, the old way is used.
+async function _usernameFree(un){
+  try{ const {data,error}=await supa.rpc("username_available",{name:un}); if(!error&&typeof data==="boolean") return data; }catch(_){}
+  try{ const {data}=await supa.from("profiles").select("id").eq("username",un).maybeSingle(); return !data; }catch(_){ return true; }
 }
 
 // One at a time: sign-in and Supabase's own auth event both call this, and two syncs
