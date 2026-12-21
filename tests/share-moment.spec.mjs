@@ -62,7 +62,7 @@ await p.evaluate(() => closeShareModal());
 await p.evaluate(() => { window.__native = []; const real = window.BirdenNative; window.BirdenNative = { ...real, on: true, feel() {}, plugin: n => ({ Filesystem: { writeFile: async o => { window.__native.push(o); return { uri: 'file:///' + o.path }; } }, Share: { share: async o => { window.__native.push(o); } } })[n] || null };
   showFirstModal({ name: 'Old Bird', sci: 'Vetus avis' }); });
 await p.click('#first-modal >> text=Share this sighting'); await p.waitForTimeout(300); await ready(); await p.click('#share-go'); await p.waitForTimeout(300);
-R.firstBirdAndNative = await p.evaluate(() => { const [w, s] = window.__native; return w && !w.encoding && w.data.startsWith('/9j/') && s.files[0].endsWith('.jpg'); });
+R.firstBirdAndNative = await p.evaluate(() => { const [w, s] = window.__native.filter(o => o.path !== 'birden_guest.json'); /* v108: a guest's list is saved to a file too */ return w && !w.encoding && w.data.startsWith('/9j/') && s.files[0].endsWith('.jpg'); });
 R.noPageErrors = !errs.length;
 await browser.close();
 let bad = 0; for (const [k, v] of Object.entries(R)) { if (!v) bad++; console.log(v ? 'PASS' : 'FAIL', k); }

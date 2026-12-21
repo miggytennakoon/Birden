@@ -2,6 +2,9 @@
 //  - Bird photos: only openly licensed ones (iNaturalist or Commons), each with its own credit; no Macaulay Library
 //  - Old thumbnails saved before licences were checked are dropped
 //  - Profiles are private: a username is checked with username_available(), which answers only yes or no
+//  - On iPhone a guest's birds are also kept in a file, and come back if iOS clears web storage
+//  - New accounts use name@birden.invalid; older @birden.app accounts still sign in
+//  - OSM tiles without a/b/c subdomains; "Near you" instead of bare coordinates; no eBird in App Store keywords
 //   python3 -m http.server 8777 & node tests/fixes-v108.spec.mjs
 import pkg from 'playwright';
 import fs from 'node:fs';
@@ -99,6 +102,82 @@ R.fallsBackBeforeMigration = await p.evaluate(async () => { window.__rpc = { use
 await p.context().close();
 const MIG = fs.readFileSync(new URL('../supabase/migrations/20261224_private_profiles.sql', import.meta.url), 'utf8');
 R.migrationOwnerOnly = /drop policy if exists "Public profiles"/.test(MIG) && /to authenticated\s+using \(\(select auth\.uid\(\)\) = id\)/.test(MIG) && /grant execute on function public\.username_available\(text\) to anon, authenticated/.test(MIG);
+
+// ── 6. Guests' list on iPhone (faked native bridge with Filesystem)
+async function native({ files = {}, storage = {}, session = false } = {}) {
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', e => errs.push(String(e)));
+  await p.route('**/*', r => { const u = r.request().url();
+    if (u.includes('vendor/supabase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE });
+    return u.includes('localhost') || u.startsWith('data:') ? r.continue() : r.abort().catch(() => {}); });
+  await p.addInitScript(({ files, storage, session }) => {
+    window.__seedDb = { profiles: [{ id: 'u-a', username: 'a' }], sightings: [], sighting_private: [], suggestions: [] };
+    window.__files = { ...files };
+    if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.clear();
+      Object.entries({ birden_nointro: '1', birden_ob_v: '78', birden_nudge_asked: '1', ...storage }).forEach(([k, v]) => localStorage.setItem(k, v));
+      if (session) localStorage.setItem('fake_session', JSON.stringify({ user: { id: 'u-a', email: 'a@x', user_metadata: {} } })); }
+    window.Capacitor = { isNativePlatform: () => true, Plugins: {
+      StatusBar: { setStyle: async () => {} }, SplashScreen: { hide: async () => {} },
+      Filesystem: {
+        writeFile: async ({ path, directory, data }) => { window.__files[directory + '/' + path] = data; return { uri: 'file:///' + path }; },
+        readFile: async ({ path, directory }) => { const d = window.__files[directory + '/' + path]; if (d == null) throw new Error('File does not exist'); return { data: d }; },
+      } } };
+  }, { files, storage, session });
+  await p.goto(BASE); await p.waitForTimeout(1500);
+  return p;
+}
+const bird = { name: 'Rock Pigeon', sci: S, history: [{ date: '2026-12-20T09:00:00' }] };
+p = await native();
+const files = await p.evaluate(async b => { LL.push(b); save(); await new Promise(r => setTimeout(r, 500)); return window.__files; }, bird);
+R.guestBirdsWrittenToFile = JSON.parse(files['DATA/birden_guest.json'] || '{}').ll?.[0]?.sci === S;
+await p.context().close();
+// iOS cleared web storage: the app starts with nothing, finds the file, and the bird is back
+p = await native({ files });
+R.guestBirdsComeBack = await p.evaluate(s => LL.some(b => b.sci === s) && JSON.parse(localStorage.getItem('birden_ll')).some(b => b.sci === s), S);
+await p.context().close();
+// a list already in web storage is never replaced by the file
+p = await native({ files, storage: { birden_ll: JSON.stringify([{ name: 'Robin', sci: 'Erithacus rubecula', history: [] }]) } });
+R.fileNeverOverwritesAList = await p.evaluate(() => LL.length === 1 && LL[0].sci === 'Erithacus rubecula');
+await p.context().close();
+// signed in: the account keeps the birds, so no file is written
+p = await native({ session: true });
+R.signedInWritesNoFile = await p.evaluate(async b => { await new Promise(r => setTimeout(r, 800)); LL.push(b); save(); await new Promise(r => setTimeout(r, 500)); return !!sbUser && !window.__files['DATA/birden_guest.json']; }, bird);
+await p.context().close();
+
+// ── 7. Made-up sign-in addresses: new accounts use .invalid, older @birden.app accounts still sign in
+p = await open();
+const au = await p.evaluate(async () => {
+  window.__accounts = { 'old_one@birden.app': 'pw-old-123', 'new_one@birden.invalid': 'pw-new-123' };
+  const signIn = async (u, pw) => { document.getElementById('login-username').value = u; document.getElementById('login-password').value = pw;
+    __net.length = 0; await doSignIn(); const tried = __net.filter(n => n.auth === 'signIn').map(n => n.email).join(); const who = sbUser?.email || null;
+    await supa.auth.signOut(); sbUser = null; return { tried, who, err: document.getElementById('login-err').textContent }; };
+  const oldAcc = await signIn('old_one', 'pw-old-123'), newAcc = await signIn('new_one', 'pw-new-123'), wrong = await signIn('old_one', 'nope');
+  __net.length = 0;
+  document.getElementById('signup-username').value = 'fresh_one';
+  document.getElementById('signup-password').value = document.getElementById('signup-password2').value = 'longenough1';
+  await doSignUp(); await new Promise(r => setTimeout(r, 500));
+  return { oldAcc, newAcc, wrong, signUp: __net.filter(n => n.auth === 'signUp').map(n => n.email).join() };
+});
+R.newAccountsUseInvalid = au.signUp === 'fresh_one@birden.invalid' && !/un\s*\+\s*["']@birden\.app/.test(RAW);
+R.newFormSignsInFirst = au.newAcc.who === 'new_one@birden.invalid' && au.newAcc.tried === 'new_one@birden.invalid';
+R.oldAccountsStillSignIn = au.oldAcc.who === 'old_one@birden.app' && au.oldAcc.tried === 'old_one@birden.invalid,old_one@birden.app';
+R.wrongPasswordStillSaysSo = !au.wrong.who && /Wrong username or password/.test(au.wrong.err);
+await p.context().close();
+
+// ── 8. Map tiles, "Near you", App Store keywords
+R.osmTilesNoSubdomains = /tileLayer\('https:\/\/tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png'/.test(RAW) && !/\{s\}\.tile\.openstreetmap/.test(RAW) && /&copy; OpenStreetMap contributors/.test(RAW);
+p = await open();
+R.nearYouNotNumbers = await p.evaluate(() => {
+  setLocUI('3.14, 101.69'); const a = document.getElementById('loc-txt').textContent;
+  setLocUI(''); const b = document.getElementById('loc-txt').textContent;
+  setLocUI('Finzels Reach'); const c = document.getElementById('loc-txt').textContent;
+  return a === 'Near you' && b === 'Near you' && c === 'Finzels Reach';
+});
+await p.context().close();
+const LISTING = fs.readFileSync(new URL('../docs/APPSTORE_LISTING.md', import.meta.url), 'utf8');
+const kw = (LISTING.split('## Keywords')[1] || '').split('```')[1].trim();
+R.keywordsNoBrands = kw.length <= 100 && !/ebird|merlin/i.test(kw) && /birdsong|birdwatch/.test(kw) && /## Age rating[\s\S]*4\+/.test(LISTING);
 
 R.noErrors = errs.length === 0;
 if (errs.length) console.log(errs.slice(0, 5));

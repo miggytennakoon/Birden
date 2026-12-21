@@ -113,6 +113,14 @@ Goal: no half-wired or embarrassing-in-review features.
       Simulator follow-up: Download/Resume and "Use where I am now" now respond at once ("Getting the species
       list…", "Finding you…"), repeat taps are ignored, gallery dots clear the photo credit. Cancel beside Pause on
       new downloads (removes what was saved; asks first on a resumed one; not shown while updating).
+- [x] v108: only openly licensed photos, each credited on its own slide; Macaulay photos removed (`ALLOW_NC`
+      must be false before any paid plan). Profiles owner-only with `username_available()`. Privacy page gains
+      who's responsible, lawful basis, retention, rights, where data is stored, children, and a Malay copy.
+      90-day retention job. Guests' list kept in a file on iPhone. New accounts use `@birden.invalid`. OSM tiles
+      without subdomains, "Near you", App Store keywords and age rating.
+- [ ] Owner: run the two v108 migrations; fill in the owner name and country; get the Malay page checked.
+- [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
+      them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.
 - [ ] Calls for birds with no Commons recording (e.g. Sri Lanka Junglefowl) need another open source; xeno-canto's
       v3 API needs a key, which would have to live on our server like the eBird one.

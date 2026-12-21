@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v107**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v108**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v107 added**
+**What v94 to v108 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -112,6 +112,30 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - Gallery dots sit above the photo credit (they overlapped it).
   - My Birds: "Where" sits to the right of the search box; the species count is under the stats.
 
+- **v108 (legal and privacy, from the 21 Dec 2026 audit)**
+  - **Photos are openly licensed and credited.** Macaulay Library photos are gone (they need each contributor's
+    permission). The bird card, full screen and the list thumbnails only use iNaturalist or Wikimedia Commons photos
+    whose own licence is CC0, CC BY or CC BY-SA, plus CC BY-NC / BY-NC-SA while `ALLOW_NC = true`. **Set `ALLOW_NC`
+    to false before any paid plan, supporter tier or ads.** Each slide shows its own credit ("Photo: © Jane Doe,
+    CC BY"), 12 px, clear of the dots. A photo with no known credit is never shown. Thumbnails saved before v108
+    (`bth:` keys) are dropped once; the new ones (`bth2:`) keep their credit. Offline packs stay strict (no NC).
+    Fixed on the way: Commons "CC BY-NC" was read as plain CC BY, and the full-screen viewer threw an error on open.
+  - **Profiles are private** (`20261224_private_profiles.sql`): a signed-in person reads only their own row;
+    usernames are checked with `username_available(name)`, which answers yes or no only. Until the migration runs,
+    the app falls back to the old check.
+  - **Privacy page** has who's responsible (placeholders: `[OWNER NAME], [COUNTRY]`), why data is used, how long
+    it's kept, rights (ICO, Malaysia's PDP Commissioner, EU authorities), where it's stored (Supabase in Mumbai,
+    Anthropic in the US) and children ("made for adults and teens"). A **Bahasa Malaysia** copy is at
+    `/privacy/ms/`, linked both ways; it needs a check by a native speaker.
+  - **Retention** (`20261224_retention.sql`): a daily pg_cron job deletes `photo_id_log` rows and `photo_id_usage`
+    counters (photo ID and eBird, kinds user/device/ip/total) older than 90 days, and ideas older than 2 years.
+  - **Guests' list on iPhone:** a guest's `birden_ll` and `birden_fl` are also written to `birden_guest.json` in
+    the app's Data folder, and read back at start-up if web storage comes back empty.
+  - **Sign-in addresses:** new accounts use `name@birden.invalid` (can never receive mail). Sign-in tries that,
+    then the old `name@birden.app`, so existing accounts keep working.
+  - OSM map tiles use `tile.openstreetmap.org` (no a/b/c). The header says "Near you" instead of bare coordinates.
+    App Store keywords: no "eBird"; birdwatch and birdsong added; an age rating note (expect 4+).
+
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
 - Supabase: photo ID, suggestions, photo ID switch and private sightings (v99) migrations applied. Private
@@ -151,6 +175,11 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
    is in the three suggestions 95% of the time. Optionally compare Sonnet with the cheaper Haiku.
 6. Join the Apple Developer Program, then the App Store listing, privacy answers, screenshots and TestFlight.
 7. Get the privacy policy checked by someone who knows UK/EU law.
+
+**v108 to run in Supabase (owner)**
+- `20261224_private_profiles.sql`, then check that a signed-out request to `/rest/v1/profiles` returns no rows.
+- `20261224_retention.sql` (turns on pg_cron and schedules `birden-tidy-up` daily at 03:15 UTC).
+- Fill in the privacy page's "who's responsible" line, in English and Malay.
 
 **Waiting for the owner to decide**
 - Close the old pull request #17 (v84)?

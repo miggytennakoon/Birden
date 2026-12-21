@@ -2460,7 +2460,37 @@ function _hourNow(day){const now=new Date();return day===_localDay(now)?{hour:no
 function _hours(b){return (b.history?.length?b.history:[b]).map(h=>h.hour??(h.date&&!_dayIsPlain(String(h.date))?new Date(h.date).getHours():null)).filter(h=>h!=null);}
 // "2026-12-10" → local midnight that day (new Date("2026-12-10") is UTC: the 9th in the Americas).
 function _parseDay(v){const m=/^(\d{4})-(\d{2})-(\d{2})(?!T|\d)/.exec(String(v||""));return m?new Date(+m[1],m[2]-1,+m[3]):new Date(v);}
-const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(LL)); /* v107: a removal is saved at once, Undo puts it back */ localStorage.setItem("birden_fl",JSON.stringify(FL));};
+const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(LL)); /* v107: a removal is saved at once, Undo puts it back */ localStorage.setItem("birden_fl",JSON.stringify(FL)); _guestFileSave();};
+// ── GUESTS' LIST ON IPHONE (v108) ──
+// iOS can clear a web view's storage when the phone is short of space. A guest's birds live nowhere else,
+// so on iPhone they're also written to a file in the app's own Data folder, and read back at start-up
+// if web storage comes back empty. Signed-in birds are in the account, so they don't need it.
+const _GUEST_FILE="birden_guest.json";
+let _guestT=null;
+function _guestFileSave(){
+  const N=window.BirdenNative; if(!N?.on||(typeof sbUser!=="undefined"&&sbUser))return;
+  clearTimeout(_guestT);
+  _guestT=setTimeout(async()=>{
+    const FS=N.plugin("Filesystem"); if(!FS)return;
+    try{ await FS.writeFile({path:_GUEST_FILE,directory:"DATA",encoding:"utf8",data:JSON.stringify({v:1,at:Date.now(),ll:LL,fl:FL})}); }
+    catch(e){ console.warn("[Birden] couldn't save the guest file",e); }
+  },250);
+}
+async function _guestFileRestore(){
+  const N=window.BirdenNative; if(!N?.on)return false;
+  if(localStorage.getItem("birden_ll")!==null&&LL.length)return false; // web storage is fine
+  const FS=N.plugin("Filesystem"); if(!FS)return false;
+  try{
+    const r=await FS.readFile({path:_GUEST_FILE,directory:"DATA",encoding:"utf8"});
+    const d=JSON.parse(typeof r?.data==="string"?r.data:"null");
+    if(!d||!Array.isArray(d.ll)||!d.ll.length||LL.length)return false;
+    LL=d.ll; FL=d.fl&&typeof d.fl==="object"?d.fl:{};
+    localStorage.setItem("birden_ll",JSON.stringify(LL)); localStorage.setItem("birden_fl",JSON.stringify(FL));
+    try{updateUI();}catch(_){} try{renderBirds?.();}catch(_){} try{buildMissions?.();}catch(_){}
+    console.log("[Birden] restored",LL.length,"birds from the guest file");
+    return true;
+  }catch(_){ return false; } // no file yet
+}
 
 // ── LAST LOCATION (persist so an offline launch still has a place) ──
 function saveLoc(){try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}
@@ -3953,11 +3983,14 @@ function openLoc(){
   setTimeout(()=>document.getElementById("loc-in")?.focus(),260);
 }
 function closeLoc(){document.getElementById("loc-modal").classList.remove("open");_locPicker?.destroy();_locPicker=null;}
+// v108: when no place name could be found, the header says "Near you", not bare numbers like "3.14, 101.69"
+const _isCoordLabel=t=>/^\s*-?\d{1,3}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/.test(String(t||""));
+function _headerPlace(label){ return !label||_isCoordLabel(label)?"Near you":label; }
 function setLocUI(label){
   const chip=document.getElementById("loc-chip-el");
   const txt=document.getElementById("loc-txt");
   if(chip)chip.classList.remove("unset");
-  if(txt)txt.textContent=label;
+  if(txt)txt.textContent=_headerPlace(label);
   saveLoc();
 }
 
@@ -6435,8 +6468,9 @@ function initLLMap(){
 
   // OpenStreetMap standard tiles — free, no API key required.
   // (CARTO basemaps now require an API key, which is why the map was blank.)
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    subdomains: 'abc', maxZoom: 19,
+  // v108: OSM asks apps to use tile.openstreetmap.org itself, with no a/b/c subdomains
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
     attribution: '&copy; OpenStreetMap contributors'
   }).addTo(window._llMap);
 
@@ -7882,6 +7916,18 @@ function showAuthView(view){
   }
 }
 
+// ── SIGN-IN ADDRESSES (v108) ── Accounts have no real email: a username becomes a made-up address. New
+// accounts use .invalid, a name that can never receive mail, so a security email from Supabase can't reach a
+// stranger. Accounts made before v108 use @birden.app, so sign-in tries the new form, then the old one.
+const AUTH_DOMAIN="birden.invalid", OLD_AUTH_DOMAIN="birden.app";
+const _authEmail=(un,old)=>un+"@"+(old?OLD_AUTH_DOMAIN:AUTH_DOMAIN);
+async function _signInEitherForm(un,pw){
+  let res=await supa.auth.signInWithPassword({email:_authEmail(un),password:pw});
+  if(res.error&&/invalid login|invalid_credentials/i.test(res.error.code+" "+res.error.message))
+    res=await supa.auth.signInWithPassword({email:_authEmail(un,true),password:pw});
+  return res;
+}
+
 async function doSignIn(){
   const un=(document.getElementById("login-username")?.value||"").trim().toLowerCase();
   const pw=document.getElementById("login-password")?.value||"";
@@ -7890,8 +7936,7 @@ async function doSignIn(){
   if(!un||!pw){errEl.textContent="Enter your username and password.";return;}
   btn.disabled=true;btn.textContent="Signing in…";errEl.textContent="";
   try{
-    const email=un+"@birden.app";
-    const {data,error}=await supa.auth.signInWithPassword({email,password:pw});
+    const {data,error}=await _signInEitherForm(un,pw);
     if(error){
       if(error.message.includes("Invalid login")){errEl.textContent="Wrong username or password.";}
       else{errEl.textContent=error.message;}
@@ -7958,7 +8003,7 @@ async function doSignUp(){
   try{
     // Check username availability
     if(!(await _usernameFree(un))){errEl.textContent="That username is taken.";btn.disabled=false;btn.textContent="Create account";return;}
-    const email=un+"@birden.app";
+    const email=_authEmail(un);
     const color=AVATAR_COLORS[Math.floor(Math.random()*AVATAR_COLORS.length)];
     if(!_photoIdOn())localStorage.setItem("birden_photo_id_unsaved","1"); // a new account starts with this phone's choice
     const {data,error}=await supa.auth.signUp({email,password:pw,options:{data:{username:un,avatar_color:color}}});
@@ -10239,6 +10284,7 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol
     async boot(){
       if(!isNative())return;
       if(!window.__birdenGeoShim){try{installNativeGeolocation();}catch(e){console.warn("[Birden] native geo shim failed",e);}}
+      try{await _guestFileRestore();}catch(_){} // v108: a guest's birds, if iOS cleared web storage
       // Cream background → dark status-bar text. (Capacitor's naming is by
       // background: Style.Light = dark text for light backgrounds.)
       const SB=plugin("StatusBar"); if(SB){try{await SB.setStyle({style:"LIGHT"});}catch(e){}}
