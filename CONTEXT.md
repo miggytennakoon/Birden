@@ -96,7 +96,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     and the first gallery of a visit gives a gentle peek at the next photo (not with Reduce Motion).
   - **The Community Sightings feed is removed.** Why it never showed: the iPhone app hides it (other people's names
     would need report and block tools, Apple 1.2), and on the website it waits for 10 people; the account has 1.
-    The community numbers stay (also from 10 people). The `community_feed()` database function is unused now.
+    The community numbers stay (also from 10 people). The unused `community_feed()` database function was dropped (applied and checked 21 Dec 2026).
   - "Use where I am now" has a location arrow. Photo ID lets you choose one photo only.
   - **One tap is enough.** Checked in the Simulator on 21 Dec 2026, which showed the real causes:
     - Download and Resume: the first tap did start, but the button stayed "Download" for a few seconds while the
@@ -120,7 +120,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 - Security Advisor showed three findings before v99. All are understood and none needs fixing: `photo_id_log` has no
   policies (only the server reads it), `delete_my_account()` can be run by signed-in users (it's the Delete
   account button), and leaked-password protection is off. It may also list `community_stats()` and `community_feed()`
-  (v99): anyone can run them on purpose, and they return no coordinates. Since v107 nothing calls `community_feed()`.
+  (v99): anyone can run them on purpose, and they return no coordinates. `community_feed()` was removed on 21 Dec 2026 (`20261223_drop_community_feed.sql`, applied by the owner and checked).
 
 **Tested end to end**
 - **Delete account** (18 Dec 2026, v99, in the Simulator): a throwaway account and its sightings were created,
