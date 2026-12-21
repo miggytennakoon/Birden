@@ -103,7 +103,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. On the iPhone (v105), check reminders show whole quotes, and try nearby birds, an offline region download, **Share moment** (including Save Image) and
+1. On the iPhone (v106), try Undo after logging, "Where to look", choosing a photo, Larger Text, nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
 2. Check that one account on two devices ends up with the same list.
 3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
