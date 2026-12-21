@@ -3364,7 +3364,10 @@ function _offrRowHTML(cc, m, est){
     const total=(p&&p.total)||(m&&m.total)||0, done=(p&&p.done)||0;
     meta=total?`Downloading ${done} of ${total} birds`:'Getting the species list…';
     bar=`<div class="offr-bar"><div style="width:${total?Math.round(done/total*100):3}%"></div></div>`;
-    acts=`<button class="offr-btn" onclick="offrPause('${cc}')">Pause</button>`;
+    // v107: Cancel stops and removes what this download saved; never offered while updating a finished pack
+    const run=_offrRun[cc];
+    if(run&&run.stopping){ meta=run.stopping; acts=''; } else
+    acts=`<button class="offr-btn" onclick="offrPause('${cc}')">Pause</button>`+(run&&!run.update?`<button class="offr-btn" onclick="offrCancel('${cc}')">Cancel</button>`:'');
   }else if(!m){
     meta=est; acts=`<button class="offr-btn primary" onclick="offrDownload('${cc}')">Download</button>`;
   }else if(m.status==='complete'||m.status==='complete-with-gaps'){
@@ -3430,7 +3433,9 @@ async function offrDownload(cc, isUpdate){
   // v107: show "Getting the species list…" and Pause at once. Before, the button stayed "Download" for a few
   // seconds while the list loaded, so it looked like the tap hadn't worked.
   _offrProgress[cc]={done:0,total:0};
+  const run=_offrRun[cc]={update:!!isUpdate, saved:0, cancel:false};
   _offrUpdateRow(cc, null);
+  _packManifestGet(cc).then(m=>{ if(m) run.saved=(m.fetched||0)+(m.skipped||0); }).catch(()=>{});
   let last=0;
   const opts={ onProgress:p=>{
     _offrProgress[cc]=p;
@@ -3442,12 +3447,32 @@ async function offrDownload(cc, isUpdate){
     const m=await _packDownload(cc, _offrName(cc), opts);
     if(m&&m.error==='species-list') toast("Couldn't get the species list just now. Try again later.");
     else if(m&&(m.status==='complete'||m.status==='complete-with-gaps')){ toast(`${_offrName(cc)} is saved for offline use.`); _packLogStorage(cc); }
-  }catch(_){ toast('The download stopped. You can resume it any time.'); }
-  delete _offrProgress[cc];
+  }catch(_){ if(!_offrRun[cc]?.cancel) toast('The download stopped. You can resume it any time.'); }
+  const cancelled=_offrRun[cc]?.cancel;
+  delete _offrProgress[cc]; delete _offrRun[cc];
+  if(cancelled){ await _offrDrop(cc); toast(`Cancelled. Nothing saved for ${_offrName(cc)}.`); }
   _packRefresh();
   renderOfflineRegions();
 }
-function offrPause(cc){
+var _offrRun={}; // cc → {update, saved before this run, cancel}
+async function offrCancel(cc){
+  const run=_offrRun[cc]; if(!run||run.update||run.cancel) return;
+  if(run.saved){ // resumed: birds from before would go too, so ask
+    const ok=await birdenConfirm({ title:`Cancel ${escapeHTML(_offrName(cc))}?`,
+      body:`<p>This stops the download and removes the ${run.saved} birds already saved for ${escapeHTML(_offrName(cc))}.</p><p>To keep them, choose Pause instead.</p>`,
+      yes:'Cancel download', no:'Keep going', danger:true });
+    if(!ok||!_offrRun[cc]) return;
+  }
+  run.cancel=true;
+  offrPause(cc, 'Cancelling…');
+}
+async function _offrDrop(cc){
+  await _packDelete(cc);
+  for(const [sci,url] of _packUrlCache){ if(_packRow(sci)?.country===cc){ try{URL.revokeObjectURL(url);}catch(_){} _packUrlCache.delete(sci); _packUrlCredit.delete(url); } }
+}
+function offrPause(cc, word){
+  // say so at once: stopping can wait a moment for the species list
+  const run=_offrRun[cc]; if(run){ run.stopping=word||'Pausing…'; _offrUpdateRow(cc, null); }
   if(_packCancel(cc)) return;
   // still getting the species list: stop as soon as the run begins
   const t=setInterval(()=>{ if(_packCancel(cc)||!_offrProgress[cc]) clearInterval(t); },100);
@@ -3459,12 +3484,11 @@ async function offrRemove(cc){
     body:`<p>The saved birds, photos and notes for ${escapeHTML(_offrName(cc))} will be removed from this device.</p><p>You can download them again any time.</p>`,
     yes:'Remove', danger:true });
   if(!ok) return;
-  await _packDelete(cc);
-  for(const [sci,url] of _packUrlCache){ if(_packRow(sci)?.country===cc){ try{URL.revokeObjectURL(url);}catch(_){} _packUrlCache.delete(sci); _packUrlCredit.delete(url); } }
+  await _offrDrop(cc);
   _packRefresh();
   renderOfflineRegions();
 }
-if(typeof window!=='undefined') Object.assign(window, { renderOfflineRegions, offrDownload, offrPause, offrRemove, offrShowAll, _packCurrentCountry });
+if(typeof window!=='undefined') Object.assign(window, { renderOfflineRegions, offrDownload, offrPause, offrCancel, offrRemove, offrShowAll, _packCurrentCountry });
 
 // ══════════════════════════════════════════════════════════════════════════
 // PHASE 5 — OFFLINE REGIONS · using saved packs when there's no signal

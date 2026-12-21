@@ -111,7 +111,8 @@ Goal: no half-wired or embarrassing-in-review features.
       Sightings feed removed (numbers stay). Location arrow, one photo for photo ID, one-tap buttons in the place
       and offline lists, Where beside search on My Birds.
       Simulator follow-up: Download/Resume and "Use where I am now" now respond at once ("Getting the species
-      list…", "Finding you…"), repeat taps are ignored, gallery dots clear the photo credit.
+      list…", "Finding you…"), repeat taps are ignored, gallery dots clear the photo credit. Cancel beside Pause on
+      new downloads (removes what was saved; asks first on a resumed one; not shown while updating).
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.
 - [ ] Calls for birds with no Commons recording (e.g. Sri Lanka Junglefowl) need another open source; xeno-canto's
       v3 API needs a key, which would have to live on our server like the eBird one.

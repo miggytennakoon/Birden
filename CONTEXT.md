@@ -101,7 +101,10 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - **One tap is enough.** Checked in the Simulator on 21 Dec 2026, which showed the real causes:
     - Download and Resume: the first tap did start, but the button stayed "Download" for a few seconds while the
       species list loaded, so it looked dead. A second tap could start it twice. Now "Getting the species list…"
-      and Pause show at once, and repeat taps are ignored. Rows also no longer get swapped out under the finger.
+      and Pause show at once, and repeat taps are ignored. A **Cancel** button sits beside Pause: it stops the
+      download and removes what was saved ("Cancelled. Nothing saved for India."). It asks first if a resumed
+      download already had birds, and never shows while updating a saved country. "Pausing…" / "Cancelling…"
+      show at once. Rows also no longer get swapped out under the finger.
     - "Use where I am now" in the header's place sheet: it waited silently for a precise GPS fix. Now it says
       "Finding you…" at once and asks for a quicker, town-level fix (enough for nearby birds).
     - In the place list and the offline list a tap acts when the finger lifts, so closing the keyboard can't

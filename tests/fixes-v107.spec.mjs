@@ -136,6 +136,25 @@ const fb = await p.evaluate(async () => {
 });
 R.downloadShowsAtOnce = /Getting the species list/.test(fb.row) && /Pause/.test(fb.row) && !/Download/.test(fb.row);
 R.downloadNeverTwice = fb.calls === 1;
+// Cancel: beside Pause on a new download, stops it and keeps nothing; never offered while updating a saved country
+const cx = await p.evaluate(async () => {
+  let finish, deleted = []; window._packDownload = () => new Promise(r => { finish = r; });
+  window._packCancel = () => { finish && finish({ status: 'paused' }); return true; };
+  window._packDelete = async cc => { deleted.push(cc); };
+  const l = document.getElementById('offr-list'); l.innerHTML = _offrRowHTML('IN', null, 'About 92 MB') + _offrRowHTML('LK', null, '');
+  const run = window.__realDL('IN'); await new Promise(r => setTimeout(r, 50));
+  const btns = [...l.querySelectorAll('.offr-row[data-cc="IN"] .offr-btn')].map(b => b.textContent).join();
+  l.querySelector('.offr-row[data-cc="IN"] .offr-btn:last-child').click();
+  const saying = l.querySelector('.offr-row[data-cc="IN"]').textContent; await run; await new Promise(r => setTimeout(r, 50));
+  const toastTxt = document.getElementById('toast')?.textContent || '';
+  const upd = window.__realDL('LK', true); await new Promise(r => setTimeout(r, 50));
+  const updBtns = [...l.querySelectorAll('.offr-row[data-cc="LK"] .offr-btn')].map(b => b.textContent).join();
+  finish({ status: 'complete' }); await upd;
+  return { btns, deleted: deleted.join(), toastTxt, updBtns, saying };
+});
+R.cancelBesidePause = cx.btns === 'Pause,Cancel' && /Cancelling…/.test(cx.saying);
+R.cancelKeepsNothing = cx.deleted === 'IN' && /Cancelled\. Nothing saved for India/.test(cx.toastTxt);
+R.noCancelWhileUpdating = cx.updBtns === 'Pause';
 await p.context().close();
 
 // ── 6. Photo ID takes one photo; My Birds layout; no Community Sightings feed
