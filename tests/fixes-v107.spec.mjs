@@ -104,7 +104,18 @@ const here = p.locator('#pp-test .pp-here');
 R.locationArrow = await here.locator('svg.pp-arrow').count() === 1 && (await here.innerText()).trim() === 'Use where I am now';
 await here.tap(); await p.waitForTimeout(300);
 R.hereOneTap = await p.evaluate(() => window.__picked.join()) === 'Kepong';
-await p.evaluate(() => { window.__dl = []; window.offrDownload = cc => window.__dl.push(cc); _offrCountCache = () => ({}); });
+// The header's place sheet: "Finding you…" at once while GPS works, back to normal if it fails
+const gps = await p.evaluate(async () => {
+  let finish; const h = document.createElement('div'); h.style.cssText = 'position:fixed;left:0;right:0;top:450px;z-index:99999;background:#fff'; document.body.append(h);
+  createPlacePicker(h, { onHere: () => new Promise(r => { finish = r; }) });
+  const row = h.querySelector('.pp-here'); row.click(); await new Promise(r => setTimeout(r, 30));
+  const during = row.textContent.trim() + ':' + row.disabled; row.click(); // a second tap does nothing
+  finish(false); await new Promise(r => setTimeout(r, 30));
+  const after = row.textContent.trim() + ':' + row.disabled; h.remove();
+  return { during, after };
+});
+R.gpsShowsFindingYou = gps.during === 'Finding you…:true' && gps.after === 'Use where I am now:false';
+await p.evaluate(() => { window.__realDL = window.offrDownload; window.__dl = []; window.offrDownload = cc => window.__dl.push(cc); _offrCountCache = () => ({}); });
 await p.evaluate(() => { const l = document.createElement('div'); l.id = 'offr-list'; l.style.cssText = 'position:fixed;left:0;right:0;top:600px;z-index:99999;background:#fff'; document.getElementById('offr-list')?.remove(); document.body.append(l); l.innerHTML = _offrRowHTML('MY', null, 'About 900 birds'); _oneTap(l); });
 const btn = p.locator('#offr-list .offr-btn.primary');
 const box = await btn.boundingBox();
@@ -113,6 +124,18 @@ await p.evaluate(() => { const l = document.getElementById('offr-list'); l.addEv
 await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await p.waitForTimeout(300);
 R.downloadOneTap = await p.evaluate(() => window.__dl.join()) === 'MY';
 R.rowUpdateKeepsButton = await p.evaluate(() => { const b = document.querySelector('#offr-list .offr-btn.primary'); _offrUpdateRow('MY', null); return b === document.querySelector('#offr-list .offr-btn.primary'); });
+// The real Download: "Getting the species list…" and Pause show at once, and a second tap doesn't start it twice
+const fb = await p.evaluate(async () => {
+  let calls = 0, finish; window._packDownload = () => { calls++; return new Promise(r => { finish = r; }); };
+  const l = document.getElementById('offr-list'); l.innerHTML = _offrRowHTML('AU', null, 'About 61 MB');
+  const go = window.__realDL;
+  go('AU'); go('AU'); await new Promise(r => setTimeout(r, 50));
+  const row = l.querySelector('.offr-row[data-cc="AU"]').textContent;
+  finish(null); await new Promise(r => setTimeout(r, 50));
+  return { row, calls };
+});
+R.downloadShowsAtOnce = /Getting the species list/.test(fb.row) && /Pause/.test(fb.row) && !/Download/.test(fb.row);
+R.downloadNeverTwice = fb.calls === 1;
 await p.context().close();
 
 // ── 6. Photo ID takes one photo; My Birds layout; no Community Sightings feed

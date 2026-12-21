@@ -110,6 +110,8 @@ Goal: no half-wired or embarrassing-in-review features.
       Commons (open licences only, credited). Gallery controls show at once, with one gentle peek. Community
       Sightings feed removed (numbers stay). Location arrow, one photo for photo ID, one-tap buttons in the place
       and offline lists, Where beside search on My Birds.
+      Simulator follow-up: Download/Resume and "Use where I am now" now respond at once ("Getting the species
+      list…", "Finding you…"), repeat taps are ignored, gallery dots clear the photo credit.
 - [ ] Optional tidy-up: drop the unused `community_feed()` database function (nothing calls it since v107).
 - [ ] Calls for birds with no Commons recording (e.g. Sri Lanka Junglefowl) need another open source; xeno-canto's
       v3 API needs a key, which would have to live on our server like the eBird one.

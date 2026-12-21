@@ -113,7 +113,8 @@ await p.context().close();
 R.sqlFeedRegionOnly = /returns table \(username text, location_name text, country text/.test(SQL) && !/x\.location_name/.test(SQL) && /subdivision_label ~ '\[0-9\]'/.test(SQL);
 R.sqlRegionColumnsOnly = /grant update \(iso_subdivision, subdivision_label\) on public\.sightings to authenticated/.test(SQL) && /revoke update on public\.sightings from anon, authenticated/.test(SQL);
 R.sqlOneStep = /^\s*begin;/.test(SQL) && /commit;\s*$/.test(SQL);
-R.privacyPageSaysRegion = /region or country of your sightings/.test(read('../privacy/index.html'));
+// v107: the feed is gone, so the page says no one can see your sightings
+R.privacyPageSaysNoFeed = /There is no feed of other people's sightings/.test(read('../privacy/index.html'));
 
 R.noPageErrors = errs.length === 0;
 await browser.close();

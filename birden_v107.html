@@ -477,7 +477,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 /* v107: the controls sit on their own layer above the photos, so iPhone shows them on first open, not after a tap */
 #dp-slide-wrap{z-index:0;}
 .dp-dots,.dp-arrow,#dp-photo-count{z-index:6;transform:translateZ(0);}
-.dp-dots{position:absolute;bottom:9px;left:50%;right:auto;transform:translate(-50%,0) translateZ(0);display:flex;justify-content:center;gap:5px;padding:4px 7px;border-radius:99px;background:rgba(0,0,0,.28);}
+.dp-dots{position:absolute;bottom:30px;left:50%;right:auto;transform:translate(-50%,0) translateZ(0);display:flex;justify-content:center;gap:5px;padding:4px 7px;border-radius:99px;background:rgba(0,0,0,.28);}
 .dp-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);}
 .dp-dot.on{background:#fff;}
 .dp-arrow{position:absolute;top:50%;transform:translateY(-50%) translateZ(0);background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5;color:#fff;transition:opacity .15s,background .15s;-webkit-tap-highlight-color:transparent;}
@@ -3358,7 +3358,7 @@ function _offrRowHTML(cc, m, est){
   const name=escapeHTML(_offrName(cc));
   const mine=cc===_packCurrentCountry()?'<span class="offr-tag">Your area</span>':'';
   const p=_offrProgress[cc];
-  const running=_packIsRunning(cc);
+  const running=_packIsRunning(cc)||!!_offrProgress[cc];
   let meta, acts, bar='';
   if(running){
     const total=(p&&p.total)||(m&&m.total)||0, done=(p&&p.done)||0;
@@ -3426,9 +3426,11 @@ function offrShowAll(){ _offrShowAll=true; renderOfflineRegions(); }
 
 async function offrDownload(cc, isUpdate){
   if(!navigator.onLine){ toast('This needs a connection. Your downloaded birds are still here.'); return; }
-  if(_packIsRunning(cc)) return;
+  if(_packIsRunning(cc)||_offrProgress[cc]) return; // a second tap never starts it twice
+  // v107: show "Getting the species list…" and Pause at once. Before, the button stayed "Download" for a few
+  // seconds while the list loaded, so it looked like the tap hadn't worked.
   _offrProgress[cc]={done:0,total:0};
-  _offrUpdateRow(cc, await _packManifestGet(cc));
+  _offrUpdateRow(cc, null);
   let last=0;
   const opts={ onProgress:p=>{
     _offrProgress[cc]=p;
@@ -3445,7 +3447,11 @@ async function offrDownload(cc, isUpdate){
   _packRefresh();
   renderOfflineRegions();
 }
-function offrPause(cc){ _packCancel(cc); }
+function offrPause(cc){
+  if(_packCancel(cc)) return;
+  // still getting the species list: stop as soon as the run begins
+  const t=setInterval(()=>{ if(_packCancel(cc)||!_offrProgress[cc]) clearInterval(t); },100);
+}
 async function offrRemove(cc){
   if(_packIsRunning(cc)) return;
   const ok=await birdenConfirm({
@@ -3960,7 +3966,7 @@ async function _placeHere(){
 }
 // One tap is enough (v107). On iPhone a tap that also closes the keyboard, or lands while the list
 // beneath it moves, can lose its click. For buttons in these lists, act on the finger lifting
-// (if it didn't move), and let the click that may follow do nothing.
+// (unless it became a scroll), and let the click that may follow do nothing.
 function _oneTap(box){
   if(!box||box._oneTap)return; box._oneTap=true;
   let down=null,skipUntil=0;
@@ -3968,7 +3974,9 @@ function _oneTap(box){
   box.addEventListener("pointercancel",()=>{down=null;},{passive:true});
   box.addEventListener("pointerup",e=>{
     const d=down;down=null;
-    if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||Date.now()-d.t>700)return;
+    // No distance check: closing the keyboard shifts the page under a still finger. A real drag ends in
+    // pointercancel (the page scrolls), which clears it above.
+    if(!d||Date.now()-d.t>700)return;
     if(!d.b.isConnected||d.b.disabled)return;
     skipUntil=Date.now()+800;
     e.preventDefault(); // no focus change, no keyboard dance
@@ -4027,8 +4035,11 @@ function createPlacePicker(host,{inputId,label="Search for a place",bias,onPick,
   list.addEventListener("click",async e=>{
     const row=e.target.closest(".pp-row"); if(!row)return;
     if(row.dataset.i!=="here")return choose(items[+row.dataset.i]);
-    if(onHere){onHere();return;}
+    if(row.disabled)return;
     stop();const my=seq;row.disabled=true;row.querySelector(".pp-name").textContent="Finding you…";
+    // v107: the app's own place (header) shows "Finding you…" too. Before, a GPS fix took several silent
+    // seconds, so it looked like the tap hadn't worked and people tapped again.
+    if(onHere){const ok=await onHere();if(dead||my!==seq)return;if(!ok){row.disabled=false;row.querySelector(".pp-name").textContent="Use where I am now";}return;}
     const p=await _placeHere();
     if(my!==seq||dead)return;
     if(p)choose(p);else render("We couldn't find where you are. Try typing the place.");
@@ -4049,8 +4060,9 @@ function setAppPlace(p){
 }
 function doLocSearch(){if(!_locPicker?.input.value.trim()){toast("Type a place first");return;}_locPicker.enter();}
 
-async function tryGPS(){
-  if(!navigator.geolocation){toast("GPS not available on this device.");return;}  const btn=document.getElementById("loc-gps-btn");
+// Resolves true once the place is set, false if not (the sheet then stays usable).
+async function tryGPS(){return new Promise(done=>{
+  if(!navigator.geolocation){toast("GPS not available on this device.");done(false);return;}  const btn=document.getElementById("loc-gps-btn");
   if(btn){btn.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg> Locating…`;btn.disabled=true;}
   navigator.geolocation.getCurrentPosition(
     async pos=>{
@@ -4069,6 +4081,7 @@ async function tryGPS(){
         renderCTA(llEntry,curBird);
       }
       closeLoc();
+      done(true);
     },
     err=>{
       // If we already have a usable location (e.g. from IP fallback), GPS denial
@@ -4088,11 +4101,12 @@ async function tryGPS(){
       // Only close the picker if we already have a location; otherwise leave it
       // open so the user can type one.
       if(haveLoc)closeLoc();
+      done(false);
       if(btn){btn.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg> Use my GPS location`;btn.disabled=false;}
     },
-    {enableHighAccuracy:true,timeout:12000,maximumAge:30000}
+    {enableHighAccuracy:false,timeout:12000,maximumAge:120000} // a town-level fix is enough for nearby birds, and much quicker
   );
-}
+});}
 // Alias so any onclick="useGPSLocation()" also works
 function useGPSLocation(){tryGPS();}
 

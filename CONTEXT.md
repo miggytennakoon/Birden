@@ -98,9 +98,15 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     would need report and block tools, Apple 1.2), and on the website it waits for 10 people; the account has 1.
     The community numbers stay (also from 10 people). The `community_feed()` database function is unused now.
   - "Use where I am now" has a location arrow. Photo ID lets you choose one photo only.
-  - **One tap is enough:** the offline Download button was being swapped out while size estimates arrived, so taps
-    landed on a button that was gone. Rows now change only what's different. In the place list and the offline
-    list a tap acts when the finger lifts, so closing the keyboard can't swallow it.
+  - **One tap is enough.** Checked in the Simulator on 21 Dec 2026, which showed the real causes:
+    - Download and Resume: the first tap did start, but the button stayed "Download" for a few seconds while the
+      species list loaded, so it looked dead. A second tap could start it twice. Now "Getting the species list…"
+      and Pause show at once, and repeat taps are ignored. Rows also no longer get swapped out under the finger.
+    - "Use where I am now" in the header's place sheet: it waited silently for a precise GPS fix. Now it says
+      "Finding you…" at once and asks for a quicker, town-level fix (enough for nearby birds).
+    - In the place list and the offline list a tap acts when the finger lifts, so closing the keyboard can't
+      swallow it.
+  - Gallery dots sit above the photo credit (they overlapped it).
   - My Birds: "Where" sits to the right of the search box; the species count is under the stats.
 
 **Set up in the dashboards (done)**
@@ -127,8 +133,9 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. On the iPhone (v107), remove a sighting in the bird card and close Birden at once, then reopen; try the Call
-   button, the gallery on first open, one tap on Download and "Use where I am now", Undo after logging, "Where to look", choosing a photo, Larger Text, nearby birds, an offline region download, **Share moment** (including Save Image) and
+1. On the iPhone (v107), remove a sighting in the bird card and close Birden at once, then reopen. (Checked in the
+   Simulator 21 Dec 2026: My Birds layout, gallery controls and peek, the Call button with a real recording, one
+   tap on Resume, "Finding you…", the location arrow.) Also try Undo after logging, "Where to look", choosing a photo, Larger Text, nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
 2. Check that one account on two devices ends up with the same list.
 3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
