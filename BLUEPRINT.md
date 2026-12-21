@@ -89,7 +89,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v99: account sightings readable only by their owner; community numbers and feed through two functions. Migration applied and checked 18 Dec 2026.
 - [x] v100: Share moment rebuilt. One finished picture, openly licensed photo with credit, place off by default.
 - [x] v101: "Forgot password?" note, Change password in Settings, Apple encryption answer and privacy manifest. Better Share moment photos.
-- [x] v102: community numbers and feed hidden until 10 people have joined.
+- [x] v102: community numbers and feed hidden until 10 people have joined. (Feed removed in v107.)
 - [x] v103: eBird key moved to a server function, live 19 Dec 2026 with a new key. Left: retire the old key once v103 is everywhere (`docs/EBIRD_PROXY.md`).
 - [x] v104: reminder quotes are never cut short (whole quotes only, about two lines).
 - [x] v105: bird pages can't be changed by others, network text is always escaped, old Friends code removed.
@@ -104,7 +104,15 @@ Goal: no half-wired or embarrassing-in-review features.
       added) and redeployed `ebird`. All checked 21 Dec 2026.
 - [ ] Later: a 12-month strip on the bird card (which months it's reported near you), from eBird's
       historic or bar-chart data, cached per area. Park until the "where to look" line has been tried on the iPhone.
-- [ ] "Hear its call" needs recording IDs: no built-in bird has `xenoId`, so the button rarely appears.
+- [x] v107: "Map sighting" removed; "Where to look" is one soft card (wrapping names, "4 km away · 2 days ago",
+      chevrons, 44 pt rows, inner lines, credit inside). Removing a sighting in the card sticks after the app is
+      closed (saved at once, account changes after Undo). Call button by the name, recordings from Wikimedia
+      Commons (open licences only, credited). Gallery controls show at once, with one gentle peek. Community
+      Sightings feed removed (numbers stay). Location arrow, one photo for photo ID, one-tap buttons in the place
+      and offline lists, Where beside search on My Birds.
+- [ ] Optional tidy-up: drop the unused `community_feed()` database function (nothing calls it since v107).
+- [ ] Calls for birds with no Commons recording (e.g. Sri Lanka Junglefowl) need another open source; xeno-canto's
+      v3 API needs a key, which would have to live on our server like the eBird one.
 - [ ] Charging is deliberately not built. Every photo's tokens are logged (`photo_id_log`), so we can
       see what it really costs and decide later.
 - **Done when:** the right bird is in the three suggestions for at least 95% of the owner's test photos.
@@ -401,7 +409,7 @@ alter table sightings add column if not exists subdivision_label text;
 
 - ✅ **Account deletion (Apple 5.1.1(v)).** Profile → "Delete account" appears when you're signed in. An in-app sheet explains what's removed (username and synced sightings) and what stays on the phone (birds and offline regions). It calls the RPC `delete_my_account()`, then signs out with a calm toast; errors also get a calm toast.
   ✅ `docs/migrations/delete_my_account.sql` was applied to Supabase on 9 Dec 2026 (`SECURITY DEFINER`; only `authenticated` can run it). Tested end to end with a throwaway account on 18 Dec 2026.
-- ✅ **User-generated content (Apple 1.2).** The community sightings feed is hidden in the iOS app (`BirdenNative.on`). The community stats stay. The web is unchanged.
+- ✅ **User-generated content (Apple 1.2).** There is no community sightings feed (removed in v107, app and website). Only the community numbers remain.
 - ✅ **Plainer copy.** The sign-in note now reads "Username only. No email, no ads." The ip-api.com fallback is removed (no HTTPS on its free plan, and commercial use isn't allowed).
 - ✅ `birdenConfirm()` is the one in-app confirm sheet. Offline regions "Remove" uses it too, so the app has no `window.confirm` left.
 - Test: `tests/compliance.spec.mjs` (18 checks).

@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v106**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v107**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v106 added**
+**What v94 to v107 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -78,6 +78,30 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - My Birds search matches places too. "Hear its call" plays and stops, credits the recordist, and stops when the
     card closes or Birden goes to the background. (No built-in bird has a recording ID yet, so it rarely shows.)
   - Photos show the whole bird over a soft blur of themselves: on the card, full screen and in Share moment.
+- **v107 (from phone testing)**
+  - "Map sighting" is gone; "Where to look" replaces it. It's now one soft card like "About this bird", with a pin,
+    place names that wrap (no "…"), "4 km away · 2 days ago" underneath, a chevron, 44 pt rows, thin lines between
+    rows only and the eBird credit inside at 12 px. Still nothing when nothing is known.
+  - **Removing a sighting in the bird card now sticks.** Before, during the 6-second Undo the phone kept the old
+    list on disk, so when iPhone closed Birden without warning the sighting came back. Now the card and the My Birds
+    list both save the removal at once and mark it for the account; the account changes once Undo is over (or on
+    the next launch). A pull from the account during Undo leaves it out and keeps Undo open.
+  - **Bird calls:** a calm "Call" button beside the name (44 pt), "Stop" while playing, stops when the card closes
+    or Birden goes to the background, and hidden when there's no recording. Recordings come from Wikimedia Commons
+    (CC BY, CC BY-SA, CC0 or public domain only, credited under the name), looked up by scientific name and
+    remembered for a week. xeno-canto's free API has closed (its new one needs a key) and Macaulay audio sits behind
+    a bot check, so neither is used. Common birds like the Myna, Robin and House Sparrow have recordings; some
+    (Sri Lanka Junglefowl) don't, and then the button stays hidden.
+  - Photo gallery: counter, dots, arrows and ⤢ show on first open (they sit on their own layer above the photos),
+    and the first gallery of a visit gives a gentle peek at the next photo (not with Reduce Motion).
+  - **The Community Sightings feed is removed.** Why it never showed: the iPhone app hides it (other people's names
+    would need report and block tools, Apple 1.2), and on the website it waits for 10 people; the account has 1.
+    The community numbers stay (also from 10 people). The `community_feed()` database function is unused now.
+  - "Use where I am now" has a location arrow. Photo ID lets you choose one photo only.
+  - **One tap is enough:** the offline Download button was being swapped out while size estimates arrived, so taps
+    landed on a button that was gone. Rows now change only what's different. In the place list and the offline
+    list a tap acts when the finger lifts, so closing the keyboard can't swallow it.
+  - My Birds: "Where" sits to the right of the search box; the species count is under the stats.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -90,7 +114,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 - Security Advisor showed three findings before v99. All are understood and none needs fixing: `photo_id_log` has no
   policies (only the server reads it), `delete_my_account()` can be run by signed-in users (it's the Delete
   account button), and leaked-password protection is off. It may also list `community_stats()` and `community_feed()`
-  (v99): anyone can run them on purpose, and they return no coordinates.
+  (v99): anyone can run them on purpose, and they return no coordinates. Since v107 nothing calls `community_feed()`.
 
 **Tested end to end**
 - **Delete account** (18 Dec 2026, v99, in the Simulator): a throwaway account and its sightings were created,
@@ -103,7 +127,8 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. On the iPhone (v106), try Undo after logging, "Where to look", choosing a photo, Larger Text, nearby birds, an offline region download, **Share moment** (including Save Image) and
+1. On the iPhone (v107), remove a sighting in the bird card and close Birden at once, then reopen; try the Call
+   button, the gallery on first open, one tap on Download and "Use where I am now", Undo after logging, "Where to look", choosing a photo, Larger Text, nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
 2. Check that one account on two devices ends up with the same list.
 3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
@@ -278,7 +303,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 - **Hidden until 10 people have joined (v102):** `COMMUNITY_MIN_BIRDERS`. `loadCommunityStats()` shows the numbers and
   the feed only when `community_stats()` answers with at least that many. Fewer, an error or offline: hidden, with no
   message, and `community_feed()` isn't called. Tests: `private-sightings`.
-- The community sightings feed is **web only**. The iOS app shows just the community stats (Apple 1.2).
+- There is no community sightings feed (removed in v107). Profile shows only the community numbers, once 10 people have joined.
 - **Offline regions** *(Phase 5, v79)* — save a country's birds to the device (like
   Merlin packs). The list shows your area first, then saved packs, then popular countries,
   then "Show all". Each row shows an estimated size and Download, then Update/Remove;
@@ -341,7 +366,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v106.html` (~10,050 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — `birden_v107.html` (~10,100 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).

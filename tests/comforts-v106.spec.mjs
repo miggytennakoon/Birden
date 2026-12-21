@@ -1,15 +1,16 @@
 // v106 part two: calmer onboarding words, UK counties, a capped photo cache, clearer endemics, separate photo and
 // close buttons, "is it around, and where", undo after logging, a remembered place, a photo's own date and place,
 // searching places, a call that stops, and whole-bird photos.
-//   python3 -m http.server 8777 & node tests/comforts-v106.spec.mjs
+//   python3 -m http.server 8777 & node tests/comforts-v107.spec.mjs
 import pkg from 'playwright';
 import fs from 'node:fs';
 const { chromium } = pkg;
 const BASE = process.env.BIRDEN_URL || 'http://localhost:8777/';
 const read = f => fs.readFileSync(new URL(f, import.meta.url));
+const RAW = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const FAKE = read('./fixtures/fake-supabase.js').toString();
 const SW = read('../sw.js').toString();
-const R = {}, errs = [], ebirdAsked = [];
+const R = {}, errs = [], ebirdAsked = [], window_calls = [];
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 const PHOTO = 'https://upload.wikimedia.org/test/bird.jpg';
 const daysAgo = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 16).replace('T', ' ');
@@ -29,6 +30,10 @@ async function open({ loc = { lat: 3.139, lng: 101.687, label: 'Kuala Lumpur', c
         { speciesCode: 'commyn', locId: 'L4', locName: 'Bukit Nanas', lat: 3.152, lng: 101.704, obsDt: daysAgo(20) }]
         : /geo\/recent\?/.test(u) ? [{ speciesCode: 'commyn', comName: 'Common Myna', sciName: 'Acridotheres tristis', lat: 3.14, lng: 101.69, obsDt: daysAgo(1), locName: 'KLCC Park' }] : [];
       return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) }); }
+    if (u.includes('commons.wikimedia.org/w/api.php')) { window_calls.push(u); return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify(/Acridotheres/.test(decodeURIComponent(u)) ? { query: { pages: {
+        '1': { index: 2, title: 'File:Acridotheres tristis - Common Myna XC1.mp3', imageinfo: [{ url: 'https://upload.wikimedia.org/a/myna.mp3', mime: 'audio/mpeg', extmetadata: { Artist: { value: '<a href="x">Ann Recordist</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] },
+        '2': { index: 1, title: 'File:Acridotheres tristis NC.mp3', imageinfo: [{ url: 'https://upload.wikimedia.org/a/nc.mp3', mime: 'audio/mpeg', extmetadata: { LicenseShortName: { value: 'CC BY-NC 4.0' } } }] } } } } : {}) }); }
     if (u.includes('xeno-canto.org')) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
       body: JSON.stringify({ recordings: [{ file: '//xeno-canto.org/1/download', rec: 'Ann Recordist', lic: '//creativecommons.org/licenses/by-nc-sa/4.0/' }] }) });
     if (u.includes('nominatim')) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ address: { suburb: 'Kepong', city: 'Kuala Lumpur', country_code: 'my' }, name: 'Kepong' }) });
@@ -94,10 +99,23 @@ R.onlyCloseWithoutPhoto = btns.noPhoto;
 // ── 12d: is it around, and where
 await p.evaluate(() => fetchEB()); await p.waitForTimeout(800);
 await p.evaluate(() => openDet({ name: 'Common Myna', sci: 'Acridotheres tristis', rarity: 'common' })); await p.waitForTimeout(1200);
-const around = await p.evaluate(() => ({ line: document.querySelector('#dp-around .around-line')?.textContent, spots: [...document.querySelectorAll('#dp-around .around-spot')].map(s => [...s.children].map(c => c.textContent).join(' ')) }));
+const around = await p.evaluate(() => {
+  const el = document.getElementById('dp-around'), cs = e => getComputedStyle(e), first = el.querySelector('.around-spot'), name = el.querySelector('.around-name'), credit = el.querySelector('.around-credit');
+  const learnBg = (() => { const l = document.getElementById('dp-learn'); const was = l.style.display; l.style.display = 'block'; const v = cs(l).backgroundColor; l.style.display = was; return v; })();
+  return { line: el.querySelector('.around-line')?.textContent, head: el.querySelector('.around-hd')?.textContent, icon: !!el.querySelector('.around-hd svg'),
+    spots: [...el.querySelectorAll('.around-spot')].map(s => s.querySelector('.around-name').textContent + ' | ' + s.querySelector('.around-meta').textContent),
+    chevrons: el.querySelectorAll('.around-spot .around-go svg').length, rowH: first.getBoundingClientRect().height,
+    softCard: cs(el).backgroundColor === learnBg && parseFloat(cs(el).borderTopLeftRadius) >= 10,
+    wraps: cs(name).whiteSpace !== 'nowrap' && cs(name).textOverflow !== 'ellipsis',
+    firstHasNoLine: cs(first, '::before').content === 'none' || cs(first).borderTopWidth === '0px', innerLine: getComputedStyle(el.querySelectorAll('.around-spot')[1], '::before').content !== 'none',
+    creditInside: el.contains(credit) && parseFloat(cs(credit).fontSize) >= 12, mapSighting: /Map sighting/.test(document.getElementById('dp-acts').textContent) || !!document.querySelector('.da-map') };
+});
 const ask = ebirdAsked.find(a => /recent\/commyn\?/.test(a)) || '';
-R.seenNearbyRecently = around.line === 'Seen nearby recently';
-R.whereToLookThree = around.spots.length === 3 && /^Taman Tasik Perdana under 1 km · 2 days ago$/.test(around.spots[0]) && /^KL Bird Park under 1 km · 5 days ago$/.test(around.spots[1]) && !around.spots.some(s => /--/.test(s));
+R.seenNearbyRecently = around.line === 'Seen nearby recently' && around.head === 'Where to look' && around.icon;
+R.whereToLookThree = around.spots.length === 3 && /^Taman Tasik Perdana \| Under 1 km away · 2 days ago$/.test(around.spots[0]) && /^KL Bird Park \| Under 1 km away · 5 days ago$/.test(around.spots[1]) && !around.spots.some(s => /--/.test(s));
+// v107: one soft card like "About this bird", names wrap, a chevron, 44 pt rows, lines only between rows, the credit inside at 12 px+
+R.whereCardLooksCalm = around.softCard && around.wraps && around.chevrons === 3 && around.rowH >= 44 && around.firstHasNoLine && around.innerLine && around.creditInside;
+R.noMapSighting = !around.mapSighting && !/Map sighting|maps\.google\.com\?q=/.test(RAW);
 R.hotspotsOnlyRoughPlace = /lat=3\.14&lng=101\.69&dist=30&back=30&hotspot=true/.test(ask);
 await p.evaluate(() => { window.__opened = null; window._openExternal = u => { window.__opened = u; }; document.querySelector('#dp-around .around-spot').click(); });
 R.spotOpensMaps = /^https:\/\/maps\.apple\.com\/\?ll=3\.1430,101\.6840&q=Taman%20Tasik%20Perdana$/.test(await p.evaluate(() => window.__opened || ''));
@@ -167,21 +185,27 @@ const search = await p.evaluate(async () => {
 });
 R.searchByPlace = JSON.stringify(search.a) === '["Common Myna"]' && JSON.stringify(search.b) === '["Common Myna"]' && JSON.stringify(search.c) === '["Robin"]' && search.d.length === 2 && search.ph === 'Search birds or places…';
 
-// ── 12e.5: "Hear its call" plays and stops, and credits the recordist
+// ── 12e.5 (v107): a calm Call button by the name plays and stops, credits the recordist, and hides with no recording
 const call = await p.evaluate(async () => {
-  go('discover'); await openDet({ name: 'Common Myna', sci: 'Acridotheres tristis', rarity: 'common', xenoId: '12345' }); await new Promise(r => setTimeout(r, 700));
-  const b = () => document.querySelector('#dp-acts .da-audio');
-  const credit = document.querySelector('#dp-acts .call-credit')?.textContent;
-  b().click(); const playing = b().textContent; b().click(); const stopped = b().textContent;
-  b().click(); closeDet(); const afterClose = window.__played.slice(-1)[0];
-  await openDet({ name: 'Common Myna', sci: 'Acridotheres tristis', rarity: 'common', xenoId: '12345' }); await new Promise(r => setTimeout(r, 700));
-  b().click(); Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange'));
-  const afterHide = b().textContent; Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
-  return { credit, playing, stopped, afterClose, afterHide };
+  go('discover'); await openDet({ name: 'Common Myna', sci: 'Acridotheres tristis', rarity: 'common' }); await new Promise(r => setTimeout(r, 700));
+  const b = document.getElementById('dp-call'), near = !!b.closest('.dp-name-row'), shown = !b.hidden;
+  const r = b.getBoundingClientRect(), tap = getComputedStyle(b, '::before'), tapH = parseFloat(tap.height), tapW = parseFloat(tap.width);
+  const credit = document.getElementById('dp-call-credit').textContent;
+  b.click(); const playing = b.getAttribute('aria-pressed') + ':' + b.textContent.trim() + ':' + window.__played.slice(-1)[0];
+  b.click(); const stopped = b.getAttribute('aria-pressed') + ':' + b.textContent.trim();
+  b.click(); closeDet(); const afterClose = window.__played.slice(-1)[0];
+  await openDet({ name: 'Common Myna', sci: 'Acridotheres tristis', rarity: 'common' }); await new Promise(r => setTimeout(r, 700));
+  b.click(); Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange'));
+  const afterHide = b.getAttribute('aria-pressed'); Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+  closeDet(); await openDet({ name: 'Snowy Owl', sci: 'Bubo scandiacus', rarity: 'rare' }); await new Promise(r => setTimeout(r, 700));
+  const noneHidden = b.hidden && document.getElementById('dp-call-credit').hidden;
+  return { near, shown, tapH, tapW, credit, playing, stopped, afterClose, afterHide, noneHidden };
 });
-R.callToggles = call.playing === '■ Stop' && call.stopped === '▶ Hear its call';
-R.callStopsOnCloseAndBackground = call.afterClose === 'paused' && call.afterHide === '▶ Hear its call';
-R.callCredited = call.credit === 'Recording: Ann Recordist, xeno-canto (CC BY-NC-SA)';
+R.callButtonByTheName = call.near && call.shown && call.tapH >= 44 && call.tapW >= 44;
+R.callToggles = call.playing === 'true:Stop:https://upload.wikimedia.org/a/myna.mp3' && call.stopped === 'false:Call';
+R.callStopsOnCloseAndBackground = call.afterClose === 'paused' && call.afterHide === 'false';
+R.callCredited = call.credit === 'Call: Ann Recordist · Wikimedia Commons · CC BY-SA 4.0';
+R.callHiddenWithoutRecording = call.noneHidden && window_calls.length >= 1;
 await p.evaluate(() => closeDet());
 
 // ── 12f: whole-bird photos, thumbnails still filled
@@ -202,5 +226,5 @@ R.noPageErrors = errs.length === 0;
 await browser.close();
 console.log(JSON.stringify(R, null, 1)); errs.forEach(e => console.log('ERR', e));
 const pass = Object.values(R).every(Boolean);
-console.log(pass ? '\n✅ COMFORTS v106 PASSED' : '\n❌ COMFORTS v106 FAILED: ' + Object.keys(R).filter(k => !R[k]));
+console.log(pass ? '\n✅ COMFORTS v107 PASSED' : '\n❌ COMFORTS v107 FAILED: ' + Object.keys(R).filter(k => !R[k]));
 process.exit(pass ? 0 : 1);

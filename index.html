@@ -296,13 +296,22 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .btag.green{background:var(--green-lt);color:var(--green);}
 .bcard-photo{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:0;transition:opacity .3s;}
 .bcard-photo.loaded{opacity:1;}
-.call-credit{flex-basis:100%;font-size:0.75rem;color:var(--text3);margin-top:-2px;}
-.dp-around{margin:10px 0 4px;}
-.around-line{font-size:0.875rem;font-weight:600;color:var(--green);margin-bottom:6px;}
-.around-hd{font-size:0.75rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 4px;}
-.around-spot{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 0;border:none;border-top:1px solid var(--border);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;}
-.around-name{font-size:0.875rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.around-meta{font-size:0.8125rem;color:var(--text3);flex-shrink:0;}
+.call-credit{font-size:0.75rem;color:var(--text3);margin:-4px 0 8px;}
+.call-credit[hidden]{display:none;}
+/* Is it around, and where (v107): one soft card, like "About this bird" */
+.dp-around{background:var(--bg2);border-radius:11px;padding:10px 12px 8px;margin:0 0 12px;}
+.dp-around[hidden]{display:none;}
+.around-hd{display:flex;align-items:center;gap:6px;font-size:0.875rem;font-weight:600;color:var(--text);}
+.around-hd svg{flex-shrink:0;color:var(--green);}
+.around-line{font-size:0.8125rem;color:var(--green);font-weight:500;margin:2px 0 2px 22px;}
+.around-spots{margin-top:6px;}
+.around-spot{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 0;border:none;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;}
+.around-spot+.around-spot::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--border2);}
+.around-spot:active{opacity:.6;}
+.around-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.around-name{font-size:0.875rem;font-weight:500;color:var(--text);line-height:1.35;overflow-wrap:anywhere;}
+.around-meta{font-size:0.8125rem;color:var(--text3);}
+.around-go{flex-shrink:0;color:var(--text3);display:flex;}
 .around-credit{font-size:0.75rem;color:var(--text3);margin-top:4px;}
 .dp-btns{position:absolute;top:12px;right:12px;z-index:10;display:flex;gap:10px;}
 .dp-btn{position:relative;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#1C1A17;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18);padding:0;}
@@ -465,13 +474,26 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .dp-slide{overflow:hidden;}
 .dp-img{position:relative;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .4s;}
 .dp-img.loaded{opacity:1;}
-.dp-dots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:4px;}
-.dp-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);}
+/* v107: the controls sit on their own layer above the photos, so iPhone shows them on first open, not after a tap */
+#dp-slide-wrap{z-index:0;}
+.dp-dots,.dp-arrow,#dp-photo-count{z-index:6;transform:translateZ(0);}
+.dp-dots{position:absolute;bottom:9px;left:50%;right:auto;transform:translate(-50%,0) translateZ(0);display:flex;justify-content:center;gap:5px;padding:4px 7px;border-radius:99px;background:rgba(0,0,0,.28);}
+.dp-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);}
 .dp-dot.on{background:#fff;}
-.dp-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.38);backdrop-filter:blur(4px);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5;color:#fff;transition:opacity .15s,background .15s;-webkit-tap-highlight-color:transparent;}
+.dp-arrow{position:absolute;top:50%;transform:translateY(-50%) translateZ(0);background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5;color:#fff;transition:opacity .15s,background .15s;-webkit-tap-highlight-color:transparent;}
 .dp-arrow:active{opacity:.65;}
+.dp-arrow::before{content:"";position:absolute;inset:-4px;} /* 44 pt tap area */
+@keyframes dpPeek{0%,100%{transform:translateX(0)}45%,60%{transform:translateX(-14%)}}
+#dp-slide-wrap.peek{animation:dpPeek 1.1s ease-in-out .5s 1;}
 .dp-arrow-l{left:8px;}
 .dp-arrow-r{right:8px;}
+.dp-name-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.dp-call{position:relative;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;margin-top:2px;border-radius:99px;border:1.5px solid var(--border2);background:var(--bg);color:var(--green);font:600 0.8125rem 'DM Sans',sans-serif;cursor:pointer;}
+.dp-call[hidden]{display:none;}
+.dp-call::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%);}
+.dp-call .ic-stop,.dp-call[aria-pressed="true"] .ic-play{display:none;}
+.dp-call[aria-pressed="true"] .ic-stop{display:block;}
+.dp-call[aria-pressed="true"]{background:var(--green-lt);border-color:var(--green);}
 .dp-name{font-family:'Lora',serif;font-size:1.25rem;font-weight:600;color:var(--text);margin-bottom:3px;}
 .dp-sci{font-size:0.8125rem;color:var(--text3);font-style:italic;margin-bottom:8px;}
 .dp-rar{font-size:0.8125rem;color:var(--text2);margin-bottom:10px;line-height:1.4;}
@@ -481,7 +503,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .dp-learn strong{font-weight:600;color:var(--text);}
 .dp-acts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
 .dp-act{font-size:0.8125rem;padding:6px 12px;border-radius:99px;background:var(--bg2);color:var(--text2);cursor:pointer;text-decoration:none;font-family:'DM Sans',sans-serif;}
-.da-map{background:var(--green-lt);color:var(--green);}
 .dp-loc-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border);margin-bottom:12px;font-size:0.875rem;color:var(--text2);}
 .dp-loading{padding:20px;text-align:center;font-size:0.8125rem;color:var(--text3);}
 .log-btn{width:100%;padding:14px;background:var(--green);color:#fff;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:0.875rem;font-weight:600;border:none;cursor:pointer;transition:transform .12s;}
@@ -555,6 +576,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .pp-row{display:block;width:100%;min-height:44px;padding:9px 12px;border:none;border-bottom:1px solid var(--border);background:none;text-align:left;font-family:'DM Sans',sans-serif;cursor:pointer;}
 .pp-row:active,.pp-first{background:var(--green-lt);}
 .pp-name{display:block;font-size:0.9375rem;color:var(--text);overflow-wrap:anywhere;}
+.pp-here{display:flex;align-items:center;gap:8px;}
+.pp-arrow{flex-shrink:0;color:var(--green);}
 .pp-here .pp-name{color:var(--green);font-weight:600;}
 .pp-ctx{display:block;font-size:0.875rem;color:var(--text2);line-height:1.35;margin-top:1px;}
 .pp-note{padding:11px 12px;font-size:0.875rem;line-height:1.45;color:var(--text2);}
@@ -774,7 +797,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 /* ── YEAR PILL FILTER ── */
 .yr-pill-row{display:flex;gap:6px;}
 .yr-pill{flex:1;padding:7px 0;border-radius:99px;border:1.5px solid var(--green);background:transparent;color:var(--green);font-size:0.8125rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .15s,color .15s;}
-.where-row{display:flex;align-items:center;gap:6px;padding:8px 16px 0;}
+.ll-top{display:flex;align-items:center;gap:8px;padding:10px 16px 2px;}
+.ll-top .where-chip{flex-shrink:1;max-width:46%;}
+.ll-sub{text-align:center;font-size:0.8125rem;color:var(--text3);margin:6px 16px 0;min-height:1em;}
 .where-chip{display:flex;align-items:center;gap:6px;min-width:0;min-height:36px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--border2);background:var(--surface);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:0.8125rem;font-weight:600;cursor:pointer;}
 .where-chip svg{flex-shrink:0;}
 .where-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -881,15 +906,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .comm-stat-l{font-size:0.75rem;color:var(--text3);margin-top:3px;}
 
 /* ── COMMUNITY FEED ── */
-.comm-card{background:var(--surface);border-radius:14px;margin:0 16px 8px;padding:12px 14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;}
-.comm-av{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
-.comm-body{flex:1;min-width:0;}
-.comm-who{font-size:0.9375rem;font-weight:700;color:var(--text);}
-.comm-detail{font-size:0.875rem;color:var(--text2);margin-top:2px;line-height:1.4;}
-.comm-loc{color:var(--green);font-weight:500;}
-.comm-ago{font-size:0.8125rem;color:var(--text3);flex-shrink:0;text-align:right;}
-.comm-empty{text-align:center;padding:28px 20px;font-size:0.875rem;color:var(--text3);line-height:1.7;}
-.comm-loading{display:flex;align-items:center;gap:8px;padding:20px 16px;font-size:0.8125rem;color:var(--text3);}
 
 /* ── BIRD WIKI INFO ── */
 .wiki-section{background:var(--bg2);border-radius:13px;padding:12px 14px;margin-bottom:12px;}
@@ -1298,24 +1314,23 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   </div>
   <!-- MY BIRDS -->
   <div id="p-lifelist" class="pane">
-    <div style="display:flex;align-items:center;gap:8px;padding:10px 16px 2px;">
+    <!-- v107: search and Where share a row; the species count sits under the stats -->
+    <div class="ll-top">
       <input id="ll-search" type="search" placeholder="Search birds or places…" oninput="filterLL(this.value)"
-        style="flex:1;padding:8px 12px;border-radius:99px;border:1px solid var(--border2);background:var(--bg2);font-size:1rem;font-family:'DM Sans',sans-serif;outline:none;color:var(--text);">
-      <span id="ll-sub" style="font-size:0.8125rem;color:var(--text3);white-space:nowrap;flex-shrink:0;"></span>
+        style="flex:1;min-width:0;padding:8px 12px;border-radius:99px;border:1px solid var(--border2);background:var(--bg2);font-size:1rem;font-family:'DM Sans',sans-serif;outline:none;color:var(--text);">
+      <button type="button" class="where-chip" id="where-chip" aria-haspopup="dialog" onclick="openWhere()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span id="where-lbl">Where</span></button>
+      <button type="button" class="quiet-link where-clear" id="where-clear" style="display:none" onclick="setWhere(null)">Clear</button>
     </div>
     <div class="yr-pill-row" style="padding:6px 16px 0;" id="ll-yr-pills">
       <button class="yr-pill active" id="ll-pill-all" onclick="_setLLYr('all')">Overall</button>
       <button class="yr-pill" id="ll-pill-year" onclick="_setLLYr('year')">This Year</button>
-    </div>
-    <div class="where-row">
-      <button type="button" class="where-chip" id="where-chip" aria-haspopup="dialog" onclick="openWhere()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span id="where-lbl">Where</span></button>
-      <button type="button" class="quiet-link where-clear" id="where-clear" style="display:none" onclick="setWhere(null)">Clear</button>
     </div>
     <div class="stats-row">
       <div class="stat-box"><div id="s-log" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Spotted</div></div>
       <div class="stat-box click" onclick="openEndemics()"><div id="s-end" class="stat-val" style="color:var(--amber)">0</div><div class="stat-lbl">Endemic ↗</div></div>
       <div class="stat-box click" onclick="openRegionsModal()"><div id="s-reg" class="stat-val" style="color:var(--blue)">0</div><div class="stat-lbl">Regions ↗</div></div>
     </div>
+    <div id="ll-sub" class="ll-sub"></div>
     <!-- YOUR YEAR IN BIRDS -->
     <div id="ll-year-summary" style="margin:12px 16px 0;"></div>
     <!-- YOUR BIRD MAP — FEATURE 7 -->
@@ -1385,12 +1400,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="comm-stat"><div class="comm-stat-n" id="cs-species">–</div><div class="comm-stat-l">Species Logged</div></div>
       <div class="comm-stat"><div class="comm-stat-n" id="cs-week">–</div><div class="comm-stat-l">This Week</div></div>
     </div>
-    </div>
-
-    <!-- Community Sightings Feed (web only — hidden in the iOS app, see _hideCommunityFeedIfNative) -->
-    <div id="comm-feed-wrap" hidden>
-    <div class="sec-hd" style="margin-top:8px"><div class="sec-title">Community Sightings</div><button class="sec-action" onclick="loadCommunitySightings()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh</button></div>
-    <div id="comm-feed"><div class="comm-loading"><div class="s"></div>Loading birders…</div></div>
     </div>
 
     <!-- Settings (v89) -->
@@ -1537,8 +1546,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div id="dp-gallery" class="dp-gallery" style="display:none"><div id="dp-scroll" class="dp-scroll"></div><div id="dp-dots" class="dp-dots"></div></div>
     <div id="dp-body" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 18px 0;">
       <div id="dp-rar" class="dp-rar"></div>
-      <div id="dp-name" class="dp-name"></div>
-      <div id="dp-sci" class="dp-sci"></div>
+      <div class="dp-name-row"><div style="min-width:0"><div id="dp-name" class="dp-name"></div>
+      <div id="dp-sci" class="dp-sci"></div></div>
+      <button type="button" id="dp-call" class="dp-call" aria-label="Play its call" aria-pressed="false" hidden onclick="playAudio()"><svg class="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="ic-stop" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="dp-call-lbl">Call</span></button></div>
+      <div id="dp-call-credit" class="call-credit" hidden></div>
       <div id="dp-note" style="margin:0 0 10px"></div>
       <div id="dp-tags" class="dp-tags"></div>
       <div id="dp-range" class="dp-range-text"></div>
@@ -1826,7 +1837,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v106"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v107"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2449,7 +2460,7 @@ function _hourNow(day){const now=new Date();return day===_localDay(now)?{hour:no
 function _hours(b){return (b.history?.length?b.history:[b]).map(h=>h.hour??(h.date&&!_dayIsPlain(String(h.date))?new Date(h.date).getHours():null)).filter(h=>h!=null);}
 // "2026-12-10" → local midnight that day (new Date("2026-12-10") is UTC: the 9th in the Americas).
 function _parseDay(v){const m=/^(\d{4})-(\d{2})-(\d{2})(?!T|\d)/.exec(String(v||""));return m?new Date(+m[1],m[2]-1,+m[3]):new Date(v);}
-const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(_pendDel?_pendDel.stored():LL));localStorage.setItem("birden_fl",JSON.stringify(FL));};
+const save=()=>{localStorage.setItem("birden_ll",JSON.stringify(LL)); /* v107: a removal is saved at once, Undo puts it back */ localStorage.setItem("birden_fl",JSON.stringify(FL));};
 
 // ── LAST LOCATION (persist so an offline launch still has a place) ──
 function saveLoc(){try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}
@@ -3371,6 +3382,7 @@ function _offrRowHTML(cc, m, est){
 
 async function renderOfflineRegions(){
   const list=document.getElementById('offr-list'); if(!list) return;
+  _oneTap(list);
   // If we don't know the user's country yet, look it up, then render again.
   if(!_packCurrentCountry()) _packResolveCountry().then(cc=>{ if(cc) renderOfflineRegions(); });
   const manifests=await _packManifestList();
@@ -3398,10 +3410,17 @@ async function renderOfflineRegions(){
     _offrUpdateRow(cc, byCc[cc]);
   }
 }
+// v107: change only what's different. Swapping the whole row while size estimates arrived
+// replaced the Download button under the finger, so a tap often did nothing.
 function _offrUpdateRow(cc, m){
   const row=document.querySelector(`.offr-row[data-cc="${cc}"]`); if(!row) return;
   const c=_offrCountCache()[cc];
-  row.outerHTML=_offrRowHTML(cc, m, _offrEstimate(c&&c.n));
+  const t=document.createElement('div'); t.innerHTML=_offrRowHTML(cc, m, _offrEstimate(c&&c.n));
+  const fresh=t.firstElementChild;
+  for(const sel of ['.offr-main','.offr-acts']){
+    const a=row.querySelector(sel), b=fresh.querySelector(sel);
+    if(a&&b&&a.innerHTML!==b.innerHTML) a.innerHTML=b.innerHTML;
+  }
 }
 function offrShowAll(){ _offrShowAll=true; renderOfflineRegions(); }
 
@@ -3939,13 +3958,32 @@ async function _placeHere(){
   const label=await reverseGeocode(at.lat,at.lng);
   return label?{label,...at,cc:"",region:null}:null;
 }
+// One tap is enough (v107). On iPhone a tap that also closes the keyboard, or lands while the list
+// beneath it moves, can lose its click. For buttons in these lists, act on the finger lifting
+// (if it didn't move), and let the click that may follow do nothing.
+function _oneTap(box){
+  if(!box||box._oneTap)return; box._oneTap=true;
+  let down=null,skipUntil=0;
+  box.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;const b=e.target.closest("button");down=b&&!b.disabled?{b,x:e.clientX,y:e.clientY,t:Date.now()}:null;},{passive:true});
+  box.addEventListener("pointercancel",()=>{down=null;},{passive:true});
+  box.addEventListener("pointerup",e=>{
+    const d=down;down=null;
+    if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||Date.now()-d.t>700)return;
+    if(!d.b.isConnected||d.b.disabled)return;
+    skipUntil=Date.now()+800;
+    e.preventDefault(); // no focus change, no keyboard dance
+    d.b.click();
+    skipUntil=Date.now()+800;
+  });
+  box.addEventListener("click",e=>{if(e.isTrusted&&Date.now()<skipUntil){e.stopImmediatePropagation();e.preventDefault();}},true);
+}
 function createPlacePicker(host,{inputId,label="Search for a place",bias,onPick,onClear,onHere}={}){
   const id=inputId||"pp-"+(++_ppSeq);
   host.innerHTML=`<div class="pp"><input type="text" class="pp-in" id="${id}" placeholder="${escapeHTML(label)}" aria-label="${escapeHTML(label)}" role="combobox" aria-expanded="true" aria-controls="${id}-list" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="pp-list" id="${id}-list" role="listbox"></div></div>`;
   const inp=host.querySelector(".pp-in"),list=host.querySelector(".pp-list");
   let items=[],timer=null,ctl=null,seq=0,picked=null,enterWaiting=false,dead=false,shownFor="";
   const render=note=>{
-    list.innerHTML=`<button type="button" class="pp-row pp-here" role="option" data-i="here"><span class="pp-name">Use where I am now</span></button>`
+    list.innerHTML=`<button type="button" class="pp-row pp-here" role="option" data-i="here"><svg class="pp-arrow" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="pp-name">Use where I am now</span></button>`
       +items.map((p,i)=>`<button type="button" class="pp-row${i===0?" pp-first":""}" role="option" aria-selected="${i===0}" data-i="${i}"><span class="pp-name">${escapeHTML(p.name)}</span>${p.context?`<span class="pp-ctx">${escapeHTML(p.context)}</span>`:""}</button>`).join("")
       +(note?`<div class="pp-note" role="status">${escapeHTML(note)}</div>`:"");
     list.style.display="block";
@@ -3985,6 +4023,7 @@ function createPlacePicker(host,{inputId,label="Search for a place",bias,onPick,
   }
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();enter();}});
   list.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault();}); // keep focus until the click lands
+  _oneTap(list);
   list.addEventListener("click",async e=>{
     const row=e.target.closest(".pp-row"); if(!row)return;
     if(row.dataset.i!=="here")return choose(items[+row.dataset.i]);
@@ -5066,6 +5105,7 @@ async function openDet(bird){
   window.currentBird=bird;      // globally accessible for debugging
   window._lastOpenedBird=bird;  // alias used by diagnostics
   curAudio=null;stopAudio();
+  ["dp-call","dp-call-credit"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true;});
   const rc=bird._packOnly?{l:"Saved",desc:"On this device",c:"rc-common"}:RC[_detRarity(bird)]||null;
   const modal=document.getElementById("det-modal");if(!modal)return;
   modal.classList.add("open");
@@ -5110,12 +5150,13 @@ async function openDet(bird){
     buildGallery(bird,photos);
     // Songs are online-only for now; _packAudioFor is the hook for a future
     // "include songs" pack add-on.
-    const audio=bird.xenoId?((await _packAudioFor(bird.sci))||(navigator.onLine?await getAudio(bird.xenoId):null)):null;
+    // The call button sits beside the name, and stays hidden when there's no recording (v107)
+    const callBtn=document.getElementById("dp-call"),callCr=document.getElementById("dp-call-credit");
+    if(callBtn){callBtn.hidden=true;callCr.hidden=true;}
+    const audio=(await _packAudioFor(bird.sci))||(navigator.onLine?await getAudio(bird.sci):null);
     if(curBird!==bird) return; // user opened another bird meanwhile
-    if(audio&&dpActs){curAudio=audio;dpActs.innerHTML+=`<button type="button" class="dp-act da-audio" aria-pressed="false" onclick="playAudio()">▶ Hear its call</button>`
-      +(audio.by?`<span class="call-credit">Recording: ${escapeHTML(audio.by)}, xeno-canto${audio.lic?` (${escapeHTML(audio.lic)})`:""}</span>`:"");}
-    else if(bird.xenoId&&!navigator.onLine&&dpActs){dpActs.innerHTML+=`<span class="dp-act" style="cursor:default;opacity:.75">Calls need a connection</span>`;}
-    if(bird.lat&&bird.lng&&dpActs)dpActs.innerHTML+=`<a class="dp-act da-map" href="https://maps.google.com?q=${bird.lat},${bird.lng}" target="_blank" rel="noreferrer">Map sighting</a>`;
+    if(audio&&callBtn){curAudio=audio;_callShow(false);callBtn.hidden=false;
+      if(audio.by||audio.lic){callCr.textContent=`Call: ${[audio.by,"Wikimedia Commons",audio.lic].filter(Boolean).join(" · ")}`;callCr.hidden=false;}}
   }catch(e){
     console.warn("Safe fail openDet photos:",e);
     if(dpLoad)dpLoad.style.display="none";
@@ -5229,6 +5270,7 @@ function buildGallery(bird,photos){
 
   function goTo(idx){
     currentSlide=Math.max(0,Math.min(idx,slideItems.length-1));
+    wrapper.classList.remove("peek"); // a swipe or arrow beats the peek
     wrapper.style.transform=`translateX(-${currentSlide*100}%)`;
     const allDots=dots.querySelectorAll(".dp-dot");
     allDots.forEach((d,j)=>d.classList.toggle("on",j===currentSlide));
@@ -5259,6 +5301,10 @@ function buildGallery(bird,photos){
     else if(dx<-50)goTo(currentSlide+1);
   });
 
+  // A gentle peek at the next photo, once per visit, so it's clear there are more (v107)
+  if(slideItems.length>1&&!window._dpPeeked&&!_reducedMotion()){window._dpPeeked=true;wrapper.classList.add("peek");
+    const nx=wrapper.children[1]?.querySelector("img[data-lazy-src]");if(nx){nx.src=nx.dataset.lazySrc;delete nx.dataset.lazySrc;}
+    wrapper.addEventListener("animationend",()=>wrapper.classList.remove("peek"),{once:true});}
   // Arrow buttons (only shown when >1 photo)
   if(slideItems.length>1){
     const arrowL=document.createElement("button");
@@ -5437,19 +5483,37 @@ function renderCTA(llEntry,bird){
   _logPlaceRow();
 }
 
-async function getAudio(xid){
-  try{const d=await fetchJSON(`${API.xenoCanto}/recordings?query=${xid}&page=1`,{label:"Bird calls",timeout:6000});const rec=d&&d.recordings?.[0];
-    if(!rec||!rec.file)return null;
-    const lic=(String(rec.lic||"").match(/licenses\/([a-z-]+)\//)||[])[1];
-    return {url:/^https?:/.test(rec.file)?rec.file:"https:"+rec.file,by:String(rec.rec||"").slice(0,60),lic:lic?"CC "+lic.toUpperCase():""};}catch{return null;}
+// Bird calls (v107): openly licensed recordings on Wikimedia Commons, many first shared on xeno-canto.
+// (xeno-canto's own free API closed; its new one needs a key.) One look per bird, remembered for a week,
+// "none" too. Only CC BY, CC BY-SA, CC0 or public domain, always credited.
+const _CALL_TTL=7*86400000;
+async function getAudio(sci){
+  if(!sci)return null;
+  const ck="birden_call_"+sci.toLowerCase().replace(/\W+/g,"_");
+  try{const c=JSON.parse(localStorage.getItem(ck)||"null");if(c&&Date.now()-c.at<_CALL_TTL)return c.v;}catch(_){}
+  const q=encodeURIComponent(`"${sci}" filemime:audio`);
+  const d=await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=${q}&prop=imageinfo&iiprop=url|mime|extmetadata&iiextmetadatafilter=Artist|LicenseShortName`,{timeout:7000,label:"Bird calls"}).catch(()=>null);
+  if(!d)return null; // try again next time
+  const plain=h=>String(h||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim();
+  const ok=l=>/^(CC BY(-SA)? [\d.]+|CC0|Public domain)/i.test(l||"");
+  const pages=Object.values(d.query?.pages||{}).filter(p=>{
+    const ii=p.imageinfo?.[0],m=ii?.extmetadata||{};
+    return ii&&/^audio\/(mpeg|mp4|aac|x-wav|wav)$/.test(ii.mime||"")&&ok(m.LicenseShortName?.value)
+      &&p.title.toLowerCase().includes(sci.toLowerCase());
+  }).sort((a,b)=>(a.index||0)-(b.index||0));
+  const p=pages[0],ii=p?.imageinfo?.[0],m=ii?.extmetadata||{};
+  const v=p&&/^https:\/\/upload\.wikimedia\.org\//.test(ii.url)?{url:ii.url,by:plain(m.Artist?.value).slice(0,60),lic:plain(m.LicenseShortName?.value)}:null;
+  try{localStorage.setItem(ck,JSON.stringify({at:Date.now(),v}));}catch(_){}
+  return v;
 }
 // "Hear its call" plays and stops (v106). It stops on its own when the card closes, another bird opens,
 // or Birden goes into the background. The recordist is credited under the button.
 let _callPlayer=null;
-function _callBtn(){return document.querySelector("#dp-acts .da-audio");}
+function _callBtn(){return document.getElementById("dp-call");}
+function _callShow(on){const b=_callBtn();if(!b)return;b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Stop the call":"Play its call");b.querySelector(".dp-call-lbl").textContent=on?"Stop":"Call";}
 function stopAudio(){
   if(_callPlayer){_callPlayer.pause();_callPlayer.onended=null;_callPlayer=null;}
-  const b=_callBtn();if(b){b.textContent="▶ Hear its call";b.setAttribute("aria-pressed","false");}
+  _callShow(false);
 }
 function playAudio(){
   if(_callPlayer){stopAudio();return;}
@@ -5457,7 +5521,7 @@ function playAudio(){
   const a=_callPlayer=new Audio(src);
   a.onended=stopAudio;
   a.play().catch(()=>{if(_callPlayer===a){stopAudio();toast("Couldn't play the call just now.");}});
-  const b=_callBtn();if(b){b.textContent="■ Stop";b.setAttribute("aria-pressed","true");}
+  _callShow(true);
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")stopAudio();});
 function closeDet(){stopAudio();if(_shPicker){_shPicker.destroy();_shPicker=null;}if(_logPicker){_logPicker.destroy();_logPicker=null;}document.getElementById("det-modal").classList.remove("open");restoreScroll();_aiBack();}
@@ -5502,7 +5566,7 @@ function logBird(){
   localStorage.setItem(seenKey,seenCount);
   _aiLogged(key);
   _commitRemoval(); // anything still waiting is final now
-  _pendDel={key,text:`${bird.name} added`,stored:()=>LL, // v106: about 6 seconds to take it back
+  _pendDel={key,text:`${bird.name} added`,// v106: about 6 seconds to take it back
     undo(){const i=LL.indexOf(entry);if(i>=0)LL.splice(i,1);localStorage.setItem(seenKey,seenCount-1);
       ["logged-modal","first-modal"].forEach(id=>document.getElementById(id)?.classList.remove("open"));
       buildMissions();if(isBotd)initBotd();},
@@ -5541,7 +5605,7 @@ function addSighting(){
   _aiLogged(key);
   _feel("log");
   // v106: a few seconds to take it back. Repeat sightings reach the account when that time is up.
-  _pendDel={key,text:_repeatLine(entry,today)+(_logPlace?.label?` · at ${_logPlace.label}`:""),stored:()=>LL, // says where, when it isn't here
+  _pendDel={key,text:_repeatLine(entry,today)+(_logPlace?.label?` · at ${_logPlace.label}`:""), // says where, when it isn't here
     undo(){const i=entry.history.indexOf(h);if(i>=0){entry.history.splice(i,1);entry.count=Math.max(1,(entry.count||2)-1);_syncLatest(entry);}},
     commit(){if(sbUser&&supa)syncSightingsToCloud();}};
   save();renderCTA(entry,curBird);renderBirds();
@@ -5555,7 +5619,7 @@ function addSighting(){
 const _UNDO_MS=6000;
 const _niceDay=d=>d?_parseDay(d).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
 function _afterRemoval(){save();updateUI();renderBirds();if(window._llMap)updateLLMap();}
-// p: {text, stored():the list to keep on disk meanwhile, undo(), commit()}
+// p: {text, undo(), commit()}. The change is already saved; undo() reverses it.
 function _removeWithUndo(p){
   _commitRemoval();          // an earlier one still waiting is now final
   _pendDel=p;
@@ -5602,8 +5666,9 @@ async function deleteBird(key){
   const back=()=>{const l=[...LL];if(l.some(b=>(b.sci||b.name)===key))return l; // added again meanwhile
     l.splice(Math.min(at,l.length),0,bird);return l;};
   LL=LL.filter(b=>b!==bird);
-  _removeWithUndo({key,text:`${bird.name} removed`,stored:back,undo:()=>{LL=back();},commit:()=>{
-    _markCloudStale(bird,"*",{days});
+  const mark=_markCloudStale(bird,"*",{days},true); // saved now, so closing the app can't bring it back (v107)
+  _removeWithUndo({key,text:`${bird.name} removed`,undo:()=>{_staleUndo(mark);LL=back();},commit:()=>{
+    _staleFinal(mark);
     if(LL.some(b=>(b.sci||b.name)===key))_loggedAgain(bird); // an import brought it back meanwhile
   }});
   return true;
@@ -5714,7 +5779,7 @@ function closeEndemics(){document.getElementById("end-modal").classList.remove("
 async function _nativePickPhoto(source){
   const Cam=window.BirdenNative.plugin("Camera"),cam=source==="CAMERA";
   try{
-    const photo=cam?await Cam.takePhoto({quality:90,correctOrientation:true}):(await Cam.chooseFromGallery({mediaType:0,includeMetadata:true})).results[0];
+    const photo=cam?await Cam.takePhoto({quality:90,correctOrientation:true}):(await Cam.chooseFromGallery({mediaType:0,limit:1,includeMetadata:true})).results[0];
     if(!photo)return;
     const blob=await(await fetch(photo.webPath)).blob();
     await handleImg({files:[blob],value:""},cam?null:photo.metadata); // a photo just taken is here and now
@@ -6083,7 +6148,7 @@ function go(tab){
     }, 300);
   }
   if(tab==="profile"){
-    loadCommunitySightings();
+    loadCommunityStats();
     try{ renderOfflineRegions(); }catch(_){}
     try{ renderNotifRow(); renderHapticsRow(); renderPhotoIdRow(); }catch(_){}
   }
@@ -8080,13 +8145,21 @@ function _staleAdopt(){
   const a=_staleAll();
   if(sbUser&&a.some(x=>!x.u))_staleSave(a.map(x=>x.u?x:{...x,u:sbUser.id}));
 }
-function _markCloudStale(b,date,removal){ // removal: {} for a sighting, {days} with date "*" for a bird
-  if(!sbUser&&!removal)return;
+function _markCloudStale(b,date,removal,wait){ // removal: {} for a sighting, {days} with date "*" for a bird
+  if(!sbUser&&!removal)return null;
   const u=sbUser?.id||null,k=`${_sciOrName(b.sci,b.name)}|${date==="*"?"*":_day(date)}`,all=_staleAll();
-  const same=x=>x.u===u&&x.k===k,m={u,k,t:Date.now()+Math.random()};
+  const same=x=>x.u===u&&x.k===k,m={u,k,t:Date.now()+Math.random()},prev=all.find(same)||null;
   if(removal||all.some(x=>same(x)&&x.rm))Object.assign(m,{rm:1},date==="*"?{n:_sciOrName("",b.name),days:removal.days}:{});
+  if(wait)m.wait=1; // v107: still undoable, so the account isn't changed yet; pulls already leave it out
   _staleSave([...all.filter(x=>!same(x)),m]);
+  return {m,prev};
 }
+// A removal's Undo time is over: the account may change now.
+function _staleFinal(mark){if(!mark)return;_staleSave(_staleAll().map(x=>x.t===mark.m.t?(({wait,...y})=>y)(x):x));}
+// Undo: take the mark back out (and put back whatever was there before it).
+function _staleUndo(mark){if(!mark)return;_staleSave([..._staleAll().filter(x=>x.t!==mark.m.t),...(mark.prev?[mark.prev]:[])]);}
+// Nothing undoable survives a reopen, so any mark still waiting is final now (the app was closed mid-Undo).
+_staleSave(_staleAll().map(x=>x.wait?(({wait,...y})=>y)(x):x));
 // The bird is back on the list, so its species marker goes. If the account hadn't caught up yet,
 // the removed days stay marked, or the old sightings would come back with the new one.
 function _loggedAgain(b){
@@ -8144,7 +8217,7 @@ async function pullSightingsFromCloud(){
     const uid=sbUser.id,asked=Date.now();
     let data=await _cloudRows("*"); // oldest first so history order is natural
     if(!data||sbUser?.id!==uid)return false;
-    _commitRemoval(); // or the bird being removed would be pulled straight back
+    // (v107: a removal still in its Undo time is already marked, so the pull leaves it out and Undo stays open)
     const isStale=_staleMatcher([..._staleGet(),..._staleDone.filter(x=>x.u===uid&&x.done>=asked)]);
     data=data.filter(r=>!isStale(r));
     if(!data.length)return true;
@@ -8350,7 +8423,7 @@ async function _pushSightings(){
   try{
     let existing=await _cloudRows("id,bird_sci,bird_name,logged_at,iso_subdivision");
     if(!existing)return false; // never guess: inserting blind would duplicate everything
-    const stale=_staleGet(),isStale=_staleMatcher(stale);
+    const stale=_staleGet().filter(x=>!x.wait),isStale=_staleMatcher(_staleGet()); // waiting ones: not removed yet, never re-added
     const oldIds=existing.filter(isStale).map(r=>r.id);
     for(let i=0;i<oldIds.length;i+=200){ // any of these the phone still holds go back up below
       const ids=oldIds.slice(i,i+200);
@@ -8449,50 +8522,8 @@ async function _syncPrivate(uid){
 async function syncLifeListToCloud(){await syncSightingsToCloud();}
 async function syncLifeListFromCloud(){/* future */}
 
-// ── COMMUNITY FEED ──
-// The community feed is user-generated content (Apple guideline 1.2, which would need
-// report/block tools). In the iOS app we hide it and keep only the aggregate stats.
-function _hideCommunityFeedIfNative(){
-  if(!window.BirdenNative?.on) return false;
-  const w=document.getElementById("comm-feed-wrap"); if(w) w.style.display="none";
-  return true;
-}
-// Community numbers and feed stay hidden, with nothing in their place, until enough people have joined:
-// with a handful of birders they look empty and can point at who someone is.
-async function loadCommunitySightings(){
-  const native=_hideCommunityFeedIfNative();
-  if(!await loadCommunityStats()||native)return;
-  const feedEl=document.getElementById("comm-feed");
-  if(!feedEl)return;
-  feedEl.innerHTML=`<div class="comm-loading"><div class="s"></div>Loading birders…</div>`;
-  try{
-    // Other people's sightings can't be read (v99). This returns names, places and counts, never coordinates.
-    const {data,error}=await supa.rpc("community_feed");
-    if(error)throw error;
-    if(!data?.length){
-      feedEl.innerHTML=`<div class="comm-empty">No community sightings yet.<br><span style="font-size:0.8125rem;color:var(--text3)">Log a bird to appear here!</span></div>`;
-      return;
-    }
-    const groups=data.map(g=>({username:g.username||"birder",location:g.location_name||(g.country?_countryName(g.country):"")||"somewhere",count:g.sightings,latest:g.latest}));
-    feedEl.innerHTML=groups.slice(0,25).map(g=>{
-      const t=commTimeAgo(g.latest);
-      const countStr=g.count===1?"1 sighting":`${g.count} sightings`;
-      return `<div class="comm-card">
-        <div class="comm-av" style="background:none">${generateBirdAvatar(g.username)}</div>
-        <div class="comm-body">
-          <div class="comm-who">@${escapeHTML(g.username)}</div>
-          <div class="comm-detail">made <strong>${countStr}</strong> in <span class="comm-loc">${escapeHTML(g.location)}</span></div>
-        </div>
-        <div class="comm-ago">${t}</div>
-      </div>`;
-    }).join("");
-  }catch(e){
-    feedEl.innerHTML=`<div class="comm-empty">Couldn't load feed right now.</div>`;
-    console.warn("community feed error",e);
-  }
-}
-
-// Resolves true when there are enough birders to show the community.
+// ── COMMUNITY NUMBERS ── (the Community Sightings feed was removed in v107: one account, and on iPhone
+// other people's usernames would need report and block tools, Apple 1.2)
 async function loadCommunityStats(){
   let d=null;
   try{
@@ -8503,21 +8534,8 @@ async function loadCommunityStats(){
     const fmt=n=>n>=1000?(n/1000).toFixed(1)+"k":String(n??0);
     for(const k of ["birders","sightings","species","week"])document.getElementById("cs-"+k).textContent=fmt(d[k]);
   }
-  for(const id of ["comm-wrap","comm-feed-wrap"])document.getElementById(id).hidden=!show;
+  document.getElementById("comm-wrap").hidden=!show;
   return show;
-}
-
-function commTimeAgo(iso){
-  if(!iso)return "";
-  const m=Math.round((Date.now()-new Date(iso))/(60*1000));
-  if(m<2)return "just now";
-  if(m<60)return m+"m ago";
-  const h=Math.round(m/60);
-  if(h<24)return h===1?"1 hour ago":h+" hours ago";
-  const d=Math.max(1,Math.round((_parseDay(_localDay())-_parseDay(_day(iso)))/86400000)); // calendar days
-  if(d===1)return "Yesterday";
-  if(d<7)return d+" days ago";
-  return new Date(iso).toLocaleDateString("en",{day:"numeric",month:"short"});
 }
 
 // ── WIKIPEDIA BIRD INFO ──
@@ -8540,12 +8558,24 @@ function _speciesCode(sci){
   return row?.speciesCode||_mlCodeCache.get(k)||_packRow(sci)?.code||null;
 }
 const _daysAgo=n=>n<1?"today":n<2?"yesterday":`${Math.floor(n)} days ago`;
+const _PIN=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+const _CHEV=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+function _aroundCard(line,spots){
+  const head=spots.length?"Where to look":line;
+  return `<div class="around-hd">${_PIN}<span>${escapeHTML(head)}</span></div>`
+    +(spots.length&&line?`<div class="around-line">${escapeHTML(line)}</div>`:"")
+    +(spots.length?`<div class="around-spots">${spots.map(p=>
+      `<button type="button" class="around-spot" data-lat="${p.lat}" data-lng="${p.lng}" data-name="${escapeHTML(p.name)}" onclick="_openSpot(this.dataset)" aria-label="${escapeHTML(p.name)}, open in Maps">
+        <span class="around-txt"><span class="around-name">${escapeHTML(p.name)}</span><span class="around-meta">${p.km<1?"Under 1":Math.round(p.km)} km away · ${_daysAgo(p.age)}</span></span>
+        <span class="around-go">${_CHEV}</span></button>`).join("")}</div>
+      <div class="around-credit">Public hotspots from eBird.org</div>`:"");
+}
 async function _renderAround(bird){
   const el=document.getElementById("dp-around");if(!el)return;
   const key=bird.sci||bird.name;el.dataset.for=key;
   const line=_aroundLine(bird);
-  el.innerHTML=line?`<div class="around-line">${escapeHTML(line)}</div>`:"";
-  el.hidden=!line;
+  el.innerHTML=line?_aroundCard(line,[]):"";
+  el.hidden=!line; // nothing known: nothing shown
   const code=_speciesCode(bird.sci);
   if(!navigator.onLine||!code||!loc||loc.lat==null)return;
   const rows=await fetchJSON(`${API.ebird}/data/obs/geo/recent/${encodeURIComponent(code)}?${_nearLL()}&dist=30&back=30&hotspot=true`,{timeout:8000,label:"Where to look"}).catch(()=>null);
@@ -8555,15 +8585,11 @@ async function _renderAround(bird){
     if(!o||o.lat==null||!o.locName)return;
     const age=o.obsDt?(Date.now()-new Date(String(o.obsDt).replace(" ","T")).getTime())/86400000:99,k=o.locId||o.locName;
     const cur=spots.get(k);
-    if(!cur||age<cur.age)spots.set(k,{name:String(o.locName).replace(/--.*$/,"").trim().slice(0,60),lat:+o.lat,lng:+o.lng,age,km:radarDistKm(+o.lat,+o.lng)});
+    if(!cur||age<cur.age)spots.set(k,{name:String(o.locName).replace(/--.*$/,"").trim().slice(0,80),lat:+o.lat,lng:+o.lng,age,km:radarDistKm(+o.lat,+o.lng)});
   });
   const top=[...spots.values()].sort((a,b)=>a.age-b.age||a.km-b.km).slice(0,3);
   if(!top.length)return;
-  if(!line)el.innerHTML=`<div class="around-line">Seen nearby recently</div>`;
-  el.insertAdjacentHTML("beforeend",`<div class="around-hd">Where to look</div>`+top.map(p=>
-    `<button type="button" class="around-spot" data-lat="${p.lat}" data-lng="${p.lng}" data-name="${escapeHTML(p.name)}" onclick="_openSpot(this.dataset)">
-      <span class="around-name">${escapeHTML(p.name)}</span><span class="around-meta">${p.km<1?"under 1":Math.round(p.km)} km · ${_daysAgo(p.age)}</span></button>`).join("")
-    +`<div class="around-credit">Public hotspots from eBird.org</div>`);
+  el.innerHTML=_aroundCard(line||"Seen nearby recently",top);
   el.hidden=false;
 }
 function _openSpot(d){
@@ -9052,9 +9078,10 @@ async function removeSighting(key, idx){
   entry.history.splice(i,1);
   entry.count=entry.history.length;
   _syncLatest(entry);
+  // The same path as removing a bird (v107): saved on the phone and marked for the account at once.
+  const mark=_markCloudStale(entry,h.date,{},true);
   _removeWithUndo({key,text:"Sighting removed",
-    stored:()=>LL.map(e=>e===entry?putBack({...e,history:[...e.history]}):e),
-    undo:()=>putBack(entry),commit:()=>_markCloudStale(entry,h.date,{})});
+    undo:()=>{_staleUndo(mark);putBack(entry);},commit:()=>_staleFinal(mark)});
   renderCTA(entry,curBird);
 }
 

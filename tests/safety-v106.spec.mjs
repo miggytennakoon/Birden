@@ -1,7 +1,7 @@
 // v106 part one: the feed shows only a region or country, place names never carry coordinates, regions reach the
 // account, Discover without eBird stays local, Wikipedia is credited and never kept waiting, the website can be
 // zoomed, text follows Larger Text in the app, and tap areas are 44 pt.
-//   python3 -m http.server 8777 & node tests/safety-v106.spec.mjs
+//   python3 -m http.server 8777 & node tests/safety-v107.spec.mjs
 import pkg from 'playwright';
 import fs from 'node:fs';
 const { chromium } = pkg;
@@ -49,16 +49,8 @@ R.noGlobalLeaksInMalaysia = !['Branta canadensis', 'Anas platyrhynchos', 'Gallin
 R.saysCommonBirdsForTheArea = /^Common birds for Malaysia · common → rare$/.test(dis.desc);
 R.noEbirdCreditWithoutEbird = dis.credit === true;
 
-// ── The feed: a region or a country, never numbers
-await p.evaluate(async () => {
-  window.__rpc = { community_stats: { data: { birders: 12, sightings: 40, species: 20, week: 3 }, error: null },
-    community_feed: { data: [{ username: 'sam', location_name: 'Malacca', country: 'MY', sightings: 2, latest: new Date().toISOString() }, { username: 'jo', location_name: null, country: 'LK', sightings: 1, latest: new Date().toISOString() }], error: null } };
-  await loadCommunitySightings();
-});
-const feed = await p.evaluate(() => document.getElementById('comm-feed').textContent.replace(/\s+/g, ' '));
-R.feedShowsRegionOrCountry = /in Malacca/.test(feed) && /in Sri Lanka/.test(feed) && !COORDS_TEST(feed);
+// (v107: the community feed was removed, so there's no feed text to check)
 await p.context().close();
-function COORDS_TEST(t) { return COORDS.test(t); }
 
 // ── Regions reach the account, and only the region columns are sent
 p = await open({ ebird: 'ok' });
@@ -127,5 +119,5 @@ R.noPageErrors = errs.length === 0;
 await browser.close();
 console.log(JSON.stringify(R, null, 1)); errs.forEach(e => console.log('ERR', e));
 const pass = Object.values(R).every(Boolean);
-console.log(pass ? '\n✅ SAFETY v106 PASSED' : '\n❌ SAFETY v106 FAILED: ' + Object.keys(R).filter(k => !R[k]));
+console.log(pass ? '\n✅ SAFETY v107 PASSED' : '\n❌ SAFETY v107 FAILED: ' + Object.keys(R).filter(k => !R[k]));
 process.exit(pass ? 0 : 1);

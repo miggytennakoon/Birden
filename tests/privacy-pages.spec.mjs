@@ -19,7 +19,7 @@ const run = async () => {
     lastUpdated: /Last updated 21 December 2026/.test(priv) && /This goes through our server, so eBird doesn't see your IP address/.test(priv),
     contactReal: !/SUPPORT_EMAIL|hotmail/i.test(priv + sup) && /href="mailto:[^"@]+@[^"]+"/.test(priv) && /href="mailto:[^"@]+@[^"]+"/.test(sup),
     noTodos: !/TODO/.test(priv) && !/TODO/.test(sup),
-    communityFeedDisclosed: /username, the region or country of your sightings .*and when they were logged/.test(priv) && /never shows the place names you saved or your exact coordinates/.test(priv),
+    noFeedOfOthers: /There is no feed of other people's sightings/.test(priv) && /never name anyone/.test(priv) && /Wikimedia Commons<\/strong> — recorded bird calls/.test(priv),
     deletionExplained: /Profile → Delete account/.test(priv) && /Profile → Delete account/.test(sup),
     ipProviders: /ipwho\.is/.test(priv) && /ipapi\.co/.test(priv) && !/ip-api/.test(priv),
     locationServices: ['eBird', 'iNaturalist', 'OpenStreetMap', 'Open-Meteo'].every(s => priv.includes(s)),
