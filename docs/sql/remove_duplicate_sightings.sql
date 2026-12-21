@@ -1,4 +1,4 @@
--- NOT APPLIED. Run only after the owner has looked at find_duplicate_sightings.sql and said yes.
+-- APPLIED 21 Dec 2026 by the owner, after saying yes: 192 → 175 sightings. Kept for the record.
 -- Removes exact copies (same person, bird, time and place), keeping the oldest of each, then stops new
 -- copies with a unique index. Notes and exact spots live in sighting_private, keyed by bird and day,
 -- so nothing there is lost. Sightings of the same bird at different times are left alone.

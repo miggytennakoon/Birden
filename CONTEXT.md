@@ -57,8 +57,10 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - The iPhone privacy manifest lists what's collected (`docs/APP_STORE_PRIVACY.md` has the App Store answers).
   - Text follows the iPhone's Larger Text setting, the website can be zoomed, tap areas are 44 pt, and the
     binoculars button never covers the last row.
-  - Migration `20261222_feed_and_regions.sql` is **not applied yet**. The owner said yes (21 Dec 2026) to the
-    duplicate cleanup (`docs/sql/remove_duplicate_sightings.sql`, 17 extra copies); they run it themselves.
+  - **Applied by the owner on 21 Dec 2026, and checked:** `20261222_feed_and_regions.sql` (the feed returns only
+    region and country, 14 rows, none with coordinates; only the two region columns can be updated, by their owner),
+    `docs/sql/remove_duplicate_sightings.sql` (192 → 175 sightings, no repeats left, unique index in place), and the
+    `ebird` redeploy (the hotspot route answers with public spots only).
 - **v106, part two (polish and small comforts)**
   - Onboarding: "No checklists. No timers. No pressure." UK metropolitan boroughs and unitary authorities show
     their county; a place is never shown as a bare code (the country instead).
@@ -101,8 +103,6 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-0. Apply `supabase/migrations/20261222_feed_and_regions.sql` and redeploy the `ebird` function (v106). Decide on the
-   duplicate cleanup.
 1. On the iPhone (v105), check reminders show whole quotes, and try nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
 2. Check that one account on two devices ends up with the same list.

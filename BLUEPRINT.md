@@ -100,8 +100,8 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v106 part two: onboarding words, UK counties, capped photo cache, endemics sheet, separate photo and close
       buttons, "is it around, and where to look", undo after logging, remembered place, photo date and place,
       place search, call play/stop with credit, whole-bird photos.
-- [ ] Apply `20261222_feed_and_regions.sql`, redeploy `ebird`, run `docs/sql/remove_duplicate_sightings.sql`
-      (owner said yes on 21 Dec 2026: 17 exact copies go, and a unique index stops two phones adding the same day).
+- [x] Applied `20261222_feed_and_regions.sql`, ran `docs/sql/remove_duplicate_sightings.sql` (192 → 175, unique index
+      added) and redeployed `ebird`. All checked 21 Dec 2026.
 - [ ] Later: a 12-month strip on the bird card (which months it's reported near you), from eBird's
       historic or bar-chart data, cached per area. Park until the "where to look" line has been tried on the iPhone.
 - [ ] "Hear its call" needs recording IDs: no built-in bird has `xenoId`, so the button rarely appears.
