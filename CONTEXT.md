@@ -121,9 +121,9 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     (`bth:` keys) are dropped once; the new ones (`bth2:`) keep their credit. Offline packs stay strict (no NC).
     Fixed on the way: Commons "CC BY-NC" was read as plain CC BY, and the full-screen viewer threw an error on open.
   - **Profiles are private** (`20261224_private_profiles.sql`): a signed-in person reads only their own row;
-    usernames are checked with `username_available(name)`, which answers yes or no only. Until the migration runs,
-    the app falls back to the old check.
-  - **Privacy page** has who's responsible (placeholders: `[OWNER NAME], [COUNTRY]`), why data is used, how long
+    usernames are checked with `username_available(name)`, which answers yes or no only (applied 21 Dec 2026).
+    The owner doesn't own `birden.app`, so new accounts use `@birden.invalid`.
+  - **Privacy page** has who's responsible ("Miggy, an independent developer from the United Kingdom"; a full legal or registered trading name is better before a public launch), why data is used, how long
     it's kept, rights (ICO, Malaysia's PDP Commissioner, EU authorities), where it's stored (Supabase in Mumbai,
     Anthropic in the US) and children ("made for adults and teens"). A **Bahasa Malaysia** copy is at
     `/privacy/ms/`, linked both ways; it needs a check by a native speaker.
@@ -177,9 +177,8 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 7. Get the privacy policy checked by someone who knows UK/EU law.
 
 **v108 to run in Supabase (owner)**
-- `20261224_private_profiles.sql`, then check that a signed-out request to `/rest/v1/profiles` returns no rows.
+- ✅ `20261224_private_profiles.sql`: applied and checked 21 Dec 2026 (signed out sees 0 profiles; the name check works).
 - `20261224_retention.sql` (turns on pg_cron and schedules `birden-tidy-up` daily at 03:15 UTC).
-- Fill in the privacy page's "who's responsible" line, in English and Malay.
 
 **Waiting for the owner to decide**
 - Close the old pull request #17 (v84)?

@@ -28,7 +28,7 @@ const run = async () => {
     credits: /CC0, CC BY or CC BY-SA/.test(priv) && /Wikipedia \(CC BY-SA\)/.test(priv) && /photographer's name and licence/.test(priv),
     // v108: the legal sections, children, no Macaulay, and a Malay copy linked both ways
     noMacaulay: !/Macaulay/.test(priv) && !/Macaulay/.test(ms),
-    responsible: /Birden is run by \[OWNER NAME\], \[COUNTRY\]|Birden is run by [^[<]+\./.test(priv) && /"controller"/.test(priv),
+    responsible: /Birden is run by Miggy, an independent developer from the United Kingdom\./.test(priv) && /"controller"/.test(priv),
     lawfulBasis: /perform our contract/.test(priv) && /your consent/.test(priv) && /legitimate interests/.test(priv),
     retention: /90 days, then deleted automatically/.test(priv) && /at most 2 years/.test(priv),
     rights: /copy of your data/.test(priv) && /ico\.org\.uk/.test(priv) && /pdp\.gov\.my/.test(priv) && /in the EU/.test(priv),
