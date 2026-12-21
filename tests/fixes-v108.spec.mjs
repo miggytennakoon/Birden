@@ -4,6 +4,7 @@
 //  - Profiles are private: a username is checked with username_available(), which answers only yes or no
 //  - On iPhone a guest's birds are also kept in a file, and come back if iOS clears web storage
 //  - New accounts use name@birden.invalid; older @birden.app accounts still sign in
+//  - The account picture is a kingfisher, a slightly different colour for every account
 //  - OSM tiles without a/b/c subdomains; "Near you" instead of bare coordinates; no eBird in App Store keywords
 //   python3 -m http.server 8777 & node tests/fixes-v108.spec.mjs
 import pkg from 'playwright';
@@ -178,6 +179,22 @@ await p.context().close();
 const LISTING = fs.readFileSync(new URL('../docs/APPSTORE_LISTING.md', import.meta.url), 'utf8');
 const kw = (LISTING.split('## Keywords')[1] || '').split('```')[1].trim();
 R.keywordsNoBrands = kw.length <= 100 && !/ebird|merlin/i.test(kw) && /birdsong|birdwatch/.test(kw) && /## Age rating[\s\S]*4\+/.test(LISTING);
+
+// ── 9. The kingfisher account picture
+p = await open();
+const av = await p.evaluate(() => {
+  const look = id => { const d = document.createElement('div'); d.innerHTML = generateBirdAvatar(id); const svg = d.querySelector('svg');
+    const fills = [...svg.querySelectorAll('path')].map(x => x.getAttribute('fill'));
+    return { bg: svg.querySelector('circle').getAttribute('fill'), back: fills[2], breast: fills[3], bird: fills.length === 9 && fills.includes('#263648') }; };
+  const ids = ['u-1', 'u-2', 'u-3', 'u-4', 'u-5', 'u-6'].map(look), again = look('u-1'), guest = look('guest');
+  updateAuthUI(); const shown = document.getElementById('prof-av-el').innerHTML.includes('#263648');
+  return { ids, again, guest, shown };
+});
+R.kingfisherPicture = av.ids.every(x => x.bird) && av.guest.bird && av.shown;
+const hue = c => +(/hsl\((\d+)/.exec(c) || [])[1];
+R.colourPerAccount = new Set(av.ids.map(x => x.bg + x.back)).size === av.ids.length && av.again.bg === av.ids[0].bg && av.again.back === av.ids[0].back
+  && av.ids.every(x => hue(x.back) >= 155 && hue(x.back) <= 235 && hue(x.breast) >= 19 && hue(x.breast) <= 39) && av.guest.back === '#087DA5' && av.guest.breast === '#EC8D35';
+await p.context().close();
 
 R.noErrors = errs.length === 0;
 if (errs.length) console.log(errs.slice(0, 5));

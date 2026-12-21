@@ -7912,7 +7912,7 @@ function showAuthView(view){
     const av=document.getElementById("auth-av-big");
     if(el)el.textContent="@"+sbProfile.username;
     if(sub)sub.textContent=`${sbProfile.total_sightings||0} sightings · ${sbProfile.life_list_count||0} species`;
-    if(av)av.style.background=sbProfile.avatar_color||"var(--green)";
+    if(av){av.style.background="none";av.innerHTML=generateBirdAvatar(sbProfile.id||sbProfile.username);}
   }
 }
 
@@ -8131,31 +8131,20 @@ function _hashStr(str){
   for(let i=0;i<str.length;i++) h=((h<<5)+h)^str.charCodeAt(i);
   return h>>>0;
 }
+// ── ACCOUNT PICTURE (v108) ── a kingfisher (assets/kingfisher.svg) on a soft round background. Every account gets
+// its own colour from its id, so it never changes: the background takes any hue, the blue back and wing move
+// between teal and indigo, and the orange breast a little, so it still looks like a kingfisher. A guest gets the
+// kingfisher as drawn.
+const _KINGFISHER=c=>`<path d="M200 956h580q20 0 20 20t-20 20H200q-20 0-20-20t20-20z" fill="#89613D"/><path d="M420 796h32v108h20q16 0 16 16t-16 16h-36q-16 0-16-16z m104-12h32v120h20q16 0 16 16t-16 16h-36q-16 0-16-16z" fill="#D65C36"/><path d="M680 300c8-132-92-204-200-172-96 32-132 136-96 240-152 72-172 216-112 332l-144 188q-16 28 20 20l192-88c132 48 264-28 296-164 32-128-28-220 12-268z" fill="${c.back}"/><path d="M540 408q44 24 88-4c-20 60 40 124 8 252-32 136-164 212-296 164 120-112 144-280 200-412z" fill="${c.breast}"/><path d="M368 464c96-32 188 40 168 132s-108 148-220 176c64-88 88-208 52-308z" fill="${c.wing}"/><path d="M540 364q48 24 100 0l-12 52q-60 40-120-8z" fill="#FFF1DA"/><path d="M704 280l272 44q20 8-4 20l-280 44z" fill="#263648"/><path d="M584 280m-32 0a32 32 0 1 0 64 0 32 32 0 1 0-64 0Z" fill="#BCEBF0"/><path d="M584 280m-18 0a18 18 0 1 0 36 0 18 18 0 1 0-36 0Z" fill="#172738"/>`;
 function generateBirdAvatar(id){
-  const h=_hashStr(id||'guest');
-  // 8 distinct palettes built from the app's brand family
-  const PALETTES=[
-    {bg:'#EAF3EE',fg:'#3D7A5C'},  // forest green
-    {bg:'#F5EEE4',fg:'#967550'},  // amber
-    {bg:'#ECF0F6',fg:'#5B7EA8'},  // slate blue
-    {bg:'#F0EDF8',fg:'#7B6D9E'},  // lavender
-    {bg:'#FDE8E8',fg:'#B05050'},  // terracotta
-    {bg:'#E5F5ED',fg:'#2D6B4F'},  // deep green
-    {bg:'#FFF3E0',fg:'#C8832A'},  // golden
-    {bg:'#E8ECFF',fg:'#4A5CA8'},  // indigo
-  ];
-  const p=PALETTES[h%PALETTES.length];
-  // Slightly vary wing curve control point for visual distinction beyond colour
-  const qx=48+((h>>3)&7);   // 48–55
-  const qy=51+((h>>6)&3);   // 51–54
-  const cx=72+((h>>9)&7);   // 72–79
-  // No fixed width/height — SVG fills whatever container it's placed in (profile: 58px, feed: 38px)
-  // Bird is centred and fills ~70% of the circle for clear recognition at small sizes.
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="display:block;border-radius:50%;overflow:hidden">
-    <circle cx="50" cy="50" r="50" fill="${p.bg}"/>
-    <path d="M16 72 Q24 55 ${qx} ${qy} Q${cx} 38 80 43 Q85 47 81 52 Q68 52 52 63 Q44 68 42 72 Z" fill="${p.fg}" opacity=".93"/>
-    <circle cx="80" cy="42" r="9" fill="${p.fg}" opacity=".93"/>
-    <circle cx="84" cy="39" r="3" fill="${p.bg}" opacity=".7"/>
+  const guest=!id||id==='guest', h=_hashStr(id||'guest');
+  const shift=guest?0:((h>>9)%81)-40, warm=guest?0:((h>>17)%21)-10;   // blues -40…40°, orange -10…10°
+  const c=guest?{back:"#087DA5",wing:"#24BAD0",breast:"#EC8D35"}
+    :{back:`hsl(${195+shift},91%,34%)`,wing:`hsl(${187+shift},71%,48%)`,breast:`hsl(${29+warm},83%,57%)`};
+  const bg=guest?"hsl(195,45%,92%)":`hsl(${h%360},45%,92%)`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-label="Kingfisher" style="display:block;border-radius:50%;overflow:hidden">
+    <circle cx="50" cy="50" r="50" fill="${bg}"/>
+    <svg x="13" y="10" width="76" height="76" viewBox="0 0 1024 1024">${_KINGFISHER(c)}</svg>
   </svg>`;
 }
 

@@ -123,7 +123,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - **Profiles are private** (`20261224_private_profiles.sql`): a signed-in person reads only their own row;
     usernames are checked with `username_available(name)`, which answers yes or no only (applied 21 Dec 2026).
     The owner doesn't own `birden.app`, so new accounts use `@birden.invalid`.
-  - **Privacy page** has who's responsible ("Miggy, an independent developer from the United Kingdom"; a full legal or registered trading name is better before a public launch), why data is used, how long
+  - **Privacy page** has who's responsible ("Migara Tennakoon, an independent developer from the United Kingdom"), why data is used, how long
     it's kept, rights (ICO, Malaysia's PDP Commissioner, EU authorities), where it's stored (Supabase in Mumbai,
     Anthropic in the US) and children ("made for adults and teens"). A **Bahasa Malaysia** copy is at
     `/privacy/ms/`, linked both ways; it needs a check by a native speaker.
@@ -133,6 +133,9 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     the app's Data folder, and read back at start-up if web storage comes back empty.
   - **Sign-in addresses:** new accounts use `name@birden.invalid` (can never receive mail). Sign-in tries that,
     then the old `name@birden.app`, so existing accounts keep working.
+  - **Account picture:** a kingfisher (`assets/kingfisher.svg`, from SVG Repo) on a soft round background. Each
+    account gets its own background colour, its own blue (teal to indigo) and a slightly different orange, all
+    worked out from its id, so it never changes. Guests get the kingfisher as drawn.
   - OSM map tiles use `tile.openstreetmap.org` (no a/b/c). The header says "Near you" instead of bare coordinates.
     App Store keywords: no "eBird"; birdwatch and birdsong added; an age rating note (expect 4+).
 

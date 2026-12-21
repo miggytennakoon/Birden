@@ -119,8 +119,9 @@ Goal: no half-wired or embarrassing-in-review features.
       90-day retention job. Guests' list kept in a file on iPhone. New accounts use `@birden.invalid`. OSM tiles
       without subdomains, "Near you", App Store keywords and age rating.
 - [x] Both v108 migrations applied and checked 21 Dec 2026.
-- [ ] Owner: get the Malay page checked; a full
-      legal or trading name on the privacy page before a public launch.
+- [x] v108: kingfisher account picture, a slightly different colour for every account. Privacy page names
+      Migara Tennakoon.
+- [ ] Owner: get the Malay page checked; confirm the kingfisher SVG's licence on SVG Repo.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.
