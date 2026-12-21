@@ -122,6 +122,8 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v108: kingfisher account picture, a slightly different colour for every account. Privacy page names
       Migara Tennakoon.
 - [ ] Owner: get the Malay page checked; confirm the kingfisher SVG's licence on SVG Repo.
+- [x] v109: Wikipedia's lead photo first (thumbnails and slide 1), then adult iNaturalist photos from
+      research-grade observations; iNaturalist's other names found (Wren → Nannus troglodytes).
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.

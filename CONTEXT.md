@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v108**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v109**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v108 added**
+**What v94 to v109 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -138,6 +138,20 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     worked out from its id, so it never changes. Guests get the kingfisher as drawn.
   - OSM map tiles use `tile.openstreetmap.org` (no a/b/c). The header says "Near you" instead of bare coordinates.
     App Store keywords: no "eBird"; birdwatch and birdsong added; an age rating note (expect 4+).
+
+- **v109 (clearer first photos, from the 21 Dec 2026 photo check of 35 birds)**
+  - The list thumbnail and the card's first slide are **Wikipedia's lead photo** when there is one (a clear adult
+    bird for all 35 checked, licence checked, never non-commercial), at 960 px on the card. iNaturalist is the
+    fallback. Thumbnails use a new cache key (`bth3:`), so older choices were replaced once.
+  - Then up to 7 iNaturalist photos of **adult birds from research-grade observations**, most-liked first (life
+    stage: adult), one per observation; the taxon's own photos only if that request fails. Checked in the
+    Simulator: the observations request works from the iOS app. Most-liked can still mean a striking close-up
+    (Goldfinch's two red faces is slide 2).
+  - iNaturalist names: a taxon also matches on the name iNaturalist says it matched (eBird's Troglodytes
+    troglodytes is its Nannus troglodytes), then on the common name. iNaturalist lists the American Goldfinch first
+    for Carduelis carduelis; the right bird is still picked.
+  - With these, turning `ALLOW_NC` off later still leaves every bird a Wikipedia photo first.
+  - A bird that the shared Wikipedia lookup already answered for isn't asked about again on its own.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.

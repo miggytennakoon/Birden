@@ -1839,7 +1839,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v108"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v109"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2775,14 +2775,65 @@ async function _commonsLicenses(files,timeout=7000){
   return out;
 }
 
+// ── iNATURALIST (v109) ──
+// Find this bird's taxon. iNaturalist sometimes uses another scientific name (eBird's Troglodytes troglodytes is
+// its Nannus troglodytes): the search says which name it matched, so that counts too. Failing all that, search by
+// the common name and take an exact match, then the first one whose name contains it.
+async function _inatTaxon(sci,name,timeout=7000){
+  const sciLc=String(sci||"").trim().toLowerCase(), nameLc=String(name||"").trim().toLowerCase();
+  const ask=async q=>{ const r=await fetch(`${API.inat}/taxa?q=${encodeURIComponent(q)}&rank=species&per_page=10`,{signal:AbortSignal.timeout(timeout)}); return (await r.json())?.results||[]; };
+  const comm=t=>String(t.preferred_common_name||t.english_common_name||"").toLowerCase();
+  if(sciLc||nameLc){
+    const res=await ask(String(sci||name).trim());
+    const hit=res.find(t=>sciLc&&String(t.name||"").toLowerCase()===sciLc)
+      ||res.find(t=>sciLc&&String(t.matched_term||"").toLowerCase()===sciLc)
+      ||res.find(t=>nameLc&&comm(t)===nameLc)
+      ||res.find(t=>sciLc&&String(t.name||"").toLowerCase().startsWith(sciLc));
+    if(hit) return hit;
+  }
+  if(nameLc&&sciLc){
+    const res=await ask(String(name).trim());
+    return res.find(t=>comm(t)===nameLc)||res.find(t=>comm(t).includes(nameLc))||null;
+  }
+  return null;
+}
+// Photos of adult birds from research-grade observations, most-liked first: far fewer nests, eggs, chicks and
+// silhouettes than the taxon's own photo set. One photo per observation. null if the request failed.
+async function _inatAdultPhotos(taxonId,max=7,timeout=7000){
+  try{
+    const lic=[..._PHOTO_OK].join(",");
+    const r=await fetch(`${API.inat}/observations?taxon_id=${taxonId}&quality_grade=research&photo_license=${lic}&term_id=1&term_value_id=2&order_by=votes&per_page=12`,{signal:AbortSignal.timeout(timeout)});
+    if(!r.ok) return null;
+    const out=[];
+    for(const o of ((await r.json())?.results||[])){
+      const ph=(o.photos||[])[0]; if(!ph||!_inatPhotoOk(ph)) continue;
+      const u=String(ph.medium_url||ph.url||"").replace(/\/(square|small|thumb|large|original)\.(jpe?g|png)/i,"/medium.$2");
+      if(u&&_isGoodPhoto(u)&&!out.includes(u)) out.push(_keepPhoto(u,_inatPhotoCredit(ph)));
+      if(out.length>=max) break;
+    }
+    return out;
+  }catch(_){ return null; }
+}
+// The taxon's own photos (the fallback when observations can't be fetched), open licences only.
+async function _inatTaxonPhotos(tx,max=7,timeout=6000){
+  const out=[], take=p=>{ const u=p?.medium_url; if(u&&_isGoodPhoto(u)&&_inatPhotoOk(p)&&!out.includes(u)) out.push(_keepPhoto(u,_inatPhotoCredit(p))); };
+  take(tx.default_photo);
+  try{
+    const full=await fetch(`${API.inat}/taxa/${tx.id}`,{signal:AbortSignal.timeout(timeout)}).then(x=>x.json());
+    for(const tp of (full?.results?.[0]?.taxon_photos||[])){ take(tp.photo); if(out.length>=max) break; }
+  }catch(_){}
+  return out.slice(0,max);
+}
+
 // Thumbnails remembered between launches, with their credit (v108: a new key, so the old unchecked ones
 // are never shown again; they're cleared once at start-up).
-function _thumbCacheGet(sci){ try{ const v=sci&&JSON.parse(localStorage.getItem('bth2:'+sci)||"null"); return v&&v.u&&v.c?_keepPhoto(v.u,v.c):null; }catch{ return null; } }
-function _thumbCacheSet(sci,url){ try{ const c=_creditOf(url); if(sci&&url&&c) localStorage.setItem('bth2:'+sci,JSON.stringify({u:url,c})); }catch{} }
+function _thumbCacheGet(sci){ try{ const v=sci&&JSON.parse(localStorage.getItem('bth3:'+sci)||"null"); return v&&v.u&&v.c?_keepPhoto(v.u,v.c):null; }catch{ return null; } }
+function _thumbCacheSet(sci,url){ try{ const c=_creditOf(url); if(sci&&url&&c) localStorage.setItem('bth3:'+sci,JSON.stringify({u:url,c})); }catch{} }
 (function _dropUncheckedPhotos(){ try{
-  if(localStorage.getItem('birden_photos_v108')) return;
-  Object.keys(localStorage).filter(k=>k.startsWith('bth:')).forEach(k=>localStorage.removeItem(k));
-  localStorage.setItem('birden_photos_v108','1');
+  // v109: thumbnails now come from Wikipedia first (bth3:), so the older choices are cleared once too
+  if(localStorage.getItem('birden_photos_v109')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith('bth:')||k.startsWith('bth2:')).forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem('birden_photos_v108','1'); localStorage.setItem('birden_photos_v109','1');
 }catch(_){} })();
 
 // ── FAST SINGLE-REQUEST THUMBNAIL RESOLVER ──
@@ -2790,35 +2841,21 @@ function _thumbCacheSet(sci,url){ try{ const c=_creditOf(url); if(sci&&url&&c) l
 // single iNaturalist search (default_photo), falling back to one Wikipedia call —
 // no multi-photo gallery expansion. Only openly licensed photos (v108). Used for thumbnails;
 // the detail sheet still loads the full gallery via _loadPhoto/getPhotosAllAsync.
-async function _fetchOneThumb(b){
+async function _fetchOneThumb(b,{wikiAnswered=false}={}){
   const sci=(b.sci||'').trim(), name=(b.name||'').trim();
-  // 1 — iNaturalist: the taxon's default photo if its licence is open, else the first open one of its photos.
+  // 1 — Wikipedia's lead photo (v109): editors pick a clear adult bird, and its licence is checked.
+  // Skipped when the batch lookup already asked Wikipedia about this bird and it had no open photo.
+  const w=wikiAnswered?null:await _wikiLeadPhoto([sci,name],{clean:_PHOTO_OK,timeout:5000,size:400});
+  if(w) return _keepPhoto(w.url,w.attribution);
+  // 2 — iNaturalist: the taxon's default photo if its licence is open, else the first adult photo
   try{
-    const q=sci||name;
-    const r=await fetch(`${API.inat}/taxa?q=${encodeURIComponent(q)}&rank=species&per_page=5`,{signal:AbortSignal.timeout(6000)});
-    const d=await r.json();
-    const sciLc=sci.toLowerCase(), nameLc=name.toLowerCase();
-    let tx=null;
-    for(const t of (d.results||[])){
-      const tSci=(t.name||'').toLowerCase(), tComm=(t.preferred_common_name||'').toLowerCase();
-      if(sciLc&&tSci===sciLc){tx=t;break;}
-      if(nameLc&&tComm===nameLc){tx=t;break;}
-    }
-    if(!tx&&sciLc) tx=(d.results||[]).find(t=>(t.name||'').toLowerCase().startsWith(sciLc))||null;
-    if(!tx) tx=(d.results||[])[0]||null; // last resort so common birds don't come back blank
-    const dp=tx?.default_photo, u=dp?.medium_url||dp?.square_url;
+    const tx=await _inatTaxon(sci,name,6000); if(!tx) return null;
+    const dp=tx.default_photo, u=dp?.medium_url||dp?.square_url;
     if(u&&_isGoodPhoto(u)&&_inatPhotoOk(dp)) return _keepPhoto(u,_inatPhotoCredit(dp));
-    if(tx?.id){
-      const full=await fetch(`${API.inat}/taxa/${tx.id}`,{signal:AbortSignal.timeout(6000)}).then(x=>x.json());
-      for(const tp of (full?.results?.[0]?.taxon_photos||[])){
-        const p=tp.photo, pu=p?.medium_url;
-        if(pu&&_isGoodPhoto(pu)&&_inatPhotoOk(p)) return _keepPhoto(pu,_inatPhotoCredit(p));
-      }
-    }
-  }catch{}
-  // 2 — Wikipedia's lead photo, if its Commons licence is open
-  const w=await _wikiLeadPhoto([sci,name],{clean:_PHOTO_OK,timeout:5000,size:400});
-  return w?_keepPhoto(w.url,w.attribution):null;
+    const adult=await _inatAdultPhotos(tx.id,1,6000);
+    if(adult&&adult.length) return adult[0];
+    return (await _inatTaxonPhotos(tx,1))[0]||null;
+  }catch{ return null; }
 }
 
 // ── BATCH LOOKUP (v92) ── one Wikipedia request answers up to 50 birds at once, so a
@@ -2830,18 +2867,20 @@ function _wikiThumb(sci){
 async function _wikiFlush(){
   const job=_wikiQ.splice(0,50); if(_wikiQ.length)_wikiT=setTimeout(_wikiFlush,0);
   if(!job.length)return;
-  const out={};
+  const out={}; let answered=false;
   try{
     const titles=[...new Set(job.map(j=>j.sci))];
     const r=await fetch(`${API.wikiAction}?action=query&titles=${encodeURIComponent(titles.join("|"))}&redirects=1&prop=pageimages&piprop=thumbnail|name&pilimit=50&pithumbsize=330&format=json&origin=*`,{signal:AbortSignal.timeout(4000)});
     const q=(await r.json())?.query||{},to={},img={};
-    [...(q.normalized||[]),...(q.redirects||[])].forEach(x=>{to[x.from]=x.to;});
+    const sect=new Set();
+    [...(q.normalized||[]),...(q.redirects||[])].forEach(x=>{to[x.from]=x.to; if(x.tofragment)sect.add(x.from);}); // a section of another bird's page isn't this bird
     const pics=Object.values(q.pages||{}).filter(p=>{const u=p.thumbnail?.source;return u&&p.pageimage&&_isGoodPhoto(u)&&!/\.(svg|gif|tiff?)\b/i.test(u);});
     const lics=await _commonsLicenses(pics.map(p=>p.pageimage));   // v108: only openly licensed photos, with their credit
     pics.forEach(p=>{const l=lics.get(p.pageimage); if(l&&_PHOTO_OK.has(l.code)) img[p.title]=_keepPhoto(p.thumbnail.source,l.credit);});
-    titles.forEach(t=>{let k=t;for(let i=0;i<4&&to[k];i++)k=to[k];out[t]=img[k]||null;});
+    answered=true;
+    titles.forEach(t=>{let k=t,bad=false;for(let i=0;i<4&&to[k];i++){if(sect.has(k))bad=true;k=to[k];}out[t]=bad?null:img[k]||null;});
   }catch(_){/* each bird falls back to its own lookup */}
-  job.forEach(j=>j.res(out[j.sci]||null));
+  job.forEach(j=>j.res(out[j.sci]||(answered?null:undefined))); // undefined: Wikipedia couldn't be asked
 }
 
 // Small picture for small places: iNaturalist 240px; grid tiles 500px. Other hosts are already stored small.
@@ -2869,12 +2908,12 @@ async function _resolveThumb(b,wanted){
   job.p=(async()=>{
     const keep=u=>{ _photoCache.set(b.sci,u); _thumbCacheSet(b.sci,u); return u; };
     try{
-      const w=navigator.onLine?await _wikiThumb(b.sci):null;
+      const w=navigator.onLine?await _wikiThumb(b.sci):undefined;
       if(w) return keep(w);
       await _acquirePhotoSlot();
       try{
         if(!job.wants.some(f=>f())) return null;
-        const url=await _fetchOneThumb(b);
+        const url=await _fetchOneThumb(b,{wikiAnswered:w===null});
         if(url) return keep(url);
       } finally{ _releasePhotoSlot(); }
       return await _packPhotoUrlFor(b.sci);   // request failed/empty → saved photo
@@ -2907,7 +2946,7 @@ function _setThumb(img,url){
 // and stored attribution. Policy (BLUEPRINT Phase 5): strict CC0 / CC-BY /
 // CC-BY-SA only — no NC, no ND, no all-rights-reserved.
 //
-// Unlike _fetchOneThumb (which tries iNat's default_photo first, ~60% of
+// Unlike the list thumbnails (iNat's default_photo is their fallback, ~60% of
 // which are NC), this scans ALL of a taxon's photos for the first clean one.
 // Spike (UK, 980 spp): default_photo → ~15% clean; scanning taxon_photos → ~67%
 // (≈83% of non-hybrid species), 0% left with no option. Returns a descriptor
@@ -3732,64 +3771,25 @@ async function _loadPhotoRaw(b) {
     return primary;
   };
 
-  // 2 — iNaturalist taxa API (fallback with species-match verification)
-  // all_photos=true ensures taxon_photos array is fully populated in the response.
-  try {
-    const query = sci || name;
-    const r = await fetch(
-      `${API.inat}/taxa?q=${encodeURIComponent(query)}&rank=species&per_page=5&all_photos=true`,
-      { signal: AbortSignal.timeout(7000) }
-    );
-    const d = await r.json();
-    // Verify the returned taxon actually matches — don't accept a random top result.
-    const sciLc  = sci?.toLowerCase()  || '';
-    const nameLc = name?.toLowerCase() || '';
-    let tx = null;
-    for (const t of (d.results || [])) {
-      const tSci  = (t.name || '').toLowerCase();
-      const tComm = (t.preferred_common_name || t.english_common_name || '').toLowerCase();
-      if (sciLc  && tSci  === sciLc)  { tx = t; break; }
-      if (nameLc && tComm === nameLc) { tx = t; break; }
-    }
-    // Soft fallback: starts-with match handles subspecies (e.g. "Pica pica pica" for "Pica pica")
-    if (!tx && sciLc) {
-      tx = (d.results || []).find(t => (t.name || '').toLowerCase().startsWith(sciLc)) || null;
-    }
-    if (tx) {
-      // v108: only photos whose own licence is open, each kept with its photographer's credit
-      const collected = [];
-      const take = p => { const u = p?.medium_url; if (u && _isGoodPhoto(u) && _inatPhotoOk(p) && !collected.includes(u)) collected.push(_keepPhoto(u, _inatPhotoCredit(p))); };
-      take(tx.default_photo);
-      for (const tp of (tx.taxon_photos || []).slice(0, 12)) {
-        take(tp.photo);
-        if (collected.length >= 8) break;
-      }
-      // Fetch the full taxon record by ID — includes the complete taxon_photos array.
-      // /v1/taxa/:id with all_photos=true works from file:// origins (observations endpoint does not).
-      if (tx.id && collected.length < 8) {
-        try {
-          const rt = await fetch(
-            `${API.inat}/taxa/${tx.id}?all_photos=true`,
-            { signal: AbortSignal.timeout(6000) }
-          );
-          const td = await rt.json();
-          const fullTaxon = (td.results || [])[0];
-          for (const tp of (fullTaxon?.taxon_photos || []).slice(0, 30)) {
-            take(tp.photo);
-            if (collected.length >= 12) break;
-          }
-        } catch { /* silent */ }
-      }
-      if (collected.length) {
-        console.log('[Birden photos] iNat:', collected.length, 'for', sci);
-        return commit(collected);
-      }
-    }
-  } catch { /* silent */ }
-
-  // 3 — Wikipedia's lead photo, if its Commons licence is open (last resort, one photo)
-  const w = await _wikiLeadPhoto([sci, name], { clean: _PHOTO_OK, timeout: 5000, size: 600 });
-  if (w) return commit([_keepPhoto(w.url, w.attribution)]);
+  // v109: slide 1 is Wikipedia's lead photo (a clear adult bird, checked licence), then up to 7 iNaturalist photos
+  // of adult birds from observations; if those can't be fetched, the taxon's own photos. Each keeps its credit.
+  const [lead, inat] = await Promise.all([
+    _wikiLeadPhoto([sci, name], { clean: _PHOTO_OK, timeout: 6000, size: 960 }).catch(() => null),
+    (async () => {
+      try {
+        const tx = await _inatTaxon(sci, name);
+        if (!tx) return [];
+        const adult = await _inatAdultPhotos(tx.id, 7);
+        if (adult && adult.length) { console.log('[Birden photos] iNat adult observations:', adult.length, 'for', sci); return adult; }
+        console.log('[Birden photos] iNat taxon photos for', sci, adult === null ? '(observations failed)' : '(no adult observations)');
+        return await _inatTaxonPhotos(tx, 7);
+      } catch { return []; }
+    })(),
+  ]);
+  const slides = [];
+  if (lead) slides.push(_keepPhoto(lead.url, lead.attribution));
+  for (const u of inat) if (!slides.includes(u) && slides.length < 8) slides.push(u);
+  if (slides.length) return commit(slides);
 
   // 3 — commit empty (no broken fallback image shown)
   return commit([]);
