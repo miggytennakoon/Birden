@@ -178,7 +178,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 
 **v108 to run in Supabase (owner)**
 - ✅ `20261224_private_profiles.sql`: applied and checked 21 Dec 2026 (signed out sees 0 profiles; the name check works).
-- `20261224_retention.sql` (turns on pg_cron and schedules `birden-tidy-up` daily at 03:15 UTC).
+- ✅ `20261224_retention.sql`: applied and checked 21 Dec 2026 (pg_cron 1.6.4, `birden-tidy-up` active daily at 03:15 UTC; only the server can run it).
 
 **Waiting for the owner to decide**
 - Close the old pull request #17 (v84)?
