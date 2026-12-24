@@ -18,7 +18,7 @@
 |---|---|
 | Live website | **v93**, from `main` |
 | Newest version | **v114**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
-| On the owner's iPhone | **v108 or v109**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
+| On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
 
@@ -222,7 +222,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. Put the newest version on the iPhone (see the table above for what's on it now), then remove a sighting in the bird card and close Birden at once, then reopen. (Checked in the
+1. On the iPhone (version in the table above), remove a sighting in the bird card and close Birden at once, then reopen. (Checked in the
    Simulator 21 Dec 2026: My Birds layout, gallery controls and peek, the Call button with a real recording, one
    tap on Resume, "Finding you…", the location arrow.) Also try Undo after logging, "Where to look", choosing a photo, Larger Text, nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
