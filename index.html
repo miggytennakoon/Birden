@@ -1840,7 +1840,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v110"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v111"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2283,7 +2283,7 @@ const ACH=[
 // Ladder families (one chip = highest earned rung). Order sets chip order.
 const _FAM_ORDER=["species","days","places","regions","countries","oneDay","returning","endemics","rarity"];
 const _FAM_UNIT={species:"species",days:"days outside",places:"places",regions:"regions",countries:"countries",oneDay:"in a day",returning:"return trips",endemics:"endemics",rarity:""};
-const COLORS={red:"#EF4444",orange:"#F97316",yellow:"#EAB308",green:"#22C55E",blue:"#3B82F6",purple:"#A855F7",brown:"#92400E",black:"#374151",white:"#D1D5DB",grey:"#9CA3AF"};
+const COLORS={red:"#EF4444",orange:"#F97316",yellow:"#EAB308",green:"#22C55E",blue:"#3B82F6",purple:"#A855F7",brown:"#92400E",black:"#374151",white:"#D1D5DB",grey:"#9CA3AF",pink:"#F472B6"};
 
 // ── OFFLINE TRAIT HINTS ──
 // Keyed by scientific name. Used ONLY to RANK birds in Discover's "describe"
@@ -2412,11 +2412,16 @@ function enrichTraits(b){
   if(tr){
     if(!out.colors||!out.colors.length)out.colors=(tr.c||[]).slice();
     if(tr.f&&tr.f.length)out.fcol=tr.f.slice();
+    // v111: colours people also report (gloss, females, young birds), plus any main colour the hand-made entry left out.
+    const also=[...(tr.a||[]),...(tr.c||[])].filter(c=>!out.colors.includes(c));
+    if(also.length)out.also=Array.from(new Set(also));
+    if(tr.s)out.looks=tr.s.slice(); // bigger sizes its length suggests
+    if(tr.r)out._roughColours=true; // colours come from its genus or family, not its own line
     if(tr.h)out.hab=Array.from(new Set([...(out.hab||[]),...tr.h]));
   }
   const g=_massOf(out);
   if(g)out.mass=g;
-  if(!out.size)out.size=_sizeFromMass(g)||_familySize(out.name); // may remain undefined (neutral)
+  if(!out.size)out.size=(tr&&tr.z)||_sizeFromMass(g)||_familySize(out.name); // may remain undefined (neutral)
   if(!out.colors||!out.colors.length){const nc=_nameColours(out.name);if(nc.length){out.colors=nc;out._guessColours=true;}}
   return out;
 }
@@ -4749,6 +4754,7 @@ function _isHuge(b){const g=b.mass||_massOf(b);if(g)return g>=2000;return b.size
 // neighbour when its weight is within 25% of the line between them.
 function _sizesOf(b){
   const out=new Set(); if(b.size)out.add(b.size);
+  (b.looks||[]).forEach(z=>out.add(z)); // v111: long, light birds (malkohas, magpies, treepies) look bigger than they weigh
   const g=b.mass||_massOf(b);
   if(g)[g,g*0.8,g*1.25].forEach(x=>out.add(_sizeFromMass(x)));
   return out;
@@ -4763,6 +4769,7 @@ function _sizeGap(b){
   return best;
 }
 
+const ALSO_PT=1.5; // v111: what a colour counts for when people report it but it isn't a main colour (a main one is 2)
 // Score a bird against the current describe chips. Higher = more likely.
 // Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
 function _matchScore(b){
@@ -4779,8 +4786,10 @@ function _matchScore(b){
       // Seen flying/soaring? Also match the colours shown from below/in flight.
       const flying=filt.beh.includes("flying")||filt.beh.includes("soaring");
       const cs=flying&&b.fcol?new Set([...b.colors,...b.fcol]):new Set(b.colors);
-      let hit=0;filt.colors.forEach(c=>{if(cs.has(c))hit++;});
-      s+= hit>0 ? 2*hit+(hit===filt.colors.length&&hit>1?1:0) : -1;
+      const al=b.also||[];
+      // v111: a colour people also report counts for a bit less than a main colour, so the plainest match still leads.
+      let hit=0,near=0;filt.colors.forEach(c=>{if(cs.has(c))hit++;else if(al.includes(c))near++;});
+      s+= hit+near>0 ? 2*hit+ALSO_PT*near+(hit+near===filt.colors.length&&hit+near>1?1:0) : b._roughColours?-0.5 : -1;
       // v85: a closer fit wins ties — the bird's main colour was picked (+0.3), and
       // more of the bird is what you described (up to +0.4).
       if(hit>0){const own=flying&&b.fcol?b.fcol:b.colors;
@@ -4839,7 +4848,7 @@ function _whyMatch(b){
   if(b.size)bits.push(b.size.charAt(0).toUpperCase()+b.size.slice(1));
   if(filt.colors.length&&b.colors&&b.colors.length){
     const fl=(filt.beh.includes("flying")||filt.beh.includes("soaring"))&&b.fcol?b.fcol:[];
-    const m=filt.colors.filter(c=>b.colors.includes(c)||fl.includes(c));
+    const m=filt.colors.filter(c=>b.colors.includes(c)||fl.includes(c)||(b.also||[]).includes(c));
     if(m.length)bits.push(m.join(" & "));
   }else if(b.colors&&b.colors.length){
     bits.push(b.colors.slice(0,2).join(" & "));

@@ -1,0 +1,938 @@
+# Extra bird colours for Describe (v111). Read by scripts/build-traits.mjs after traits-src/.
+# Codes: w white, k black, g grey, b brown, r red, o orange, y yellow, n green, u blue, p purple, i pink
+# colours [+ colours people also report: gloss, females, young birds, loose names] [/ colours seen in flight or from below]
+# Hand-written by Claude from standard plumage descriptions. A species line in traits-src always keeps its own main colours.
+[species]
+Common Ostrich: k w g + b
+Greater Rhea: g b w
+African Darter: k b w + g / k
+Reed Cormorant: k b
+Hamerkop: b
+Shoebill: g + u
+Secretarybird: g k w r / g k w
+Red-billed Oxpecker: b r y
+Yellow-billed Oxpecker: b r y
+Speckled Mousebird: b g
+Blue-naped Mousebird: g u r + b
+Green Woodhoopoe: k n r + u p w
+Von der Decken's Hornbill: k w r y
+African Gray Hornbill: g b w
+Crowned Hornbill: b w r + k
+Silvery-cheeked Hornbill: k w
+Lilac-breasted Roller: u p n + b i / u b
+Purple Roller: p b w + u
+Abyssinian Roller: u b
+Malachite Kingfisher: u o r + w
+African Pygmy Kingfisher: u o p
+Gray-headed Kingfisher: g u b + w o
+Woodland Kingfisher: u w k + r
+Striped Kingfisher: b w u
+Giant Kingfisher: k w o + g b
+Little Bee-eater: n y k + o
+White-fronted Bee-eater: n r w o + u
+Cinnamon-chested Bee-eater: n o y
+White-throated Bee-eater: n w k + u
+Southern Carmine Bee-eater: r i u
+Crested Barbet: y r k w
+D'Arnaud's Barbet: y k w
+Red-and-yellow Barbet: y r k w
+Black-collared Barbet: r k b + y
+Red-fronted Barbet: k w y r
+Yellow-fronted Tinkerbird: k w y
+Nubian Woodpecker: b w r + n
+Cardinal Woodpecker: b w r + n
+African Gray Woodpecker: g r n
+African Paradise-Flycatcher: o k g + u w
+Common Bulbul: b w y + g k
+Cape Bulbul: b w
+Black-fronted Bulbul: g b k + y r
+Northern Fiscal: k w g
+Southern Fiscal: k w + g
+Long-tailed Fiscal: g k w
+Tropical Boubou: k w i
+Southern Boubou: k w o
+Black-headed Gonolek: k r
+Crimson-breasted Gonolek: k r w
+Bokmakierie: y n k g
+Fork-tailed Drongo: k + u
+Pied Crow: k w / k w
+Cape Crow: k
+Piapiac: k b
+Superb Starling: u o w + k n
+Hildebrandt's Starling: u o + p
+Rüppell's Starling: u p + k n
+Long-tailed Glossy Starling: n u p + k
+Greater Blue-eared Starling: u n p + k
+Cape Starling: u n + k p
+African Pied Starling: b w
+Violet-backed Starling: p w + b i u
+Wattled Starling: g k b
+Red-winged Starling: k o + u g b
+Pale-winged Starling: k w o
+Olive Thrush: b o g
+Karoo Thrush: b o g
+Kurrichane Thrush: g o w
+African Thrush: b g o
+Cape Robin-Chat: g o w b
+White-browed Robin-Chat: o g k w + b u
+Rüppell's Robin-Chat: o g u
+Cape Rock-Thrush: u o + g b
+African Stonechat: k o w + b
+Northern Anteater-Chat: k b + w
+Familiar Chat: b o g
+Capped Wheatear: b k w
+Mocking Cliff-Chat: k o w
+White-eyed Slaty-Flycatcher: g w
+Southern Black-Flycatcher: k + u
+Variable Sunbird: u y p + n g b
+Scarlet-chested Sunbird: k r n + b
+Collared Sunbird: n y p
+Southern Double-collared Sunbird: n r g + u b
+Greater Double-collared Sunbird: n r g + b
+White-bellied Sunbird: u n w p + g b
+Amethyst Sunbird: k p n + b
+Malachite Sunbird: n + u y g b
+Marico Sunbird: n r k + p g b
+Bronze Sunbird: n k + y b o
+Beautiful Sunbird: n r y + g k
+Purple-banded Sunbird: n p k + b g
+Orange-breasted Sunbird: o n b y + g
+Cape Sugarbird: b y w o
+Cape White-eye: n g y
+Village Weaver: y k r + n b
+Southern Masked-Weaver: y k n + b
+Baglafecht Weaver: y k n + b
+Cape Weaver: y o n + b
+Speke's Weaver: y k + n b
+Lesser Masked-Weaver: y k n + b
+Red-headed Weaver: r w g + y b o
+White-browed Sparrow-Weaver: b w k
+Sociable Weaver: b k
+White-headed Buffalo-Weaver: w b o k + r
+Red-billed Buffalo-Weaver: k r + b w
+Yellow Bishop: k y + b
+White-winged Widowbird: k y w + b
+Long-tailed Widowbird: k r w + b
+Red-collared Widowbird: k r + b
+Red-billed Firefinch: r b
+African Firefinch: r b g
+Southern Cordonbleu: u b
+Purple Grenadier: b p u r
+Bronze Mannikin: b k w + n g
+Black-and-white Mannikin: k w b
+Pin-tailed Whydah: k w r + b o
+Village Indigobird: k r + u b
+Swee Waxbill: g n r y
+Cape Sparrow: k w b g + o
+Northern Gray-headed Sparrow: g b + o w
+Southern Gray-headed Sparrow: g b + o w
+Kenya Rufous Sparrow: b g k + o
+Cape Wagtail: g w b
+Yellow-throated Longclaw: b y k
+Orange-throated Longclaw: b o k + y
+Cape Canary: y n g
+Yellow Canary: y n
+Streaky Seedeater: b w
+Golden-breasted Bunting: y k w o + b
+Tawny-flanked Prinia: b w
+Karoo Prinia: b w y
+Rattling Cisticola: b w
+Bar-throated Apalis: g w k y
+Yellow-breasted Apalis: g y n w
+Green-backed Camaroptera: g n w
+Chinspot Batis: k w g + b o
+Cape Batis: k g o w
+Brown-throated Wattle-eye: k w r + b
+White-crested Helmetshrike: k w g y
+Hartlaub's Turaco: n u r + w
+Knysna Turaco: n u r w
+Red-crested Turaco: n r w y + u
+Great Blue Turaco: u y n r
+Ross's Turaco: p u r y + k
+Purple-crested Turaco: n u r p
+Bare-faced Go-away-bird: g w k b
+White-bellied Go-away-bird: g w
+White-browed Coucal: b w k o
+Burchell's Coucal: b w k o
+Senegal Coucal: b w k o
+Diederik Cuckoo: n w + o b
+Klaas's Cuckoo: n w + b
+African Emerald Cuckoo: n y + b
+Red-chested Cuckoo: g o w
+Red-eyed Dove: g b i + p
+Mourning Collared-Dove: g b k + i
+Laughing Dove: b g i + u o
+Emerald-spotted Wood-Dove: b g n + i
+Tambourine Dove: b w
+African Green-Pigeon: n y g + p r
+Speckled Pigeon: b g w r + p
+Rameron Pigeon: g p y + u w
+Crowned Lapwing: b k w r
+Three-banded Plover: b w k r
+Kittlitz's Plover: b w k o
+Water Thick-knee: b g w
+Spotted Thick-knee: b w
+African Spoonbill: w r / w
+African Fish-Eagle: w b o k + y / w o k
+Augur Buzzard: k w o + g / w k o
+Jackal Buzzard: k o w / k w o
+African Harrier-Hawk: g k y w / g k
+Long-crested Eagle: k b w / k w
+Martial Eagle: b w / b w
+Crowned Eagle: b k w o / o k w
+Black-chested Snake-Eagle: b w k / w k
+Brown Snake-Eagle: b / b g
+Verreaux's Eagle: k w y / k w
+Lizard Buzzard: g w
+Pale Chanting-Goshawk: g w o + r / w g k
+Gabar Goshawk: g w k r
+Cape Griffon: b w + o / b w k
+Blue Crane: g u + w / g k
+Yellow-billed Duck: b y + n
+Red-billed Teal: b r w
+Blue-billed Teal: b k u
+White-backed Duck: b w
+Helmeted Guineafowl: g w b u + k r
+Vulturine Guineafowl: u k w
+Crested Francolin: b w
+Yellow-necked Spurfowl: b y g
+Red-necked Spurfowl: b g r
+Cape Spurfowl: b w g
+African Penguin: k w + i
+Hartlaub's Gull: w g + r / w g k
+Black-winged Stilt: w k i + r / w k
+Kori Bustard: g b w k
+Red-crested Bustard: b k w
+Southern Ground-Hornbill: k r + w / k w
+Yellow-crowned Gonolek: k r y
+Rufous Hornero: b o w
+Southern Lapwing: g k w b + n i / k w g
+Great Kiskadee: y b k w + o
+Tropical Kingbird: y g n + w b
+Fork-tailed Flycatcher: k w g
+Vermilion Flycatcher: r b k + w g i
+White-headed Marsh Tyrant: k w + g b
+Masked Water-Tyrant: w k g
+Pied Water-Tyrant: w k b
+Cattle Tyrant: y b g
+Social Flycatcher: y b k w + n
+Rusty-margined Flycatcher: y b k w
+Boat-billed Flycatcher: y b k w
+Common Tody-Flycatcher: y k g + n
+Yellow-bellied Elaenia: g y n w
+White-crested Tyrannulet: g y w
+Sayaca Tanager: u g + n
+Palm Tanager: n g + b
+Blue-gray Tanager: u g + n
+Golden-chevroned Tanager: u g y + n
+Burnished-buff Tanager: y u n o + k
+Green-headed Tanager: n u y k + o
+Bay-headed Tanager: n o u + b
+Red-necked Tanager: n u r k
+Seven-colored Tanager: u n o k
+Brazilian Tanager: r k + b
+Silver-beaked Tanager: k r + b w
+Ruddy-breasted Seedeater: g o
+Double-collared Seedeater: g w k + b
+White-bellied Seedeater: k w + b
+Yellow-bellied Seedeater: k n y + b
+Chestnut-bellied Seed-Finch: k o + b
+Saffron Finch: y o + n b
+Red-crested Cardinal: r g w
+Yellow-billed Cardinal: r k w
+Red-cowled Cardinal: r g w k
+Masked Cardinal: r k w
+Blue Dacnis: u k + n
+Purple Honeycreeper: p k y + u n
+Red-legged Honeycreeper: u k r + p n y
+Green Honeycreeper: n k + u y
+Bananaquit: y k w g
+Swallow Tanager: u k w + n
+Rufous-collared Sparrow: g o k b + w
+Southern House Wren: b
+Rufous-bellied Thrush: b o g
+Pale-breasted Thrush: b g w
+Creamy-bellied Thrush: b g w
+Austral Thrush: b g y + k
+Chiguanco Thrush: b g y
+Great Thrush: k g o + y
+Chalk-browed Mockingbird: g w b k
+Chilean Mockingbird: b g w
+Shiny Cowbird: k p + u b g
+Grayish Baywing: g b o
+Chopi Blackbird: k + u
+Yellow-rumped Cacique: k y + w
+Red-rumped Cacique: k r + u
+Crested Oropendola: k y b + w
+Russet-backed Oropendola: b y k n
+Campo Troupial: o k w
+Variable Oriole: k y + o
+Yellow-hooded Blackbird: k y + b
+White-browed Meadowlark: k r b w
+Long-tailed Meadowlark: b r w + k
+Toco Toucan: k w o + u r
+White-throated Toucan: k w y r + u
+Channel-billed Toucan: k r y w + u
+Red-breasted Toucan: k r y n + o
+Keel-billed Toucan: k y n o + u r
+Yellow-throated Toucan: k y b + r
+Chestnut-eared Aracari: k y r n
+Collared Aracari: k y r n
+Campo Flicker: y b k w
+Green-barred Woodpecker: n k r w + y
+White Woodpecker: w k y + b
+Yellow-tufted Woodpecker: k r y w
+Red-crowned Woodpecker: b w r k
+Red-crowned Ant-Tanager: r b
+Great Antshrike: k w + b o r
+Barred Antshrike: k w + o b
+Amazonian Motmot: n u o k
+Lesson's Motmot: n u o k
+Andean Motmot: n u o k
+Turquoise-browed Motmot: n u o + k
+Rufous-tailed Jacamar: n o w + u
+Rufous-tailed Hummingbird: n o + b
+White-necked Jacobin: u w n + k
+Lesser Violetear: n p u
+Mexican Violetear: n u p
+Sparkling Violetear: n u p
+Swallow-tailed Hummingbird: u p n + k
+Black-throated Mango: n k p + w
+Glittering-throated Emerald: n w u
+Glittering-bellied Emerald: n u + g
+Black Jacobin: k w + n
+Long-tailed Sylph: n u p
+Green-backed Firecrown: n o + g w
+Southern Giant-Hummingbird: b o g
+Sword-billed Hummingbird: n b + w
+Monk Parakeet: n g + u / n u
+White-eyed Parakeet: n r
+Yellow-chevroned Parakeet: n y
+Orange-chinned Parakeet: n o b
+Brown-throated Parakeet: n b o
+Peach-fronted Parakeet: n o b
+Turquoise-fronted Amazon: n y u + r
+Orange-winged Amazon: n y u o
+Mealy Amazon: n + u
+Blue-headed Parrot: n u r + p
+Red-bellied Macaw: n r y u
+Burrowing Parakeet: n b y + o u r
+Hoatzin: b o u
+Horned Screamer: k w + g
+Southern Screamer: g k r w
+Red-legged Seriema: g b r
+Guira Cuckoo: b w o + y
+Smooth-billed Ani: k + u p
+Common Squirrel-Cuckoo: o g b + r k
+Wattled Jacana: k b r y / b y k
+Buff-necked Ibis: o g w k / k g
+Black-faced Ibis: o g w k
+Bare-faced Ibis: k r + b n
+Green Ibis: k n
+Puna Ibis: k b + p n
+Rufescent Tiger-Heron: o b g
+Whistling Heron: g y u i + k
+Cocoi Heron: g k w / g k
+Maguari Stork: w k r / w k
+Andean Condor: k w / k w
+Lesser Yellow-headed Vulture: k y + r / k g
+Yellow-headed Caracara: y b + w / w b
+Chimango Caracara: b w / b w
+Black Caracara: k o w
+Mountain Caracara: k w r / k w
+Crested Caracara: k w o b / k w
+Roadside Hawk: g b o w / w o
+Savanna Hawk: o b k / o k
+Black-collared Hawk: o w k / o k
+Harris's Hawk: b o w + k
+Variable Hawk: g w o / w g k
+Black-chested Buzzard-Eagle: g w k / w k g
+Eared Dove: b g + o i
+Picazuro Pigeon: g p + b
+Picui Ground Dove: g w b
+Ruddy Ground Dove: o b g
+West Peruvian Dove: b g u
+White-tipped Dove: g b w + i
+Burrowing Owl: b w
+Limpkin: b w
+Giant Wood-Rail: g o b n
+Gray-cowled Wood-Rail: g o b n
+Russet-naped Wood-Rail: g o b n
+Gray-breasted Martin: u g w + b k
+White-winged Swallow: u w n
+Blue-and-white Swallow: u w + k
+Southern Rough-winged Swallow: b w o
+Curl-crested Jay: u k w
+Plush-crested Jay: k u y + p
+Green Jay: n y u k
+Violaceous Jay: p u k
+Black-capped Donacobius: k b y w
+Diuca Finch: g w o
+Hooded Siskin: y k n
+Purple-throated Euphonia: u y p + n
+Violaceous Euphonia: u y p + n
+Guianan Cock-of-the-rock: o k + b
+Andean Cock-of-the-rock: r k g + o b
+Swallow-tailed Manakin: u k r + n
+White-bearded Manakin: k w + n o
+Helmeted Manakin: k r + n
+Magellanic Penguin: k w
+Magpie Tanager: k w + u
+Torrent Tyrannulet: g k w
+Black-billed Magpie: k w u + n / k w
+Brown-eared Bulbul: g b
+Warbling White-eye: n y w + b
+Asian Tit: k w g + n u y
+Varied Tit: o k g w + u b
+Japanese Pygmy Woodpecker: b w
+Japanese Woodpecker: n g r
+White-cheeked Starling: g w b k + o
+Oriental Turtle-Dove: b o g k + i u
+Azure-winged Magpie: k u g + w
+Large-billed Crow: k + u p / k
+Daurian Redstart: o g k w + b
+Bull-headed Shrike: b g o k w
+Meadow Bunting: b w k o
+Oriental Greenfinch: n b y + g
+Japanese Bush Warbler: b n + g
+Crested Myna: k w y
+Light-vented Bulbul: g w k n + y
+Red-billed Starling: w g r k
+Plumbeous Redstart: u o + g
+Chinese Pond-Heron: b w r + g / w
+Vinous-throated Parrotbill: b i o
+Tufted Duck: k w + b / k w
+Red-crowned Crane: w k r / w k
+Mandarin Duck: o w p n b + g u
+Blue Rock-Thrush: u o + g b
+Chinese Blackbird: k y + b
+Taiwan Blue-Magpie: u k r + w
+Black-throated Tit: g o k w
+Eurasian Tree Sparrow: b w k + o g
+Rufous-capped Babbler: b o y
+Streak-breasted Scimitar-Babbler: b o w
+Gray-chinned Minivet: g r y + o k
+Tui: k n u w
+New Zealand Bellbird: n y + b
+New Zealand Fantail: b o w g + k
+New Zealand Pigeon: n p w + u g
+Kea: n o b + r
+New Zealand Kaka: b r g + n o
+Tomtit: k w y + b
+South Island Robin: g w k
+North Island Robin: g w k
+Silvereye: n g w y + b
+Paradise Shelduck: k o w + b g n / k w
+Weka: b
+Laughing Kookaburra: b w u / b w u
+White-spectacled Bulbul: b g w k y
+Palestine Sunbird: u p n k + g b
+Graceful Prinia: b w
+White-throated Kingfisher: u b w r + o / u w b
+Arabian Babbler: b g
+Tristram's Starling: k o + u g
+Purple Sunbird: p k u + y b n g
+Common Myna: b k y w / b k w
+Laughing Gull: w g k r / w g k
+Cuban Tody: n r w
+Western Spindalis: y k o w + n
+Greater Antillean Grackle: k + u p
+Antillean Crested Hummingbird: n k + g
+Red-billed Streamertail: n k + r
+Puerto Rican Tody: n r w
+Cuban Trogon: u r w n + g
+[genera]
+# Used for species with no line of their own. Rough, but closer than a family default.
+@Struthionidae
+Struthio: k w g + b
+@Casuariidae
+Casuarius: k u r
+@Apterygidae
+Apteryx: b + g
+@Rheidae
+Rhea: g b w
+@Tinamidae
+Tinamotis: g b w; Eudromia: b g w; Taoniscus: b; Nothura: b y; Rhynchotus: b o; Nothoprocta: b g; Nothocercus: b; Tinamus: b g; Crypturellus: b g + o
+@Anhimidae
+Anhima: k w / k w; Chauna: g k w r / g w
+@Anatidae
+Thalassornis: b w o; Pteronetta: b k u; Tachyeres: g w o; Speculanas: b w u; Hymenolaimus: g u; Merganetta: w k r + o g
+@Megapodiidae
+Aepypodius: k r; Talegalla: k y; Eulipoa: b g
+@Cracidae
+Penelopina: k r + b; Chamaepetes: k u + o; Aburria: k y; Pipile: k w r u; Penelope: b r + n g; Oreophasis: k w r; Nothocrax: b o; Pauxi: k w u r; Mitu: k r w + u; Ortalis: b g + n
+@Numididae
+Agelastes: k w r; Acryllium: u k w; Guttera: k u r + w
+@Odontophoridae
+Ptilopachus: b; Rhynchortyx: b o g; Dendrortyx: b g; Philortyx: b k w; Dactylortyx: b o g; Odontophorus: b o + k
+@Phasianidae
+Xenoperdix: b g; Caloperdix: o k; Rollulus: u n r + k; Melanoperdix: k + b; Arborophila: b g o; Tetraophasis: b g; Falcipennis: b k w; Rhizothera: b g o; Afropavo: u n k + b; Tropicoperdix: b n; Haematortyx: r k; Polyplectron: g b u + n; Bambusicola: b g o; Peliperdix: b w k; Campocolinus: b o w; Scleroptila: b g o; Ammoperdix: b g; Margaroperdix: b k w; Pternistis: b g r; Ortygornis: b w; Coturnix: b w; Tympanuchus: b w; Lophura: k u w r + b; Tetraogallus: g w b; Alectoris: g b r w; Gallus: r o k n + b
+@Columbidae
+Aplopelia: b w p; Nesoenas: b i g; Macropygia: b o; Reinwardtoena: g b w; Turacoena: k g w; Turtur: b g n + i u; Henicophaps: b o; Pampusana: b w p; Petrophassa: b; Leucosarcia: g w; Claravis: u g + b; Paraclaravis: g p + b; Metriopelia: b g; Uropelia: b g; Starnoenas: b u w; Geotrygon: b p + o i; Leptotrygon: b g; Zentrygon: b g p + n; Gallicolumba: b w r + p; Trugon: g b; Otidiphaps: k b u + n; Didunculus: b n k + u; Phapitreron: b; Alectroenas: u w r; Hemiphaga: n w p + g u; Cryptophaps: g; Gymnophaps: g r; Ptilinopus: n y w + p o r; Treron: n y g + p; Ducula: g n + w; Columba: g b + p; Patagioenas: g b p; Columbina: b g; Leptotila: b w g; Goura: u g r; Lopholaimus: g; Streptopelia: g b k + i; Spilopelia: b g i
+@Mesitornithidae
+Mesitornis: b w; Monias: b w g
+@Pteroclidae
+Syrrhaptes: b o k; Pterocles: b o y + k g
+@Otididae
+Chlamydotis: b w k / w k b; Neotis: b g w; Eupodotis: b g u; Heterotetrax: b g w; Lophotis: b k; Afrotis: b k w / k w; Lissotis: b k w; Ardeotis: b g w
+@Musophagidae
+Corythaeola: u y n + r; Gallirex: n u r + p; Menelikornis: n u r w; Tauraco: n u r + w; Crinifer: g w
+@Cuculidae
+Tapera: b w; Dromococcyx: b w; Morococcyx: b g o; Neomorphus: b k n; Carpococcyx: g k p + n u b; Coua: g u o + b n; Ceuthmochares: g u n + y; Dasylophus: k g r + n; Coccycua: b o g; Pachycoccyx: g w; Microdynamis: k b; Urodynamis: b w; Caliechthrus: k w; Cercococcyx: b w; Centropus: k b + o u; Phaenicophaeus: g n + u b; Chrysococcyx: n w + o b y; Cuculus: g w + b o; Cacomantis: g o b; Coccyzus: b w g; Eudynamys: k b + u w; Hierococcyx: g b o w; Clamator: k w + b g; Surniculus: k + u; Piaya: o g b; Crotophaga: k + u p; Geococcyx: b w + k
+@Caprimulgidae
+Eurostopodus: b g w; Lyncornis: b; Chordeiles: b g w / b w; Lurocalis: b k; Nyctiprogne: b; Antrostomus: b; Caprimulgus: b g
+@Nyctibiidae
+Phyllaemulor: o b; Nyctibius: g b w
+@Steatornithidae
+Steatornis: b o w
+@Podargidae
+Podargus: g b; Batrachostomus: b o g
+@Aegothelidae
+Aegotheles: g b
+@Apodidae
+Collocalia: k u w; Aerodramus: b g + k; Panyptila: k w / k w; Rhaphidura: k w / k w; Neafrapus: k w; Apus: b k / k b; Chaetura: g b k / k; Cypseloides: k b; Streptoprocne: k w; Cypsiurus: b g; Hirundapus: b w k; Tachymarptis: b w
+@Hemiprocnidae
+Hemiprocne: g w u + b n
+@Trochilidae
+Topaza: r y n + p; Eutoxeres: n b w; Ramphodon: b g; Glaucis: n b o; Threnetes: n b; Doryfera: n k; Schistes: n w; Augastes: n u; Colibri: n p + u; Heliactin: n w r; Heliothryx: n w; Polytmus: n; Avocettula: n o; Chrysolampis: r y b + o; Eulampis: n p r + k; Heliangelus: n o p; Sephanoides: n o w; Discosura: n w; Lophornis: n o; Adelomyia: b n; Aglaiocercus: n u + p; Sappho: n r; Polyonymus: n b; Oreotrochilus: b n w; Lesbia: n k; Ramphomicron: p k n; Chalcostigma: n b o; Oxypogon: b w g; Metallura: n o k; Haplophaedia: n w; Eriocnemis: n w p; Loddigesia: n w p; Aglaeactis: b o; Coeligena: n b k + w; Lafresnaya: n k; Ensifera: n b; Pterophanes: n u; Boissonneaua: n o; Ocreatus: n w; Urosticte: n w; Heliodoxa: n + p b; Patagona: b o; Heliomaster: n g r; Panterpe: n r u; Lamprolaima: n b p; Calliphlox: n w p; Thaumastura: n w p; Myrtis: n w p; Rhodopis: n w p; Chaetocercus: n w p; Philodice: n w p; Mellisuga: n w g; Riccordia: n; Chlorostilbon: n + g; Basilinna: n w k; Pampa: n g w; Klais: n p; Abeillia: n g; Orthorhyncus: n k; Stephanoxis: n p; Chalybura: n; Thalurania: n p + g u; Microchera: p w n; Eupherusa: n; Phaeochroa: n g; Eupetomena: u p n; Trochilus: n k; Saucerottia: n + b u; Amazilis: n o w; Uranomitra: n w; Chrysuronia: n w u; Leucochloris: n w; Chionomesa: n w; Hylocharis: n u o; Elliotomyia: n w; Polyerata: n u p; Chlorestes: n u; Amazilia: n o + w; Phaethornis: b n o + w g; Florisuga: u n w + k; Campylopterus: n g p; Anthracothorax: n k p + w; Archilochus: n w r; Selasphorus: o n r w; Calypte: n g i r; Lampornis: n w p; Eugenes: n k p; Cynanthus: n u
+@Sarothruridae
+Mentocrex: b g; Sarothrura: b o k + w; Rallicula: o b
+@Rallidae
+Dryolimnas: b r w; Crecopsis: b g k; Rougetius: b o; Pardirallus: b g n + k; Mustelirallus: b g; Amaurolimnas: o b; Aramides: g o n + b; Porphyriops: b g; Rufirallus: b g; Laterallus: b g k + o; Gallinula: k r w + b; Fulica: k w + g; Porphyrio: u p r n; Rallus: b g o; Gallirallus: b g w; Porzana: b g w; Zapornia: b g k; Amaurornis: g b; Tribonyx: b g; Gallicrex: k b g; Lewinia: b g
+@Heliornithidae
+Podica: b g w r; Heliopais: b w k; Heliornis: b w k
+@Aramidae
+Aramus: b w
+@Psophiidae
+Psophia: k g p + n
+@Gruidae
+Leucogeranus: w r / w k; Antigone: g r / g k; Grus: g k w r / g k; Balearica: g w y r / w k
+@Pluvianellidae
+Pluvianellus: g w i
+@Chionidae
+Chionis: w
+@Burhinidae
+Hesperoburhinus: b w g; Burhinus: b w g; Esacus: g w k
+@Haematopodidae
+Haematopus: k w o r / k w
+@Charadriidae
+Oreopholus: b o g; Hoploxypterus: k w g; Phegornis: b w g; Zonibyx: b o g; Peltohyas: b k; Vanellus: b k w + g / k w; Anarhynchus: b w k; Charadrius: b w k; Thinornis: b w k; Pluvialis: b y k + g
+@Pedionomidae
+Pedionomus: b w o
+@Thinocoridae
+Attagis: b; Thinocorus: b g w
+@Rostratulidae
+Rostratula: b w o + n; Nycticryphes: b w
+@Jacanidae
+Microparra: b w; Actophilornis: o w u + b; Jacana: b k y + r; Metopidius: k b n; Hydrophasianus: b w k; Irediparra: b k r w
+@Scolopacidae
+Lymnocryptes: b; Coenocorypha: b; Gallinago: b w; Scolopax: b o; Limnodromus: b o g
+@Turnicidae
+Turnix: b o + k w; Ortyxelos: b w o
+@Glareolidae
+Smutsornis: b w; Rhinoptilus: b w k; Cursorius: b w k; Glareola: b w / b w o k
+@Alcidae
+Aethia: g k w; Synthliboramphus: k g w; Ptychoramphus: g; Brachyramphus: b w; Uria: k w b; Cepphus: k w r
+@Laridae
+Saundersilarus: w g k; Larus: w g k + b y / w g k; Leucophaeus: w g k + b / w g k; Chroicocephalus: w g b k r / w g k; Ichthyaetus: w g k; Gygis: w / w; Anous: b k g / b; Thalasseus: w g k o / w g; Sterna: w g k r / w g; Sternula: w g k y / w g; Onychoprion: k w g / k w; Chlidonias: g k w / g w; Rynchops: k w r / k w; Hydroprogne: w g k r / w k; Gelochelidon: w g k / w
+@Phoenicopteridae
+Phoenicopterus: i w r + o / i r k; Phoeniconaias: i r + w / i r k; Phoenicoparrus: i w k / i k
+@Podicipedidae
+Rollandia: b k w; Tachybaptus: b o + g; Podiceps: b g w o + k; Aechmophorus: k w y; Podilymbus: b g
+@Opisthocomidae
+Opisthocomus: b o u
+@Rhynochetidae
+Rhynochetos: g w
+@Eurypygidae
+Eurypyga: g b o / o y k
+@Phaethontidae
+Phaethon: w k + r y / w k
+@Gaviidae
+Gavia: k w g + b / w k
+@Spheniscidae
+Pygoscelis: k w + o; Megadyptes: k w y; Spheniscus: k w; Eudyptes: k w y; Aptenodytes: k w o y + g; Eudyptula: u w g
+@Diomedeidae
+Diomedea: w k / w k; Thalassarche: w k g + y / w k
+@Oceanitidae
+Oceanites: k w b / k w; Garrodia: g w; Pelagodroma: g w b; Fregetta: k w
+@Procellariidae
+Thalassoica: b w / b w; Aphrodroma: g; Pterodroma: g w k b / w k; Halobaena: g w u; Pachyptila: g w u / w g k; Bulweria: b; Pseudobulweria: b w; Procellaria: k b / k; Pelecanoides: k w; Ardenna: b g + w; Puffinus: k w b / k w; Calonectris: b w g / w b; Macronectes: g b
+@Fregatidae
+Fregata: k r + w b / k w
+@Sulidae
+Sula: w k b / w k; Morus: w y k / w k
+@Anhingidae
+Anhinga: k b w + g / k
+@Phalacrocoracidae
+Poikilocarbo: g r w; Phalacrocorax: k w + b n / k; Microcarbo: k b / k; Nannopterum: k b o / k; Leucocarbo: k w + u; Urile: k + n p; Gulosus: k n
+@Pelecanidae
+Pelecanus: w k y + i g / w k
+@Ciconiidae
+Ciconia: k w r / k w; Mycteria: w k i y / w k; Leptoptilos: g w k i / k w; Ephippiorhynchus: k w r y / w k; Anastomus: k g b + w / k
+@Threskiornithidae
+Lophotibis: b w; Cercibis: k n; Mesembrinibis: k n; Phimosus: k r + n; Nipponia: w i r / i w; Threskiornis: w k / w k; Plegadis: b n p k / k; Bostrychia: b g n / b; Theristicus: g o w k / k g; Geronticus: k r n; Platalea: w r y / w; Eudocimus: w r + b
+@Ardeidae
+Tigriornis: b; Zebrilus: b k; Pilherodius: w k u; Syrigma: g y u k; Calherodius: k g o w; Tigrisoma: b g o; Ardea: g w k + b / g; Egretta: w g u + k / w g; Ardeola: b w o / w; Butorides: g n k + b; Nycticorax: g k w + b / g w; Gorsachius: b o; Botaurus: b o; Nyctanassa: g k w + b
+@Scopidae
+Scopus: b
+@Balaenicipitidae
+Balaeniceps: g
+@Cathartidae
+Vultur: k w / k w; Cathartes: k r + b / k g; Coragyps: k g / k w; Sarcoramphus: w k o / w k; Gymnogyps: k w r / k w
+@Sagittariidae
+Sagittarius: g k w r / g k w
+@Pandionidae
+Pandion: b w / w b k
+@Accipitridae
+Chelictinia: g w / w g; Polyboroides: g k y w / g k; Gypohierax: w k + b r / w k; Henicopernis: b w; Trigonoceps: k w r / k w; Pithecophaga: b w; Stephanoaetus: k b w o / b w k; Polemaetus: b w k / b w; Lophaetus: k b w / k w; Harpyopsis: b g w; Morphnus: g w k; Micronisus: g w k / g w; Urotriorchis: g o w; Melierax: g w o / w g k; Kaupifalco: g w; Aerospiza: g o w; Megatriorchis: b w; Microspizias: g w; Harpagus: g o w; Geranospiza: g k w o; Busarellus: o w k / o k; Helicolestes: g; Morphnarchus: k w; Leucopternis: g k w; Accipiter: g b w o / w g b; Tachyspiza: g w o / w g; Astur: g w b / w g; Buteo: b w o / w b; Rupornis: g b o; Aquila: b k w / b k; Clanga: b / b; Hieraaetus: b w / w b k; Circaetus: b w g / w b; Circus: b g w / g w k; Milvus: b o / b o k; Gyps: b w g / b k w; Torgos: b k i / k w; Necrosyrtes: b i / b; Neophron: w y k / w k; Icthyophaga: b w / b w; Haliaeetus: b w k o / b w; Buteogallus: k w y / k w; Parabuteo: b o w; Elanus: w g k / w g k; Aviceda: b g w; Pernis: b w g / w b; Spizaetus: k b w o; Nisaetus: b w k; Ictinia: g k; Rostrhamus: k g r + b w; Lophotriorchis: k o w; Terathopius: k r w b / w k; Macheiramphus: k b w; Elanoides: w k / w k; Gampsonyx: g w o; Geranoaetus: g w k b / w g k; Gypaetus: o k g w / o k; Spilornis: b k w y / b k w; Lophospiza: g b w
+@Tytonidae
+Tyto: w o g b / w; Phodilus: o b
+@Strigidae
+Otus: b g; Psiloscops: g b; Gymnasio: b; Megascops: g b + o; Lophostrix: b w; Scotopelia: o b; Taenioptynx: b w; Micrathene: g b; Glaucidium: b w + g o; Athene: b w; Strix: b g w; Bubo: b g o + k; Ketupa: b o; Asio: b o; Ninox: b w; Pulsatrix: b w y; Aegolius: b w; Ptilopsis: g w o k
+@Coliidae
+Colius: b g + w r; Urocolius: g u r + b
+@Leptosomidae
+Leptosomus: g n + b p
+@Trogonidae
+Apaloderma: n r + b u; Apalharpactes: n y u; Euptilotis: n r u; Priotelus: n r g w; Trogon: n k r y + g u w; Pharomachrus: n r + w; Harpactes: r k b w + o
+@Upupidae
+Upupa: o k w / k w o
+@Phoeniculidae
+Phoeniculus: k n r + p u; Rhinopomastus: k p + u b
+@Bucerotidae
+Lophoceros: g b w + r y; Berenicornis: k w; Horizocerus: k w; Ceratogymna: k + b w; Penelopides: k w b; Tockus: g w k r y; Bycanistes: k w / k w; Anthracoceros: k w y / k w; Ocyceros: g b w; Buceros: k w y o r; Rhyticeros: k w y o
+@Meropidae
+Meropogon: n p; Merops: n y u o k + r b; Nyctyornis: n u r
+@Todidae
+Todus: n r w
+@Momotidae
+Hylomanes: n b; Aspatha: n u; Momotus: n u o + k; Baryphthengus: o n u; Electron: n o u; Eumomota: n o u
+@Alcedinidae
+Corythornis: u o w; Ispidina: u o + p; Cittura: b p r; Melidora: b w; Syma: o u n; Tanysiptera: u w r; Halcyon: u b w r + k o g; Todiramphus: u w n + o; Ceyx: u o r + y; Alcedo: u o w; Chloroceryle: n w o; Megaceryle: u g w o + k; Dacelo: b w u; Pelargopsis: u o r; Actenoides: u o r + b
+@Coraciidae
+Coracias: u b + p n / u p k; Eurystomus: b p u y + r / u b
+@Brachypteraciidae
+Atelornis: b n u w; Geobiastes: b n; Brachypteracias: b n; Uratelornis: b k u
+@Bucconidae
+Notharchus: k w; Bucco: o k w b; Nystalus: b w k; Hypnelus: b o k w; Malacoptila: b w; Nonnula: b o; Hapaloptila: g o w; Monasa: k g r + w; Chelidoptera: k w o / k w
+@Galbulidae
+Galbalcyrhynchus: o b; Brachygalba: b k w; Galbula: n o w + u; Jacamerops: n o u + y
+@Lybiidae
+Trachylaemus: k y p; Trachyphonus: y r k w + b; Gymnobucco: b g; Stactolaema: b g w; Pogoniulus: k y w + n g r; Buccanodon: k y n; Tricholaema: k w y r; Lybius: k r + w b; Pogonornis: k r + w b
+@Capitonidae
+Capito: k y r o + w; Eubucco: n r y
+@Semnornithidae
+Semnornis: o b y + g u r
+@Megalaimidae
+Psilopogon: n r y u + b
+@Ramphastidae
+Aulacorhynchus: n u y + w r; Andigena: u k y r + b; Pteroglossus: k y r n; Selenidera: k n y + o b; Ramphastos: k w o y + r
+@Indicatoridae
+Prodotiscus: g b w; Indicator: g b w + n y
+@Picidae
+Verreauxia: g n o; Xiphidiopicus: n r y w; Picoides: k w y; Chloropicus: n g r; Dendropicos: n g w r + b y k; Veniliornis: b n r + y; Gecinulus: n r; Geocolaptes: b o r g; Campethera: n b w r + y k; Celeus: o b k r + y; Piculus: n y r; Picumnus: b w k + r; Melanerpes: k w r + y b; Dryobates: k w r; Dendrocopos: k w r; Colaptes: b n k y r + w; Dryocopus: k r w; Campephilus: k r w + b; Picus: n r y + k g; Chrysocolaptes: r y k w + o; Dinopium: y r k w + o; Sphyrapicus: k w r y; Yungipicus: b w k; Leiopicus: k w r y; Jynx: b g
+@Cariamidae
+Cariama: g b r; Chunga: g k
+@Falconidae
+Micrastur: g w k b + o; Spiziapteryx: g b w; Ibycter: k w r; Polihierax: g w b; Daptrius: k o r; Caracara: k w o b / k w; Falco: g b w o + k / g w; Microhierax: k w o
+@Cacatuidae
+Cacatua: w y / w y; Calyptorhynchus: k r / k r; Zanda: k y w
+@Strigopidae
+Nestor: n b o + r g; Strigops: n y
+@Psittaculidae
+Psittrichas: k r; Coracopsis: k g b; Micropsitta: n y; Prioniturus: n u; Geoffroyus: n r u + b; Psittinus: n u r g; Psittacella: n b k; Pezoporus: n k y; Prosopeia: r n u; Eunymphicus: n r k; Cyanoramphus: n r y; Agapornis: n o r y + i k; Trichoglossus: n u r o y; Charmosyna: r n k; Vini: u w r n p; Neopsittacus: n r; Chalcopsitta: k r b y; Lorius: r n k u; Loriculus: n r + u y; Tanygnathus: n u r; Eclectus: n r u; Psittacula: n r + k u g; Platycercus: r y u k + n; Neophema: n y u; Polytelis: n y r; Alisterus: r n u; Aprosmictus: n r k
+@Psittacidae
+Touit: n r y; Psilopsiagon: n y g; Bolborhynchus: n; Pionopsitta: n r; Hapalopsittaca: n r b; Pyrilia: n o k; Graydidascalus: n; Alipiopsitta: n y; Pionites: n w y o + k; Deroptyus: n r u + b; Pyrrhura: n r b g + u; Enicognathus: n r; Cyanoliseus: n b y + o u; Eupsittula: n o y b; Cyanopsitta: u g; Orthopsittaca: n r y u; Primolius: n u r y; Leptosittaca: n y; Ognorhynchus: n y; Thectocercus: n u; Diopsittaca: n r w; Amazona: n y r + u; Pionus: n u r + p b; Forpus: n u; Brotogeris: n y w + o u; Ara: r u y n; Anodorhynchus: u y; Psittacara: n r; Aratinga: y o n; Poicephalus: n g y + b o r; Psittacus: g r; Myiopsitta: n g + u
+@Acanthisittidae
+Acanthisitta: n b w y; Xenicus: n b g
+@Calyptomenidae
+Smithornis: b k w; Calyptomena: n k
+@Eurylaimidae
+Pseudocalyptomena: n u
+@Philepittidae
+Philepitta: k n y + b; Neodrepanis: u y + n
+@Pittidae
+Pitta: n u o k + r y b; Hydrornis: b u o k + n y r; Erythropitta: r u n + b
+@Thamnophilidae
+Euchrepomis: y n g w; Cymbilaimus: k w + b; Batara: k w g + b; Mackenziaena: k w b; Taraba: k w b + o r; Sakesphorus: k b w g; Thamnophilus: g k w b + o; Dysithamnus: g w n + o; Thamnomanes: g b; Epinecrophylla: b g k; Myrmotherula: g b k w; Myrmorchilus: b k w; Herpsilochmus: g k w y; Microrhopias: k w o; Formicivora: k b w; Drymophila: k w o b; Hypocnemis: y k w o; Cercomacroides: k g b + o; Cercomacra: g k + b; Pyriglena: k + b r; Myrmoborus: g k w + b; Hypocnemoides: g w; Sclateria: g w b; Percnostola: k g + b; Myrmelastes: g k + b; Myrmeciza: b k w; Poliocrania: k o b g; Sipia: g b k; Hafferia: k u; Pithys: g o w; Gymnopithys: b w; Hylophylax: b k w o; Willisornis: g k w b; Phlegopsis: k b o r; Phaenostictus: k o u b
+@Conopophagidae
+Conopophaga: b g o + w k; Pittasoma: b o k
+@Grallariidae
+Grallaria: b o g + w; Hylopezus: b w; Myrmothera: b w; Grallaricula: b o w
+@Rhinocryptidae
+Pteroptochos: k b g o; Scelorchilus: b w; Rhinocrypta: g o k; Scytalopus: g k + b
+@Melanopareiidae
+Melanopareia: b o k w
+@Formicariidae
+Formicarius: b k o; Chamaeza: b w
+@Furnariidae
+Sclerurus: b o; Geositta: b w; Sittasomus: g b o; Dendrocincla: b; Glyphorynchus: b w; Dendrocolaptes: b o; Xiphocolaptes: b o; Xiphorhynchus: b o w; Campylorhamphus: b o; Drymornis: b w o; Lepidocolaptes: b w o; Xenops: b o w; Pygarrhichas: b o w; Ochetorhynchus: b w; Pseudocolaptes: b o w; Furnarius: b o w; Lochmias: b w; Phleocryptes: b w; Upucerthia: b w; Cinclodes: b w g; Philydor: b o y; Anabacerthia: b o; Syndactyla: b o w; Dendroma: b o y; Thripadectes: b; Automolus: b o; Margarornis: b o w; Aphrastura: b o w; Leptasthenura: b w; Phacellodomus: b w; Anumbius: b w; Coryphistera: b w; Asthenes: b w g; Cranioleuca: b o w; Pseudoseisura: b o; Certhiaxis: o b w; Schoeniophylax: b o w k; Synallaxis: b o g w
+@Pipridae
+Neopelma: n y; Tyranneutes: n; Chloropipo: n y; Ilicura: k r w g + n; Masius: k y + n; Corapipo: k w + n u; Xenopipo: k n; Lepidothrix: k u w n + y; Heterocercus: n y w g; Manacus: k w y o + n; Pipra: k r y + n; Machaeropterus: r b w + n; Pseudopipra: k w + n; Ceratopipra: k r y + n; Chiroxiphia: u k r + n
+@Cotingidae
+Carpornis: n y k; Pipreola: n y r + k; Phytotoma: g r b + k w; Phibalura: y k w; Ampelion: g b r; Phoenicircus: r k; Rupicola: o r k + b; Querula: k p r; Pyroderus: k r b; Cephalopterus: k + u; Perissocephalus: b g; Gymnoderus: k g; Lipaugus: g b; Procnias: w g k + n; Cotinga: u p + b k; Xipholena: p w + r g; Carpodectes: w g
+@Tityridae
+Pachyramphus: g k w o + b n; Tityra: w g k r; Laniocera: g b; Schiffornis: b n; Laniisoma: n y k; Iodopleura: b w
+@Oxyruncidae
+Oxyruncus: n y w r
+@Tyrannidae
+Mionectes: n o g y; Leptopogon: n y; Phylloscartes: n y; Hemitriccus: n y w; Poecilotriccus: n k g y; Todirostrum: y g k n; Tolmomyias: n y g; Platyrinchus: b y n; Myiornis: n y g; Camptostoma: g n y; Elaenia: n g y w; Myiopagis: g n y w; Suiriri: g w y; Serpophaga: g w + k y; Anairetes: g k w; Pseudocolopteryx: n y; Polystictus: b w o; Euscarthmus: b w; Tyrannulus: n y; Phyllomyias: n y g; Zimmerius: n y g; Capsiempis: y n; Mecocerculus: n g w y; Inezia: g y n; Tachuris: n y u r k w; Pyrrhomyias: o b; Hirundinea: b o k; Myiophobus: b y w o; Contopus: g b w; Empidonax: n g y w; Lathrotriccus: b y; Cnemotriccus: b w y; Sayornis: k w g o; Pyrocephalus: r b k + w; Lessonia: k o + b; Knipolegus: k g + b u; Hymenops: k y w + b; Satrapa: y n k; Muscisaxicola: g b w; Agriornis: g b w; Xolmis: w g k; Nengetus: g w k; Neoxolmis: b g k w; Myiotheretes: b o; Arundinicola: k w + g; Fluvicola: k w b; Gubernetes: g b w; Alectrurus: k w b; Ochthoeca: b g o w; Colonia: k w g; Machetornis: y b g; Attila: o b n y + g; Sirystes: g k w; Casiornis: o b; Rhytipterna: g o; Myiarchus: g y b + n o; Pitangus: y b k w; Philohydor: y b k w; Megarynchus: y b k w; Myiozetetes: y b k w + n; Conopias: y b k w; Myiodynastes: b w y k; Legatus: b y w; Empidonomus: b g y w; Tyrannus: g y w n + k; Pyrope: g w r; Rhynchocyclus: n g y; Oncostoma: n g; Lophotriccus: n y g; Cnipodectes: b; Corythopis: b k w
+@Menuridae
+Menura: b g
+@Ptilonorhynchidae
+Scenopoeetes: b w; Amblyornis: b o; Prionodura: y b; Ailuroedus: n b w; Sericulus: k y o; Chlamydera: b g; Ptilonorhynchus: u k p + n b
+@Climacteridae
+Cormobates: b w g; Climacteris: b o g
+@Maluridae
+Amytornis: b w; Malurus: u k w b + o r; Stipiturus: b u
+@Meliphagidae
+Prosthemadera: k u n w; Anthornis: n y + p; Stomiopera: n y; Purnella: g y k w; Melidectes: b k y u; Ramsayornis: b w; Conopophila: b y g w; Melipotes: k g o; Sugomel: k w + b; Cissomela: k w o b; Nesoptilotis: n g k y; Gymnomyza: n b k; Foulehaio: n y b; Xanthotis: b n y; Myzomela: r k b + g; Philemon: b g k; Lichmera: b n y g; Meliphaga: n y; Melithreptus: n w k; Ptilotula: y n g; Gavicalis: g y k; Caligavis: g y k n; Manorina: g y w n; Acanthagenys: g o w b; Anthochaera: b g w y
+@Pardalotidae
+Pardalotus: y k w g + r b
+@Acanthizidae
+Pycnoptilus: b o; Hylacola: b w; Calamanthus: b w; Origma: b o g; Acanthornis: b w; Sericornis: b w y; Acanthiza: b y g + n; Gerygone: g w y n; Smicrornis: y n
+@Pomatostomidae
+Pomatostomus: b w g + k
+@Orthonychidae
+Orthonyx: b w o g k
+@Cinclosomatidae
+Cinclosoma: b k w o + g; Ptilorrhoa: u w k b
+@Campephagidae
+Campephaga: k y + b w n; Lobotos: n y k; Ceblepyris: g w; Edolisoma: g k + b; Coracina: g k w; Lalage: k w g + b o; Pericrocotus: r k o y + g
+@Mohouidae
+Mohoua: w y b g
+@Neosittidae
+Daphoenositta: g w k b
+@Oreoicidae
+Oreoica: b k w g
+@Vireonidae
+Cyclarhis: n g y o; Hylophilus: n g y b; Vireolanius: n y u; Tunchiornis: n b g; Pachysylvia: n y g; Vireo: n y w g; Pteruthius: k w o g
+@Oriolidae
+Oriolus: y k n + o w; Sphecotheres: n y g r
+@Machaerirhynchidae
+Machaerirhynchus: y k w n
+@Artamidae
+Peltops: k r w; Artamus: g w b k; Cracticus: k w g; Gymnorhina: k w g; Strepera: k g w
+@Platysteiridae
+Lanioturdus: k w g; Dyaphorophyia: k w b g + r; Platysteira: k w b r; Batis: k w g + b o
+@Vangidae
+Prionops: k w g y + b; Megabyas: k w b; Bias: k w b; Tephrodornis: g b w; Newtonia: b g w; Calicalicus: g o w k; Leptopterus: k u w; Cyanolanius: u w k; Vanga: k w g; Schetba: o k w; Euryceros: k o u; Falculea: w k; Artamella: w k g; Xenopirostris: g w k; Hemipus: k w
+@Malaconotidae
+Nilaus: k w b o; Dryoscopus: k w g; Bocagia: b k w; Tchagra: b k w o; Laniarius: k w r y o + u i; Rhodophoneus: b i r; Telophorus: n y k r; Chlorophoneus: n y o g + r k; Malaconotus: n y g o
+@Rhipiduridae
+Rhipidura: g b w o k; Lamprolia: k u w
+@Dicruridae
+Dicrurus: k + u g n / k
+@Paradisaeidae
+Phonygammus: k u n; Manucodia: k u p + n; Pteridophora: k y u; Parotia: k n + b; Seleucidis: k y b; Lophorina: k u + b; Ptiloris: k u n + b; Epimachus: k u n b; Astrapia: k n b w; Cicinnurus: r w + b; Diphyllodes: r y n b; Paradisornis: u k; Paradisaea: b y n o r
+@Ifritidae
+Ifrita: b u k
+@Monarchidae
+Trochocercus: k u g w; Chasiempis: b w o; Pomarea: k + b w; Clytorhynchus: b g; Carterornis: k w y; Terpsiphone: o k u g + w b; Hypothymis: u k w + b g; Monarcha: g o k; Symposiachrus: k o w g; Myiagra: u k w g o; Arses: k w b
+@Platylophidae
+Platylophus: b k w
+@Laniidae
+Corvinella: b y; Urolestes: k w; Eurocephalus: b w; Lanius: g k w b o
+@Corvidae
+Cyanolyca: u k w + p; Temnurus: k g; Zavattariornis: g k u; Podoces: b k w u; Ptilostomus: k b + p; Corvus: k + g w u p / k; Pica: k w u + n / k w; Urocissa: u w k r y; Cissa: n r k u; Dendrocitta: b g k w o; Cyanocorax: u k w y n + p b; Aphelocoma: u g w; Cyanopica: u k g; Garrulus: b i u k w; Nucifraga: b w; Pyrrhocorax: k r y; Crypsirina: k n; Cyanocitta: u k w; Perisoreus: g b w
+@Callaeidae
+Callaeas: g u k; Philesturnus: k o b r
+@Notiomystidae
+Notiomystis: k y w g + b
+@Petroicidae
+Petroica: r k w b + i g; Eopsaltria: y g; Microeca: g b y w; Drymodes: b g w; Poecilodryas: g k w; Pachycephalopsis: n g w; Melanodryas: k w g b
+@Pachycephalidae
+Pachycephala: y n k w + g o b; Colluricincla: g b
+@Picathartidae
+Picathartes: w g k y + i
+@Chaetopidae
+Chaetops: o k g w
+@Hyliotidae
+Hyliota: k y w u + g
+@Stenostiridae
+Stenostira: g k w; Chelidorhynx: y g; Elminia: u g w; Culicicapa: y n g
+@Paridae
+Sittiparus: o k g w b; Melaniparus: k w g b; Parus: k w y g + u n; Poecile: b g k w; Baeolophus: g w k; Machlolophus: y k w
+@Remizidae
+Anthoscopus: g b w y n; Remiz: b g k o
+@Alaudidae
+Chersomanes: b o w; Certhilauda: b w; Pinarocorys: b w k; Ammomanes: b o; Calendulauda: b o w; Mirafra: b o w; Amirafra: b o w; Corypha: b o w; Lullula: b w; Spizocorys: b w o; Galerida: b w; Calandrella: b w o; Alaudala: b w; Eremopterix: b k w g; Melanocorypha: b w k; Alauda: b w; Plocealauda: b o w
+@Nicatoridae
+Nicator: n y w
+@Macrosphenidae
+Sylvietta: g o b + n y; Melocichla: b w k; Sphenoeacus: b o w; Macrosphenus: n g y
+@Cisticolidae
+Neomixis: n y g w; Eremomela: g y w n; Schistolais: g b w; Phragmacia: b w; Oreolais: g w k; Calamonastes: g b w; Camaroptera: n g w; Apalis: g n y w k + o b; Malcorus: b o w k; Bathmocercus: o k; Hypergerus: y n k; Eminia: g n o k; Cisticola: b o w + y; Prinia: b w g + y; Orthotomus: n o g w
+@Acrocephalidae
+Nesillas: b; Calamonastides: y n; Arundinax: b w; Acrocephalus: b w; Hippolais: g b w y; Iduna: b g n y
+@Locustellidae
+Helopsaltes: b w; Locustella: b w; Poodytes: b w; Cincloramphus: b w o; Megalurus: b w; Bradypterus: b w
+@Donacobiidae
+Donacobius: k b y w
+@Bernieridae
+Xanthomixis: n y g; Bernieria: n y
+@Hirundinidae
+Psalidoprocne: k + n u / k; Pseudhirundo: u g w; Cheramoeca: k w; Phedina: b w; Neophedina: b w; Atticora: u k w; Alopochelidon: b o; Orochelidon: b w k u; Hirundo: u o w + k r / u w o; Cecropis: u o w / u o; Petrochelidon: u o w; Progne: u p g w b / k; Tachycineta: u n w; Riparia: b w; Ptyonoprogne: b g; Stelgidopteryx: b w; Pygochelidon: u w k; Delichon: u k w
+@Pycnonotidae
+Andropadus: n y g; Calyptocichla: n y; Neolestes: g n k w; Bleda: n y b; Atimastillas: n y; Ixonotus: g w; Thescelocichla: b w n; Chlorocichla: n y b g; Baeopogon: g w b; Arizelocichla: n g y; Criniger: n w y b; Eurillas: n g y b; Phyllastrephus: n b g w y; Pycnonotus: b w k y + g r n; Hypsipetes: g k r + n; Ixos: n b g; Alophoixus: n y w b; Iole: n b y; Rubigula: y k n + r
+@Hyliidae
+Hylia: n g w; Pholidornis: b y w
+@Cettiidae
+Scotocerca: b w; Urosphena: b w; Horornis: b w g; Cettia: b
+@Aegithalidae
+Leptopoecile: p u b; Aegithalos: g k o w + i b
+@Sylviidae
+Sylvia: g b w k; Curruca: g b w k o
+@Paradoxornithidae
+Lioparus: y g o; Fulvetta: b w g; Paradoxornis: b g k w; Suthora: o b k w
+@Zosteropidae
+Dasycrotapha: b o y; Cleptornis: y o; Heleia: n b y; Zosterops: n y w + g b; Yuhina: b g w
+@Timaliidae
+Dumetia: b o w; Spelaeornis: b w; Stachyris: b k w o; Cyanoderma: b o g; Mixornis: b y o n; Pomatorhinus: b w o
+@Pellorneidae
+Graminicola: b k w; Turdinus: b w; Malacopteron: b w o; Laticilla: b w; Illadopsis: b w g; Malacocincla: b w; Gypsophila: b w; Napothera: b w; Pellorneum: b w o
+@Leiothrichidae
+Alcippe: b g; Turdoides: b g w; Ianthocincla: b w o; Montecincla: b o g; Argya: b g; Garrulax: b w k o g; Pterorhinus: b g o w k; Trochalopteron: o g n b r; Heterophasia: g k w; Actinodura: b o g
+@Salpornithidae
+Salpornis: b w
+@Certhiidae
+Certhia: b w
+@Sittidae
+Sitta: u g o w
+@Polioptilidae
+Microbates: b w k o; Ramphocaenus: b w; Polioptila: g u w k
+@Troglodytidae
+Microcerculus: b; Pheugopedius: b o w k; Cantorchilus: b o w; Cinnycerthia: b o; Cyphorhinus: b o; Campylorhynchus: b w k g o; Troglodytes: b; Henicorhina: b w g k; Thryophilus: b o w; Odontorchilus: g w; Cistothorus: b w; Salpinctes: g b
+@Cinclidae
+Cinclus: b w g
+@Buphagidae
+Buphagus: b r y
+@Sturnidae
+Rhabdornis: b w; Scissirostrum: g k; Basilornis: k w y; Sarcops: k g i; Streptocitta: k w; Mino: k y w o; Creatophora: g k b w y; Hartlaubius: b w; Cinnyricinclus: p w + b; Speculipastor: k w + g; Poeoptera: k u b + p; Notopholia: k u n + p; Hylopsar: p u n; Onychognathus: k u o + p n b; Lamprotornis: u n p + k o b g; Aplonis: k n p + b; Acridotheres: k b g y w; Gracupica: k w o; Sturnia: g o w k b; Sturnornis: g; Sturnus: k n p + b
+@Mimidae
+Allenia: b w; Margarops: b w; Cinclocerthia: b g; Mimus: g w b k; Toxostoma: b g w; Melanotis: u k w
+@Turdidae
+Pinarornis: k b w; Stizorhina: b o; Neocossyphus: b o; Entomodestes: k w; Turdus: b k g o + y w; Zoothera: b w o; Geokichla: o g k w b; Catharus: b g o w; Myadestes: g b; Sialia: u o w; Cochoa: n u p; Ridgwayia: k w b
+@Muscicapidae
+Bradornis: g b; Agricola: b g w; Fraseria: g b w; Namibornis: b w o; Empidornis: g o; Sigelus: k w + b; Melaenornis: k g + u; Alethe: b w; Tychaedon: b w g; Cossypha: o k g w b + u; Dessonornis: g o w; Cichladusa: b o w; Pogonocichla: g y w n; Chamaetylas: b g w; Stiphrornis: o n w k; Sheppardia: b o n g; Brachypteryx: u w b; Cinclidium: u; Campicoloides: o k b w; Emarginata: g b o w; Pinarochroa: b w; Thamnolaea: k o w + r; Myrmecocichla: k w + b; Muscicapa: g b w; Copsychus: k w o b + u; Cercotrichas: b o w k; Cyornis: u o w + b; Eumyias: u g; Ficedula: k w o b y + u; Myophonus: u k p; Enicurus: k w; Larvivora: u o w b; Calliope: b r w; Phoenicurus: o k g w b; Monticola: u o g + b; Saxicola: k o w b; Oenanthe: b k w o g; Niltava: u o k + b; Tarsiger: u o w b; Cyanoptila: u k w b
+@Ptiliogonatidae
+Ptiliogonys: g y k; Phainoptila: k y n
+@Dulidae
+Dulus: b w n
+@Hypocoliidae
+Hypocolius: g k b w
+@Promeropidae
+Promerops: b w y o
+@Modulatricidae
+Modulatrix: b o; Kakamega: b g w
+@Dicaeidae
+Dicaeum: u r k w n + g o y; Prionochilus: u y r n k
+@Nectariniidae
+Hedydipna: n y p + g; Anabathmis: n u y b; Anthobaphes: o n b y + g; Cyanomitra: n g u y + b; Chalcomitra: k r n b + p y w; Nectarinia: n u k r y + b; Drepanorhynchus: k y b o; Cinnyris: n u r p y k + g b; Leptocoma: p r k y n g; Aethopyga: r y n k u g; Arachnothera: n y g; Anthreptes: n p y b w
+@Chloropseidae
+Chloropsis: n u y k o
+@Ploceidae
+Bubalornis: k r w + b; Dinemellia: w b o k; Sporopipes: b g k w; Plocepasser: b w; Pseudonigrita: b g; Philetairus: b k; Malimbus: k r + y; Anaplectes: r k w g y + b; Amblyospiza: b k w; Ploceus: y k n o + b; Quelea: b r k y; Foudia: r b n; Euplectes: k r o y + b w
+@Estrildidae
+Heteromunia: b g k; Spermestes: k w b; Lepidopygia: b k; Coccopygia: g n y r + k; Mandingoa: n k w r; Cryptospiza: r n g; Parmoptila: b w r; Nigrita: g k w b; Brunhilda: g r k; Ortygospiza: b g w k; Amadina: b w r; Granatina: b p u r; Spermophaga: k r b w; Pyrenestes: r k b; Pytilia: n g r o w; Hypargos: r k b w; Clytospiza: b g o w; Estrilda: b g r + o k; Uraeginthus: u b r; Lagonosticta: r b + g; Lonchura: b k w o; Erythrura: n r u + y; Neochmia: r b g; Taeniopygia: g o w k b; Poephila: b k w; Amandava: r b w y; Euodice: b w
+@Viduidae
+Vidua: k w b + u o r n; Anomalospiza: y n b
+@Passeridae
+Carpospiza: g b; Passer: b g k w + o; Gymnoris: b g y; Montifringilla: g w k b; Pyrgilauda: b w g; Petronia: b w
+@Motacillidae
+Tmetothylacus: y n k; Macronyx: b y k + o r; Anthus: b w o; Motacilla: g k w y
+@Prunellidae
+Prunella: b g o k
+@Fringillidae
+Paroreomyza: y n; Telespiza: y g; Hemignathus: y n; Loxops: o y n r; Rhodopechys: b i k; Procarduelis: r b; Rhodospiza: b k w i; Rhynchostruthus: b g y w; Linurgus: y k n; Crithagra: y n b g + k w; Serinus: y n g b; Euphonia: u y k p + n o; Chlorophonia: n y u; Spinus: y k n; Carpodacus: r i b; Coccothraustes: b y k w; Pyrrhula: g r k o b; Haemorhous: b r; Linaria: b r w; Leucosticte: b i g; Chlorodrepanis: y n; Fringilla: o b w g u
+@Calcariidae
+Calcarius: b k w o; Plectrophenax: w k b
+@Emberizidae
+Emberiza: b y o k g w
+@Passerellidae
+Peucaea: b g o; Ammodramus: b y w; Artemisiospiza: g b w; Passerculus: b w y; Centronyx: b y w; Arremon: n k w g y o; Arremonops: n g; Atlapetes: g y o n k + w; Zonotrichia: b g w k o; Melozone: b g o; Pipilo: k o w b; Chlorospingus: n y g; Spizella: b g o; Ammospiza: o g b y; Junco: g w b k
+@Phaenicophilidae
+Phaenicophilus: y g k w; Spindalis: y k o w + n
+@Icteridae
+Leistes: r b k + w; Hypopyrrhus: k r; Lampropsar: k u; Gymnomystax: y k; Macroagelaius: k u; Curaeus: k; Gnorimopsar: k + u; Agelaioides: g b; Agelasticus: k y b; Chrysomus: k o y b; Xanthopsar: y k; Pseudoleistes: b y; Cacicus: k y r; Psarocolius: b k y n; Icterus: y o k w + n; Agelaius: k r y + b; Molothrus: k b + p u; Quiscalus: k + u p b; Dives: k + u; Euphagus: k b + n p u g; Sturnella: b y k; Dolichonyx: k y w b
+@Parulidae
+Oreothlypis: u n y w; Myiothlypis: n y g k o; Basileuterus: n y o g k; Myioborus: g y k o r; Setophaga: y n u g k w; Geothlypis: y n k g; Leiothlypis: g y n; Cardellina: y r g; Parkesia: b w
+@Mitrospingidae
+Mitrospingus: g n y; Lamprospiza: k w r
+@Cardinalidae
+Chlorothraupis: n y; Granatellus: g r k w; Habia: r b; Piranga: r y k n + o; Pheucticus: k y w o r + b; Cardinalis: r b k + g; Cyanoloxia: u k b; Passerina: u o p r + b; Cyanocompsa: u k b
+@Thraupidae
+Schistochlamys: g k o; Cissopis: k w; Conothraupis: k w; Nemosia: u g w k y; Thlypopsis: o g y; Microspingus: g w o; Trichothraupis: k n o; Loriotus: k o b y; Lanio: y k b; Cyanicterus: u y; Buthraupis: u y k; Sporathraupis: u g n y; Chlorornis: n o r; Anisognathus: u y k r; Dubusia: u y k; Stephanophorus: u w r k + p; Iridosornis: u y k; Pipraeidea: u o k; Rauenia: u o y k n; Chlorochrysa: n o y u; Ixothraupis: n y k; Tersina: u n k w; Hemithraupis: n o y k; Conirostrum: g u o w; Diglossa: u k g o + b; Catamblyrhynchus: b y g; Phrygilus: g y o b; Diuca: g w o; Melanodera: g y n k; Idiopsar: g w; Geospizopsis: g b; Haplospiza: g + b n; Lophospingus: g k w; Rhopospina: g y k w + b; Poospizopsis: b g o; Poospiza: g o w b; Emberizoides: b n y; Embernagra: n g o; Catamenia: g b o; Coryphaspiza: k g n w y; Coryphospingus: r g k w + b; Rhodospingus: k r + b; Euneornis: u o b; Melopyrrha: k w o; Loxigilla: k r + b g; Melanospiza: k b; Asemospiza: k n b g; Certhidea: g n b; Camarhynchus: b g n; Geospiza: k b; Saltatricula: g b k w; Saltator: g n w k b; Tangara: u n y k o + p g; Thraupis: u g + n y; Ramphocelus: r k w + b o; Tachyphonus: k w b + u o; Paroaria: g r w k; Sicalis: y n b g; Volatinia: k u + b; Sporophila: k w g b o + n y; Dacnis: u k + n; Cyanerpes: u k p + n y r; Chlorophanes: n k y; Stilpnia: y u k n o + g; Eucometis: y n g; Coereba: k y w g; Tiaris: n y k
+@Phylloscopidae
+Phylloscopus: n y + b g w
+@Hydrobatidae
+Hydrobates: k b w / k w
+@Megapodiidae
+Megapodius: b g o
+@Tyrannidae
+Pogonotriccus: n y g; Nesotriccus: b g w; Silvicultrix: b y g; Ramphotrigon: n y b; Piprites: n y g; Stigmatura: b y w; Mitrephanes: n o y; Sublegatus: g b y; Ornithion: n y g; Tyranniscus: n y g
+@Onychorhynchidae
+Myiobius: n y o; Onychorhynchus: b o y
+@Emberizidae
+Fringillaria: g o b k; Schoeniclus: b k w
+@Anatidae
+Anas: b g + n w u k y; Alopochen: b w; Mergus: w k n + o g
+@Columbidae
+Ramphiculus: n w r + k y; Zenaida: b g w; Phaps: b g + n; Geophaps: b w
+@Melanocharitidae
+Melanocharis: k n g
+@Cracidae
+Crax: k w y + b r
+@Cuculidae
+Chalcites: n w b
+@Timaliidae
+Erythrogenys: b o w
+@Thraupidae
+Bangsia: n y u k; Incaspiza: g o k w; Kleinothraupis: g n o y; Nesospiza: n y
+@Thamnophilidae
+Myrmoderus: b o k w; Rhegmatorhina: b k w; Frederickena: k g b
+@Zosteropidae
+Zosterornis: b w; Sterrhoptilus: n g o
+@Pellorneidae
+Schoeniparus: b g w
+@Odontophoridae
+Colinus: b w k + o
+@Phasianidae
+Syrmaticus: b w o k + g; Crossoptilon: w g b + r; Synoicus: b + u; Perdix: b g o
+@Stercorariidae
+Stercorarius: b w g / b w
+@Diomedeidae
+Phoebastria: w b k / w k
+@Bucerotidae
+Rhabdotorrhinus: k r w; Bucorvus: k r w + u
+@Picidae
+Mulleripicus: g + k r
+@Psittaculidae
+Nannopsittacus: n u r y; Cyclopsitta: n u r y
+@Falcunculidae
+Falcunculus: y k w n
+@Aegithinidae
+Aegithina: y n k w
+@Paridae
+Periparus: k w g b
+@Leiothrichidae
+Liocichla: n r y g
+@Cardinalidae
+Driophlox: r b; Amaurospiza: u + b
+@Oriolidae
+Pitohui: o k
+@Pnoepygidae
+Pnoepyga: b w
+[also]
+# Extra colours only, listed by colour.
+u: Greater Coucal, Lesser Coucal, Green-billed Coucal, Sunda Coucal, Asian Koel, Pacific Koel, Violet Cuckoo, Chestnut-breasted Malkoha, Green-billed Malkoha, Black-bellied Malkoha, Red-billed Malkoha, Chestnut-bellied Malkoha, Red-faced Malkoha, Raffles's Malkoha, Yellow-billed Malkoha, Rock Pigeon, Common Wood-Pigeon, Stock Dove, Nicobar Pigeon, Green Imperial-Pigeon, Torresian Crow, House Crow, Common Raven, Large-billed Crow, Rook, Black Drongo, Fork-tailed Drongo, Ashy Drongo, Greater Racket-tailed Drongo, Hair-crested Drongo, Crow-billed Drongo, Asian Glossy Starling, Metallic Starling, Common Hill Myna, European Starling, Spotless Starling, Common Grackle, Great-tailed Grackle, Brewer's Blackbird, Shiny Cowbird, Bronzed Cowbird, Boat-tailed Grackle, Tree Swallow, Glossy Ibis, White-faced Ibis, Northern Lapwing, Great Cormorant, European Shag, Pileated Woodpecker, Black-and-yellow Broadbill, Black Bulbul, Indian Robin, White-rumped Shama, Oriental Magpie-Robin, Purple Sunbird, Loten's Sunbird, Van Hasselt's Sunbird, Copper-throated Sunbird, Purple-throated Sunbird, Ornate Sunbird, Sahul Sunbird, Ring-necked Pheasant, Green Pheasant, Himalayan Monal, Muscovy Duck, Barn Swallow, Tufted Duck, Greater Scaup, Lesser Scaup, Southern Cassowary, Great Argus, Peregrine Falcon, Tricolored Heron, Great Blue Heron, Whiskered Tern, Little Heron, Green Heron, Little Blue Heron, Great-billed Heron, Pacific Reef-Heron, Eurasian Blue Tit, Townsend's Solitaire, Tufted Titmouse, White-breasted Nuthatch, Gray Catbird, Dark-eyed Junco, Belted Kingfisher, Eurasian Sparrowhawk, Black-shouldered Kite, Black-winged Kite, Mississippi Kite, Mountain Imperial-Pigeon, Cooper's Hawk, Sharp-shinned Hawk, Azure-winged Magpie, Black-headed Cuckooshrike, Bronzed Drongo, Silver Pheasant, Bat Falcon, Purple Martin, Eurasian Coot, Common Goldeneye, Bufflehead, Racket-tailed Treepie, Ruddy Kingfisher, Stork-billed Kingfisher, Black-throated Sunbird, Great Hornbill, Western Swamphen, Purple Heron, Gray Heron
+p: Rock Pigeon, Common Grackle, Great-tailed Grackle, Brewer's Blackbird, European Starling, Purple Sandpiper, Stock Dove, Spotted Dove, Mourning Dove, White-winged Dove, Purple Heron, Metallic Pigeon, Gray-headed Swamphen, Asian Glossy Starling, Ring-necked Duck, Bufflehead, Violet-green Swallow, Costa's Hummingbird, Black-chinned Hummingbird, Pink-necked Green-Pigeon, Glossy Ibis, White-throated Kingfisher, Hadada Ibis, Common Hill Myna, Loten's Sunbird, Purple Martin, Mallard, Red-breasted Parakeet
+i: Rock Pigeon, Common Wood-Pigeon, Eurasian Jay, Eurasian Collared-Dove, Spotted Dove, Mourning Dove, Red Collared-Dove, Rosy Starling, Eurasian Bullfinch, Galah, Redpoll, House Finch, Purple Finch, Common Rosefinch, Roseate Tern, Black-headed Gull, Zebra Dove, Black-winged Stilt, Common Hoopoe, Common Chaffinch, Lesser Flamingo, Eurasian Linnet, Pink-necked Green-Pigeon, Spotted Kestrel, Barn Swallow, Anna's Hummingbird, Rosy Minivet
+n: Mallard, European Starling, Asian Glossy Starling, Metallic Starling, Eurasian Magpie, Black-billed Magpie, Oriental Magpie, Rock Pigeon, Black-faced Cormorant, Green-billed Malkoha, Black Drongo, Hooded Merganser, Tufted Duck, Common Goldeneye, Northern Shoveler, Common Grackle, Glossy Ibis, White-faced Ibis, Northern Lapwing, Indian Roller, Common Kingfisher, Collared Kingfisher, Great Tit, Eurasian Blue Tit, American Goldfinch, Lesser Goldfinch, Baltimore Oriole, Orchard Oriole, Hooded Oriole, Bullock's Oriole, Scarlet Tanager, Summer Tanager, Western Tanager, Painted Bunting, Black-naped Oriole, Black-hooded Oriole, Eurasian Golden Oriole, Northern Yellow Warbler, Common Iora, Yellow-throated Vireo, European Greenfinch, Eurasian Siskin, Asian Koel, Purple Sunbird, Loten's Sunbird, Van Hasselt's Sunbird, Copper-throated Sunbird, Purple-throated Sunbird, Crimson Sunbird, Purple-rumped Sunbird, Scarlet-backed Flowerpecker, Mistletoebird, Satin Bowerbird, Greater Coucal, Red-rumped Parrot, Lilac-breasted Roller, Goldcrest, Common Chiffchaff, Willow Warbler, Ruby-crowned Kinglet, Red-eyed Vireo, Yellow-vented Bulbul, Streak-eared Bulbul, Chestnut-headed Bee-eater, Black-crested Bulbul, Silvereye, Superb Fairywren, Western Yellow Wagtail, Spotted Dove, Yellow-rumped Cacique, Eurasian Green Woodpecker, Superb Starling, Common Shelduck, Great Cormorant, White-rumped Shama, Blue Grosbeak, Red Crossbill, Shining Flycatcher, Shining Honeycreeper, Blue Dacnis, Asian Fairy-bluebird
+b: Rufous Treepie, Chestnut-breasted Malkoha, Orange-headed Thrush, American Robin, Red-tailed Hawk, Turkey Vulture, Red Kite, Mallard, Gadwall, Northern Pintail, Eurasian Wigeon, American Wigeon, Green-winged Teal, Northern Shoveler, Garganey, Common Pochard, Tufted Duck, Greater Scaup, Lesser Scaup, Common Goldeneye, Common Merganser, Red-breasted Merganser, Bufflehead, Hooded Merganser, Wood Duck, Mandarin Duck, Ruddy Duck, Ring-necked Duck, Redhead, Canvasback, Cinnamon Teal, Common Eider, King Eider, Common Scoter, Red-crested Pochard, Cotton Pygmy-Goose, Eurasian Blackbird, Indian Blackbird, Red-winged Blackbird, Tricolored Blackbird, Yellow-headed Blackbird, Brewer's Blackbird, Great-tailed Grackle, Boat-tailed Grackle, Shiny Cowbird, Common Grackle, Bobolink, Rose-breasted Grosbeak, Black-headed Grosbeak, Blue Grosbeak, Indigo Bunting, Lazuli Bunting, Varied Bunting, Northern Cardinal, House Sparrow, Spanish Sparrow, Common Chaffinch, Brambling, Eurasian Bullfinch, Red-backed Shrike, Common Redstart, Black Redstart, Daurian Redstart, Siberian Stonechat, European Stonechat, Pied Bushchat, Northern Wheatear, European Pied Flycatcher, Collared Flycatcher, Narcissus Flycatcher, Blue-and-white Flycatcher, Mugimaki Flycatcher, Red-flanked Bluetail, Siberian Blue Robin, Hill Blue Flycatcher, Tickell's Blue Flycatcher, Blue Rock-Thrush, Rufous-tailed Rock-Thrush, Hen Harrier, Northern Harrier, Montagu's Harrier, Pallid Harrier, Pied Harrier, Merlin, Eurasian Sparrowhawk, Shikra, Besra, Crested Goshawk, Cooper's Hawk, Sharp-shinned Hawk, Eurasian Goshawk, American Goshawk, American Kestrel, Asian Emerald Cuckoo, Violet Cuckoo, Plaintive Cuckoo, Common Cuckoo, Oriental Cuckoo, Indian Peafowl, Green Peafowl, Red Junglefowl, Sri Lanka Junglefowl, Gray Junglefowl, Silver Pheasant, Kalij Pheasant, Siamese Fireback, Golden Pheasant, Black Grouse, Western Capercaillie, Black-crowned Night Heron, Yellow-crowned Night Heron, Brahminy Kite, Bald Eagle, White-bellied Sea-Eagle, American Herring Gull, European Herring Gull, Lesser Black-backed Gull, Great Black-backed Gull, Laughing Gull, Ring-billed Gull, Western Gull, Yellow-legged Gull, California Gull, Kelp Gull, Black-headed Gull, Sanderling, Black-bellied Plover, Common Greenshank, Lesser Yellowlegs, Greater Yellowlegs, Dunlin, Red Knot, Purple Martin, Pygmy Cormorant, Little Cormorant, Little Black Cormorant, Great Cormorant, Double-crested Cormorant, Neotropic Cormorant, Little Pied Cormorant, Baya Weaver, Streaked Weaver, Black-breasted Weaver, Northern Red Bishop, Southern Red Bishop, Red Avadavat, Superb Fairywren, Splendid Fairywren, Variegated Fairywren, Red-backed Fairywren, White-winged Fairywren, Yellow-rumped Warbler, Blackpoll Warbler, Eurasian Blackcap, Black-throated Sparrow, Dark-eyed Junco, White Wagtail, Snow Bunting, Lark Bunting, Black-headed Bunting, Chestnut Munia, White-headed Munia, Oriental Pied-Hornbill, Eurasian Kestrel, Spotted Towhee, Eastern Towhee, Black Phoebe, Vermilion Flycatcher, White-winged Tern, Osprey, Eastern Bluebird, Western Bluebird, Mountain Bluebird, Blue-gray Tanager, Purple Sunbird, Blue Bunting, Satin Bowerbird, Magpie-lark, Australian Magpie, Willie-wagtail, European Greenfinch, Eurasian Siskin, White-throated Kingfisher, Lesser Kestrel, Eurasian Linnet, Pine Grosbeak, Red Crossbill, White-winged Crossbill, Red-breasted Parakeet, Pacific Koel, Greater Coucal, Eurasian Moorhen, Eastern Spot-billed Duck, Rose-ringed Parakeet, Chinese Blackbird, Watercock, Red-footed Booby, Silver Gull, European Robin, Scarlet Robin, Flame Robin, Malaysian Plover, Indian Paradise-Flycatcher, Black-hooded Oriole, Asian Glossy Starling
+g: Rock Pigeon, Black Redstart, Brown-headed Cowbird, Northern Cardinal, Scaly-breasted Munia, Willow Warbler, Common Chiffchaff, Western Yellow Wagtail, Purple Martin, White-rumped Shama, Oriental Magpie-Robin, Pine Grosbeak, Evening Grosbeak, Spotted Dove, Zebra Dove, European Pied Flycatcher, Dunlin, Common Sandpiper, Spotted Flycatcher, Black-headed Bunting, House Sparrow, Bali Myna, Red-winged Starling, Common Merganser, Smew, Black Guillemot, Eurasian Coot, Eurasian Moorhen, Black Swift, Common Swift, Crimson Sunbird, Scarlet Minivet, Small Minivet, Eurasian Blackbird, Red-breasted Flycatcher, Verditer Flycatcher, Yellow-rumped Warbler, Asian Palm Swift, Glossy Swiftlet, Little Egret, Purple Heron, Common Buzzard, White-throated Sparrow, Cedar Waxwing, Common Myna, Northern Rough-winged Swallow
+o: Barn Swallow, White-throated Kingfisher, Spotted Dove, Mourning Dove, Common Buzzard, Black Kite, Red Junglefowl, European Goldfinch, American Robin, Eurasian Kestrel, Greater Coucal, Lesser Coucal, Rufous Treepie, Brahminy Kite, Red-tailed Hawk, Eurasian Tree Sparrow, House Finch, Northern Cardinal, Red-billed Leiothrix, Eastern Meadowlark, Ring-necked Pheasant, Eurasian Jay, American Barn Owl, Western Barn Owl, Eastern Barn Owl, Common Myna, Eurasian Wren, Carolina Wren, Redpoll, Dunlin, Curlew Sandpiper, Red Knot, Bar-tailed Godwit, Red-breasted Merganser, Eurasian Oystercatcher, Song Thrush, Hermit Thrush, Tawny Owl, Asian Barred Owlet, Malayan Night Heron, Great Crested Grebe, Common Tern, Puff-throated Babbler, Northern Flicker, Crimson Sunbird, Chestnut-winged Cuckoo, Red Collared-Dove, Common Hoopoe, Red-whiskered Bulbul, White-rumped Shama, Yellow-billed Cuckoo, Mallard, Collared Kingfisher
+r: Red-tailed Hawk, Wood Duck, Eurasian Kestrel, Chestnut-breasted Malkoha, Red-whiskered Bulbul, Rufous Treepie, White-breasted Waterhen, European Robin, American Robin, Barn Swallow, Common Tern, Black Skimmer, Eurasian Oystercatcher, American Oystercatcher, Ruddy Shelduck, Red Kite, Eurasian Linnet, Orange-bellied Flowerpecker, Baltimore Oriole, Blackburnian Warbler, Scarlet-backed Flowerpecker, Collared Kingfisher, Red-crowned Crane, Eurasian Moorhen, White-throated Kingfisher, Stork-billed Kingfisher, Common Chaffinch, Brahminy Kite, Black-winged Stilt, Himalayan Bulbul, Wattled Jacana, Common Redstart, Black Redstart, Black-headed Gull
+y: Common Myna, European Starling, Lesser Black-backed Gull, European Herring Gull, American Herring Gull, Great Black-backed Gull, Kelp Gull, Western Gull, Great Tit, Red-vented Bulbul, Purple-rumped Sunbird, Van Hasselt's Sunbird, Copper-throated Sunbird, Purple-throated Sunbird, Baltimore Oriole, Orchard Oriole, Bullock's Oriole, Scarlet Tanager, Summer Tanager, Scarlet Minivet, Small Minivet, Long-tailed Minivet, Common Tailorbird, White-throated Sparrow, American Kestrel, Blue-tailed Bee-eater, Yellow-vented Bulbul, Red-whiskered Bulbul, Black-throated Green Warbler, Chinese Pond-Heron, Little Egret, Medium Egret, Bald Eagle, Light-vented Bulbul, Eurasian Blue Tit, Common Hill Myna, Oriental Pied-Hornbill, Buff-banded Rail, American Redstart, Western Tanager, Cape May Warbler, Eurasian Moorhen, House Finch, Hooded Oriole, Crimson Sunbird, Willow Warbler, Common Chiffchaff, Masked Lapwing, Red-winged Blackbird
+w: House Sparrow, Mallard, Barn Swallow, Eurasian Coot, Oriental Magpie-Robin, European Starling, Common Myna, Javan Myna, White-breasted Waterhen, Asian Koel, White-rumped Shama, Common Chaffinch, Rock Pigeon, Spotted Dove, Osprey, Eurasian Moorhen, Black-crowned Night Heron, Greater Coucal, Eurasian Collared-Dove, Eurasian Kestrel, American Kestrel, Barred Buttonquail, Pacific Swallow, Green-winged Teal, Northern Mockingbird, Tufted Titmouse, American Goldfinch, Yellow-vented Bulbul, Common Tailorbird, White-throated Sparrow, Common Kingfisher, Eurasian Wigeon, Gray Heron, Great Blue Heron, Ruddy Turnstone, Common Buzzard
+k: House Sparrow, Red-tailed Hawk, Great Blue Heron, Mallard, Osprey, Black-headed Gull, Rock Pigeon, Canada Goose, Eurasian Magpie, Spotted Dove, American Robin, American Goldfinch, Eurasian Curlew, Northern Flicker, White-cheeked Starling, Superb Fairywren, Blue-tailed Bee-eater, Asian Green Bee-eater, Barn Swallow, Pacific Swallow, White-breasted Nuthatch, Eurasian Nuthatch, Yellow-vented Bulbul, Streaked Weaver, Common Myna, Glossy Ibis, White-faced Ibis, Blue Jay, Scaly-breasted Munia, European Robin, Eurasian Kestrel, Little Egret, Double-crested Cormorant, Lesser Whistling-Duck, Purple Sunbird, Purple Heron, White-throated Kingfisher, Javan Pond-Heron, Little Heron, Ornate Sunbird, Common Tern, Common Hoopoe, Rainbow Bee-eater, Yellow-bellied Prinia, Indian Roller, Eurasian Wigeon

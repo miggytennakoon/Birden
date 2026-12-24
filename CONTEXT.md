@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v110**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v111**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v110 added**
+**What v94 to v111 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -168,6 +168,12 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - Chestnut-breasted Malkoha: medium, green/brown/blue/orange/grey (42–49 cm, wings can look blue). Greater
     Coucal's POOL colours are black, brown and blue (glossy blue-black), so both show for Medium + blue + brown.
   - Test: `tests/search-area.spec.mjs`.
+- **v111 (better bird sizes and colours in Describe, worldwide, 24 Dec 2026)**
+  - Colours for nearly every species (most of Africa, South America and East Asia had none), the right weights
+    for 109 renamed birds, long light birds (malkohas, magpies, treepies, coucals) count as the bigger size they
+    look, and colours people also report (gloss, females, loose names) count for a bit less than main ones.
+    Pink added. Details under "Describe data" below. `traits.json` grew from about 350 KB to 930 KB (about
+    120 KB compressed); first load and offline launch checked.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -654,6 +660,28 @@ Recently fixed/shipped:
     tie with 30+ others, and the app asks for one more detail. Caveat: the test describes
     birds with the same data it scores, so it proves the ranking doesn't lose birds, not
     that the colour data is right.
+  - **v111 update (24 Dec 2026), worldwide colours and better sizes:**
+    - **Colours now cover nearly every species** (11,162 of the eBird taxonomy): about 2,850 have
+      their own line, 7,640 come from their genus and 680 from their family's default. Treat the
+      genus and family ones as rough (`r:1`); a rough bird that matches no colour loses only 0.5.
+    - New fields in `traits.json`: `a` = colours people also report (gloss, females, young birds,
+      loose names like chestnut or slaty), worth 1.5 against 2 for a main colour; `s` = bigger
+      sizes the bird's length suggests (a malkoha is light but crow-length); `z` = the size to
+      show when its length says it's bigger than its weight does; `r` = rough colours.
+      The main colours (`c`) of species covered before v111 didn't change.
+    - `scripts/looks-src.txt` adds species lines, genus lines and "also" colours, read by
+      `scripts/build-traits.mjs` after `scripts/traits-src/`. **To fix a bird, edit its line
+      in `looks-src.txt`, then run `node scripts/build-traits.mjs`.**
+    - **Weights are never matched across families** (`scripts/avonet-match.mjs`, shared by
+      `build-mass.mjs` and `build-traits.mjs`). Before, 109 renamed species had another bird's
+      weight (Northern Yellow Warbler had a parrot's 451 g). Unmatched species take their genus
+      median. `scripts/.cache/avonet.json` now also holds tail, bill and leg lengths (not in git).
+    - Pink is a colour to tap (flamingos, spoonbills, Galah).
+    - `tests/describe-sightings.spec.mjs`: 198 sightings described the way a beginner would, in
+      seven regions. Best matches 82.8% (v110: 64%), shown at all 92.9% (v110: 81%). **These
+      sightings were written by Claude, not collected from real people,** so real reports of
+      missed birds matter more. describe-recall stays 100% everywhere; its on-screen figure is
+      about 90% on average.
   - **Offline Spotted Nearby:** no yellow banner once a place is set; the card hides Live +
     legend, never spins offline, shows the last list (≤48 h, `birden_radar_last`) dimmed
     under "From your last check, N hours ago", or a calm "You're offline for now…" message
