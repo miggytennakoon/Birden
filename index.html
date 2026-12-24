@@ -477,6 +477,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 /* v107: the controls sit on their own layer above the photos, so iPhone shows them on first open, not after a tap */
 #dp-slide-wrap{z-index:0;}
 .dp-dots,.dp-arrow,#dp-photo-count{z-index:6;transform:translateZ(0);}
+.describe-missing{font-size:0.8125rem;color:var(--text3);padding:2px 2px 10px;line-height:1.4;}
 .dp-photo-credit{position:absolute;bottom:8px;left:8px;right:8px;font-size:0.75rem;line-height:1.3;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.5);font-family:'DM Sans',sans-serif;z-index:5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
 .dp-dots{position:absolute;bottom:30px;left:50%;right:auto;transform:translate(-50%,0) translateZ(0);display:flex;justify-content:center;gap:5px;padding:4px 7px;border-radius:99px;background:rgba(0,0,0,.28);}
 .dp-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);}
@@ -1839,7 +1840,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v109"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v110"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2118,7 +2119,7 @@ const POOL=[
   {name:"White-throated Kingfisher",sci:"Halcyon smyrnensis",rarity:"common",xp:10,endemic:false,regions:["sl","south_asia","asia"],size:"small",colors:["blue","orange","white","red"],beh:["perched","water"],hab:["wetland","garden","river"],learn:"Despite its name, it often hunts far from water — lizards, frogs and large insects."},
   {name:"Purple-rumped Sunbird",sci:"Leptocoma zeylonica",rarity:"common",xp:18,endemic:false,regions:["sl","south_asia"],size:"tiny",colors:["purple","green","yellow"],beh:["tree","bush","hovering"],hab:["garden","forest"],learn:"The male's plumage shimmers with iridescent purple and green in sunlight."},
   {name:"Indian Roller",sci:"Coracias benghalensis",rarity:"common",xp:15,endemic:false,regions:["sl","south_asia","asia"],size:"medium",colors:["blue","brown"],beh:["perched","flying"],hab:["open"],learn:"In flight its brilliant electric-blue wings flash unexpectedly. It rolls in the air during courtship."},
-  {name:"Greater Coucal",sci:"Centropus sinensis",rarity:"common",xp:20,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["black","brown","red"],beh:["bush","ground","tree"],hab:["garden","forest","wetland"],learn:"A large cuckoo relative with a deep booming call — a capable hunter of lizards and frogs."},
+  {name:"Greater Coucal",sci:"Centropus sinensis",rarity:"common",xp:20,endemic:false,regions:["sl","south_asia","asia"],size:"large",colors:["black","brown","blue"],beh:["bush","ground","tree"],hab:["garden","forest","wetland"],learn:"A large cuckoo relative with a deep booming call — a capable hunter of lizards and frogs."},
   {name:"Common Myna",sci:"Acridotheres tristis",rarity:"common",xp:6,endemic:false,regions:["sl","south_asia","asia"],size:"small",colors:["brown","yellow","white","black"],beh:["ground","perched"],hab:["garden","open"],learn:"Bold and clever — mynas can mimic other birds and even human speech."},
   {name:"Black Kite",sci:"Milvus migrans",rarity:"common",xp:15,endemic:false,regions:["asia","sl"],size:"medium",colors:["brown","black"],beh:["soaring","flying"],hab:["open","forest"],learn:"One of the world's most numerous raptors — a true urban survivor found above cities worldwide."},
   {name:"Pied Kingfisher",sci:"Ceryle rudis",rarity:"uncommon",xp:35,endemic:false,regions:["asia","sl"],size:"medium",colors:["black","white"],beh:["hovering","water","perched"],hab:["wetland","river","coastal"],learn:"One of the few kingfishers that hovers over water before diving — no perch needed."},
@@ -2290,6 +2291,7 @@ const COLORS={red:"#EF4444",orange:"#F97316",yellow:"#EAB308",green:"#22C55E",bl
 // birds — some overlap POOL deliberately, to augment thin tags (e.g. add "flying"
 // as a typical view) so a "only saw it flying" answer still ranks them well.
 const TRAIT_HINTS={
+  "Phaenicophaeus curvirostris":{size:"medium",colors:["green","brown","blue","orange","grey"],beh:["tree","bush"],hab:["forest"]}, // Chestnut-breasted Malkoha (v110: 42–49 cm, people call it crow-sized)
   // UK / Europe
   "Spinus spinus":{size:"tiny",colors:["yellow","green","black"],beh:["tree","flying"],hab:["garden","forest"]},        // Siskin
   "Carduelis carduelis":{size:"tiny",colors:["red","yellow","black","white"],beh:["tree","flying"],hab:["garden","open"]}, // Goldfinch
@@ -4582,6 +4584,9 @@ _idLoadExtras();       // 30-day + area checklist for Describe (non-blocking)
 //   • product/spplist/{state or country} + taxonomy — the area's full checklist,
 //     cached 30 days per region in localStorage so it also works offline.
 let ebMonth=[],idChecklist=null,_idExtrasFor=null;
+// v110: where the area lists are for the current place: {key, st:"loading"|"ok"|"failed"} or null
+let _idExtrasState=null;
+const _idExtrasSt=()=>{ const k=loc&&loc.lat!=null?loc.lat.toFixed(2)+","+loc.lng.toFixed(2):null; return _idExtrasState&&_idExtrasState.key===k?_idExtrasState.st:null; };
 const _ID_CL_TTL=30*86400000;
 function _idRegionCodes(){
   const out=[];
@@ -4619,14 +4624,22 @@ async function _idLoadExtras(){
   const key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
   if(_idExtrasFor===key)return;
   _idExtrasFor=key;ebMonth=[];idChecklist=null;
+  _idExtrasState={key,st:"loading"};
   const month=navigator.onLine?fetchJSON(
     `${API.ebird}/data/obs/geo/recent?${_nearLL()}&dist=50&back=30`,
     {timeout:10000,label:"Nearby sightings"}):Promise.resolve(null);
-  const [m,cl]=await Promise.all([month,_idLoadChecklist().catch(()=>null)]);
-  if(_idExtrasFor!==key)return; // location changed while we waited
+  let m=null,cl=null;
+  try{ [m,cl]=await Promise.all([month.catch(()=>null),_idLoadChecklist().catch(()=>null)]); }catch(_){}
+  if(_idExtrasFor!==key){ if(_idExtrasState&&_idExtrasState.key===key)_idExtrasState=null; return; } // location changed while we waited
   ebMonth=Array.isArray(m)?m:[];
   idChecklist=cl;
+  // v110: a failed load is tried again on the next refresh (an empty list is a real answer, not a failure)
+  const failed=!Array.isArray(m)||!cl;
+  if(failed)_idExtrasFor=null;
+  _idExtrasState={key,st:failed?"failed":"ok"};
   buildRender();
+  const ov=document.getElementById("search-overlay");
+  if(ov&&ov.classList.contains("open"))soSearch(document.getElementById("so-input")?.value||""); // results appear without retyping
 }
 
 function distLabel(b){
@@ -4914,6 +4927,8 @@ function renderBirds(){
   if(sb){sb.style.display=scoredMode?"none":"";sb.textContent=rareFirst?"Rare first ✓":"Common first ✓";}
 
   el.innerHTML="";
+  // v110: one quiet line when the area's full list couldn't load, so a missing bird isn't a mystery
+  if(scoredMode&&_idExtrasSt()==="failed"){const m=document.createElement("div");m.className="describe-missing";m.textContent="Couldn't load the full list for your area, so some birds may be missing.";el.appendChild(m);}
   const ff=document.getElementById("filter-foot");
   if(scoredMode){ff.classList.add("show");document.getElementById("match-txt").innerHTML="Best guesses for what you described";}
   else ff.classList.remove("show");
@@ -5007,6 +5022,7 @@ function tog(btn){
   else{arr.splice(i,1);btn.classList.remove("on");}
   window._describeShowAll=false; // collapse the "show more" list when the query changes
   renderBirds();
+  _idLoadExtras(); // v110: if the area lists failed earlier, try again (no-op once loaded; never from renderBirds)
 }
 function clearFilters(){
   filt={size:[],colors:[],beh:[],hab:[]};
@@ -5039,6 +5055,7 @@ function buildColors(){
         b.style.borderColor="transparent";b.style.boxShadow="none";
       }
       renderBirds();
+      _idLoadExtras(); // v110: retry the area lists after a failed load
     };
     el.appendChild(b);
   });
@@ -7610,6 +7627,7 @@ function openSearch(){
   setTimeout(()=>inp.focus(),100);
   soSearch(""); // show default list
   document.body.style.overflow="hidden";
+  _idLoadExtras(); // v110: the area's 30-day list and checklist, so search finds birds like malkohas (no-op once loaded)
 }
 function closeSearch(){
   document.getElementById("search-overlay").classList.remove("open");
@@ -7668,7 +7686,10 @@ function soSearch(q){
   const masterSci=new Set([...ebBirdsForSearch,...poolTagged].map(b=>b.sci));
   const packTagged=[..._packIndex.values()].filter(r=>!masterSci.has(r.sci))
     .map(r=>({..._packBirdObj(r),_nearby:hereSci.has(r.sci)}));
-  const masterList=[...ebBirdsForSearch,...poolTagged,...packTagged];
+  // v110: when something is typed, the area's 30-day list (nearby) and checklist (not nearby) count too
+  const areaTagged=q?(window.allB||[]).filter(b=>(b._tag==="month"||b._tag==="region")&&b.sci&&!masterSci.has(b.sci)&&!packTagged.some(x=>x.sci===b.sci))
+    .map(b=>({...b,_nearby:b._tag==="month"})):[];
+  const masterList=[...ebBirdsForSearch,...poolTagged,...packTagged,...areaTagged];
 
   // Deduplicate by sci (then name)
   const seen=new Set();
@@ -7691,18 +7712,21 @@ function soSearch(q){
     const startsWith=deduped.filter(b=>(b.name||"").toLowerCase().startsWith(q));
     const contains=deduped.filter(b=>!(b.name||"").toLowerCase().startsWith(q)&&(b.name||"").toLowerCase().includes(q));
     const sci=deduped.filter(b=>!(b.name||"").toLowerCase().includes(q)&&(b.sci||"").toLowerCase().includes(q));
-    matches=[...startsWith,...contains,...sci].slice(0,35);
-    // Boost nearby birds to top within results
-    matches.sort((a,brd)=>{
-      if(a._nearby&&!brd._nearby)return -1;
-      if(!a._nearby&&brd._nearby)return 1;
-      return 0;
-    });
-    hint.textContent=matches.length?`${matches.length} birds found`:"No birds found — try a different name";
+    // Nearby birds first, then cut to 35 (v110: before cutting, so a long list can't push them out)
+    const ranked=[...startsWith,...contains,...sci];
+    matches=[...ranked.filter(b=>b._nearby),...ranked.filter(b=>!b._nearby)].slice(0,35);
+    const st=_idExtrasSt();
+    hint.textContent=matches.length?`${matches.length} birds found`
+      :st==="loading"?"Still loading the birds for your area…"
+      :st==="failed"?"Couldn't load the full list for your area"
+      :"No birds found — try a different name";
   }
 
   if(!matches.length){
-    results.innerHTML=`<div class="so-empty">No birds matching "<strong>${escapeHTML(q)}</strong>"<br><span style="font-size:0.8125rem;color:var(--text3)">Try the scientific name or a partial match</span></div>`;
+    const st=_idExtrasSt();
+    results.innerHTML=st==="loading"?`<div class="so-empty">Still loading the birds for your area…</div>`
+      :st==="failed"?`<div class="so-empty">Couldn't load the full list for your area. Check your signal and try again.</div>`
+      :`<div class="so-empty">No birds matching "<strong>${escapeHTML(q)}</strong>"<br><span style="font-size:0.8125rem;color:var(--text3)">Try the scientific name or a partial match</span></div>`;
     return;
   }
 
@@ -10134,6 +10158,7 @@ function buildColorRow(containerId){
       }
       window._describeShowAll=false;
       renderBirds();
+      _idLoadExtras(); // v110: retry the area lists after a failed load
     };
     row.appendChild(b);
   });

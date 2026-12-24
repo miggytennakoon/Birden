@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v109**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v110**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v109 added**
+**What v94 to v110 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -152,6 +152,22 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     for Carduelis carduelis; the right bird is still picked.
   - With these, turning `ALLOW_NC` off later still leaves every bird a Wikipedia photo first.
   - A bird that the shared Wikipedia lookup already answered for isn't asked about again on its own.
+- **v110 (search and Describe find the birds recorded in your area, 24 Dec 2026)**
+  - The bug: in Penang, "Malkoha" in the header search said "No birds found". Search only looked at the last 7
+    days (30 km, at most 80 rows), POOL and offline packs. And if the area's 30-day list or checklist failed to
+    load (weak signal), it was never tried again at that place, so Describe quietly used a short list.
+  - Search now also looks at the area's 30-day list (marked nearby) and checklist (not nearby) once something is
+    typed. Nearby birds go first before the cut to 35. The default search view and "All Birds Near You" are
+    unchanged.
+  - A failed load is tried again the next time: opening search, tapping a Describe chip or a colour. Not from
+    `renderBirds()` or `buildRender()`, which the loader calls itself. No timers or retry loops. An empty list
+    is a real answer.
+  - Search says "Still loading the birds for your area…" while the lists load, and "Couldn't load the full list
+    for your area. Check your signal and try again." if they failed; "No birds found" only when they loaded.
+    Results appear without retyping when the lists arrive. Describe shows one quiet line when the list is missing.
+  - Chestnut-breasted Malkoha: medium, green/brown/blue/orange/grey (42–49 cm, wings can look blue). Greater
+    Coucal's POOL colours are black, brown and blue (glossy blue-black), so both show for Medium + blue + brown.
+  - Test: `tests/search-area.spec.mjs`.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.

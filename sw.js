@@ -7,7 +7,7 @@
    - Everything else (API JSON): straight to network, never cached here (the app
      handles its own data caching in localStorage + IndexedDB).
    Bump CACHE whenever the shell should be force-refreshed. */
-const CACHE = 'birden-shell-v109';
+const CACHE = 'birden-shell-v110';
 // Photos and map tiles have their own cache (v106): it survives app updates and keeps about 300 of them,
 // dropping the oldest first. Offline region packs are kept by the app itself, not here.
 const IMG = 'birden-img-v1', IMG_MAX = 300;
