@@ -1840,7 +1840,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v111"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v112"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2764,17 +2764,28 @@ function _licFromMeta(em){
   const lic=em?.LicenseShortName?.value||_licLabel(code);
   return {code, credit:(code==="cc0"?`${author||"Wikimedia Commons"}, CC0`:`© ${author||"Wikimedia Commons"}, ${lic}`)};
 }
-// Many Commons files at once (50 a request): Map of file name → {code, credit}.
+// v112: paintings, plates and museum specimens aren't photos of the bird. Commons says so in its categories
+// ("Hydrornis caeruleus (illustrations)", "Files from the Biodiversity Heritage Library", "PD-old"), the file name
+// ("… (Plate V) …") or an old date. Those are skipped, so iNaturalist's photo is used instead.
+const _ART_RX=/\b(illustrations?|paintings?|drawings?|lithographs?|engravings?|etchings?|watercolou?rs?|artworks?|monograph|biodiversity heritage library|pd-old|pd-art|taxidermy|specimens?|museum skins?|stamps? of)\b|\bplate[\s_]+(?:[ivxlc]+|\d+)\b|\(plate\b/i;
+function _isArtwork(em,file){
+  const text=[em?.Categories?.value,em?.ObjectName?.value,file].map(x=>String(x||"").replace(/<[^>]*>/g," ").replace(/_/g," ")).join(" | ");
+  if(_ART_RX.test(text)) return true;
+  const y=/\b(1[0-8]\d\d)\b/.exec(String(em?.DateTimeOriginal?.value||"").replace(/<[^>]*>[\s\S]*$/,""));
+  return !!(y&&+y[1]<1900); // made before 1900: a painting or a plate, not a photo
+}
+// Many Commons files at once (50 a request): Map of file name → {code, credit, art}.
 async function _commonsLicenses(files,timeout=7000){
   const out=new Map(), names=[...new Set(files.filter(Boolean))];
   for(let i=0;i<names.length;i+=50){
     const chunk=names.slice(i,i+50);
     try{
-      const d=await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(chunk.map(f=>"File:"+f).join("|"))}&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName|Artist&format=json&origin=*`,{timeout,label:"Bird photos"});
+      const d=await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(chunk.map(f=>"File:"+f).join("|"))}&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName|Artist|Categories|ObjectName|DateTimeOriginal&format=json&origin=*`,{timeout,label:"Bird photos"});
       const back={}; (d?.query?.normalized||[]).forEach(x=>{back[x.to]=x.from;});
       Object.values(d?.query?.pages||{}).forEach(pg=>{
-        const lic=_licFromMeta(pg?.imageinfo?.[0]?.extmetadata);
+        const em=pg?.imageinfo?.[0]?.extmetadata, lic=_licFromMeta(em);
         const asked=chunk.length===1?chunk[0]:(back[pg.title]||pg.title||"").replace(/^File:/,"");
+        if(lic&&_isArtwork(em,asked||pg.title)) lic.art=true;
         if(lic) chunk.forEach(f=>{ if(f===asked||f.replace(/_/g," ")===asked.replace(/_/g," ")) out.set(f,lic); });
       });
     }catch(_){}
@@ -2834,13 +2845,14 @@ async function _inatTaxonPhotos(tx,max=7,timeout=6000){
 
 // Thumbnails remembered between launches, with their credit (v108: a new key, so the old unchecked ones
 // are never shown again; they're cleared once at start-up).
-function _thumbCacheGet(sci){ try{ const v=sci&&JSON.parse(localStorage.getItem('bth3:'+sci)||"null"); return v&&v.u&&v.c?_keepPhoto(v.u,v.c):null; }catch{ return null; } }
-function _thumbCacheSet(sci,url){ try{ const c=_creditOf(url); if(sci&&url&&c) localStorage.setItem('bth3:'+sci,JSON.stringify({u:url,c})); }catch{} }
+function _thumbCacheGet(sci){ try{ const v=sci&&JSON.parse(localStorage.getItem('bth4:'+sci)||"null"); return v&&v.u&&v.c?_keepPhoto(v.u,v.c):null; }catch{ return null; } }
+function _thumbCacheSet(sci,url){ try{ const c=_creditOf(url); if(sci&&url&&c) localStorage.setItem('bth4:'+sci,JSON.stringify({u:url,c})); }catch{} }
 (function _dropUncheckedPhotos(){ try{
   // v109: thumbnails now come from Wikipedia first (bth3:), so the older choices are cleared once too
-  if(localStorage.getItem('birden_photos_v109')) return;
-  Object.keys(localStorage).filter(k=>k.startsWith('bth:')||k.startsWith('bth2:')).forEach(k=>localStorage.removeItem(k));
-  localStorage.setItem('birden_photos_v108','1'); localStorage.setItem('birden_photos_v109','1');
+  // v112: and once more (bth4:), so a painting chosen before is replaced
+  if(localStorage.getItem('birden_photos_v112')) return;
+  Object.keys(localStorage).filter(k=>/^bth[23]?:/.test(k)).forEach(k=>localStorage.removeItem(k));
+  ['birden_photos_v108','birden_photos_v109','birden_photos_v112'].forEach(k=>localStorage.setItem(k,'1'));
 }catch(_){} })();
 
 // ── FAST SINGLE-REQUEST THUMBNAIL RESOLVER ──
@@ -2883,7 +2895,7 @@ async function _wikiFlush(){
     [...(q.normalized||[]),...(q.redirects||[])].forEach(x=>{to[x.from]=x.to; if(x.tofragment)sect.add(x.from);}); // a section of another bird's page isn't this bird
     const pics=Object.values(q.pages||{}).filter(p=>{const u=p.thumbnail?.source;return u&&p.pageimage&&_isGoodPhoto(u)&&!/\.(svg|gif|tiff?)\b/i.test(u);});
     const lics=await _commonsLicenses(pics.map(p=>p.pageimage));   // v108: only openly licensed photos, with their credit
-    pics.forEach(p=>{const l=lics.get(p.pageimage); if(l&&_PHOTO_OK.has(l.code)) img[p.title]=_keepPhoto(p.thumbnail.source,l.credit);});
+    pics.forEach(p=>{const l=lics.get(p.pageimage); if(l&&!l.art&&_PHOTO_OK.has(l.code)) img[p.title]=_keepPhoto(p.thumbnail.source,l.credit);});
     answered=true;
     titles.forEach(t=>{let k=t,bad=false;for(let i=0;i<4&&to[k];i++){if(sect.has(k))bad=true;k=to[k];}out[t]=bad?null:img[k]||null;});
   }catch(_){/* each bird falls back to its own lookup */}
@@ -3033,7 +3045,7 @@ async function _wikiLeadPhoto(titles,{clean=_PACK_CLEAN_LICENSES,timeout=7000,si
       const url=pg?.thumbnail?.source, file=pg?.pageimage;
       if(!url||!_isGoodPhoto(url)) continue;
       const lic=file?await _packWikiImageLicense(file,timeout):null;
-      if(lic&&clean.has(lic.code))
+      if(lic&&!lic.art&&clean.has(lic.code)) // v112: never a painting or a plate
         return {url, license:lic.code, attribution:lic.credit||"Wikimedia Commons", source:"wikipedia"};
     }
   }catch(_){}

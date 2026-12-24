@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v111**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v112**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v111 added**
+**What v94 to v112 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -174,6 +174,16 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     look, and colours people also report (gloss, females, loose names) count for a bit less than main ones.
     Pink added. Details under "Describe data" below. `traits.json` grew from about 350 KB to 930 KB (about
     120 KB compressed); first load and offline launch checked.
+- **v112 (no paintings as bird photos, 24 Dec 2026)**
+  - Some Wikipedia lead images are old paintings or plates (Giant Pitta's is an 1890s plate). The Commons licence
+    lookup now also reads the file's categories, title and date; a file counts as artwork (`_isArtwork`) if they
+    mention illustrations, paintings, drawings, lithographs, plates ("Plate V"), the Biodiversity Heritage Library,
+    PD-old, specimens or taxidermy, or it was made before 1900. Artwork is skipped in the list thumbnail (single
+    and batch lookups), the card's first slide, offline packs and share moment, so iNaturalist's photo is used.
+  - Checked against 715 real lead images (Melaka, Norfolk, Cape May, Camargue): 2 flagged, both rightly (a
+    Keulemans painting for Red-throated Sunbird, a Crossley ID Guide plate for Black Scoter).
+  - Thumbnail cache key is now `bth4:`, so earlier choices were replaced once. Offline packs downloaded before
+    v112 keep their photos until they're downloaded again. Test: `tests/fixes-v112.spec.mjs`.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.

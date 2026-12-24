@@ -128,6 +128,7 @@ Goal: no half-wired or embarrassing-in-review features.
       tried again; Chestnut-breasted Malkoha and Greater Coucal show for Medium + blue + brown.
 - [x] v111: Describe colours for nearly every species, weights never matched across families, long light birds
       count as the size they look, "also reported" colours, pink. Sightings test 83% Best matches (v110: 64%).
+- [x] v112: paintings, plates and specimens from Wikipedia are skipped as bird photos; iNaturalist instead.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.
