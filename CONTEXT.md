@@ -3,21 +3,22 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v105**). Last refreshed 20 Dec 2026.
+> to the newest `birden_vNN.html`; the number is in the "Newest version" row of section 0).
+> Last refreshed 24 Dec 2026.
 > **Short on time? Read section 0.** It says where things stand and what is left.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
 
-## 0. Where we are (21 Dec 2026): start here
+## 0. Where we are (24 Dec 2026): start here
 
 **In one line:** the app is close to ready for a few friends to try; the App Store comes after that.
 
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v113**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
-| On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
+| Newest version | **v114**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| On the owner's iPhone | **v108 or v109**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
 
@@ -25,7 +26,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v113 added**
+**What each version since v94 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -189,6 +190,13 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     Penang), because birds without a POOL entry default to common. The card now says "Area list · Recorded in this
     area", or "This month · Seen in the area this month" for the 30-day list, like the Describe list. Birds you've
     logged and birds flagged rare nearby keep their usual label. Checked in `tests/search-area.spec.mjs`.
+- **v114 (the area list survives weak signal, 24 Dec 2026)**
+  - Trying again no longer empties a list that had already loaded. The "some birds may be missing" line shows only
+    when the area's checklist isn't in: it has every bird recorded there, so a missing 30-day list (or being offline
+    with a saved checklist) hides nothing. Either list is still tried again.
+  - Moving to a new place drops the old place's birds at once (`_idNewPlace()`). Before, they stayed in Describe and
+    search until the new lists arrived. A slow answer for the old place is ignored (`_movedFrom()`, more than 2 km).
+  - Checked in `tests/search-area.spec.mjs`.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -214,7 +222,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 **What's left, in order**
 
 *Before friends try it*
-1. On the iPhone (v107), remove a sighting in the bird card and close Birden at once, then reopen. (Checked in the
+1. Put the newest version on the iPhone (see the table above for what's on it now), then remove a sighting in the bird card and close Birden at once, then reopen. (Checked in the
    Simulator 21 Dec 2026: My Birds layout, gallery controls and peek, the Call button with a real recording, one
    tap on Resume, "Finding you…", the location arrow.) Also try Undo after logging, "Where to look", choosing a photo, Larger Text, nearby birds, an offline region download, **Share moment** (including Save Image) and
    **Change password**.
@@ -408,7 +416,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   of them should call `_profFold(name,true)` first.
 - **Share an idea (v95)** — one text box, signed in or out, 3 a day per device (v96). Saves to the Supabase table
   `suggestions` (`supabase/migrations/20261218_suggestions.sql`). The app can only add rows; read them in
-  Table Editor → suggestions. `BUILD` (now "v105") is sent along, so change it with every new version.
+  Table Editor → suggestions. `BUILD` (the newest version's number) is sent along, so change it with every new version.
 
 ### Identify (central FAB)
 - The binoculars button only scrolls: it opens Discover with the whole "Identify a bird" card just below
@@ -458,7 +466,7 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v107.html` (~10,100 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — the newest `birden_vNN.html` (section 0; ~10,400 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
@@ -825,8 +833,8 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-The website is on **v93**. **v94 to v105** (`index.html`, sw cache `birden-shell-v105`) are on the branch
-`v94-photo-id`, in one pull request. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
+The website is on **v93**. Everything since (`index.html`, with a matching `birden-shell-vNN` cache in `sw.js`) is on the
+branch `v94-photo-id`, in one pull request; section 0 has the newest version. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
 remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 

@@ -120,5 +120,5 @@ R.noPageErrors = errs.length === 0;
 await browser.close();
 console.log(JSON.stringify(R, null, 1)); errs.forEach(e => console.log('ERR', e));
 const pass = Object.values(R).every(Boolean);
-console.log(pass ? '\n✅ SAFETY v113 PASSED' : '\n❌ SAFETY v113 FAILED: ' + Object.keys(R).filter(k => !R[k]));
+console.log(pass ? '\n✅ SAFETY v114 PASSED' : '\n❌ SAFETY v114 FAILED: ' + Object.keys(R).filter(k => !R[k]));
 process.exit(pass ? 0 : 1);

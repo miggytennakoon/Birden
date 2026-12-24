@@ -11,7 +11,7 @@ nudges), and remove the pressuring ones (streak-guilt, leaderboards, grind).
 self-contained, with a clear "Done when." Check items off as we go. Phases 0–3 make
 the app *worth* shipping; Phase 4 ships it; Phase 5 is post-launch.
 
-**Where we are (21 Dec 2026):** v106 on a branch, v93 live. Phases 0 to 3 and offline packs are done, and
+**Where we are (24 Dec 2026):** newest version on a branch (its number is in CONTEXT.md, section 0), v93 live. Phases 0 to 3 and offline packs are done, and
 we're in Phase 4. The ordered to-do list is in `CONTEXT.md` section 0; this file keeps the history and detail.
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
@@ -130,6 +130,7 @@ Goal: no half-wired or embarrassing-in-review features.
       count as the size they look, "also reported" colours, pink. Sightings test 83% Best matches (v110: 64%).
 - [x] v112: paintings, plates and specimens from Wikipedia are skipped as bird photos; iNaturalist instead.
 - [x] v113: area-list birds' cards say "Area list" or "This month", not "Common · Seen often here".
+- [x] v114: retrying keeps area lists that had loaded; moving place drops the old place's birds at once.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.
@@ -515,7 +516,7 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Real size data point:** a live download of 3 UK species gave ~76 KB per species (iNat `medium` 44–128 KB + text), so a full UK pack (~900 species) is roughly **65–70 MB**. Use this for the size estimate. If that's too heavy, consider iNat `small` (~240 px) for pack photos, which should roughly halve it.
 
 ## Reference — current stack (so future-me remembers)
-- **Single file:** `birden_v106.html` (identical to `index.html`).
+- **Single file:** the newest `birden_vNN.html` (identical to `index.html`).
 - **Hosting:** GitHub `miggytennakoon/Birden` → Netlify auto-deploy (`birden-app.netlify.app`).
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache.
 - **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** removed (v81).

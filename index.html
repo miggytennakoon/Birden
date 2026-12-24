@@ -1840,7 +1840,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v113"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v114"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -4538,6 +4538,8 @@ async function fetchEB(opts){
   // Clear stale eBird data from previous location immediately
   ebBirds=[];
   _ebRaw=[];
+  const at=loc;
+  if(loc.lat!=null)_idNewPlace();
   document.getElementById("bcount").textContent="loading…";
   // Show radar scanning state — only when we're online and not refreshing quietly.
   const radarEl=document.getElementById("radar-list");
@@ -4548,6 +4550,7 @@ async function fetchEB(opts){
       `${API.ebird}/data/obs/geo/recent?${_nearLL()}&maxResults=80&dist=30&back=7`,
       {timeout:9000,label:"Nearby sightings"}
     );
+    if(_movedFrom(at))return; // v114: a slow answer for the old place never replaces the new one's
     if(Array.isArray(d)){
       _ebRaw=d; // store raw for radar
       // Deduplicate by sciName for bird list
@@ -4578,7 +4581,7 @@ async function fetchEB(opts){
       window._radarFailed=false;
       _radarSaveLast(d);
     }else{_ebRaw=[];window._radarFailed=true;}
-}catch(_){_ebRaw=[];window._radarFailed=true;}
+}catch(_){if(_movedFrom(at))return;_ebRaw=[];window._radarFailed=true;}
 
 if (!window._ebRenderedOnce) {
   buildRender();
@@ -4636,24 +4639,37 @@ async function _idLoadChecklist(){
   }
   return null;
 }
+// v114: a real move, not GPS drift (gpsLocate uses the same 2 km)
+const _movedFrom=at=>!loc||loc.lat==null||haversineKm(at.lat,at.lng,loc.lat,loc.lng)>2;
+// v114: a new place drops the old place's birds at once, before its own lists arrive.
+function _idNewPlace(){
+  const key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
+  if(!_idExtrasState||_idExtrasState.key===key)return;
+  ebMonth=[];idChecklist=null;_idExtrasFor=null;_idExtrasState=null;
+  allB=allB.filter(b=>!["nearby","month","region"].includes(b._tag));window.allB=allB;
+  if(filt.size.length||filt.colors.length||filt.beh.length||filt.hab.length||window._describeQ)renderBirds();
+}
 async function _idLoadExtras(){
   if(!loc||loc.lat==null)return;
   const key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
   if(_idExtrasFor===key)return;
-  _idExtrasFor=key;ebMonth=[];idChecklist=null;
+  const at=loc;
+  _idExtrasFor=key;
+  if(!_idExtrasState||_idExtrasState.key!==key){ebMonth=[];idChecklist=null;} // a new place starts empty; a retry keeps what already loaded
   _idExtrasState={key,st:"loading"};
   const month=navigator.onLine?fetchJSON(
     `${API.ebird}/data/obs/geo/recent?${_nearLL()}&dist=50&back=30`,
     {timeout:10000,label:"Nearby sightings"}):Promise.resolve(null);
   let m=null,cl=null;
   try{ [m,cl]=await Promise.all([month.catch(()=>null),_idLoadChecklist().catch(()=>null)]); }catch(_){}
-  if(_idExtrasFor!==key){ if(_idExtrasState&&_idExtrasState.key===key)_idExtrasState=null; return; } // location changed while we waited
-  ebMonth=Array.isArray(m)?m:[];
-  idChecklist=cl;
+  if(_idExtrasState?.key!==key)return; // another place was asked for while we waited (a second try at the same place still counts)
+  if(_movedFrom(at)){_idExtrasState=null;_idExtrasFor=null;return;} // moved, and the new place hasn't asked yet
+  if(Array.isArray(m))ebMonth=m;
+  if(cl)idChecklist=cl;
   // v110: a failed load is tried again on the next refresh (an empty list is a real answer, not a failure)
   const failed=!Array.isArray(m)||!cl;
   if(failed)_idExtrasFor=null;
-  _idExtrasState={key,st:failed?"failed":"ok"};
+  _idExtrasState={key,st:idChecklist?"ok":"failed"}; // the checklist has every bird recorded here, so nothing is missing once it's in
   buildRender();
   const ov=document.getElementById("search-overlay");
   if(ov&&ov.classList.contains("open"))soSearch(document.getElementById("so-input")?.value||""); // results appear without retyping

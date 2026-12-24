@@ -16,7 +16,7 @@ const browser = await chromium.launch().catch(() => chromium.launch({ channel: '
 const obs = (list, lat, lng) => list.map(([comName, sciName], i) => ({ speciesCode: 'c' + i, comName, sciName, locName: 'Penang', obsDt: '2026-12-20 08:00', howMany: 1, lat: lat + (i % 5) * 0.01, lng: lng + (i % 3) * 0.01, obsReviewed: false }));
 
 // A place, its 7-day list, 30-day list and checklist. state.fail makes the 30-day list and checklist fail.
-async function open({ lat, lng, sub, week, month, all, state }) {
+async function open({ lat, lng, sub, week, month, all, state, offline, saved }) {
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
   p.on('pageerror', e => { if (!NET_NOISE.test(String(e))) errs.push(String(e)); });
@@ -26,10 +26,12 @@ async function open({ lat, lng, sub, week, month, all, state }) {
     if (u.includes('localhost')) return r.continue();
     if (u.includes('/functions/v1/ebird/')) {
       if (u.includes('/data/obs/geo/recent')) {
+        if (state.away && !u.includes('lat=5.4')) { if (state.awayWeek && !/back=30/.test(u)) return json(r, state.awayWeek); await new Promise(x => setTimeout(x, state.awayDelay || 0)); return r.abort().catch(() => {}); }
+        if (!/back=30/.test(u) && state.weekDelay) await new Promise(x => setTimeout(x, state.weekDelay));
         if (/back=30/.test(u)) { if (state.delay) await new Promise(x => setTimeout(x, state.delay)); return state.fail ? r.abort() : json(r, month); }
         return json(r, week);
       }
-      if (u.includes('/product/spplist/')) { if (state.delay) await new Promise(x => setTimeout(x, state.delay)); return state.fail ? r.abort() : json(r, codes.map(x => x.code)); }
+      if (u.includes('/product/spplist/')) { if (state.delay) await new Promise(x => setTimeout(x, state.delay)); return state.fail || state.failList || state.away ? r.abort() : json(r, codes.map(x => x.code)); }
       if (u.includes('/ref/taxonomy/ebird')) {
         const want = new Set((new URL(u).searchParams.get('species') || '').split(','));
         return json(r, codes.filter(x => want.has(x.code)).map(x => ({ speciesCode: x.code, comName: x.n, sciName: x.s, category: 'species' })));
@@ -38,11 +40,13 @@ async function open({ lat, lng, sub, week, month, all, state }) {
     }
     return r.abort().catch(() => {});
   });
-  await p.addInitScript(({ lat, lng, sub }) => {
+  await p.addInitScript(({ lat, lng, sub, offline, saved }) => {
+    if (offline) Object.defineProperty(navigator, 'onLine', { get: () => false });
     if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1');
     localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_ob_v', '77');
     localStorage.setItem('birden_loc', JSON.stringify({ loc: { lat, lng, label: 'Penang, Malaysia', cc: 'MY', subdivisionCode: sub }, locRegion: 'asia' }));
-  }, { lat, lng, sub });
+    if (saved) localStorage.setItem('birden_cl_' + sub, JSON.stringify({ t: Date.now(), b: saved }));
+  }, { lat, lng, sub, offline, saved });
   await p.goto(BASE, { waitUntil: 'load' });
   await p.waitForFunction(() => Array.isArray(window.allB) && window.allB.length > 3, null, { timeout: 15000 });
   await p.waitForTimeout(state.delay ? 300 : 2000);
@@ -137,6 +141,54 @@ for (const how of ['chip', 'colour']) {
   const after = await p.evaluate(() => { filt = { size: ['medium'], colors: ['blue', 'brown'], beh: [], hab: [] }; renderBirds();
     return { has: bandBirds(allB).bestAll.some(b => b.sci === 'Phaenicophaeus curvirostris'), line: /some birds may be missing/.test(document.getElementById('blist').textContent) }; });
   R['describeRecoversFrom_' + how] = !before && after.has && !after.line;
+  await p.context().close();
+}
+
+// ── v114: a retry never loses what had loaded
+const has = (p, sci) => p.evaluate(sci => allB.some(b => b.sci === sci), sci);
+const missingLine = p => p.evaluate(() => { filt = { size: ['medium'], colors: ['blue', 'brown'], beh: [], hab: [] }; renderBirds(); return /some birds may be missing/.test(document.getElementById('blist').textContent); });
+state = { failList: true };
+p = await open({ ...penang, week, month, all, state });
+const first = await has(p, GB[1]) && !(await has(p, CB[1])) && await missingLine(p);
+state.fail = true;
+await p.evaluate(() => _idLoadExtras());
+R.retryKeepsMonthBirds = first && await has(p, GB[1]) && await missingLine(p);
+state.fail = state.failList = false;
+await p.evaluate(() => _idLoadExtras());
+R.thenEverythingLoads = await has(p, GB[1]) && await has(p, CB[1]) && !(await missingLine(p));
+await p.context().close();
+
+// ── v114: offline with the checklist saved on the phone: nothing is missing
+state = {};
+p = await open({ ...penang, week, month, all, state, offline: true, saved: all.map(([n, s]) => [s, n]) });
+R.offlineNoMissingLine = !(await missingLine(p));
+await p.evaluate(() => openSearch()); await p.waitForTimeout(300);
+R.offlineFindsMalkohas = (await search(p, 'malkoha')).rows.length === 2;
+await p.context().close();
+
+// ── v114: moving away (the new place's lists fail) never shows the old place's birds, during the load or after it
+const oldBirds = p => p.evaluate(s => allB.filter(b => s.includes(b.sci) && ['nearby', 'month', 'region'].includes(b._tag)).map(b => b.name), all.map(x => x[1]));
+const go = p => p.evaluate(() => { setAppPlace({ lat: 51.45, lng: -2.59, label: 'Bristol', cc: 'GB', country: 'United Kingdom' }); });
+state = {};
+p = await open({ ...penang, week, month, all, state });
+const before = (await oldBirds(p)).length;
+Object.assign(state, { away: true, awayWeek: obs([['European Robin', 'Erithacus rubecula']], 51.45, -2.59), awayDelay: 1500 });
+await go(p);
+const atOnce = await oldBirds(p); await p.waitForTimeout(700);
+const during = await oldBirds(p), midMsg = await p.evaluate(() => _idExtrasSt()); await p.waitForTimeout(2500);
+const afterMove = await oldBirds(p);
+R.movingDropsOldBirds = before >= 3 && !atOnce.length && !during.length && midMsg === 'loading' && !afterMove.length && await has(p, 'Erithacus rubecula');
+if (!R.movingDropsOldBirds) console.log({ before, atOnce, during, midMsg, afterMove });
+await p.context().close();
+
+// ── v114: the old place's own lists are still on their way when you move
+for (const slow of ['area', 'week']) {
+  state = slow === 'area' ? { delay: 2500 } : {};
+  p = await open({ ...penang, week, month, all, state });
+  if (slow === 'week') { state.weekDelay = 2000; await p.evaluate(() => { fetchEB(); }); await p.waitForTimeout(200); }
+  Object.assign(state, { away: true, awayWeek: obs([['European Robin', 'Erithacus rubecula']], 51.45, -2.59) });
+  await go(p); await p.waitForTimeout(4000);
+  R['lateOldAnswerIgnored_' + slow] = !(await oldBirds(p)).length && await p.evaluate(() => _ebRaw.length === 1 && _ebRaw[0].comName === 'European Robin' && !ebMonth.length && !idChecklist);
   await p.context().close();
 }
 
