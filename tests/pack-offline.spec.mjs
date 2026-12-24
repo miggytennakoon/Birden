@@ -14,7 +14,7 @@
 // Run: node tests/pack-offline.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
 const { chromium } = pkg;
-const BASE = 'http://localhost:8777/birden_v93.html';
+const BASE = 'http://localhost:8777/birden_v114.html';
 // A real (tiny, solid green) PNG so the saved photo actually renders.
 const IMG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAIAAABqVuVZAAAAeklEQVR4nO3QMQ0AIADAMISiASGoxgEPBzuaTMDSMffSpfH9IB4gQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQG8dFGLh0i5ikDQAAAAASUVORK5CYII=', 'base64');
 
@@ -46,7 +46,7 @@ const run = async () => {
     m = url.match(/rest_v1\/page\/summary\/(.+)$/);
     if (m) return json({ type: 'standard', extract: 'A small bird of reed beds and hedgerows. It sings from low cover. It feeds on insects.' });
     if (/s3\.amazonaws\.com\/.*medium\.jpg/.test(url)) return route.fulfill({ contentType: 'image/png', body: IMG });
-    if (/api\.ebird\.org\/v2\/data\/obs/.test(url)) return json([]);   // no live sightings needed
+    if (/functions\/v1\/ebird\/data\/obs/.test(url)) return json([]);   // no live sightings needed
     if (/nominatim/.test(url)) return json({ address: { country_code: 'gb', country: 'United Kingdom' } });
     if (/inaturalist|wikipedia|wikimedia|macaulay|cornell|supabase|ipwho|ipapi|ip-api|sunrise|open-meteo|xeno-canto|hf\.space/.test(url)) return json({});
     return route.continue();
@@ -112,7 +112,7 @@ const run = async () => {
       savedLabel: /Saved/.test(document.getElementById('dp-rar')?.innerText || '') && !/Seen often here/.test(document.getElementById('dp-rar')?.innerText || ''),
       credit: /Photo: \(c\) Photographer/.test(gtext),
       text: /reed beds/.test(document.getElementById('dp-learn')?.innerText || ''),
-      textCredit: /Text: Wikipedia \(CC BY-SA\)/.test(document.getElementById('dp-learn')?.innerText || ''),
+      textCredit: /From Wikipedia \(CC BY-SA\)/.test(document.getElementById('dp-learn')?.innerText || ''),
     };
 
     // E2 — a listed bird with no saved photo gets the offline silhouette, not a blank

@@ -3,8 +3,247 @@
 > **Purpose of this file:** Complete context for a Claude project about Birden, so
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
-> to the newest `birden_vNN.html`, currently **v93**). Last refreshed 16 Dec 2026 (v93: removing a bird sticks, in the account too; Step outside removed).
+> to the newest `birden_vNN.html`; the number is in the "Newest version" row of section 0).
+> Last refreshed 24 Dec 2026.
+> **Short on time? Read section 0.** It says where things stand and what is left.
 > If this file and the code ever disagree, the code wins — but tell the human.
+
+---
+
+## 0. Where we are (24 Dec 2026): start here
+
+**In one line:** the app is close to ready for a few friends to try; the App Store comes after that.
+
+| | |
+|---|---|
+| Live website | **v93**, from `main` |
+| Newest version | **v114**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
+| Contact address | `birden.app@gmail.com` |
+| App Store | Not started: needs the paid Apple Developer Program |
+
+**How we ship now:** test through Xcode, not Netlify. Work is committed to the branch and copied in with
+`npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
+live website. Branch commits and the pull request title end in `[skip netlify]`.
+
+**What each version since v94 added**
+- **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
+- **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
+- **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
+- **v97** Every sighting's day is the phone's local day.
+- **v98** Time-of-day badges use the hour a bird was really logged.
+- **v99** Account sightings can only be read by their owner. Community numbers and the website feed come from two
+  functions that never return coordinates.
+- **v100** Share moment works (both buttons were broken before): one finished picture, seen before it's shared.
+- **v101** "Forgot password?" explains plainly that there's no reset link. Change password in Settings. TestFlight
+  tidy-ups: the encryption answer and a privacy manifest. Share moment uses Wikipedia's lead photos (30 of 30 birds
+  tried had a good one) and no longer shows a drawing.
+- **v102** The community numbers and feed stay hidden until 10 people have joined.
+- **v103** eBird calls go through our own server function. The key is out of the app, and only a rough place
+  (about 1 km) is sent. Live since 19 Dec 2026 with a new key; nearby birds checked in the Simulator.
+- **v104** Reminder notes are never cut short: only whole quotes of 72 characters or fewer (17 of the 26), a different
+  one each day.
+- **v105** Text from the network can't run code: bird pages, lists, regions and map popups all escape it. The app no
+  longer writes to the shared bird text. The old Friends code is deleted. Tapping an endemic on Profile opens it again.
+  Its migration, `20261221_lock_down.sql`, was **applied by the owner on 21 Dec 2026** and checked: only the read
+  policy is left on the bird text, `friendships` is gone, the username check and both indexes are there.
+- **v106, part one (safety and data)**
+  - The website's community feed shows a region or country, never a place name (some ended in exact coordinates).
+    Place names lose any trailing coordinates in eBird imports, new sightings and the Where list.
+  - Regions found on the phone are added to the account's sightings (only the two region columns can be changed).
+  - Discover without eBird shows only birds tagged for the area ("Common birds for Malaysia"), no Mallard or Canada
+    Goose in Kuala Lumpur, and the eBird credit hides when nothing came from eBird.
+  - Bird pages: "From Wikipedia (CC BY-SA)" link, and the built-in fact shows if nothing answers in 6 seconds.
+  - The eBird function has a daily total for everyone (`EBIRD_DAILY_TOTAL`, default 20,000). Needs a redeploy.
+  - The iPhone privacy manifest lists what's collected (`docs/APP_STORE_PRIVACY.md` has the App Store answers).
+  - Text follows the iPhone's Larger Text setting, the website can be zoomed, tap areas are 44 pt, and the
+    binoculars button never covers the last row.
+  - **Applied by the owner on 21 Dec 2026, and checked:** `20261222_feed_and_regions.sql` (the feed returns only
+    region and country, 14 rows, none with coordinates; only the two region columns can be updated, by their owner),
+    `docs/sql/remove_duplicate_sightings.sql` (192 → 175 sightings, no repeats left, unique index in place), and the
+    `ebird` redeploy (the hotspot route answers with public spots only).
+- **v106, part two (polish and small comforts)**
+  - Onboarding: "No checklists. No timers. No pressure." UK metropolitan boroughs and unitary authorities show
+    their county; a place is never shown as a bare code (the country instead).
+  - Photos and map tiles have their own cache of about 300, oldest out first, kept across updates.
+  - Endemics sheet: photo thumbnails, "Sri Lanka · 1 Apr 2026", grouped by country, rows are real buttons.
+    The bird card says "Found only in Sri Lanka".
+  - Bird card: round ⤢ and ✕ buttons side by side at the top right; only ✕ when there's no photo.
+  - "Seen nearby recently" / "Not usually here this month" (nothing when unknown), and "Where to look": up to three
+    public eBird hotspots within 30 km in the last 30 days, each opening Apple Maps. Offline with a pack: "In your
+    offline region's list". Needs the `ebird` redeploy (new route, cached an hour).
+  - Undo for about 6 seconds after logging (same rules as removing; nothing reaches the account until it's final),
+    with a soft tap. A hand-picked place is remembered for 2 hours ("At: Taman Tugu · Change").
+  - "Choose a photo" reads the photo's own date and place on the phone ("From your photo: Kepong, 14 Dec").
+    Whether iPhone keeps the location in a chosen photo depends on the picker; the date usually comes through.
+  - My Birds search matches places too. "Hear its call" plays and stops, credits the recordist, and stops when the
+    card closes or Birden goes to the background. (No built-in bird has a recording ID yet, so it rarely shows.)
+  - Photos show the whole bird over a soft blur of themselves: on the card, full screen and in Share moment.
+- **v107 (from phone testing)**
+  - "Map sighting" is gone; "Where to look" replaces it. It's now one soft card like "About this bird", with a pin,
+    place names that wrap (no "…"), "4 km away · 2 days ago" underneath, a chevron, 44 pt rows, thin lines between
+    rows only and the eBird credit inside at 12 px. Still nothing when nothing is known.
+  - **Removing a sighting in the bird card now sticks.** Before, during the 6-second Undo the phone kept the old
+    list on disk, so when iPhone closed Birden without warning the sighting came back. Now the card and the My Birds
+    list both save the removal at once and mark it for the account; the account changes once Undo is over (or on
+    the next launch). A pull from the account during Undo leaves it out and keeps Undo open.
+  - **Bird calls:** a calm "Call" button beside the name (44 pt), "Stop" while playing, stops when the card closes
+    or Birden goes to the background, and hidden when there's no recording. Recordings come from Wikimedia Commons
+    (CC BY, CC BY-SA, CC0 or public domain only, credited under the name), looked up by scientific name and
+    remembered for a week. xeno-canto's free API has closed (its new one needs a key) and Macaulay audio sits behind
+    a bot check, so neither is used. Common birds like the Myna, Robin and House Sparrow have recordings; some
+    (Sri Lanka Junglefowl) don't, and then the button stays hidden.
+  - Photo gallery: counter, dots, arrows and ⤢ show on first open (they sit on their own layer above the photos),
+    and the first gallery of a visit gives a gentle peek at the next photo (not with Reduce Motion).
+  - **The Community Sightings feed is removed.** Why it never showed: the iPhone app hides it (other people's names
+    would need report and block tools, Apple 1.2), and on the website it waits for 10 people; the account has 1.
+    The community numbers stay (also from 10 people). The unused `community_feed()` database function was dropped (applied and checked 21 Dec 2026).
+  - "Use where I am now" has a location arrow. Photo ID lets you choose one photo only.
+  - **One tap is enough.** Checked in the Simulator on 21 Dec 2026, which showed the real causes:
+    - Download and Resume: the first tap did start, but the button stayed "Download" for a few seconds while the
+      species list loaded, so it looked dead. A second tap could start it twice. Now "Getting the species list…"
+      and Pause show at once, and repeat taps are ignored. A **Cancel** button sits beside Pause: it stops the
+      download and removes what was saved ("Cancelled. Nothing saved for India."). It asks first if a resumed
+      download already had birds, and never shows while updating a saved country. "Pausing…" / "Cancelling…"
+      show at once. Rows also no longer get swapped out under the finger.
+    - "Use where I am now" in the header's place sheet: it waited silently for a precise GPS fix. Now it says
+      "Finding you…" at once and asks for a quicker, town-level fix (enough for nearby birds).
+    - In the place list and the offline list a tap acts when the finger lifts, so closing the keyboard can't
+      swallow it.
+  - Gallery dots sit above the photo credit (they overlapped it).
+  - My Birds: "Where" sits to the right of the search box; the species count is under the stats.
+
+- **v108 (legal and privacy, from the 21 Dec 2026 audit)**
+  - **Photos are openly licensed and credited.** Macaulay Library photos are gone (they need each contributor's
+    permission). The bird card, full screen and the list thumbnails only use iNaturalist or Wikimedia Commons photos
+    whose own licence is CC0, CC BY or CC BY-SA, plus CC BY-NC / BY-NC-SA while `ALLOW_NC = true`. **Set `ALLOW_NC`
+    to false before any paid plan, supporter tier or ads.** Each slide shows its own credit ("Photo: © Jane Doe,
+    CC BY"), 12 px, clear of the dots. A photo with no known credit is never shown. Thumbnails saved before v108
+    (`bth:` keys) are dropped once; the new ones (`bth2:`) keep their credit. Offline packs stay strict (no NC).
+    Fixed on the way: Commons "CC BY-NC" was read as plain CC BY, and the full-screen viewer threw an error on open.
+  - **Profiles are private** (`20261224_private_profiles.sql`): a signed-in person reads only their own row;
+    usernames are checked with `username_available(name)`, which answers yes or no only (applied 21 Dec 2026).
+    The owner doesn't own `birden.app`, so new accounts use `@birden.invalid`.
+  - **Privacy page** has who's responsible ("Migara Tennakoon, an independent developer from the United Kingdom"), why data is used, how long
+    it's kept, rights (ICO, Malaysia's PDP Commissioner, EU authorities), where it's stored (Supabase in Mumbai,
+    Anthropic in the US) and children ("made for adults and teens"). A **Bahasa Malaysia** copy is at
+    `/privacy/ms/`, linked both ways; it needs a check by a native speaker.
+  - **Retention** (`20261224_retention.sql`): a daily pg_cron job deletes `photo_id_log` rows and `photo_id_usage`
+    counters (photo ID and eBird, kinds user/device/ip/total) older than 90 days, and ideas older than 2 years.
+  - **Guests' list on iPhone:** a guest's `birden_ll` and `birden_fl` are also written to `birden_guest.json` in
+    the app's Data folder, and read back at start-up if web storage comes back empty.
+  - **Sign-in addresses:** new accounts use `name@birden.invalid` (can never receive mail). Sign-in tries that,
+    then the old `name@birden.app`, so existing accounts keep working.
+  - **Account picture:** a kingfisher (`assets/kingfisher.svg`, from SVG Repo) on a soft round background. Each
+    account gets its own background colour, its own blue (teal to indigo) and a slightly different orange, all
+    worked out from its id, so it never changes. Guests get the kingfisher as drawn.
+  - OSM map tiles use `tile.openstreetmap.org` (no a/b/c). The header says "Near you" instead of bare coordinates.
+    App Store keywords: no "eBird"; birdwatch and birdsong added; an age rating note (expect 4+).
+
+- **v109 (clearer first photos, from the 21 Dec 2026 photo check of 35 birds)**
+  - The list thumbnail and the card's first slide are **Wikipedia's lead photo** when there is one (a clear adult
+    bird for all 35 checked, licence checked, never non-commercial), at 960 px on the card. iNaturalist is the
+    fallback. Thumbnails use a new cache key (`bth3:`), so older choices were replaced once.
+  - Then up to 7 iNaturalist photos of **adult birds from research-grade observations**, most-liked first (life
+    stage: adult), one per observation; the taxon's own photos only if that request fails. Checked in the
+    Simulator: the observations request works from the iOS app. Most-liked can still mean a striking close-up
+    (Goldfinch's two red faces is slide 2).
+  - iNaturalist names: a taxon also matches on the name iNaturalist says it matched (eBird's Troglodytes
+    troglodytes is its Nannus troglodytes), then on the common name. iNaturalist lists the American Goldfinch first
+    for Carduelis carduelis; the right bird is still picked.
+  - With these, turning `ALLOW_NC` off later still leaves every bird a Wikipedia photo first.
+  - A bird that the shared Wikipedia lookup already answered for isn't asked about again on its own.
+- **v110 (search and Describe find the birds recorded in your area, 24 Dec 2026)**
+  - The bug: in Penang, "Malkoha" in the header search said "No birds found". Search only looked at the last 7
+    days (30 km, at most 80 rows), POOL and offline packs. And if the area's 30-day list or checklist failed to
+    load (weak signal), it was never tried again at that place, so Describe quietly used a short list.
+  - Search now also looks at the area's 30-day list (marked nearby) and checklist (not nearby) once something is
+    typed. Nearby birds go first before the cut to 35. The default search view and "All Birds Near You" are
+    unchanged.
+  - A failed load is tried again the next time: opening search, tapping a Describe chip or a colour. Not from
+    `renderBirds()` or `buildRender()`, which the loader calls itself. No timers or retry loops. An empty list
+    is a real answer.
+  - Search says "Still loading the birds for your area…" while the lists load, and "Couldn't load the full list
+    for your area. Check your signal and try again." if they failed; "No birds found" only when they loaded.
+    Results appear without retyping when the lists arrive. Describe shows one quiet line when the list is missing.
+  - Chestnut-breasted Malkoha: medium, green/brown/blue/orange/grey (42–49 cm, wings can look blue). Greater
+    Coucal's POOL colours are black, brown and blue (glossy blue-black), so both show for Medium + blue + brown.
+  - Test: `tests/search-area.spec.mjs`.
+- **v111 (better bird sizes and colours in Describe, worldwide, 24 Dec 2026)**
+  - Colours for nearly every species (most of Africa, South America and East Asia had none), the right weights
+    for 109 renamed birds, long light birds (malkohas, magpies, treepies, coucals) count as the bigger size they
+    look, and colours people also report (gloss, females, loose names) count for a bit less than main ones.
+    Pink added. Details under "Describe data" below. `traits.json` grew from about 350 KB to 930 KB (about
+    120 KB compressed); first load and offline launch checked.
+- **v112 (no paintings as bird photos, 24 Dec 2026)**
+  - Some Wikipedia lead images are old paintings or plates (Giant Pitta's is an 1890s plate). The Commons licence
+    lookup now also reads the file's categories, title and date; a file counts as artwork (`_isArtwork`) if they
+    mention illustrations, paintings, drawings, lithographs, plates ("Plate V"), the Biodiversity Heritage Library,
+    PD-old, specimens or taxidermy, or it was made before 1900. Artwork is skipped in the list thumbnail (single
+    and batch lookups), the card's first slide, offline packs and share moment, so iNaturalist's photo is used.
+  - Checked against 715 real lead images (Melaka, Norfolk, Cape May, Camargue): 2 flagged, both rightly (a
+    Keulemans painting for Red-throated Sunbird, a Crossley ID Guide plate for Black Scoter).
+  - Thumbnail cache key is now `bth4:`, so earlier choices were replaced once. Offline packs downloaded before
+    v112 keep their photos until they're downloaded again. Test: `tests/fixes-v112.spec.mjs`.
+- **v113 (honest label on area-list birds, 24 Dec 2026)**
+  - A bird known only from the area's checklist said "Common · Seen often here" on its card (Giant Pitta in
+    Penang), because birds without a POOL entry default to common. The card now says "Area list · Recorded in this
+    area", or "This month · Seen in the area this month" for the 30-day list, like the Describe list. Birds you've
+    logged and birds flagged rare nearby keep their usual label. Checked in `tests/search-area.spec.mjs`.
+- **v114 (the area list survives weak signal, 24 Dec 2026)**
+  - Trying again no longer empties a list that had already loaded. The "some birds may be missing" line shows only
+    when the area's checklist isn't in: it has every bird recorded there, so a missing 30-day list (or being offline
+    with a saved checklist) hides nothing. Either list is still tried again.
+  - Moving to a new place drops the old place's birds at once (`_idNewPlace()`). Before, they stayed in Describe and
+    search until the new lists arrived. A slow answer for the old place is ignored (`_movedFrom()`, more than 2 km).
+  - Checked in `tests/search-area.spec.mjs`.
+
+**Set up in the dashboards (done)**
+- Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
+- Supabase: photo ID, suggestions, photo ID switch and private sightings (v99) migrations applied. Private
+  sightings was checked on 18 Dec 2026: a signed-out stranger gets 0 rows, the owner still sees all of theirs.
+  The live v93 website's community numbers and feed are off until v99 goes there; sync still works.
+- "Confirm email" is off (it must stay
+  off, because accounts use made-up addresses). Minimum password length set to 8 (the owner's report).
+- Supabase is on the **Free** plan. Leaked-password protection needs Pro, and we decided not to upgrade.
+- Security Advisor showed three findings before v99. All are understood and none needs fixing: `photo_id_log` has no
+  policies (only the server reads it), `delete_my_account()` can be run by signed-in users (it's the Delete
+  account button), and leaked-password protection is off. It may also list `community_stats()` and `community_feed()`
+  (v99): anyone can run them on purpose, and they return no coordinates. `community_feed()` was removed on 21 Dec 2026 (`20261223_drop_community_feed.sql`, applied by the owner and checked).
+
+**Tested end to end**
+- **Delete account** (18 Dec 2026, v99, in the Simulator): a throwaway account and its sightings were created,
+  then fully removed. The owner's account was untouched.
+
+**Waiting on someone else**
+- **eBird** was emailed on 18 Dec 2026. We asked if our use is OK for friends and for a free public release,
+  and whether they'd like the key kept on a server. No reply yet.
+
+**What's left, in order**
+
+*Before friends try it*
+1. Finish the iPhone checks (what's already confirmed is in the table above). (Checked in the
+   Simulator 21 Dec 2026: My Birds layout, gallery controls and peek, the Call button with a real recording, one
+   tap on Resume, "Finding you…", the location arrow.) Still to try: Undo after logging, "Where to look", choosing a photo, Larger Text, nearby birds, an offline region download, **Share moment** (including Save Image) and
+   **Change password**.
+2. Check that one account on two devices ends up with the same list.
+3. Decide how friends get it: merge to the website, or TestFlight (needs the paid Apple account). Merging also
+   puts the corrected `/privacy/` and `/support/` pages live; until then the live ones show the old address.
+
+*Before a public launch*
+4. Ask eBird to switch off the **old** key. Only once v103 is on the website and every phone: the live v93
+   website still uses it. The new key is already on the server (`docs/EBIRD_PROXY.md`).
+5. Measure photo ID accuracy with the owner's own photos (`node tests/photo-id-eval.mjs`). Goal: the right bird
+   is in the three suggestions 95% of the time. Optionally compare Sonnet with the cheaper Haiku.
+6. Join the Apple Developer Program, then the App Store listing, privacy answers, screenshots and TestFlight.
+7. Get the privacy policy checked by someone who knows UK/EU law.
+
+**v108 to run in Supabase (owner)**
+- ✅ `20261224_private_profiles.sql`: applied and checked 21 Dec 2026 (signed out sees 0 profiles; the name check works).
+- ✅ `20261224_retention.sql`: applied and checked 21 Dec 2026 (pg_cron 1.6.4, `birden-tidy-up` active daily at 03:15 UTC; only the server can run it).
+
+**Waiting for the owner to decide**
+- Close the old pull request #17 (v84)?
 
 ---
 
@@ -98,7 +337,10 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   birds reported nearby, scaled by count). Shows a "Closest matches" top-10 with a calm
   one-line "why" + "Show more"; no %/confidence. eBird birds get size/colour from an
   offline `TRAIT_HINTS` table + family-size fallback (never defaulted to "medium").
-- **All Birds Near You** — browsable local species list (eBird + built-in POOL).
+- **All Birds Near You** — browsable local species list (eBird + built-in POOL). Both sort orders go by
+  `_rarityNow`, the same value the card prints (v95): rare 3, uncommon 1, not sure 0.5, common 0. A bird
+  with no label never leads Rare first while another bird has one. "Sightings from eBird.org" sits under
+  the heading; keep it, eBird's terms ask for credit.
 
 ### My Birds (the life list)
 - Life list with **Overall / This Year** toggle, species count, **map** of sightings
@@ -129,6 +371,9 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
     "This month: N days outside".
   - **On this day** — a gentle past-year memory ("A year ago you noticed the Kingfisher"), offline.
   - **Your regulars** — birds noticed on 3+ distinct days ("Seen N times since <month>").
+  - **Your places** *(v95)* — up to four places with 2+ days out ("12 days · 34 species"), grouped by
+    `_placeOf` as in Where. A tap opens My Birds filtered to that place, all years. `buildPlaces()` only
+    runs while Reflections is showing.
   - **Milestones** — one chip per *ladder family* (species, days, places, regions, countries,
     oneDay, returning, endemics, rarity), showing only the highest earned rung
     ("200 species · Master Birder"); ~6–9 chips. Below, a collapsible **"Little discoveries · N"**
@@ -140,8 +385,8 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   (and `n` for ladders); `_FAM_ORDER`/`_FAM_UNIT` drive the chip layout.
 - **Per-bird notes** live in **My Birds** now (not Reflections): editable from the detail
   sheet (`#dp-note`, "Add a note"/"Edit note" → `editBirdNote`) and shown as a one-line
-  italic snippet on the list row. `b.note` (≤140 chars) is **device-local** — not yet synced
-  to Supabase (no DB column); it survives cloud pull because merges mutate entries in place.
+  italic snippet on the list row. `b.note` (≤140 chars) syncs through the owner-only table
+  `sighting_private` when signed in (v89); signed out, it stays on the phone.
 
 ### Profile  *(reframed in Phase 2b)*
 - Username, join date, avatar (generated bird SVG).
@@ -155,16 +400,31 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   (and in the radar/rare strip, and CSV-imported names/cities) are escaped via
   `escapeHTML()` before innerHTML — stored-XSS guard added in Phase 4.
 - Sign in / Join / Sign out. **Delete account** (v80) sits at the bottom of Profile when you're signed in. It goes through an in-app sheet and calls the Supabase RPC `delete_my_account()`. The birds on the phone stay.
-- The community sightings feed is **web only**. The iOS app shows just the community stats (Apple 1.2).
+- **Hidden until 10 people have joined (v102):** `COMMUNITY_MIN_BIRDERS`. `loadCommunityStats()` shows the numbers and
+  the feed only when `community_stats()` answers with at least that many. Fewer, an error or offline: hidden, with no
+  message, and `community_feed()` isn't called. Tests: `private-sightings`.
+- There is no community sightings feed (removed in v107). Profile shows only the community numbers, once 10 people have joined.
 - **Offline regions** *(Phase 5, v79)* — save a country's birds to the device (like
   Merlin packs). The list shows your area first, then saved packs, then popular countries,
   then "Show all". Each row shows an estimated size and Download, then Update/Remove;
   downloads can be paused and resumed.
+- **Photo ID switch (v96)** — top of Settings, on by default. Device: `birden_photo_id` (`"on"`/`"off"`,
+  missing = on). Account: `profiles.photo_id_on`, which wins on sign-in unless the phone still owes it a
+  change (`birden_photo_id_unsaved`). Off hides `#photo-tiles`, and `_aiPick`, `handleImg` and `_aiSend` do nothing.
+- **Folding sections (v95)** — Settings and Offline regions start closed; `_profFold(name,open)` keeps the
+  choice in `birden_prof_settings_open` / `birden_prof_offline_open`. Anything that sends someone to one
+  of them should call `_profFold(name,true)` first.
+- **Share an idea (v95)** — one text box, signed in or out, 3 a day per device (v96). Saves to the Supabase table
+  `suggestions` (`supabase/migrations/20261218_suggestions.sql`). The app can only add rows; read them in
+  Table Editor → suggestions. `BUILD` (the newest version's number) is sent along, so change it with every new version.
 
 ### Identify (central FAB)
-- **Photo ID** — camera or upload → iNaturalist Computer Vision (location-biased).
-- In the iOS app, "Take a photo" uses the native camera (`@capacitor/camera`, choose camera
-  or library) and "Choose from library" opens Photos. Both feed the same photo ID.
+- The binoculars button only scrolls: it opens Discover with the whole "Identify a bird" card just below
+  the header (v95, `goIdentify()`). No popup. The card has "Take a photo", "Choose a photo" and Describe.
+  The photo sheet (`#ai-modal`) opens once there's a photo, or a message to show.
+- **Photo ID (v94)** — choose → crop → up to three birds, each with how sure, what was seen in the photo,
+  and whether it's been reported nearby. Tap one to open its normal log step; nothing is saved until then.
+- In the iOS app both buttons go through `@capacitor/camera` (camera, or Photos).
 - **Sound ID — removed** (cut for v1 in 1b; code deleted in v81). Nothing in the app uses
   the microphone. If a user asks, we point them to Merlin Sound ID.
 - **Offline:** photo ID needs a connection and says so calmly. "Describe what you saw" works offline.
@@ -173,10 +433,25 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 
 ## 6. Identification systems (state & plan)
 
-- **Photo ID — iNaturalist Computer Vision** (`/v1/computervision/score_image`,
-  location-biased). Free, no key, good for common species. **Needs connectivity.**
-  (A Claude/Netlify low-confidence fallback was scaffolded but never deployed and has
-  been removed as dead code.)
+- **Photo ID — Claude, through our own edge function (v94).** `supabase/functions/identify-bird`:
+  `handler.ts` is all the logic (dependencies passed in, so it's tested without a network), `index.ts`
+  wires up the Anthropic client and database. **Needs connectivity.**
+  - *Sends:* a JPEG of 1568 px at most (redrawn, so GPS data is gone), the local date, the place name
+    with coordinates to 2 decimals, and up to 300 species from `ebMonth` (eBird, 50 km / 30 days).
+  - *Model:* `PHOTO_ID_MODEL`, default `claude-sonnet-5-5`; `claude-haiku-5-5` works with no code change.
+    Low effort, structured output. On Sonnet, if its safety check declines, the API retries on another
+    model in the same call.
+  - *Cap:* 5 a day each, reset at midnight UTC, counted in the function. Signed in: per account, except
+    usernames in `PHOTO_ID_UNLIMITED`. Signed out: per random device id (`birden_device`), with 30 a day
+    per IP address behind it; both stored only as SHA-256. `PHOTO_ID_DAILY_TOTAL` (default 500) covers
+    everyone, unlimited accounts too. If Claude never answers, the use is given back; a timeout counts.
+  - *Cost (estimate, check it against `photo_id_log`):* about 2 US cents a photo on Sonnet 5.5 and
+    about 0.1 cents on Haiku 5.5. 500 a day on Sonnet would be about $10.
+  - *Stored:* `photo_id_usage` (counts) and `photo_id_log` (time, model, tokens, outcome, top guess).
+    Never the photo or the place. Both go when the account is deleted.
+  - The API key is only ever the `ANTHROPIC_API_KEY` secret on the server. `verify_jwt` is off in
+    `supabase/config.toml` because the publishable key isn't a JWT; the function checks the sign-in itself.
+  - iNaturalist's `score_image` (401 since 2026) is gone from the app.
 - **Sound ID — removed in v81** (it was BirdNET via `app.py` on a HuggingFace Space that
   slept, giving 20–60s cold starts). A future revival would need a persistent host
   (BirdNET 2.4.0, or evaluate Google Perch 2.0) and a microphone usage string. `app.py`
@@ -191,14 +466,14 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 ## 7. Tech stack & architecture
 
-- **Frontend:** ONE self-contained file — `birden_v93.html` (~9,900 lines: CSS + HTML +
+- **Frontend:** ONE self-contained file — the newest `birden_vNN.html` (section 0; ~10,400 lines: CSS + HTML +
   JS + a 219-species built-in `POOL`). Also copied to `index.html` for
   the Netlify root. **Buildless** (no bundler, no framework). Leaflet, Supabase JS, html2canvas and the fonts are served locally from `vendor/` (v81; no CDN).
 - **Backend:** Supabase (Postgres + Auth + RLS).
 - **Auth:** username-only. Supabase needs an email internally, so sign-up uses a
   synthetic `username@birden.app`; UI shows only username + password. **Requires
   "Confirm email" to be OFF** in Supabase, or sign-up fails silently.
-- **Biggest structural liability:** the 8k-line monolith — every change risks a
+- **Biggest structural liability:** the 10,000-line monolith — every change risks a
   regression. Kept deliberately single-file (one `birden_vNN.html` per phase); Phase 3c
   split was skipped in favour of that convention + the smoke/offline tests as the safety net.
 - **Served files:** `index.html` (byte-identical to the current `birden_vNN.html`), `sw.js`,
@@ -208,10 +483,9 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
   The `BirdenNative` layer handles native geolocation, haptics, camera, local notifications,
   splash and status bar, and does nothing on the web. Builds and runs in the iPhone 17
   Pro Max Simulator (see `docs/CAPACITOR_SETUP.md`); screenshots in `docs/screenshots/`.
-- **Tests:** 27 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
+- **Tests:** 35 Playwright files in `tests/` (`node tests/<name>.spec.mjs`, with a static
   server on :8777). Most run against `index.html`; the pack and compliance tests name the
   newest `birden_vNN.html`.
-  (service worker, at site root for correct scope on Netlify).
 
 ---
 
@@ -219,28 +493,40 @@ Kaggle (1.5M+ recordings, 14,500+ species) — the model to benchmark sound ID a
 
 Project ref **`lkbwrphnwanvwgcjkmjd`** (Mumbai / ap-south-1). All tables have RLS.
 - **profiles** — `id` (uuid, = auth user), `username` (unique), `avatar_color`,
-  `join_date`, `total_sightings`, `life_list_count`.
+  `join_date`, `total_sightings`, `life_list_count`, `photo_id_on` (v96).
 - **sightings** — `id`, `user_id`, `bird_name`, `bird_sci`, `rarity`, `xp`, `endemic`,
   `lat`, `lng`, `location_name`, `notes`, `with_friend_id`, `logged_at`,
   `iso_subdivision`, `subdivision_label` (region columns, added in Phase 4).
-- **bird_info_cache** — Wikipedia-sourced bird info cached by `bird_sci`.
+- **sighting_private** — `user_id`, `bird_key`, `day`, `note`, `sub_location`. Owner-only.
+- **photo_id_usage** / **photo_id_log** — daily counts, and tokens/outcome per photo. Server only.
+- **`community_stats()`** / **`community_feed()`** (v99) — the only way to see anything about other people's
+  sightings: totals, and username + place name + count + time. Never query `sightings` for anyone but the
+  signed-in person; only the owner can read their rows.
+- **suggestions** — Share an idea: `body`, `app_version`, `platform`, `user_id`. The app can only add.
+- **bird_info_cache** — Wikipedia-sourced bird info by `bird_sci`. The app only reads it (v105); only the server may
+  write. Always escape it.
 - **`delete_my_account()`** — RPC for account deletion (`SECURITY DEFINER`, acts only on
   `auth.uid()`). SQL in `docs/migrations/delete_my_account.sql`; **applied 9 Dec 2026** (execute granted to `authenticated` only).
-- **friendships** (`user_a`, `user_b`) — schema exists for a future social layer, but social/leaderboard
-  UI is **parked** (anti-ethos). Table can stay unused.
+- **friendships** — removed in v105 with the old Friends code (dropped by `20261221_lock_down.sql`).
+  `sightings.with_friend_id` is left over and always empty.
+- **Escaping (v105):** any name, place or text from the network goes through `escapeHTML` before `innerHTML`. For a tap,
+  put the key in `data-key` and read `this.dataset.key`; never build it into an `onclick` string.
 
 **Sync model:** local life list lives in `localStorage` (`birden_ll`); on sign-in the
 app **pulls** cloud→local then **pushes** local→cloud (dedup by species+date), so every
-device converges to the union of all sightings. Sync writes surface errors as toasts
-(counters can no longer silently lie).
+device converges to the union of all sightings, minus anything removed (`birden_cloud_stale`). Sync is quiet
+and tries again by itself; only a removal that keeps failing shows a message.
 
 ---
 
 ## 9. External services (fragility map)
 
 Each can break independently (CARTO already did — it started requiring an API key).
-- **eBird API** — nearby sightings / radar / region species counts.
-- **iNaturalist** — photos (taxa API) AND photo ID (computer vision).
+- **eBird API** — nearby sightings / radar / region species counts, only through the `ebird` edge function (v103),
+  which holds the key. `API.ebird` points at it and keeps eBird's own paths. A new kind of eBird request must be added to
+  `ROUTES` in `handler.ts` and redeployed, or it gets a 404. If Supabase is down, nearby birds are too.
+- **iNaturalist** — photos (taxa API).
+- **Anthropic (Claude)** — photo ID, only through the `identify-bird` edge function.
 - **Wikipedia** — bird info + photo fallback.
 - **Xeno-canto** — reference audio.
 - **Photon (komoot)** — place search as you type (`API.photon`). Never use Nominatim for type-ahead: its policy forbids it.
@@ -266,8 +552,9 @@ BLUEPRINT Phase 3a.
 - **Workflow:** each change gets its own branch. Copy the newest `birden_vNN.html` to a new
   version, edit it, copy it over `index.html`, bump the `CACHE` name in `sw.js`, run the
   tests, then open a pull request into `main`. Merging into `main` deploys to Netlify
-  (~30–60s); a direct push does too. Claude commits locally and opens pull requests, but
-  doesn't push `main` itself (that uses Netlify credits).
+  (~30–60s); a direct push does too. **Since v94 the owner tests through Xcode only:** Claude
+  commits to the branch with `[skip netlify]`, runs `npm run cap:sync`, and never merges or pushes
+  `main` (that uses Netlify credits).
 - **App Store goal:** wrap the existing HTML with **Capacitor** (native shell + native
   plugins for geolocation/camera/push/haptics), add offline support, privacy policy,
   icons/screenshots, enrol in Apple Developer Program ($99/yr), TestFlight → review.
@@ -396,13 +683,35 @@ Recently fixed/shipped:
     tie with 30+ others, and the app asks for one more detail. Caveat: the test describes
     birds with the same data it scores, so it proves the ranking doesn't lose birds, not
     that the colour data is right.
+  - **v111 update (24 Dec 2026), worldwide colours and better sizes:**
+    - **Colours now cover nearly every species** (11,162 of the eBird taxonomy): about 2,850 have
+      their own line, 7,640 come from their genus and 680 from their family's default. Treat the
+      genus and family ones as rough (`r:1`); a rough bird that matches no colour loses only 0.5.
+    - New fields in `traits.json`: `a` = colours people also report (gloss, females, young birds,
+      loose names like chestnut or slaty), worth 1.5 against 2 for a main colour; `s` = bigger
+      sizes the bird's length suggests (a malkoha is light but crow-length); `z` = the size to
+      show when its length says it's bigger than its weight does; `r` = rough colours.
+      The main colours (`c`) of species covered before v111 didn't change.
+    - `scripts/looks-src.txt` adds species lines, genus lines and "also" colours, read by
+      `scripts/build-traits.mjs` after `scripts/traits-src/`. **To fix a bird, edit its line
+      in `looks-src.txt`, then run `node scripts/build-traits.mjs`.**
+    - **Weights are never matched across families** (`scripts/avonet-match.mjs`, shared by
+      `build-mass.mjs` and `build-traits.mjs`). Before, 109 renamed species had another bird's
+      weight (Northern Yellow Warbler had a parrot's 451 g). Unmatched species take their genus
+      median. `scripts/.cache/avonet.json` now also holds tail, bill and leg lengths (not in git).
+    - Pink is a colour to tap (flamingos, spoonbills, Galah).
+    - `tests/describe-sightings.spec.mjs`: 198 sightings described the way a beginner would, in
+      seven regions. Best matches 82.8% (v110: 64%), shown at all 92.9% (v110: 81%). **These
+      sightings were written by Claude, not collected from real people,** so real reports of
+      missed birds matter more. describe-recall stays 100% everywhere; its on-screen figure is
+      about 90% on average.
   - **Offline Spotted Nearby:** no yellow banner once a place is set; the card hides Live +
     legend, never spins offline, shows the last list (≤48 h, `birden_radar_last`) dimmed
     under "From your last check, N hours ago", or a calm "You're offline for now…" message
     (adds "Save this area in Offline packs…" when nothing is saved). Refetches quietly on
     `online`. Checked in `tests/offline.spec.mjs`.
   - **Profile order:** your stats sit right under the header; Offline regions moved to the
-    end of Profile, just above Delete account and the Privacy · Support footer.
+    end of Profile, above Delete account, Share an idea (v95) and the Privacy · Support footer.
 
 - **Mindful launch (v86):** the iOS splash no longer auto-hides; `BirdenNative.boot()` hides
   it (300 ms fade) once `#intro` (first in `<body>`) has painted. The intro logo is cropped
@@ -436,12 +745,18 @@ Recently fixed/shipped:
     (`loadProfile`, `syncSightingsToCloud`), paged past Supabase's 1000-row limit; if the
     account can't be read nothing is uploaded; nothing local is deleted. Don't await
     Supabase calls inside `onAuthStateChange` (deadlock).
-  - **Notes and typed spots are private:** `sightings` is world-readable, so they go to
+  - **Notes and typed spots are private:** `sightings` was readable by anyone until v99, so they go to
     `sighting_private` (owner-only). `docs/migrations/sighting_private.sql` is **applied** (11 Dec 2026);
     signed-out people keep them on the phone.
-- **Haptics vocabulary (v89):** `BirdenNative.feel(kind)`: `first` (new species: MEDIUM, then
-  LIGHT 120 ms later), `log` (repeat: MEDIUM), `tap` (chips, sheet buttons: selection). Never on
-  scroll, toasts or errors. Switch `birden_haptics`; a missing plugin warns once.
+- **Haptics vocabulary (v89, v96):** `BirdenNative.feel(kind)`: `first` (new species: 40 ms, 120 ms pause,
+  20 ms), `log` (repeat: 30 ms), `tap` (chips, sheet buttons: silent in the app). Never on scroll, toasts
+  or errors. Switch `birden_haptics`; a missing plugin warns once.
+  **Found (v96):** on the owner's iPhone 16 Pro Max only `vibrate()` is felt. impact HEAVY and notification
+  SUCCESS are accepted ("ok") but silent, so `feel()` uses `vibrate()` only. Likely cause: they follow iOS's
+  System Haptics setting, and `vibrate()` (Core Haptics) doesn't. Not confirmed.
+  `vibrate()` was felt on the phone when logging a bird, so the Test vibration button was removed.
+- **Toasts (v96):** `#toast` and `#undo-bar` are centred with a transform, so they use `toast-in`/`toast-out`,
+  never `fade-up` (it replaces the transform and they jump).
 - **Notification rules (v91, replaces v89 dawn/dusk):** one reminder a day at a time the person
   picks (`birden_nudge` = `{time,weekdays}` or `"off"`), never 21:00–07:00. Native schedules the next
   7 days (ids 1101–1107) and tops up on launch/resume, so it stops by itself for a lapsed user. Asked
@@ -449,6 +764,8 @@ Recently fixed/shipped:
   onboarding only stores a preferred time (`birden_nudge_pref`). Old dawn/dusk opt-ins became an 8:30
   daily reminder once. Profile → Reminder: change time, "Add to my calendar" (.ics, weekly 15 min).
   Sun times (`birden_sun`) only add "Light until…" to the copy.
+  **Never cut (v104):** a note is at most `NOTE_MAX` (72) characters, about two lines. Only quotes that fit whole
+  are used, and "Light until…" is left off if it would make the note too long.
 - **Step outside (added v91, removed v93):** taken out to keep Birden simple. "Days outside" means days
   with at least one sighting again (`_daysOutsideSet()`). Break data already on a phone
   (`birden_sessions`, `birden_session_now`) is left alone and never read. Discover shows the
@@ -462,7 +779,28 @@ Recently fixed/shipped:
   location, the log form's "Change" (that sighting only, `_logPlace`) and editing a sighting. Typed
   text is never saved as a place; a row must be picked. Edits are drafts until Done.
 - **Days are local (v90):** `_localDay()` for "today", `_parseDay()` to show a stored `YYYY-MM-DD`.
+  Since v97 `_localDay()` (or `_day()`) also takes a stored date or full ISO time, so use it for every
+  day worked out from a sighting. `_rowDay` keeps old timed account rows from being copied in another time zone.
+  Tests: `local-day`.
   Never `toISOString().slice(0,10)` or `new Date("YYYY-MM-DD")` for a sighting's day.
+- **The hour a bird was logged (v98):** `history[].hour` (0-23), set by `_hourNow(day)` only when logging for
+  today; moving a sighting to another day drops it. The five time-of-day badges read it through `_hours(b)`.
+  It stays on the phone, so a new phone starts without it. Tests: `log-hour`.
+- **Passwords (v101):** accounts have no email, so a forgotten password can't be reset by the person. `forgotPassword()`
+  says so and sends nothing. `savePassword()` calls `supa.auth.updateUser({password})`, signed in only, 8+
+  characters. Never log a password; the fields are emptied when the sheet closes. `birdenConfirm({no:null})`
+  gives a note with one button. Tests: `forgot-password`, `profile-v95`.
+- **Apple privacy manifest (v101):** `ios/App/App/PrivacyInfo.xcprivacy`, in the App target. No tracking; file
+  timestamps C617.1 and 3B52.1, for the Filesystem and Camera plugins, whose own manifests are missing from the
+  built app. It doesn't list collected data yet: do that with the App Store privacy answers. Check it again
+  when a Capacitor plugin is added.
+- **Share moment (v100):** `openShare(bird)` draws one 1080×1350 JPEG and shows it; Share sends that same file
+  through `_shareFile` (text or Blob; native share sheet in the app). **Photo order (v101):** Wikipedia's lead photo
+  (`_wikiLeadPhoto`, follows the scientific name's redirect), then a saved region, then iNaturalist. Only CC0 /
+  CC BY / CC BY-SA, with the credit on the picture. Never use `getPhotosAsync` here (those can be all rights
+  reserved), or iNaturalist's "popular" sightings (a trial gave a toy sheep and a sandal). No photo within 9 s,
+  or offline with nothing saved: a plain green card with the name, no drawing. The place is off until switched
+  on. Save Image needs `NSPhotoLibraryAddUsageDescription`. Tests: `share-moment`.
 - **Edited sightings and the cloud (v90):** `_markCloudStale` remembers the old species+day; the next
   sync deletes that row and uploads the new one. `sightings` has no UPDATE policy, so never update.
 - **Text floor (v90):** 12px minimum (photo credits 11px), fields 16px, `--text3` is `#70675A` (AA on
@@ -473,7 +811,7 @@ Recently fixed/shipped:
 - **What counts as "Rare" (v92):** never `obsReviewed`. `_rareHere(sci)` needs eBird's notable list
   nearby AND a report on at most 1 of 7 comparable Sundays (`_loadRare`, cached 30 days per region as
   `birden_days_<code>`). Fewer than 5 usable days, offline, or no answer → no label. POOL's own
-  "rare" is never printed. My Birds shows Rare only when `rareOk` was set as the bird was logged.
+  "rare" is never printed, and since v95 it doesn't affect the order of All Birds Near You either. My Birds shows Rare only when `rareOk` was set as the bird was logged.
 - **Removing (v92, tightened v93):** swipe, grid ✕ and the sighting bin all go `birdenConfirm` (bird +
   date) → `_removeWithUndo` (6 s) → `_commitRemoval`. Leaving the app (`visibilitychange` hidden,
   `pagehide`) commits at once. Until then `save()` still writes the bird to disk.
@@ -495,38 +833,26 @@ Recently fixed/shipped:
 - **Viewport (v92):** `viewport-fit=cover` is for the web; the native script at the top removes it,
   because `contentInset: always` already insets the page (it doubled the bottom inset).
 
-Ready in a pull request, not yet deployed: **v93** (`index.html`, sw cache `birden-shell-v93`). The
-website stays on v87 until that pull request, which holds v88 to v93, is merged into `main`. `APP_VER` is still "78",
+The website is on **v93**. Everything since (`index.html`, with a matching `birden-shell-vNN` cache in `sw.js`) is on the
+branch `v94-photo-id`, in one pull request; section 0 has the newest version. Photo ID's server side is live, and so is `suggestions`. The photo ID switch is
+remembered on the account (`20261219_photo_id_switch.sql`, applied). `APP_VER` is still "78",
 deliberately, so existing users don't see onboarding again.
 
-Open / pending (mostly for the human):
-- **Try Delete account once end-to-end** with a throwaway username (the SQL is applied;
-  it hasn't been exercised on a real account yet).
-- Contact on `/privacy/` and `/support/` is the owner's Hotmail for now. Swap it for a dedicated Birden address (planned Gmail) once it exists.
-- **Photo ID is switched off on purpose (checked 10 Dec 2026):** nothing opens `#ai-modal`
-  (the binoculars button scrolls to the size chips). The sheet calls iNaturalist's
-  `computervision/score_image`, which now returns **401 Unauthorized** without a login and is
-  only open to approved partners, so it would always fail. Don't re-expose it as is. Best
-  option: a Supabase Edge Function that sends the photo, location and the area's eBird
-  checklist to a Claude vision model, with the API key kept on the server. Costs a fraction of
-  a penny per photo and needs the owner's OK and API key. Then show the top 3 with an
-  "is it one of these?" confirm.
+**What's left is in section 0.** Notes that help with it:
+- **eBird API:** the key belongs to the owner's eBird account, and every pack download uses it too.
+  Non-commercial use only without written permission, with credit to eBird.org.
 - **Running on the owner's iPhone (10 Dec 2026):** signed with the free Personal Team
-  (bundle id `app.birden.mobile`, device "MIGGY (2)", iPhone 16 Pro Max, iOS 26.5.2) and
+  (bundle id `app.birden.mobile`, iPhone 16 Pro Max, iOS 26.5.2) and
   launching fine. Personal Team builds expire after 7 days: plug in and press ▶ to refresh.
   After web changes: `npm run cap:sync`, then ▶. Always open `ios/App/App.xcodeproj` (an old
   Capacitor 6 `App.xcworkspace` backup in the session scratchpad caused Pods/`/tmp` errors).
   Next: paid Apple Developer enrolment → App Store Connect listing → TestFlight.
 - **Check on the phone:** airplane-mode relaunch with a saved pack (couldn't be done in the
   Simulator).
-- **On a real iPhone:** check the permission prompts, that a dawn/dusk notification fires,
+- **On a real iPhone:** check the permission prompts, that the daily reminder arrives,
   and whether a UK pack survives storage pressure (steps in `docs/CAPACITOR_SETUP.md`).
   If packs get cleared, move them to `@capacitor/filesystem`.
-- **eBird key load:** every pack download uses the one hardcoded `EBIRD_KEY`. Check the
-  terms, and consider caching each country's species list server-side.
-- Turn OFF "Confirm email" and turn ON leaked-password protection in Supabase.
-- Verify 2-device sync convergence end-to-end.
-- Nice-to-haves: sync bird notes (`note` column); per-photo credits in the live gallery;
+- Nice-to-haves: per-photo credits in the live gallery;
   style the My Birds empty state (`.empty*` has no CSS); consider iNat `small` photos to
   halve pack size.
 
@@ -534,13 +860,13 @@ Open / pending (mostly for the human):
 
 ## 12. Known issues / tech debt
 
-- **8.7k-line single file** — maintainability risk. Kept on purpose (one file per version);
-  17 Playwright test files are the safety net.
-- **Photo ID relies on iNaturalist's undocumented `score_image` endpoint** (no key).
-  "Describe" is the fallback, and it works offline.
+- **10,000-line single file** — maintainability risk. Kept on purpose (one file per version);
+  35 Playwright test files are the safety net.
+- **Photo ID costs money per photo** and depends on Anthropic. "Describe" is the fallback, and it works
+  offline.
 - **Offline packs on iOS** can be cleared by the system under storage pressure. Not yet
   tested on a device.
-- **One shared eBird key** for all users, including pack downloads.
+- **One shared eBird key** for all users, including pack downloads, readable in the app and the repository.
 - **Many free-tier external deps** — any one changing terms/rate-limits can break a
   feature (CARTO was the warning shot).
 - **Gamification ↔ ethos tension** — mostly resolved (no user-facing XP since v78). The
@@ -598,5 +924,9 @@ Any new UI must feel like it belongs in this world: calm, warm, literary, unclut
 - **Don't recommend out-ID-ing Merlin.** Steer toward the wellbeing wedge.
 - **Mind the monolith.** Code suggestions should fit a buildless single-file app
   (or argue for the incremental split) and match the design language.
-- **Everything ships through GitHub → Netlify**, and the destination is the App Store.
+- **The owner isn't a developer and finds dashboards confusing.** Use plain words, short steps, one at a time.
+- **Test through Xcode, not Netlify** (section 0). The destination is the App Store.
+- **Never put keys, passwords or personal details in these files.** The repository is public.
+- **Briefs for Claude Code work best** with one goal, what must not change, and how to check it. Each brief gets
+  a new version number, a test, and an update to section 0.
 - **When unsure, check `index.html` (= newest `birden_vNN.html`) and `BLUEPRINT.md`** — they're the source of truth.

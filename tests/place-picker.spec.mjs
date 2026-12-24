@@ -88,7 +88,9 @@ if (!ONLY_SHOTS) {
   await p.waitForTimeout(200); await p.evaluate(() => logBird()); await p.waitForTimeout(300); e = await entry(p);
   R.logChangeOnlySighting = e.city.startsWith('Hyde Park') && e.history[0].isoSubdivision === 'GB-Greater London' && await p.evaluate(() => loc.label) === 'Kuala Lumpur';
   await p.evaluate(() => { closeLogged?.(); }); await detail(p, 'Passer domesticus');
-  R.placeDoesNotLeak = await p.locator('#log-place').innerText() === 'Kuala Lumpur';
+  // v106: a hand-picked place is remembered for the next bird (2 hours), shown as "At: …"; the app's own place stays
+  R.pickedPlaceRememberedAppUnmoved = (await p.locator('#log-place').innerText()).startsWith('Hyde Park') && /^At:/.test(await p.locator('#log-place-lbl').innerText())
+    && await p.evaluate(() => loc.label) === 'Kuala Lumpur';
   // 4. header box: Enter moves the app to the typed place, not the old one
   await p.evaluate(() => { closeDet(); openLoc(); }); await p.locator('#loc-in').fill('hyde'); await p.locator('#loc-in').press('Enter'); await p.waitForTimeout(700);
   R.headerEnter = await p.evaluate(() => loc.label.startsWith('Hyde Park') && loc.lat === 51.507 && loc.subdivisionCode === 'GB-Greater London');

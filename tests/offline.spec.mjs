@@ -89,7 +89,7 @@ const run = async () => {
   const staleOk = !stale.spinner && !stale.live && /last check, 3 hours ago/.test(stale.stale) && stale.cards === 2;
 
   // 4) Back online — quietly refetches and the live list renders.
-  await page.route(/api\.ebird\.org\/v2\/data\/obs\/geo\/recent/, r => r.fulfill({ status: 200, contentType: 'application/json',
+  await page.route(/functions\/v1\/ebird\/data\/obs\/geo\/recent/, r => r.fulfill({ status: 200, contentType: 'application/json',
     body: JSON.stringify([obs('Eurasian Blackbird', 1), obs('Great Tit', 2), obs('Common Wood-Pigeon', 4)]) }));
   await ctx.setOffline(false);
   await page.waitForTimeout(2500);

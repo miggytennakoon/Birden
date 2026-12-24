@@ -38,7 +38,7 @@ async function open({ quiet = false } = {}) {
     if (u.includes('/geo/recent')) return json(RECENT);
     if (u.includes('/reverse')) return json({ address: { city: 'Singapore', country: 'Singapore', country_code: 'sg' } });
     if (u.includes('wikipedia.org/w/api')) { const t = (new URL(u).searchParams.get('titles') || '').split('|'); return json({ query: { pages: Object.fromEntries(t.filter(x => x !== 'Parus major').map((x, i) => [i, { title: x, thumbnail: { source: 'https://upload.wikimedia.org/t/330px-' + encodeURIComponent(x) + '.jpg' } }])) } }); }
-    if (u.includes('inaturalist.org/v1/taxa')) { const p = n => ({ medium_url: `https://static.inaturalist.org/photos/${n}/medium.jpg` }); const q = new URL(u).searchParams.get('q') || 'Pelargopsis capensis';
+    if (u.includes('inaturalist.org/v1/taxa')) { const p = n => ({ medium_url: `https://static.inaturalist.org/photos/${n}/medium.jpg`, license_code: 'cc-by', attribution: `(c) obs${n}, some rights reserved (CC BY)` }); const q = new URL(u).searchParams.get('q') || 'Pelargopsis capensis';
       return json({ results: [{ id: 7, name: q, default_photo: p(1), taxon_photos: [1, 2, 3].map(n => ({ photo: p(n) })) }] }); }
     if (/upload\.wikimedia|static\.inaturalist/.test(u)) return r.fulfill({ status: 200, contentType: 'image/png', body: PX });
     return r.abort().catch(() => {});
@@ -56,7 +56,8 @@ const stored = p => p.evaluate(() => JSON.parse(localStorage.birden_ll).map(b =>
 
 const { page, errs, hits } = await open();
 // 1 — zoom
-ok('viewport locks page zoom', /maximum-scale=1.*user-scalable=no.*viewport-fit=cover/.test(await page.getAttribute('meta[name=viewport]', 'content')));
+// v106: the website can be pinch-zoomed; the iPhone app sets its own fixed scale (tests/safety-v106.spec.mjs)
+ok('website viewport allows zoom', !/user-scalable=no|maximum-scale/.test(await page.getAttribute('meta[name=viewport]', 'content')));
 ok('fields are 16px or more', await page.evaluate(() => [...document.querySelectorAll('input,select,textarea')].every(e => parseFloat(getComputedStyle(e).fontSize) >= 16)));
 ok('double-tap zoom off on buttons', await page.evaluate(() => getComputedStyle(document.querySelector('button')).touchAction === 'manipulation'));
 // 6 — rare
@@ -116,25 +117,37 @@ await shot(page, 'confirm');
 await page.click('#bconfirm-no'); await page.waitForTimeout(100);
 ok('Keep it keeps it', (await page.evaluate(() => LL.length)) === 4);
 await swipe('Common Myna'); await page.click('#bconfirm-yes'); await page.waitForTimeout(200);
-ok('hidden at once, still saved', !(await names()).includes('Common Myna') && (await stored(page)).includes('Common Myna') && await page.isVisible('#undo-btn'));
+// v107: saved at once (iPhone can close the app mid-Undo with no warning); Undo puts it back
+ok('hidden and saved at once', !(await names()).includes('Common Myna') && !(await stored(page)).includes('Common Myna') && await page.isVisible('#undo-btn'));
 await shot(page, 'undo');
 await page.click('#undo-btn'); await page.waitForTimeout(100);
 ok('Undo restores it in place', (await names()).includes('Common Myna') && (await stored(page)).join() === LL.map(b => b.name).join(), await stored(page));
 await page.evaluate(() => setView('grid')); await page.waitForTimeout(300); await shot(page, 'grid');
 await page.click('.gc:has-text("Grey Heron") .gc-del'); ok('grid ✕ asks first', await page.isVisible('#bconfirm')); await page.click('#bconfirm-yes');
-await page.waitForTimeout(4500); ok('still undoable after 4.5 s', await page.isVisible('#undo-btn') && (await stored(page)).includes('Grey Heron'));
+await page.waitForTimeout(4500); ok('still undoable after 4.5 s', await page.isVisible('#undo-btn') && !(await stored(page)).includes('Grey Heron'));
 await page.waitForTimeout(2200); ok('gone for good after 6 s', !(await stored(page)).includes('Grey Heron') && !await page.isVisible('#undo-btn'));
 await page.evaluate(() => openDet(LL.find(b => b.name === 'European Robin'))); await page.waitForTimeout(200);
 await page.evaluate(() => document.querySelector('[data-sh=remove]').click()); await page.waitForTimeout(100);
 ok('a single sighting asks too', /3 November 2026/.test(await page.innerText('#bconfirm'))); await page.click('#bconfirm-yes'); await page.waitForTimeout(100);
 const rob = () => page.evaluate(() => { const g = l => l.find(b => b.name === 'European Robin'); return [g(LL).history.length, g(LL).count, g(LL).date, g(JSON.parse(localStorage.birden_ll)).history.length].join(); });
-ok('sighting hidden, still saved', await rob() === '1,1,2025-10-01,2', await rob());
+ok('sighting hidden and saved at once', await rob() === '1,1,2025-10-01,1', await rob());
 await page.evaluate(() => _undoRemoval()); ok('sighting undo', await rob() === '2,2,2026-11-03,2', await rob());
 await page.evaluate(() => { document.querySelector('[data-sh=remove]').click(); }); await page.click('#bconfirm-yes'); await page.reload(); await page.waitForTimeout(800);
 ok('leaving early makes it final (v93)', await rob() === '1,1,2025-10-01,1', await rob());
 ok('place filter is not remembered', await page.evaluate(() => _where === null));
 ok('no page errors', !errs.length, errs.join('\n'));
 const q = await open({ quiet: true });
+// v95: Rare first goes by the labels on the cards, not Birden's own list.
+const rareFirst = extra => q.page.evaluate(extra => { go('discover'); const p = s => ({ ...POOL.find(b => b.rarity === s) }), keep = ebBirds; ebBirds = extra.map(p); ebMonth = []; _ebRaw = []; POOL.splice(0, POOL.length, ...window.__pool); window._sortRareFirst = true; buildRender();
+  const cards = [...document.querySelectorAll('#blist .bcard')].map(c => ({ n: c.dataset.name, raw: ebBirds.find(b => b.sci === c.dataset.sci)?.rarity, pill: c.querySelector('.rpip')?.textContent || '' })); ebBirds = keep; return { cards, desc: document.getElementById('blist-desc').textContent }; }, extra);
+await q.page.evaluate(() => { window.__pool = [...POOL]; });
+for (const set of [['rare', 'common', 'uncommon'], ['rare', 'common'], ['rare']]) {
+  const r = await rareFirst(set);
+  ok(`Rare first, ${set.join('+')}: an unconfirmed rare never leads blank`, (r.cards[0].pill ? r.cards[0].raw !== 'rare' : r.cards.every(c => !c.pill)) && r.cards.find(c => c.raw === 'rare').pill === '', JSON.stringify(r));
+  if (set.length === 3) ok('unconfirmed sits between Uncommon and Common', r.cards.map(c => c.raw).filter(Boolean).join() === 'uncommon,rare,common', JSON.stringify(r));
+  ok('subtitle follows the sort', /rarer birds first/.test(r.desc), r.desc);
+}
+ok('subtitle goes back', /common birds first/.test(await q.page.evaluate(() => { window._sortRareFirst = false; buildRender(); return document.getElementById('blist-desc').textContent; })));
 ok('thin data: nothing is called Rare', await q.page.evaluate(() => ![...document.querySelectorAll('.rpill')].some(x => /rare/i.test(x.textContent)) && !document.getElementById('rare-alert').classList.contains('show')));
 // Signed in: a removed bird leaves the account once undo has passed, and doesn't come back.
 {

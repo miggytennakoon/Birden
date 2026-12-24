@@ -21,7 +21,7 @@ async function open({ ebird = 'ok', ll = [], seed = {}, onboarding = false, cloc
   if (clock) await p.clock.install({ time: NOW });
   await p.route('**/*', r => { // one handler: fulfil eBird, abort everything else that isn't ours
     const u = r.request().url();
-    if (u.includes('api.ebird.org') && u.includes('/data/obs/geo/recent')) {
+    if (u.includes('/functions/v1/ebird/') && u.includes('/data/obs/geo/recent')) {
       if (ebird === 'fail') return r.fulfill({ status: 500, body: 'no' });
       if (ebird === 'none') return r.abort();
       return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(/back=30/.test(u) ? MONTH : WEEK) });
@@ -30,6 +30,8 @@ async function open({ ebird = 'ok', ll = [], seed = {}, onboarding = false, cloc
   });
   await p.addInitScript(([ll, seed, onboarding]) => {
     if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1');
+    // Count asks ourselves: some test browsers report "denied" from the start, so the permission itself proves nothing.
+    window.__asked = 0; if (typeof Notification !== 'undefined') Notification.requestPermission = async () => { window.__asked++; return 'denied'; };
     localStorage.setItem('birden_nointro', '1'); if (!onboarding) localStorage.setItem('birden_ob_v', '78');
     localStorage.setItem('birden_nudge_asked', '1'); localStorage.setItem('birden_invite_v1', '{"shown":"2026-01-01","reminded":"2026-01-02"}');
     localStorage.setItem('birden_loc', JSON.stringify({ loc: { lat: 51.507, lng: -0.128, label: 'London', cc: 'GB' }, locRegion: 'uk' }));
@@ -95,7 +97,7 @@ await p.evaluate(() => { obNext(); obNext(); });
 const q = await p.locator('#ob2').innerText();
 R.onboardingQuestion = /When do you usually get outside\?/.test(q) && /Morning/.test(q) && /Not sure yet/.test(q) && !/eBird/.test(q);
 await p.click('#ob2 >> text=Lunchtime'); await p.waitForTimeout(300);
-R.prefSavedNoAsk = await p.evaluate(() => localStorage.getItem('birden_nudge_pref') === '12:30' && !localStorage.getItem('birden_nudge') && (typeof Notification === 'undefined' || Notification.permission === 'default'));
+R.prefSavedNoAsk = await p.evaluate(() => localStorage.getItem('birden_nudge_pref') === '12:30' && !localStorage.getItem('birden_nudge') && window.__asked === 0);
 await p.evaluate(() => obFinish()); await p.waitForTimeout(300);
 // The reminder picker, opened from Profile (lunchtime is preselected from onboarding)
 await p.evaluate(() => { go('profile'); openNudgeSheet(); }); await p.waitForTimeout(400);

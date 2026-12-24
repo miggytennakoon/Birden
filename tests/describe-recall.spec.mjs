@@ -71,6 +71,7 @@ const run = async () => {
   const nt = JSON.parse(fs.readFileSync(new URL('./fixtures/recall-notraits.json', import.meta.url)));
   const ntRes = await page.evaluate((nt) => {
     const f = { birds: [] };
+    delete _TRAITS[nt.sci]; // v111: traits.json now covers every species, so take this one out to keep testing what it says
     allB = [enrichTraits({ name: nt.name, sci: nt.sci, rarity: 'common', colors: [], beh: [], hab: [], _tag: 'region' }),
       ...['Eurasian Blue Tit', 'Common Chaffinch', 'Great Tit', 'Gray Heron', 'Mute Swan', 'Eurasian Blackbird'].map(n => {
         const p = POOL.find(b => b.name === n) || { name: n, sci: 'x ' + n, colors: [], beh: [], hab: [] }; return enrichTraits({ ...p, _tag: 'region' }); })];

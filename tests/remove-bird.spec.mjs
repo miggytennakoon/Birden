@@ -93,7 +93,7 @@ await reload(p); R.undoSurvivesReload = await snap(p) === before;
 // 5. One sighting of three, by the bin: two stay. The bin on the odd-timed one takes its row.
 await p.evaluate(s => openDet(LL.find(b => b.sci === s)), T); await p.waitForTimeout(500);
 const bin = p.locator('#dp-cta [data-sh=remove]'); R.threeBins = await bin.count() === 3;
-await p.evaluate(s => { const i = LL.find(b => b.sci === s).history.findIndex(h => h.date === '2026-11-03'); document.querySelector(`#dp-cta .sh-item[data-h="${i}"] [data-sh=remove]`).click(); }, T);
+await p.evaluate(s => { const i = LL.find(b => b.sci === s).history.findIndex(h => h.date === '2026-11-04'); document.querySelector(`#dp-cta .sh-item[data-h="${i}"] [data-sh=remove]`).click(); }, T);
 await p.click('#bconfirm-yes'); await p.waitForTimeout(6500); await reload(p);
 R.oneSightingGone = await days(p) === '2026-10-01,2026-10-20' && await inAccount(p) === '2026-10-01,2026-10-20';
 await p.context().close();

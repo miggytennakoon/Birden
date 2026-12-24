@@ -131,9 +131,29 @@ const run = async () => {
     listNoteCount >= 1 &&
     pageErrors.length === 0;
 
+  // Your places (v95): councils in one county are one place; one day isn't enough; a tap opens My Birds there.
+  const pl = await browser.newPage();
+  await pl.addInitScript(() => {
+    const s = (date, region, label) => ({ date, city: label, isoSubdivision: region, subdivisionLabel: label }), b = (name, history) => ({ name, sci: name + ' x', rarity: 'common', count: history.length, ...history[0], history });
+    localStorage.setItem('birden_nointro', '1'); localStorage.setItem('birden_ob_v', '78'); localStorage.setItem('birden_nudge_asked', '1');
+    localStorage.setItem('birden_ll', JSON.stringify([
+      b('Robin', [s('2025-03-01', 'GB-Reading', 'Reading'), s('2025-03-02', 'GB-Wokingham', 'Wokingham')]),
+      b('Wren', [s('2025-03-02', 'GB-Slough', 'Slough')]),
+      b('Coot', [s('2025-04-01', 'GB-Norfolk', 'Norfolk')]),
+      { name: 'Myna', sci: 'Myna x', date: '2025-05-01', count: 1, history: [{ date: '2025-05-01' }, { date: '2025-05-02' }] }]));
+  });
+  await pl.goto(FILE); await pl.waitForTimeout(900); await pl.click('#n-achievements');
+  const places = await pl.locator('#reflect-places .place-row').allInnerTexts();
+  const notEmpty = await pl.locator('#reflect-empty').innerText() === '';
+  if (process.env.SHOTS) await pl.screenshot({ path: process.env.SHOTS + '/places.png' });
+  await pl.evaluate(() => _setLLYr('year')); await pl.click('#reflect-places .place-row'); await pl.waitForTimeout(300);
+  const there = await pl.evaluate(() => document.querySelector('#p-lifelist.active') && document.getElementById('where-lbl').textContent + ':' + document.getElementById('ll-sub').textContent);
+  const placesOk = places.length === 1 && /Berkshire\s+2 days · 2 species/.test(places[0]) && notEmpty && there === 'Berkshire:2 species';
+  console.log('your places:', placesOk, places, there);
+
   await browser.close();
-  console.log(ok ? '\n✅ ALL ASSERTIONS PASSED' : '\n❌ ASSERTIONS FAILED');
-  process.exit(ok ? 0 : 1);
+  console.log(ok && placesOk ? '\n✅ ALL ASSERTIONS PASSED' : '\n❌ ASSERTIONS FAILED');
+  process.exit(ok && placesOk ? 0 : 1);
 };
 
 run().catch(e => { console.error(e); process.exit(1); });
