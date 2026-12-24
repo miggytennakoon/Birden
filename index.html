@@ -1840,7 +1840,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v112"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v113"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -5222,7 +5222,11 @@ async function openDet(bird){
   window._lastOpenedBird=bird;  // alias used by diagnostics
   curAudio=null;stopAudio();
   ["dp-call","dp-call-credit"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true;});
-  const rc=bird._packOnly?{l:"Saved",desc:"On this device",c:"rc-common"}:RC[_detRarity(bird)]||null;
+  // v113: a bird known only from the area's lists says so, like the Describe list, instead of "Common · Seen often here".
+  const areaRc=_rareHere(bird.sci)||LL.some(x=>(x.sci||x.name)===(bird.sci||bird.name))?null
+    :bird._tag==="region"?{l:"Area list",desc:"Recorded in this area",c:"rc-common"}
+    :bird._tag==="month"?{l:"This month",desc:"Seen in the area this month",c:"rc-common"}:null;
+  const rc=bird._packOnly?{l:"Saved",desc:"On this device",c:"rc-common"}:areaRc||RC[_detRarity(bird)]||null;
   const modal=document.getElementById("det-modal");if(!modal)return;
   modal.classList.add("open");
   const dpLoad=document.getElementById("dp-load");if(dpLoad)dpLoad.style.display="flex";

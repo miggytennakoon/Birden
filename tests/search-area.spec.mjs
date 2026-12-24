@@ -69,6 +69,11 @@ R.caseDoesntMatter = JSON.stringify(upper.rows) === JSON.stringify(lower.rows);
 R.scientificNameFinds = sciQ.rows.length === 1 && sciQ.rows[0].name === CB[0];
 await p.click('#so-results .so-item'); await p.waitForTimeout(400);
 R.tapOpensCard = await p.evaluate(() => document.getElementById('dp-name')?.textContent) === CB[0];
+// v113: a bird only on the area's checklist says "Area list", not "Common · Seen often here"; one on the 30-day list says "This month"
+R.cardSaysAreaList = await p.evaluate(() => { const t = document.getElementById('dp-rar')?.textContent || ''; return /Area list/.test(t) && /Recorded in this area/.test(t) && !/Common|Seen often/.test(t); });
+await p.evaluate(() => { try { closeDet(); } catch (_) {} openSearch(); }); await p.waitForTimeout(200);
+await search(p, 'Green-billed'); await p.click('#so-results .so-item'); await p.waitForTimeout(400);
+R.cardSaysThisMonth = await p.evaluate(() => { const t = document.getElementById('dp-rar')?.textContent || ''; return /This month/.test(t) && !/Seen often/.test(t); });
 await p.evaluate(() => { try { closeDet(); } catch (_) {} closeSearch(); });
 const plain = await p.evaluate(() => { filt = { size: [], colors: [], beh: [], hab: [] }; window._describeQ = ''; renderBirds(); return [...document.querySelectorAll('#blist .bcard .bcard-name')].map(e => e.textContent); });
 R.nearYouListUnchanged = !plain.some(n => /Malkoha/.test(n));

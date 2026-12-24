@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v112**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v113**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v99**, run from Xcode. Confirmed 18 Dec 2026: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -25,7 +25,7 @@
 `npm run cap:sync`. Nothing is merged or pushed to `main` unless the owner asks, because that updates the
 live website. Branch commits and the pull request title end in `[skip netlify]`.
 
-**What v94 to v112 added**
+**What v94 to v113 added**
 - **v94** Photo ID through Claude, on our own server. Crop, up to three suggestions, 5 a day each.
 - **v95** Rare first follows the card labels, Your places, folding Profile sections, Share an idea, eBird credit.
 - **v96** Switch to turn photo ID off, steadier toasts, a vibration that can be felt, Delete account last on Profile.
@@ -184,6 +184,11 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     Keulemans painting for Red-throated Sunbird, a Crossley ID Guide plate for Black Scoter).
   - Thumbnail cache key is now `bth4:`, so earlier choices were replaced once. Offline packs downloaded before
     v112 keep their photos until they're downloaded again. Test: `tests/fixes-v112.spec.mjs`.
+- **v113 (honest label on area-list birds, 24 Dec 2026)**
+  - A bird known only from the area's checklist said "Common · Seen often here" on its card (Giant Pitta in
+    Penang), because birds without a POOL entry default to common. The card now says "Area list · Recorded in this
+    area", or "This month · Seen in the area this month" for the 30-day list, like the Describe list. Birds you've
+    logged and birds flagged rare nearby keep their usual label. Checked in `tests/search-area.spec.mjs`.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
