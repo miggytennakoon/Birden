@@ -39,7 +39,7 @@ const run = async () => {
   await page.waitForFunction(() => _TRAITS && _MASS);
 
   const res = await page.evaluate((fx) => {
-    const out = {}, missed = [];
+    const out = {}, missed = [], place = { n: 0, best: 0 };
     for (const k in fx.birds) {
       allB = fx.birds[k].map(([name, sci, near]) => {
         const p = POOL.find(b => b.sci === sci);
@@ -48,17 +48,18 @@ const run = async () => {
       });
       const sciOf = new Map(fx.birds[k].map(b => [b[0], b[1]]));
       const r = out[k] = { n: 0, best: 0, shown: 0 };
-      for (const [, name, size, colors] of fx.cases.filter(c => c[0] === k)) {
-        filt = { size: size ? [size] : [], colors, beh: [], hab: [] };
+      for (const [, name, size, colors, hab = [], beh = []] of fx.cases.filter(c => c[0] === k)) {
+        filt = { size: size ? [size] : [], colors, beh, hab };
         // The bird someone describes is nearly always one seen around there this week (v116).
         const is = y => y.sci === sciOf.get(name);
         const b = bandBirds(allB.map(y => (is(y) ? { ...y, _tag: 'nearby', fromEbird: true, count: 2 } : y)));
         const best = b.bestAll.some(is), shown = b.best.some(is) || b.also.some(is);
         r.n++; r.best += best; r.shown += shown;
-        if (!best) missed.push(`${k} ${name} [${size} ${colors.join('+')}]${shown ? ' (in Also possible)' : ''}`);
+        if (hab.length || beh.length) { place.n++; place.best += best; }
+        if (!best) missed.push(`${k} ${name} [${size} ${[colors.join('+'), ...hab, ...beh].join('; ')}]${shown ? ' (in Also possible)' : ''}`);
       }
     }
-    return { out, missed };
+    return { out, missed, place };
   }, fx);
   const pc = (a, n) => Math.round(1000 * a / n) / 10;
   let n = 0, best = 0, shown = 0, ok = true;
@@ -67,7 +68,7 @@ const run = async () => {
     if (pc(r.best, r.n) < 65) ok = false; // per-place floor
     console.log(k, `${r.n} sightings, Best matches ${pc(r.best, r.n)}%, shown at all ${pc(r.shown, r.n)}%`);
   }
-  console.log(`ALL ${n} sightings, Best matches ${pc(best, n)}% (v115: 70%), shown at all ${pc(shown, n)}% (v115: 82%)`);
+  console.log(`ALL ${n} sightings, Best matches ${pc(best, n)}% (v121: 86%), shown at all ${pc(shown, n)}% (v121: 96%)`);
   if (pc(best, n) < 86 || pc(shown, n) < 90) ok = false;
   console.log('\nNot in Best matches:\n  ' + res.missed.join('\n  '));
 
@@ -81,6 +82,10 @@ const run = async () => {
     return bad;
   }, fx);
   console.log('\ncolours in names:', named.length ? named : 'all right');
+  // v122: 62 sightings that also say where the person was or what the bird did, often a place it isn't "from"
+  // (a hornbill at the beach). A place must not push a good match out.
+  console.log(`with a place or behaviour: ${res.place.n} sightings, Best matches ${pc(res.place.best, res.place.n)}% (v121: 71%)`);
+  if (pc(res.place.best, res.place.n) < 90 || res.missed.some(m => m.includes('Oriental Pied-Hornbill'))) ok = false;
   if (named.length || res.missed.some(m => m.includes('Brown-throated Sunbird'))) ok = false;
 
   const bad = await page.evaluate(({ W, S }) => {

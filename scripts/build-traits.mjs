@@ -16,6 +16,19 @@ const OVERHEAD = new Set(["Accipitridae", "Pandionidae", "Cathartidae", "Falconi
   "Hydrobatidae", "Oceanitidae", "Phaethontidae", "Apodidae", "Hirundinidae", "Phoenicopteridae"]);
 const HAB = { Forest: ["forest"], Woodland: ["forest", "garden"], Shrubland: ["garden", "open"], Grassland: ["open"], Wetland: ["wetland"],
   Riverine: ["river", "wetland"], Coastal: ["coastal"], Marine: ["coastal"], "Human Modified": ["garden", "open"], Desert: ["open"], Rock: ["open"] };
+// v122: d = what people see it doing, from AVONET's main lifestyle, plus what whole families are known for.
+// It's rough: enough to rank birds by, not to print on a bird's page.
+const LIFE = { Insessorial: ["tree"], Terrestrial: ["ground"], Generalist: ["tree", "ground"], Aerial: ["flying"], Aquatic: ["water"] };
+const FAM_DOES = Object.entries({
+  tree: "Corvidae Sturnidae Columbidae Turdidae Passeridae Fringillidae Icteridae Parulidae Passerellidae Thraupidae Cacatuidae Threskiornithidae Ardeidae Ciconiidae Accipitridae Pandionidae Picidae Cathartidae Artamidae Falconidae Mimidae Cuculidae Estrildidae Emberizidae Phalacrocoracidae Trochilidae Strigidae Tytonidae",
+  ground: "Corvidae Sturnidae Columbidae Turdidae Passeridae Motacillidae Icteridae Passerellidae Cacatuidae Threskiornithidae Laridae Anatidae Emberizidae Estrildidae Upupidae",
+  perched: "Laniidae Coraciidae Meropidae Alcedinidae Dicruridae Falconidae Accipitridae Hirundinidae Tyrannidae Muscicapidae Artamidae Strigidae Tytonidae Momotidae Bucconidae Galbulidae Pandionidae Phalacrocoracidae Anhingidae Laridae",
+  bush: "Pycnonotidae Timaliidae Pellorneidae Leiothrichidae Cisticolidae Sylviidae Acrocephalidae Locustellidae Scotocercidae Phylloscopidae Troglodytidae Maluridae Acanthizidae Zosteropidae Nectariniidae Dicaeidae Paridae Aegithalidae Parulidae Passerellidae Estrildidae Passeridae Emberizidae Prunellidae Thamnophilidae Furnariidae Regulidae Malaconotidae Mimidae Muscicapidae Coliidae Aegithinidae",
+  water: "Anatidae Anhimidae Podicipedidae Gaviidae Phalacrocoracidae Anhingidae Pelecanidae Ardeidae Ciconiidae Threskiornithidae Phoenicopteridae Laridae Scolopacidae Charadriidae Recurvirostridae Haematopodidae Jacanidae Rallidae Alcedinidae Heliornithidae Aramidae Scopidae Alcidae Spheniscidae Sulidae Procellariidae Diomedeidae Pandionidae Cinclidae Rostratulidae",
+  flying: "Hirundinidae Apodidae Hemiprocnidae Fregatidae Laridae Sulidae Procellariidae Diomedeidae Accipitridae Pandionidae Ciconiidae Cathartidae Falconidae Pelecanidae Meropidae Psittacidae Psittaculidae Cacatuidae Bucerotidae Phaethontidae",
+  soaring: "Accipitridae Cathartidae Ciconiidae Pelecanidae Fregatidae Pandionidae Diomedeidae",
+  hovering: "Trochilidae Nectariniidae",
+}).map(([d, f]) => [d, new Set(f.split(" "))]);
 const byCom = new Map(tax.map((t) => [t.com.toLowerCase(), t]));
 const codes = (s) => (s || "").trim().split(/\s+/).filter(Boolean).map((x) => { if (!CODE[x]) throw new Error("bad colour code " + x); return CODE[x]; }).slice(0, 4);
 const famDefault = {}, explicit = {}, unknown = [];
@@ -80,6 +93,7 @@ for (const t of tax) {
   const a = avFor(t); if (a && HAB[a.hab]) o.h = HAB[a.hab];
   // v111: s = bigger sizes its length suggests that its weight doesn't (a malkoha is light but crow-length);
   // z = the size to show when the length says it's bigger than its weight does.
+  const d = [...new Set([...((a && LIFE[a.life]) || []), ...FAM_DOES.filter(([, f]) => f.has(t.fam)).map(([x]) => x)])]; if (d.length) o.d = d;
   const cm = lookLength(a);
   if (cm) {
     const byMass = new Set([0.8, 1, 1.25].map((f) => massSize(a.m * f)));

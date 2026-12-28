@@ -21,7 +21,7 @@ export function matcher(av, tax) {
   const byCom = new Map(tax.map((t) => [t.com, t]));
   const find = (t) => { const d = direct(t); if (d) return { ...av[d[0]], how: d[1], from: d[0] };
     const g = genus[t.sci.split(" ")[0]]; if (!g) return null;
-    return { m: med(g.map((x) => x.m)), t: med(g.map((x) => x.t)), b: med(g.map((x) => x.b)), l: med(g.map((x) => x.l)), hab: g[0].hab, fam: t.fam, how: "genus" }; };
+    return { m: med(g.map((x) => x.m)), t: med(g.map((x) => x.t)), b: med(g.map((x) => x.b)), l: med(g.map((x) => x.l)), hab: g[0].hab, life: g[0].life, fam: t.fam, how: "genus" }; };
   return (t) => find(SAME_AS[t.com] ? byCom.get(SAME_AS[t.com]) : t);
 }
 // Rough length in cm, bill to tail, from weight + tail + bill + legs (checked against published lengths).

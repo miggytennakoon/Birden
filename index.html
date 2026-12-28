@@ -1324,7 +1324,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         <div class="chips-row" style="margin-bottom:10px">
           <button class="chip" data-cat="beh" data-val="flying" onclick="tog(this)">Only saw it flying</button>
           <button class="chip" data-cat="beh" data-val="soaring" onclick="tog(this)">Gliding high up</button>
-          <button class="chip" data-cat="beh" data-val="tree" onclick="tog(this)">Sitting on a branch</button>
+          <button class="chip" data-cat="beh" data-val="tree" onclick="tog(this)">In a tree</button>
           <button class="chip" data-cat="beh" data-val="perched" onclick="tog(this)">Perched on a post</button>
           <button class="chip" data-cat="beh" data-val="ground" onclick="tog(this)">Walking on the ground</button>
           <button class="chip" data-cat="beh" data-val="bush" onclick="tog(this)">Moving in bushes</button>
@@ -1918,7 +1918,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v121"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v122"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2494,6 +2494,7 @@ function enrichTraits(b){
     const also=[...(tr.a||[]),...(tr.c||[])].filter(c=>!out.colors.includes(c));
     if(also.length)out.also=Array.from(new Set(also));
     if(tr.s)out.looks=tr.s.slice(); // bigger sizes its length suggests
+    if(tr.d)out.does=tr.d.slice(); // v122: what it's usually seen doing (rough, for ranking only)
     if(tr.r)out._roughColours=true; // colours come from its genus or family, not its own line
     if(tr.h)out.hab=Array.from(new Set([...(out.hab||[]),...tr.h]));
   }
@@ -4925,6 +4926,7 @@ function _sizeGap(b){
   return best;
 }
 
+const HAB_PT=0.65; // what "Where were you?" counts for
 const ALSO_PT=1.6; // what a colour counts for when people report it but it isn't a main colour (a main one is 2)
 // Score a bird against the current describe chips. Higher = more likely.
 // Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
@@ -4955,13 +4957,14 @@ function _matchScore(b){
   }
   // Behaviour: +1 per match (the vague "only saw it flying" is weighted low). Never excludes.
   // v85: birds mostly seen overhead (they have in-flight colours) count as flying/soaring.
-  const bb=b.fcol?new Set([...(b.beh||[]),"flying","soaring"]):new Set(b.beh||[]);
+  const bb=b.fcol?new Set([...(b.beh||[]),...(b.does||[]),"flying","soaring"]):new Set([...(b.beh||[]),...(b.does||[])]);
   if(filt.beh.length&&bb.size){
     filt.beh.forEach(v=>{if(bb.has(v))s+=(v==="flying"?0.4:1);});
   }
-  // Habitat: +1 per match.
+  // Habitat: +0.65 per match (v122, was 1). It says where YOU were, and a forest bird can fly past a beach,
+  // so it nudges the order but can't push a good size and colour match out of "Best matches" by itself.
   if(filt.hab.length&&b.hab&&b.hab.length){
-    filt.hab.forEach(v=>{if(b.hab.includes(v))s+=1;});
+    filt.hab.forEach(v=>{if(b.hab.includes(v))s+=HAB_PT;});
   }
   return s;
 }

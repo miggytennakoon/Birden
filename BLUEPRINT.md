@@ -138,6 +138,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v119: picking a place no longer opens whatever was behind the search box.
 - [x] v120: places open on Seen lately, and Most likely and Rarest load about twice as fast.
 - [x] v121: the place search finds places while you type.
+- [x] v122: Describe has "In a tree", behaviour works for nearly every bird, and a place no longer hides the right bird.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.

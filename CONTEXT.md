@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v121**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v122**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v120**, run from Xcode (the owner's answer, 28 Dec 2026: "all works really well and fast"). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,10 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v122 (In a tree, and places that don't hide the right bird, 28 Dec 2026)**
+  - "Sitting on a branch" is now **In a tree** (still `data-val="tree"`), so it also fits birds hopping, feeding or calling there.
+  - "What was it doing?" now works for nearly every bird, from the new `d` field in `traits.json`. "Where were you?" counts for
+    0.65, not 1, so a hornbill seen at the beach stays in Best matches. Details under "Describe data" below.
 - **v121 (place search while you type, 28 Dec 2026)**
   - The place search asks after a 150 ms pause, or every 400 ms while letters keep coming, instead of waiting for the typing to
     stop. A new letter no longer cancels the search already on its way: its answers show if they still fit what's typed.
@@ -774,6 +778,15 @@ Recently fixed/shipped:
       (v115: 82.4%). The test now also treats the described bird as seen nearby this week. Without that, Best matches is the
       same and shown at all is 88.9% (v115: 80.8%). **The 63 new sightings were in view while the colours were tuned, so real
       use will score lower.**
+  - **v122 update (28 Dec 2026), behaviour and places.**
+    - **`d` in `traits.json`** = what a bird is usually seen doing (tree, ground, perched, bush, water, flying, soaring, hovering),
+      for 11,148 species. `build-traits.mjs` makes it from AVONET's main lifestyle plus a list of families (`FAM_DOES`).
+      **It's rough and only for ranking.** `enrichTraits()` keeps it in `does`, apart from the hand-made `beh`, which is printed
+      on bird pages and used by achievements.
+    - **A place counts for less than a colour** (`HAB_PT` 0.65; a main colour is 2). It says where the person was, not where the
+      bird belongs, and Best matches only keeps birds within one point of the top, so a full point pushed good matches out.
+    - `tests/describe-sightings.spec.mjs` now has 323 sightings: Best matches 89.8%, shown at all 95.7%. Of the 62 with a place or
+      behaviour, 93.5% are in Best matches (v121: 71%). As before, the sightings aren't from real people.
   - **Offline Spotted Nearby:** no yellow banner once a place is set; the card hides Live +
     legend, never spins offline, shows the last list (≤48 h, `birden_radar_last`) dimmed
     under "From your last check, N hours ago", or a calm "You're offline for now…" message
