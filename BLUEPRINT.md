@@ -132,6 +132,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v113: area-list birds' cards say "Area list" or "This month", not "Common · Seen often here".
 - [x] v114: retrying keeps area lists that had loaded; moving place drops the old place's birds at once.
 - [x] v115: Places to explore, a map of public birding spots with Most likely, Seen lately and Rarest, and directions in Google Maps.
+- [x] v116: Describe finds sunbirds and other small birds; a colour in a bird's own name always counts.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.

@@ -32,7 +32,7 @@ for (const f of fs.readdirSync(path.join(root, "scripts/traits-src")).sort()) {
   }
 }
 // v111: looks-src.txt adds species and genus lines, and `a` = colours people also report (gloss, females, young, loose names).
-const genus = {}, also = {};
+const genus = {}, also = {}, famAlso = {};
 {
   let sec = "";
   const parse = (v) => { const a = (/\+([^/]*)/.exec(v) || [])[1]; const [c, fl] = v.replace(/\+[^/]*/, "").split("/"); return { c: codes(c), f: fl ? codes(fl) : null, a: codes(a) }; };
@@ -42,6 +42,10 @@ const genus = {}, also = {};
     if (/^\[\w+\]$/.test(line)) { sec = line.slice(1, -1); continue; }
     if (sec === "genera") { for (const e of line.split(";")) { const [g, v] = e.split(":"); if (v) genus[g.trim()] = parse(v); } continue; }
     const i = line.indexOf(":"), name = line.slice(0, i).trim(), v = line.slice(i + 1);
+    // v116: [fix] replaces a bird's main colours; [families] adds colours people report for a whole family
+    // (`Family: + b`), or with `n>b` only for its birds that already have the first colour.
+    if (sec === "families") { const [fam, v] = line.split(":"); famAlso[fam.trim()] = v.split(",").map((x) => { const [a, b] = x.split(">"); return b ? { if: codes(a)[0], add: codes(b) } : { add: codes(a.replace("+", "")) }; }); continue; }
+    if (sec === "fix") { const [name, v] = line.split(":"); const t = byCom.get(name.trim().toLowerCase()); if (!t) { unknown.push(`fix: ${name}`); continue; } const e = parse(v); explicit[t.sci] = { ...explicit[t.sci], c: e.c }; add(t.sci, e.a); continue; }
     if (sec === "also") { const c = codes(name); for (const n of v.split(",")) { const t = byCom.get(n.trim().toLowerCase()); if (t) add(t.sci, c); else unknown.push(`also: ${n.trim()}`); } continue; }
     const t = byCom.get(name.toLowerCase()); if (!t) { unknown.push(`species: ${name}`); continue; }
     const e = parse(v);
@@ -54,6 +58,12 @@ const dir = path.join(root, "scripts/.cache"); const union = new Set();
 const byCode = new Map(tax.map((t) => [t.code, t]));
 for (const f of fs.readdirSync(dir).filter((f) => /^spplist-[A-Z]{2}\.json$/.test(f))) for (const c of JSON.parse(fs.readFileSync(path.join(dir, f)))) if (byCode.has(c)) union.add(byCode.get(c).sci);
 const avFor = matcher(av, tax);
+const NAMED = Object.entries({
+  red: "red|crimson|scarlet|ruby|vermilion", orange: "orange|flame", yellow: "yellow|golden|lemon|citrine|sulphur|sulfur",
+  green: "green|emerald|olive|olivaceous", blue: "blue|azure|cobalt|cerulean|sapphire|turquoise|indigo", purple: "purple|violet|amethyst",
+  brown: "brown|brownish|chocolate|umber|buff|buffy", black: "black|blackish|sooty|ebony|dusky", white: "white(?!-nest)|snowy|whitish|pied",
+  grey: "gray|grey|ashy|silver|silvery|cinereous", pink: "pink|rosy|roseate",
+}).map(([c, w]) => [new RegExp(`\\b(${w})\\b`, "i"), c]);
 const sp = {}; let nExp = 0, nGen = 0, nDef = 0, nNone = 0;
 for (const t of tax) {
   // v111: every species in the world. Genus lines and family defaults are marked r:1 (rough).
@@ -62,8 +72,10 @@ for (const t of tax) {
   const o = { c: e.c.slice() };
   if (e.f) o.f = e.f.slice(); else if (OVERHEAD.has(t.fam)) o.f = e.c.slice(0, 3);
   // Names that say chestnut, rufous or slaty: people call the first two brown or orange, the last grey or blue.
+  const named = NAMED.filter(([re]) => re.test(t.com)).map(([, c]) => c); // v116: a colour in the bird's own name always counts
+  const group = (famAlso[t.fam] || []).filter((x) => !x.if || o.c.includes(x.if)).flatMap((x) => x.add);
   const said = /\b(chestnut|rufous|cinnamon|bay|ruddy|tawny|rusty|russet|ferruginous)\b/i.test(t.com) ? ["brown", "orange"] : /\b(slaty|slate|plumbeous|blue-gray)\b/i.test(t.com) ? ["grey", "blue"] : [];
-  const extra = [...new Set([...said, ...(also[t.sci] || []), ...(rough && e.a ? e.a : [])])].filter((c) => !o.c.includes(c)); if (extra.length) o.a = extra;
+  const extra = [...new Set([...said, ...named, ...group, ...(also[t.sci] || []), ...(rough && e.a ? e.a : [])])].filter((c) => !o.c.includes(c)); if (extra.length) o.a = extra;
   if (rough) o.r = 1;
   const a = avFor(t); if (a && HAB[a.hab]) o.h = HAB[a.hab];
   // v111: s = bigger sizes its length suggests that its weight doesn't (a malkoha is light but crow-length);

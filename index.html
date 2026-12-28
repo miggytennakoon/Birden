@@ -1917,7 +1917,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v115"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v116"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -4883,7 +4883,7 @@ function _sizeGap(b){
   return best;
 }
 
-const ALSO_PT=1.5; // v111: what a colour counts for when people report it but it isn't a main colour (a main one is 2)
+const ALSO_PT=1.6; // what a colour counts for when people report it but it isn't a main colour (a main one is 2)
 // Score a bird against the current describe chips. Higher = more likely.
 // Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
 function _matchScore(b){

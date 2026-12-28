@@ -228,5 +228,5 @@ R.noPageErrors = errs.length === 0;
 await browser.close();
 console.log(JSON.stringify(R, null, 1)); errs.forEach(e => console.log('ERR', e));
 const pass = Object.values(R).every(Boolean);
-console.log(pass ? '\n✅ COMFORTS v115 PASSED' : '\n❌ COMFORTS v115 FAILED: ' + Object.keys(R).filter(k => !R[k]));
+console.log(pass ? '\n✅ COMFORTS v116 PASSED' : '\n❌ COMFORTS v116 FAILED: ' + Object.keys(R).filter(k => !R[k]));
 process.exit(pass ? 0 : 1);

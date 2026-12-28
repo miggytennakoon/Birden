@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v115**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v116**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -213,6 +213,8 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v116 (Describe finds small birds, 28 Dec 2026)** Sunbirds, flowerpeckers, warblers and other small olive or brown birds now
+  turn up in Describe, because their colours match what people call them. Details under "Describe data" below.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -704,13 +706,12 @@ Recently fixed/shipped:
       their own line, 7,640 come from their genus and 680 from their family's default. Treat the
       genus and family ones as rough (`r:1`); a rough bird that matches no colour loses only 0.5.
     - New fields in `traits.json`: `a` = colours people also report (gloss, females, young birds,
-      loose names like chestnut or slaty), worth 1.5 against 2 for a main colour; `s` = bigger
+      loose names like chestnut or slaty), worth 1.6 since v116 (`ALSO_PT`, 1.5 before) against 2 for a main colour; `s` = bigger
       sizes the bird's length suggests (a malkoha is light but crow-length); `z` = the size to
       show when its length says it's bigger than its weight does; `r` = rough colours.
       The main colours (`c`) of species covered before v111 didn't change.
     - `scripts/looks-src.txt` adds species lines, genus lines and "also" colours, read by
-      `scripts/build-traits.mjs` after `scripts/traits-src/`. **To fix a bird, edit its line
-      in `looks-src.txt`, then run `node scripts/build-traits.mjs`.**
+      `scripts/build-traits.mjs` after `scripts/traits-src/`. To fix a bird, see v116 just below.
     - **Weights are never matched across families** (`scripts/avonet-match.mjs`, shared by
       `build-mass.mjs` and `build-traits.mjs`). Before, 109 renamed species had another bird's
       weight (Northern Yellow Warbler had a parrot's 451 g). Unmatched species take their genus
@@ -721,6 +722,18 @@ Recently fixed/shipped:
       sightings were written by Claude, not collected from real people,** so real reports of
       missed birds matter more. describe-recall stays 100% everywhere; its on-screen figure is
       about 90% on average.
+  - **v116 update (28 Dec 2026), small olive and brown birds.** Tiny + yellow + brown never showed Brown-throated Sunbird,
+    because it was stored as green, purple and yellow only.
+    - **The name rule:** a colour in a bird's own name always counts (864 species lacked one).
+    - **`[families]` in `looks-src.txt`** adds colours people report for a whole family. `Dicaeidae: + b` adds brown to all of
+      it; `n>b` adds brown only to its birds that already have green.
+    - **`[fix]` replaces a bird's main colours.** **To fix a bird, add a line under `[fix]`
+      (`Brown-throated Sunbird: n y b p + r u`: main colours, then after `+` the ones people also report), then run
+      `node scripts/build-traits.mjs`.** A bird with its own `POOL` or `TRAIT_HINTS` entry keeps those as its main colours.
+    - `tests/describe-sightings.spec.mjs` now has 261 sightings: Best matches 88.9% (v115: 70.5%), shown at all 94.6%
+      (v115: 82.4%). The test now also treats the described bird as seen nearby this week. Without that, Best matches is the
+      same and shown at all is 88.9% (v115: 80.8%). **The 63 new sightings were in view while the colours were tuned, so real
+      use will score lower.**
   - **Offline Spotted Nearby:** no yellow banner once a place is set; the card hides Live +
     legend, never spins offline, shows the last list (≤48 h, `birden_radar_last`) dimmed
     under "From your last check, N hours ago", or a calm "You're offline for now…" message

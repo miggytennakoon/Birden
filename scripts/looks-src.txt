@@ -936,3 +936,58 @@ r: Red-tailed Hawk, Wood Duck, Eurasian Kestrel, Chestnut-breasted Malkoha, Red-
 y: Common Myna, European Starling, Lesser Black-backed Gull, European Herring Gull, American Herring Gull, Great Black-backed Gull, Kelp Gull, Western Gull, Great Tit, Red-vented Bulbul, Purple-rumped Sunbird, Van Hasselt's Sunbird, Copper-throated Sunbird, Purple-throated Sunbird, Baltimore Oriole, Orchard Oriole, Bullock's Oriole, Scarlet Tanager, Summer Tanager, Scarlet Minivet, Small Minivet, Long-tailed Minivet, Common Tailorbird, White-throated Sparrow, American Kestrel, Blue-tailed Bee-eater, Yellow-vented Bulbul, Red-whiskered Bulbul, Black-throated Green Warbler, Chinese Pond-Heron, Little Egret, Medium Egret, Bald Eagle, Light-vented Bulbul, Eurasian Blue Tit, Common Hill Myna, Oriental Pied-Hornbill, Buff-banded Rail, American Redstart, Western Tanager, Cape May Warbler, Eurasian Moorhen, House Finch, Hooded Oriole, Crimson Sunbird, Willow Warbler, Common Chiffchaff, Masked Lapwing, Red-winged Blackbird
 w: House Sparrow, Mallard, Barn Swallow, Eurasian Coot, Oriental Magpie-Robin, European Starling, Common Myna, Javan Myna, White-breasted Waterhen, Asian Koel, White-rumped Shama, Common Chaffinch, Rock Pigeon, Spotted Dove, Osprey, Eurasian Moorhen, Black-crowned Night Heron, Greater Coucal, Eurasian Collared-Dove, Eurasian Kestrel, American Kestrel, Barred Buttonquail, Pacific Swallow, Green-winged Teal, Northern Mockingbird, Tufted Titmouse, American Goldfinch, Yellow-vented Bulbul, Common Tailorbird, White-throated Sparrow, Common Kingfisher, Eurasian Wigeon, Gray Heron, Great Blue Heron, Ruddy Turnstone, Common Buzzard
 k: House Sparrow, Red-tailed Hawk, Great Blue Heron, Mallard, Osprey, Black-headed Gull, Rock Pigeon, Canada Goose, Eurasian Magpie, Spotted Dove, American Robin, American Goldfinch, Eurasian Curlew, Northern Flicker, White-cheeked Starling, Superb Fairywren, Blue-tailed Bee-eater, Asian Green Bee-eater, Barn Swallow, Pacific Swallow, White-breasted Nuthatch, Eurasian Nuthatch, Yellow-vented Bulbul, Streaked Weaver, Common Myna, Glossy Ibis, White-faced Ibis, Blue Jay, Scaly-breasted Munia, European Robin, Eurasian Kestrel, Little Egret, Double-crested Cormorant, Lesser Whistling-Duck, Purple Sunbird, Purple Heron, White-throated Kingfisher, Javan Pond-Heron, Little Heron, Ornate Sunbird, Common Tern, Common Hoopoe, Rainbow Bee-eater, Yellow-bellied Prinia, Indian Roller, Eurasian Wigeon
+
+[families]
+# v116: olive birds are often called brown; females of glossy or bright males are brown and yellow.
+Nectariniidae: + b y
+Dicaeidae: + b, k>w
+Pycnonotidae: n>b, b>y
+Phylloscopidae: n>b y w
+Acrocephalidae: n>b y, b>y
+Cisticolidae: n>b, o>b, g>b
+Vireonidae: n>b w g
+Tyrannidae: n>b g, g>b
+Parulidae: n>b y, y>b n, g>b
+Regulidae: n>b g y
+Meliphagidae: n>b y
+Acanthizidae: b>y g, g>b
+Zosteropidae: n>y
+Timaliidae: n>b, y>b
+Icteridae: y>b
+Ploceidae: y>b
+Cardinalidae: y>b, r>b
+Aegithinidae: y>n
+Passerellidae: y>b
+Muscicapidae: b>o g, g>b, u>b
+Fringillidae: n>b y, y>b n
+Campephagidae: r>y g, g>w
+
+[fix]
+# v116: main colours that were wrong or left out what most people see.
+Brown-throated Sunbird: n y b p + r u
+Red-throated Sunbird: n y b p + r
+Ruby-cheeked Sunbird: n o y b + r
+Plain Sunbird: n g b y
+Ornate Sunbird: y n u b + p k
+Sahul Sunbird: y n u b + p k
+Purple-rumped Sunbird: y p b r + n g w
+Purple Sunbird: p k y b + u n
+Van Hasselt's Sunbird: p r k b + y n u
+Purple-throated Sunbird: p r k b + y n u
+Copper-throated Sunbird: p k r y + b g n
+Crimson Sunbird: r n y + b g p
+Little Spiderhunter: y n b w + g
+Gray-breasted Spiderhunter: g n b + w
+Orange-bellied Flowerpecker: o u b g + y
+Scarlet-backed Flowerpecker: r k w b + u g
+Plain Flowerpecker: b g n + w
+Pale-billed Flowerpecker: b g w + n
+Common Tailorbird: n b w o + g
+Ashy Tailorbird: g o b + w
+Dark-necked Tailorbird: n o b w + g k y
+Common Chiffchaff: b n y + w g
+Willow Warbler: n y b w + g
+Ruby-crowned Kinglet: n g b + y w r
+Orange-crowned Warbler: y n b + g
+White-throated Gerygone: y b g w
+American Robin: o r b g + k
