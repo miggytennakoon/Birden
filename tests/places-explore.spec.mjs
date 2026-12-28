@@ -169,6 +169,28 @@ await pick(p, 'L8'); await ready(p); const a1 = await list(p); await p.click('#p
 R.areaFails = a1.names.length === 4 && /^Couldn't check this just now\./.test(a2.text) && !(await p.evaluate(() => 'L8' in _spotSaved()));
 await pick(p, 'L9'); await ready(p); await p.click('#pl-t-rarest');
 R.thinStateUsesCountry = eq((await list(p)).names, ['Spoon-billed Sandpiper']) && p.asked.filter(u => /obs\/MY\/historic/.test(u)).length === 7;
+// v118: the rules that sort everyday birds from rare ones
+const v118 = await p.evaluate(async () => {
+  const bird = (n, sci) => ({ comName: n, sciName: sci, speciesCode: 'x', obsDt: '2026-12-20 08:00' });
+  const near = [bird('Brown-throated Sunbird', 'Anthreptes malacensis'), bird('Brown-winged Kingfisher', 'Pelargopsis amauroptera'), bird('Western Barn Owl', 'Tyto alba'), bird('Rock Pigeon', 'Columba livia')];
+  const state = { good: 6, days: { 'Tyto alba': 6, 'Columba livia': 6 } }, names = l => l.map(b => b.name).sort().join();
+  const alone = _spotViews([], [], state, near), both = _spotViews([], [], { ...state, wide: { good: 7, days: { 'Anthreptes malacensis': 7 } } }, near), out = {};
+  out.usualInCountryNotRare = names(alone.rarest) === 'Brown-throated Sunbird,Brown-winged Kingfisher' && names(both.rarest) === 'Brown-winged Kingfisher';
+  const tag = POOL.find(x => x.sci === 'Tyto alba')?.rarity; out.uncommonNotTopUp = tag !== 'common' && names(alone.likely) === 'Rock Pigeon';
+  const days = Array.from({ length: 5 }, () => [bird('Western Barn Owl', 'Tyto alba'), bird('Rock Pigeon', 'Columba livia'), bird('A', 'Aa aa')]);
+  out.ownUncommonStays = names(_spotViews([], days, state, null).likely) === 'A,Rock Pigeon,Western Barn Owl';
+  const real = window._areaDays, asked = [], many = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['S s' + i, 7]));
+  const A = { 'AA-1': { good: 7, days: many(200) }, 'BB-1': { good: 7, days: many(45) }, BB: { good: 7, days: many(300) }, 'CC-1': { good: 7, days: many(45) }, CC: { good: 0, days: {}, part: true }, 'DD-1': { good: 7, days: many(45) }, DD: { good: 5, days: many(300), part: true } };
+  window._areaDays = async c => { asked.push(c); return A[c]; };
+  const a1 = await _placeArea('AA-1'), b1 = await _placeArea('BB-1'), c1 = await _placeArea('CC-1'), c2 = await _placeArea('CC-1'), d1 = await _placeArea('DD-1');
+  window._areaDays = real;
+  out.busyStateAlone = !a1.wide && !asked.includes('AA'); out.quietStateAsksCountry = b1.wide === A.BB && !b1.part;
+  out.slowCountrySkipped = !c1.wide && !c1.part && c1.soft && c2.soft && asked.filter(c => c === 'CC').length === 1; out.partCountryNotKept = !!d1.part;
+  const f = window.fetchJSON, ms = []; window.fetchJSON = async (u, o) => { ms.push(o.timeout); return []; }; fetchJSON = window.fetchJSON; await _areaDays('EE-1'); fetchJSON = window.fetchJSON = f; localStorage.removeItem('birden_days_EE-1');
+  out.patientWithBusyAreas = ms.length === 7 && ms.every(t => t >= 20000);
+  return out;
+});
+Object.assign(R, v118);
 R.waitingLines = await p.evaluate(() => { const t = {}; for (const k of ['likely', 'lately', 'rarest']) { _pl.view = { st: 'ok', days: 'loading', area: 'loading', lately: [{ name: 'A', sci: 'A b', last: '2026-12-01', n: 0 }] }; _placesTab(k); t[k] = document.querySelectorAll('#pl-list .pl-bird').length; } return t.likely === 0 && t.rarest === 0 && t.lately === 1; });
 R.roughPlaceOnly = p.asked.filter(u => /[?&](lat|lng)=/.test(u)).every(u => [...u.matchAll(/[?&](?:lat|lng)=([^&]+)/g)].every(m => !/\.\d{3,}/.test(m[1]))) && !p.direct;
 R.hotspotsAsk = p.asked.filter(u => u.includes('hotspot')).every(u => { const q = new URLSearchParams(u.split('?')[1]); return q.get('back') === '30' && +q.get('dist') >= 5 && +q.get('dist') <= 50; });

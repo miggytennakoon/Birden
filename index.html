@@ -1918,7 +1918,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v117"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v118"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -4563,7 +4563,7 @@ function _areaDays(code){
   if(c&&Date.now()-c.t<=_RARE_TTL)return Promise.resolve(c);
   if(!_areaAsks.has(code))_areaAsks.set(code,(async()=>{
     const rows=await Promise.all(_rareDays().map(d=>{const [y,m,x]=d.split("-").map(Number);
-      return fetchJSON(`${API.ebird}/data/obs/${code}/historic/${y}/${m}/${x}`,{timeout:10000});}));
+      return fetchJSON(`${API.ebird}/data/obs/${code}/historic/${y}/${m}/${x}`,{timeout:20000});})); // a busy region's day can take over 10 seconds
     const days={};let good=0;
     rows.forEach(r=>{if(!Array.isArray(r))return;
       const set=new Set(r.map(o=>_sp(o.sciName)));if(set.size<30)return; // a quiet day tells us nothing
@@ -6623,7 +6623,8 @@ function _spotDays(recent,today=new Date()){ // up to 10 days worth asking about
 }
 // area: {good,days} from _areaDays(), or null. near: sightings within 15 km, or null. A list with fewer than three birds of its
 // own is topped up: birds seen here first, then nearby ones, sorted by how often the wider area sees them, or by Birden's own
-// common, uncommon and rare tags when that isn't known. Topped-up birds carry `fill`, and `near` if nobody saw them here.
+// common, uncommon and rare tags when that isn't known. A bird we call uncommon or rare never tops up Most likely, and with
+// area.wide (the country's days) a bird is only rare if it's unusual there too. Topped-up birds carry `fill`, and `near` if nobody saw them here.
 function _spotViews(recent,days,area,near){
   const birds=new Map(),ok=o=>!!(o&&o.sciName&&o.comName)&&!/\bsp\.|\/| x |hybrid/i.test(o.sciName+" "+o.comName);
   const add=(o,far)=>{
@@ -6637,14 +6638,15 @@ function _spotViews(recent,days,area,near){
   const newest=(a,b)=>b.last.localeCompare(a.last),here=[...birds.values()],lately=[...here].sort(newest);
   (near||[]).forEach(o=>add(o,true));
   const some=!!area&&area.good>=2,known=some&&area.good>=5,tag=b=>POOL.find(x=>x.sci&&_sp(x.sci)===b.sci)?.rarity;
+  const usual=b=>!!area?.wide&&(area.wide.days[b.sci]||0)/area.wide.good>=.5; // usual across the country, so not rare
   const share=b=>known||some&&area.days[b.sci]?(area.days[b.sci]||0)/area.good:{common:1,uncommon:.3,rare:.1,epic:.1}[tag(b)]??null; // null: we don't know
   const enough=visits.length>=4,all=[...birds.values()],far=b=>b.near?1:0,odd=b=>tag(b)==="common"?0:1;
   const top=(own,more)=>own.length>=3?own:[...own,...more.filter(b=>!own.includes(b)).map(b=>({...b,fill:true}))];
   return {visits:visits.length,lately,
     likely:top(enough?here.filter(b=>b.n>=2).sort((a,b)=>b.n-a.n||newest(a,b)):[],
-      all.filter(b=>share(b)>=.5).sort((a,b)=>share(b)-share(a)||far(a)-far(b)||odd(a)-odd(b)||newest(a,b))),
-    rarest:top(enough&&known?here.filter(b=>b.n<=1&&share(b)<.5).sort((a,b)=>share(a)-share(b)||a.n-b.n||newest(a,b)):[],
-      all.filter(b=>b.n<=1&&share(b)!==null&&share(b)<.5).sort((a,b)=>far(a)-far(b)||share(a)-share(b)||newest(a,b)))};
+      all.filter(b=>share(b)>=.5&&(tag(b)||"common")==="common").sort((a,b)=>share(b)-share(a)||far(a)-far(b)||odd(a)-odd(b)||newest(a,b))),
+    rarest:top(enough&&known?here.filter(b=>b.n<=1&&share(b)<.5&&!usual(b)).sort((a,b)=>share(a)-share(b)||a.n-b.n||newest(a,b)):[],
+      all.filter(b=>b.n<=1&&share(b)!==null&&share(b)<.5&&!usual(b)).sort((a,b)=>far(a)-far(b)||share(a)-share(b)||newest(a,b)))};
 }
 function _spotSaved(){try{return JSON.parse(localStorage.getItem("birden_places")||"{}")||{};}catch(_){return {};}}
 function _spotSave(id,v){ // 12 hours, newest 30 places; only ever a complete answer
@@ -6653,16 +6655,26 @@ function _spotSave(id,v){ // 12 hours, newest 30 places; only ever a complete an
 }
 // The wider area to compare with: the place's state, or its whole country when few people bird the state
 // (Penang has 3 usable sample days of 7, Malaysia has all 7).
+// A state with enough days but few birds on each (Kedah lists about 45 kinds a day, England 200) makes everyday birds look rare,
+// so its country comes along as `wide`. A huge country's days can be too slow to load: then the state decides alone, `soft`
+// (not kept on the phone), and we don't ask again until the app is reopened.
+const _noCountry=new Set();
 async function _placeArea(code){
-  const a=code?await _areaDays(code):null;
-  return a&&!a.part&&a.good<5&&code.includes("-")?_areaDays(code.slice(0,2)):a;
+  const a=code?await _areaDays(code):null,cc=(code||"").slice(0,2);
+  if(!a||a.part||!code.includes("-"))return a;
+  const few=a.good<5;
+  if(!few&&Object.values(a.days).reduce((x,n)=>x+n,0)/a.good>=100)return a;
+  const c=_noCountry.has(cc)?null:await _areaDays(cc);
+  if(!c||(c.part&&!c.good)){_noCountry.add(cc);return {...a,soft:true};}
+  if(few)return c;
+  return c.good>=5?{...a,wide:c,part:c.part}:{...a,part:c.part};
 }
 // view.st: "loading" | "failed" | "ok" for the sightings; .days the same for the counts; .area the same for the wider area and nearby birds
 async function _placesBirds(){
   const h=_pl.sel,n=++_pl.spotN,mine=()=>n===_pl.spotN;
   const show=v=>{const cut=l=>l&&l.slice(0,8);_pl.view={...v,lately:cut(v.lately),likely:cut(v.likely),rarest:cut(v.rarest)};_placesList();};
   const kept=_spotSaved()[h.id];
-  if(kept&&kept.v?.v===2&&Date.now()-kept.t<_PL_KEEP){show(kept.v);return;} // v 2: saved since quiet places are topped up
+  if(kept&&kept.v?.v===3&&Date.now()-kept.t<_PL_KEEP){show(kept.v);return;} // v 3: saved since v118's rules
   show({st:"loading"});
   const at=`${API.ebird}/data/obs/${h.id}`;
   const recent=navigator.onLine?await fetchJSON(`${at}/recent?back=30`,{timeout:12000}):null;
@@ -6693,8 +6705,8 @@ async function _placesBirds(){
     if(Array.isArray(near))v=_spotViews(recent,days,a,near);else{near=null;bad++;}
   }
   if(h.code&&(!a||a.part))bad++;
-  show({...v,v:2,st:"ok",days:"ok",area:bad?"failed":"ok"});
-  if(!bad)_spotSave(h.id,_pl.view);
+  show({...v,v:3,st:"ok",days:"ok",area:bad?"failed":"ok"});
+  if(!bad&&!a?.soft)_spotSave(h.id,_pl.view);
 }
 function _placesTab(t){_pl.tab=t;document.getElementById("pl-list").scrollTop=0;_placesList();}
 const _agoDays=at=>Math.max(0,Math.round((_parseDay(_localDay())-_parseDay(String(at).slice(0,10)))/86400000));

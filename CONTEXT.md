@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v117**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v118**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,16 +216,23 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v118 (fairer lists at quiet places, 28 Dec 2026)**
+  - **Rarest:** where a state's sample days average under 100 kinds of bird (Kedah about 45, England 200), a bird must also be on
+    under half of its country's days (`area.wide`, set in `_placeArea()`). Before, Brown-throated Sunbird was Rarest at Pantai
+    Tengah. Well-birded states are compared with themselves only: across a big country nearly every bird is seen daily.
+  - A whole-US day takes eBird over 15 seconds, longer than our server waits. Then the state decides alone, the result isn't
+    kept, and the country isn't asked for again until the app is reopened.
+  - **Most likely:** a bird we tag uncommon or rare is never used to fill the list. It stays if it was seen there on two or
+    more days. Before, Western Barn Owl led at Wasdale Head.
+  - `_areaDays()` waits 20 seconds for each day, not 10, for busy regions such as England and Florida.
+  - **Watch:** eBird limits how fast our one shared key can ask (it answers 429, which the app sees as 502). Only bursts from
+    our own tests have hit it, but many people opening places at the same moment could too. The app then offers "Try again".
 - **v117 (calmer map, birds at quiet places, 28 Dec 2026)**
   - `_calmMap()` draws Places to explore and My Birds: land, water, green, roads and a few names in our colours. The data is
     OpenFreeMap (free, no key, credit required, no uptime guarantee), drawn by `vendor/protomaps/` (protomaps-leaflet 5.1.0,
     identical to npm's). If its address lookup or the library fails, OpenStreetMap tiles take over (`.plain`).
   - With no birds and no location, My Birds opens on the whole world, not Sri Lanka.
-  - Checked with live eBird at quiet places in Malaysia, England, Kenya and Japan. Kenya and Japan look right. **Open, rules
-    not changed yet:** (1) a quiet state makes everyday birds look rare: Brown-throated Sunbird is Rarest at Pantai Tengah, on 0
-    of Kedah's 6 sample days but 7 of Malaysia's 7. (2) A big busy region makes every bird look everyday: Western Barn Owl
-    was Most likely at Wasdale Head, on 7 of England's 7. (3) England's day lists can pass the 10-second limit, so the wait is
-    about 11 seconds, Rarest is incomplete and nothing is kept.
+  - Checked with live eBird at quiet places in Malaysia, England, Kenya and Japan. Two of the four lists were wrong; v118 fixed them.
 - **v116 (Describe finds small birds, 28 Dec 2026)** Sunbirds, flowerpeckers, warblers and other small olive or brown birds now
   turn up in Describe, because their colours match what people call them. Details under "Describe data" below.
 
