@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v118**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v119**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,10 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v119 (tap-through fix, 28 Dec 2026)** Picking a place in the search also opened whatever was behind the box, such as the
+  bird of the day. `_oneTap()` acts when the finger lifts, and the phone's own click then landed on the page underneath. That
+  click is now stopped anywhere on the page until the next finger down. This covers every place search and the offline
+  region list. Checked in `tests/tap-through.spec.mjs`.
 - **v118 (fairer lists at quiet places, 28 Dec 2026)**
   - **Rarest:** where a state's sample days average under 100 kinds of bird (Kedah about 45, England 200), a bird must also be on
     under half of its country's days (`area.wide`, set in `_placeArea()`). Before, Brown-throated Sunbird was Rarest at Pantai

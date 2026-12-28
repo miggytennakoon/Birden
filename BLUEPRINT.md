@@ -135,6 +135,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v116: Describe finds sunbirds and other small birds; a colour in a bird's own name always counts.
 - [x] v117: a calmer map in our own colours (OpenFreeMap), and quiet places filled with the area's birds.
 - [x] v118: fairer Most likely and Rarest at quiet places, and more patience with busy regions.
+- [x] v119: picking a place no longer opens whatever was behind the search box.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.

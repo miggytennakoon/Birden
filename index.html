@@ -1918,7 +1918,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v118"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v119"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -4130,9 +4130,14 @@ async function _placeHere(){
 // One tap is enough (v107). On iPhone a tap that also closes the keyboard, or lands while the list
 // beneath it moves, can lose its click. For buttons in these lists, act on the finger lifting
 // (unless it became a scroll), and let the click that may follow do nothing.
+// v119: that click is stopped anywhere on the page, because the list may have closed by then and the click would open
+// whatever was behind it. The next finger down ends this, so a real second tap always counts.
+let _skipTapUntil=0;
+document.addEventListener("pointerdown",()=>{_skipTapUntil=0;},{capture:true,passive:true});
+["mousedown","mouseup","click"].forEach(t=>document.addEventListener(t,e=>{if(e.isTrusted&&Date.now()<_skipTapUntil){e.stopImmediatePropagation();e.preventDefault();}},true));
 function _oneTap(box){
   if(!box||box._oneTap)return; box._oneTap=true;
-  let down=null,skipUntil=0;
+  let down=null;
   box.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;const b=e.target.closest("button");down=b&&!b.disabled?{b,x:e.clientX,y:e.clientY,t:Date.now()}:null;},{passive:true});
   box.addEventListener("pointercancel",()=>{down=null;},{passive:true});
   box.addEventListener("pointerup",e=>{
@@ -4141,12 +4146,10 @@ function _oneTap(box){
     // pointercancel (the page scrolls), which clears it above.
     if(!d||Date.now()-d.t>700)return;
     if(!d.b.isConnected||d.b.disabled)return;
-    skipUntil=Date.now()+800;
     e.preventDefault(); // no focus change, no keyboard dance
     d.b.click();
-    skipUntil=Date.now()+800;
+    _skipTapUntil=Date.now()+800;
   });
-  box.addEventListener("click",e=>{if(e.isTrusted&&Date.now()<skipUntil){e.stopImmediatePropagation();e.preventDefault();}},true);
 }
 function createPlacePicker(host,{inputId,label="Search for a place",bias,onPick,onClear,onHere}={}){
   const id=inputId||"pp-"+(++_ppSeq);
