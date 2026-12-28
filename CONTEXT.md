@@ -17,8 +17,8 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v120**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
-| On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
+| Newest version | **v121**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| On the owner's iPhone | **v120**, run from Xcode (the owner's answer, 28 Dec 2026: "all works really well and fast"). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
 
@@ -216,6 +216,14 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v121 (place search while you type, 28 Dec 2026)**
+  - The place search asks after a 150 ms pause, or every 400 ms while letters keep coming, instead of waiting for the typing to
+    stop. A new letter no longer cancels the search already on its way: its answers show if they still fit what's typed.
+  - At least 600 ms between two searches (`_PP_GAP`), because Photon refuses anyone who asks too often (seen in testing: 503s).
+    If one is refused, it tries once more by itself. Answers are kept in memory until Birden closes.
+  - The connection opens with the search box (`_ppConnect`), so the first search doesn't wait for it. "Looking…" shows meanwhile.
+  - `location_bias_scale=0.6`: well-known cities can come before small places close by.
+  - Every place box uses it (location, logging, editing). Test: `tests/place-typing.spec.mjs`.
 - **v120 (faster places, 28 Dec 2026)**
   - A place opens on **Seen lately**, which needs one request, while the other two tabs load.
   - `_placesWarm()` fetches the wider area once the pins are up, for the place nearest you, before a tap. It's kept 30 days, and

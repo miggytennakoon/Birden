@@ -630,7 +630,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .pp-arrow{flex-shrink:0;color:var(--green);}
 .pp-here .pp-name{color:var(--green);font-weight:600;}
 .pp-ctx{display:block;font-size:0.875rem;color:var(--text2);line-height:1.35;margin-top:1px;}
-.pp-note{padding:11px 12px;font-size:0.875rem;line-height:1.45;color:var(--text2);}
+.pp-note,.pp-look{padding:11px 12px;font-size:0.875rem;line-height:1.45;color:var(--text2);}
 .sh-btn{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--text3);font-size:1rem;cursor:pointer;flex-shrink:0;padding:0;}
 .sh-edit{display:flex;flex-direction:column;gap:8px;padding:6px 0 10px;width:100%;}
 .sh-field{font-size:0.875rem;color:var(--text2);}
@@ -1918,7 +1918,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v120"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v121"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -4151,49 +4151,87 @@ function _oneTap(box){
     _skipTapUntil=Date.now()+800;
   });
 }
+// v121: searches while you type. The free place service refuses anyone who asks too often (about 30 quick searches), so there's
+// at least _PP_GAP between two, a letter doesn't cancel the search already on its way, and answers are kept until Birden closes.
+const _PP_GAP=600,_ppKept=new Map();let _ppLast=0;
+const _ppFold=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const _ppFits=(p,q)=>{const words=_ppFold(p.name+" "+p.context).split(/[^\p{L}\p{N}]+/u);return _ppFold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean).every(w=>words.some(x=>x.startsWith(w)));};
+function _ppConnect(){ // the first search shouldn't also have to wait for the connection
+  document.getElementById("pp-connect")?.remove();
+  const l=document.createElement("link");l.id="pp-connect";l.rel="preconnect";l.crossOrigin="anonymous";l.href=new URL(API.photon).origin;document.head.appendChild(l);
+}
 function createPlacePicker(host,{inputId,label="Search for a place",bias,onPick,onClear,onHere}={}){
   const id=inputId||"pp-"+(++_ppSeq);
   host.innerHTML=`<div class="pp"><input type="text" class="pp-in" id="${id}" placeholder="${escapeHTML(label)}" aria-label="${escapeHTML(label)}" role="combobox" aria-expanded="true" aria-controls="${id}-list" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="pp-list" id="${id}-list" role="listbox"></div></div>`;
   const inp=host.querySelector(".pp-in"),list=host.querySelector(".pp-list");
-  let items=[],timer=null,ctl=null,seq=0,picked=null,enterWaiting=false,dead=false,shownFor="";
+  let items=[],timer=null,since=0,seq=0,shown=0,here=0,picked=null,enterWaiting=false,dead=false,shownFor="";const live=new Map(); // live: searches on their way
+  const LOOKING="Looking…";
   const render=note=>{
     list.innerHTML=`<button type="button" class="pp-row pp-here" role="option" data-i="here"><svg class="pp-arrow" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="pp-name">Use where I am now</span></button>`
       +items.map((p,i)=>`<button type="button" class="pp-row${i===0?" pp-first":""}" role="option" aria-selected="${i===0}" data-i="${i}"><span class="pp-name">${escapeHTML(p.name)}</span>${p.context?`<span class="pp-ctx">${escapeHTML(p.context)}</span>`:""}</button>`).join("")
-      +(note?`<div class="pp-note" role="status">${escapeHTML(note)}</div>`:"");
+      +(note?`<div class="${note===LOOKING?"pp-look":"pp-note"}" role="status">${escapeHTML(note)}</div>`:"");
     list.style.display="block";
   };
-  const stop=()=>{clearTimeout(timer);seq++;if(ctl)ctl.abort();ctl=null;};
+  const stop=()=>{clearTimeout(timer);since=0;here++;live.forEach(c=>c.abort());live.clear();};
   const choose=p=>{stop();picked=p;enterWaiting=false;inp.value=p.label;list.style.display="none";inp.blur();_feel("tap");onPick&&onPick(p);};
   const OFFLINE="Place search needs a connection. "+(onHere?"Your place hasn't changed.":"This sighting hasn't changed.");
-  async function search(q){
-    const my=++seq;
-    if(!navigator.onLine){items=[];render(OFFLINE);return;}
-    ctl=new AbortController();const c=ctl,kill=setTimeout(()=>c.abort(),7000);
+  const typed=()=>inp.value.trim();
+  function take(q,found,my){
+    if(q===typed()){
+      items=found;shown=my;shownFor=q;
+      if(enterWaiting&&items.length)return choose(items[0]);
+      enterWaiting=false;
+      render(items.length?"":"Nothing found for that. A nearby town often works.");
+    }else if(my>shown&&shownFor!==typed()&&_ppFold(typed()).startsWith(_ppFold(q))){ // an answer for fewer letters: show what still fits
+      const fit=found.filter(p=>_ppFits(p,typed()));
+      if(fit.length){items=fit;shown=my;render();}
+    }
+  }
+  async function search(q,again){
+    if(!navigator.onLine){items=[];enterWaiting=false;render(OFFLINE);return;}
+    if(live.has(q))return;
+    const my=++seq,c=new AbortController(),kill=setTimeout(()=>c.abort(),7000);
+    live.set(q,c);_ppLast=Date.now();
     const b=bias&&bias(); // rounded to ~10 km: enough to put nearby places first
-    const near=b&&b.lat!=null?`&lat=${(+b.lat).toFixed(1)}&lon=${(+b.lng).toFixed(1)}`:"";
-    const d=await fetchJSON(`${API.photon}?q=${encodeURIComponent(q)}&limit=6&lang=en${near}`,{fetchOpts:{signal:c.signal}});
+    const near=b&&b.lat!=null?`&lat=${(+b.lat).toFixed(1)}&lon=${(+b.lng).toFixed(1)}&location_bias_scale=0.6`:""; // 0.6: a well-known city can still come before a small place close by
+    const key=q+near;let found=_ppKept.get(key);
+    if(!found){
+      const d=await fetchJSON(`${API.photon}?q=${encodeURIComponent(q)}&limit=6&lang=en${near}`,{fetchOpts:{signal:c.signal}});
+      if(d&&Array.isArray(d.features)){
+        const seen=new Set();
+        found=d.features.map(_photonPlace).filter(p=>{const k=p&&p.name+"|"+p.context;return p&&!seen.has(k)&&seen.add(k);}).slice(0,6);
+        _ppKept.set(key,found);if(_ppKept.size>60)_ppKept.delete(_ppKept.keys().next().value);
+      }
+    }
     clearTimeout(kill);
-    if(my!==seq||dead)return; // a newer search has taken over
-    if(!d||!Array.isArray(d.features)){items=[];enterWaiting=false;render(OFFLINE);return;}
-    const seen=new Set();
-    items=d.features.map(_photonPlace).filter(p=>{const k=p&&p.name+"|"+p.context;return p&&!seen.has(k)&&seen.add(k);}).slice(0,6);
-    shownFor=q;
-    if(enterWaiting&&items.length)return choose(items[0]);
-    enterWaiting=false;
-    render(items.length?"":"Nothing found for that. A nearby town often works.");
+    if(dead||live.get(q)!==c)return; // a place was picked, or the box closed
+    live.delete(q);
+    if(found)return take(q,found,my);
+    if(q!==typed())return; // newer letters have their own search
+    if(!again){timer=setTimeout(()=>search(q,true),1200);return;} // it may only have been asked too fast
+    items=[];enterWaiting=false;render(OFFLINE);
+  }
+  // After a short pause, or every so often while the letters keep coming.
+  function plan(){
+    const now=Date.now(),q=typed();if(!since)since=now;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{since=0;search(typed());},Math.max(Math.min(q.length<3?350:150,since+400-now),_ppLast+_PP_GAP-now,0));
   }
   inp.addEventListener("input",()=>{
-    stop();enterWaiting=false;
+    here++;enterWaiting=false;
     if(picked)picked=null;
-    onClear&&onClear(inp.value.trim());
-    const q=inp.value.trim();
-    if(q.length<2){items=[];render();return;}
-    timer=setTimeout(()=>search(q),350);
+    const q=typed();
+    onClear&&onClear(q);
+    if(q.length<2){stop();items=[];shownFor="";render();return;}
+    if(q===shownFor)return;
+    shownFor="";items=items.filter(p=>_ppFits(p,q));
+    render(items.length?"":LOOKING);
+    plan();
   });
   function enter(){
-    const q=inp.value.trim(); if(picked||q.length<2)return;
+    const q=typed(); if(picked||q.length<2)return;
     if(items.length&&shownFor===q)return choose(items[0]);
-    stop();enterWaiting=true;search(q);
+    clearTimeout(timer);since=0;enterWaiting=true;search(q);
   }
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();enter();}});
   list.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault();}); // keep focus until the click lands
@@ -4202,15 +4240,15 @@ function createPlacePicker(host,{inputId,label="Search for a place",bias,onPick,
     const row=e.target.closest(".pp-row"); if(!row)return;
     if(row.dataset.i!=="here")return choose(items[+row.dataset.i]);
     if(row.disabled)return;
-    stop();const my=seq;row.disabled=true;row.querySelector(".pp-name").textContent="Finding you…";
+    stop();const my=here;row.disabled=true;row.querySelector(".pp-name").textContent="Finding you…";
     // v107: the app's own place (header) shows "Finding you…" too. Before, a GPS fix took several silent
     // seconds, so it looked like the tap hadn't worked and people tapped again.
-    if(onHere){const ok=await onHere();if(dead||my!==seq)return;if(!ok){row.disabled=false;row.querySelector(".pp-name").textContent="Use where I am now";}return;}
+    if(onHere){const ok=await onHere();if(dead||my!==here)return;if(!ok){row.disabled=false;row.querySelector(".pp-name").textContent="Use where I am now";}return;}
     const p=await _placeHere();
-    if(my!==seq||dead)return;
+    if(my!==here||dead)return;
     if(p)choose(p);else render("We couldn't find where you are. Try typing the place.");
   });
-  render();
+  render();_ppConnect();
   return {input:inp,enter,get picked(){return picked;},get pending(){return !picked&&!!inp.value.trim();},destroy(){dead=true;stop();host.innerHTML="";}};
 }
 
