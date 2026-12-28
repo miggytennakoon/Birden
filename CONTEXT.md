@@ -4,20 +4,20 @@
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
 > to the newest `birden_vNN.html`; the number is in the "Newest version" row of section 0).
-> Last refreshed 24 Dec 2026.
+> Last refreshed 28 Dec 2026.
 > **Short on time? Read section 0.** It says where things stand and what is left.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
 
-## 0. Where we are (24 Dec 2026): start here
+## 0. Where we are (28 Dec 2026): start here
 
 **In one line:** the app is close to ready for a few friends to try; the App Store comes after that.
 
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v114**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v115**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -70,7 +70,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     The bird card says "Found only in Sri Lanka".
   - Bird card: round ⤢ and ✕ buttons side by side at the top right; only ✕ when there's no photo.
   - "Seen nearby recently" / "Not usually here this month" (nothing when unknown), and "Where to look": up to three
-    public eBird hotspots within 30 km in the last 30 days, each opening Apple Maps. Offline with a pack: "In your
+    public eBird hotspots within 30 km in the last 30 days, each opening Google Maps (Apple Maps until v115). Offline with a pack: "In your
     offline region's list". Needs the `ebird` redeploy (new route, cached an hour).
   - Undo for about 6 seconds after logging (same rules as removing; nothing reaches the account until it's final),
     with a soft tap. A hand-picked place is remembered for 2 hours ("At: Taman Tugu · Change").
@@ -197,6 +197,22 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - Moving to a new place drops the old place's birds at once (`_idNewPlace()`). Before, they stayed in Describe and
     search until the new lists arrived. A slow answer for the old place is ignored (`_movedFrom()`, more than 2 km).
   - Checked in `tests/search-area.spec.mjs`.
+- **v115 (Places to explore, 28 Dec 2026)**
+  - A map of public birding places, opened from the green button beside "Spotted Nearby" (still `#walking-nudge`, now a
+    real button; its picture is a drawing, so Discover loads no tiles). Full-screen layer `#places`, z-index 270: above the
+    nav and binoculars, below a bird's page.
+  - Pins are eBird hotspots visited in the last 30 days (`ref/hotspot/geo`), 5 to 50 km around the middle of the map, asked
+    for a little wider than the screen and again only when the map leaves that area. Overlapping pins show the most
+    recently visited. No totals, no rankings, no numbers on pins.
+  - A place has **Take me there** (Google Maps, no travel mode set) and three tabs: Most likely, Seen lately, Rarest. eBird
+    doesn't say how common a bird is at a place, so `_spotDays()` picks up to 10 days and `_spotViews()` counts the days each
+    bird was seen. Rarest = seen on at most one of those days AND on under half the sample days in the wider area.
+  - `_areaDays(code)` holds the 7-day area counts, shared with `_loadRare()`. A state with too few busy days (Penang has 3 of
+    7) is compared with its whole country instead (`_placeArea()`).
+  - A place's result is kept 12 hours, newest 30 places (`birden_places`); anything incomplete is never kept.
+  - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
+  - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
+  - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
 
 **Set up in the dashboards (done)**
 - Anthropic: key stored as a server secret, prepaid credit with auto-reload off (checked by the owner 19 Dec 2026), 50 photos a day for everyone together.
@@ -769,7 +785,7 @@ Recently fixed/shipped:
 - **Step outside (added v91, removed v93):** taken out to keep Birden simple. "Days outside" means days
   with at least one sighting again (`_daysOutsideSet()`). Break data already on a phone
   (`birden_sessions`, `birden_session_now`) is left alone and never read. Discover shows the
-  "birds nearby" note beside Spotted Nearby again (`buildWalkingNudge`).
+  "birds nearby" note beside Spotted Nearby again (replaced in v115 by the Places to explore button).
 - **Discover order (v91, v93):** Bird of the Day → Spotted Nearby (5 rows) → thought /
   invitation → Describe → All Birds Near You (common first; birds not reported nearby this month sit
   under "Not usually here this time of year"). BOTD comes from what's been reported nearby (then the

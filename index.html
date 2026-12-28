@@ -185,12 +185,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .radar-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
 .radar-top{display:flex;align-items:stretch;gap:4px;margin-bottom:10px;}
 .radar-top-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.radar-title-row{display:flex;align-items:center;gap:8px;margin-bottom:1px;}
+.radar-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:1px 8px;margin-bottom:1px;}
 .radar-title{font-size:1.125rem;font-weight:700;color:var(--text);letter-spacing:-.3px;}
 .radar-subtitle{font-size:0.8125rem;color:var(--text3);margin-top:2px;}
 .radar-live{display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--green);font-weight:600;}
 .radar-dot{width:7px;height:7px;border-radius:50%;background:#E8A0A0;animation:radar-live-pulse 1.5s infinite;}
-.radar-legend{display:flex;gap:8px;margin:4px 0 0;flex-wrap:nowrap;}
+.radar-legend{display:flex;gap:2px 8px;margin:4px 0 0;flex-wrap:wrap;}
 .rl-item{display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--text3);}
 .rl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
 .radar-loading{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:0.875rem;color:var(--text3);}
@@ -223,10 +223,56 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .radar-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;}
 .radar-dist{font-size:0.8125rem;font-weight:600;color:var(--text2);}
 
-/* ── WALKING NUDGE ── */
-#walking-nudge{width:40%;flex-shrink:0;background:var(--green-lt);border-radius:12px;padding:9px 10px;font-size:0.8125rem;color:var(--green);line-height:1.5;display:none;align-self:stretch;}
-#walking-nudge.show{display:flex;flex-direction:column;justify-content:center;}
-#walking-nudge strong{font-weight:700;color:var(--green);}
+/* ── PLACES TO EXPLORE (v115) ── the way in on Discover, then the map and a place's birds */
+#walking-nudge{width:48%;flex-shrink:0;align-self:stretch;display:flex;flex-direction:column;min-height:88px;padding:0;border:none;border-radius:14px;overflow:hidden;background:var(--green-lt);color:var(--green);font-family:inherit;text-align:left;cursor:pointer;}
+#walking-nudge[hidden]{display:none;}
+#walking-nudge>svg{display:block;width:100%;flex:1 1 52px;min-height:44px;}
+#walking-nudge span{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;padding:7px 9px 8px;font-size:0.8125rem;font-weight:700;line-height:1.25;}
+#walking-nudge span svg{flex-shrink:0;}
+#places{position:fixed;inset:0;margin:0 auto;width:100%;max-width:430px;z-index:270;display:none;background:#DDE8EA;overflow:hidden;}
+#places.open{display:block;animation:fade-up .18s ease;}
+#pl-map,#pl-map.leaflet-container{position:absolute;inset:0;background:#DDE8EA;touch-action:none;font-family:inherit;z-index:0;}
+#pl-map .leaflet-tile-pane{filter:saturate(.62) brightness(1.05);}
+#pl-map .leaflet-bottom{bottom:var(--pl-b,0px);}
+#places button{font-family:inherit;cursor:pointer;}
+.pl-top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;}
+.pl-top>*{pointer-events:auto;box-shadow:0 2px 12px rgba(0,0,0,.14);}
+.pl-round{width:44px;height:44px;border:none;border-radius:50%;background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pl-title{min-height:44px;padding:8px 16px;border-radius:22px;background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;display:flex;align-items:center;margin:0;}
+.pl-tools{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));right:16px;display:flex;flex-direction:column;gap:8px;}
+.pl-tools .pl-round{box-shadow:0 2px 12px rgba(0,0,0,.14);}
+@media(max-height:700px){.pl-tools{flex-direction:row;}} /* a short phone: a column would slip under the sheet */
+.pl-pin{display:flex;align-items:center;justify-content:center;}
+.pl-pin i{width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #8DC5A8;color:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:width .15s,height .15s;}
+.pl-pin.on i{width:42px;height:42px;background:var(--green);border-color:#fff;color:#fff;}
+.pl-me{border-radius:50%;background:rgba(62,111,178,.22);display:flex;align-items:center;justify-content:center;}
+.pl-me i{width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:#3E6FB2;border:3px solid #fff;}
+.pl-card{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 4px 20px rgba(0,0,0,.14);font-size:0.9375rem;line-height:1.45;color:var(--text);}
+.pl-card strong{display:block;}
+.pl-link{display:block;min-height:44px;padding:0;border:none;background:none;color:var(--green);font-size:0.9375rem;font-weight:700;text-align:left;}
+.pl-sheet{position:absolute;left:0;right:0;bottom:0;height:58%;min-height:min(400px,72%);background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.12);display:flex;flex-direction:column;padding:14px 16px 0;overflow-y:auto;}
+.pl-sheet[hidden],.pl-card[hidden]{display:none;}
+.pl-hd{display:flex;align-items:flex-start;gap:8px;flex-shrink:0;}
+.pl-hd>div{flex:1;min-width:0;padding-top:2px;}
+.pl-name{font-size:1.25rem;font-weight:700;line-height:1.25;color:var(--text);margin:0;overflow-wrap:anywhere;}
+.pl-km{font-size:0.875rem;color:var(--text3);margin-top:2px;}
+.pl-hd .pl-round{margin:-4px -10px 0 0;color:var(--text3);background:none;}
+.pl-go{flex-shrink:0;min-height:48px;margin-top:10px;padding:8px 14px;border:none;border-radius:14px;background:var(--green);color:#fff;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;}
+.pl-tabs{flex-shrink:0;display:flex;margin-top:12px;padding:3px;border-radius:14px;background:var(--bg2);}
+.pl-tabs button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 2px;border:none;border-radius:11px;background:none;color:var(--text3);font-size:0.8125rem;font-weight:700;}
+.pl-tabs button[aria-selected=true]{background:var(--surface);color:var(--green);box-shadow:0 1px 5px rgba(0,0,0,.12);}
+.pl-list{flex:1 0 170px;height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));}
+.pl-note{font-size:0.875rem;color:var(--text3);line-height:1.45;margin-bottom:4px;}
+.pl-bird{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:6px 4px 6px 0;border:none;border-bottom:1px solid var(--border);background:none;text-align:left;color:var(--text);}
+.pl-ph{position:relative;width:52px;height:52px;border-radius:12px;overflow:hidden;flex-shrink:0;background:var(--bg2);}
+.pl-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s;}
+.pl-ph img.loaded{opacity:1;}
+.pl-bird>span:nth-child(2){flex:1;min-width:0;}
+.pl-bird b{display:block;font-size:0.9375rem;font-weight:600;line-height:1.3;}
+.pl-bird small{display:block;font-size:0.8125rem;color:var(--text3);line-height:1.35;margin-top:1px;}
+.pl-bird>svg{flex-shrink:0;color:var(--text3);}
+.pl-wait{display:flex;align-items:center;gap:9px;padding:14px 0;font-size:0.875rem;color:var(--text3);}
+#places .ebird-credit{padding:10px 0 0;}
 
 /* ── MISSIONS ── */
 .missions-wrap{padding:10px 16px 0;}
@@ -1209,7 +1255,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
             <div class="rl-item"><span class="rl-dot r-fresh-rare"></span>Rare</div>
           </div>
         </div>
-        <div id="walking-nudge"></div>
+        <!-- v115: opens the map of public birding places. A drawing, so Discover loads no map tiles -->
+        <button type="button" id="walking-nudge" onclick="openPlaces()" hidden>
+          <svg viewBox="0 0 160 58" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="58" fill="#EFEBE1"/><path d="M0 0H62C54 14 60 24 48 34S30 50 34 58H0Z" fill="#CFE3D3"/><path d="M104 0C108 14 124 18 134 28S150 44 160 46V0Z" fill="#BCD7DF"/><path d="M76 0C72 16 86 26 80 38S88 52 86 58M48 34C64 32 72 38 80 38S116 34 126 58" fill="none" stroke="#F3DDA6" stroke-width="3"/><path d="M96 6 90 30M60 14 78 20M100 36 104 58M62 58 66 36" fill="none" stroke="#fff" stroke-width="1.6"/><g fill="#3D7A5C" stroke="#fff" stroke-width="2"><circle cx="36" cy="28" r="5"/><circle cx="69" cy="17" r="5"/><circle cx="91" cy="35" r="5"/><circle cx="120" cy="22" r="5"/></g></svg>
+          <span>Places to explore <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
       </div>
       <div id="radar-list"><div class="radar-loading"><div class="s"></div>Scanning for birds…</div></div>
     </div>
@@ -1718,6 +1768,32 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   </div>
 </div>
 
+<!-- PLACES TO EXPLORE (v115): above the nav and binoculars, below a bird's page -->
+<div id="places" role="dialog" aria-modal="true" aria-labelledby="pl-title">
+  <div id="pl-map"></div>
+  <div class="pl-top">
+    <button type="button" class="pl-round" id="pl-back" onclick="closePlaces()" aria-label="Back to Discover"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <h2 class="pl-title" id="pl-title">Places to explore</h2>
+  </div>
+  <div class="pl-tools">
+    <button type="button" class="pl-round" onclick="_pl.map.zoomIn()" aria-label="Zoom in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="pl-round" onclick="_pl.map.zoomOut()" aria-label="Zoom out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button type="button" class="pl-round" style="color:#3E6FB2" onclick="_placesHome()" aria-label="Back to near you"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  </div>
+  <div class="pl-card" id="pl-card" role="status"></div>
+  <section class="pl-sheet" id="pl-sheet" aria-labelledby="pl-name" hidden>
+    <div class="pl-hd"><div><h3 class="pl-name" id="pl-name" tabindex="-1" style="outline:none"></h3><div class="pl-km" id="pl-km"></div></div>
+      <button type="button" class="pl-round" onclick="_placesUnpick()" aria-label="Close this place"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button type="button" class="pl-go" id="pl-go" onclick="_placesGo()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>Take me there</button>
+    <div class="pl-tabs" id="pl-tabs" role="tablist" aria-label="Birds at this place">
+      <button type="button" role="tab" id="pl-t-likely" aria-controls="pl-list" onclick="_placesTab('likely')">Most likely</button>
+      <button type="button" role="tab" id="pl-t-lately" aria-controls="pl-list" onclick="_placesTab('lately')">Seen lately</button>
+      <button type="button" role="tab" id="pl-t-rarest" aria-controls="pl-list" onclick="_placesTab('rarest')">Rarest</button>
+    </div>
+    <div class="pl-list" id="pl-list" role="tabpanel"></div>
+  </section>
+</div>
+
 <!-- AI -->
 <div id="ai-modal" class="overlay" onclick="if(event.target===this)closeAI()">
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Identify a bird" style="max-height:92dvh;overflow-y:auto;display:block;">
@@ -1840,7 +1916,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v114"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v115"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2500,9 +2576,11 @@ async function _guestFileRestore(){
 }
 
 // ── LAST LOCATION (persist so an offline launch still has a place) ──
-function saveLoc(){try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}
+function saveLoc(){_placesEntry();try{if(loc&&(loc.lat!=null||loc.label))localStorage.setItem("birden_loc",JSON.stringify({loc,locRegion}));}catch(e){}
   clearTimeout(window._nudgeLocT);window._nudgeLocT=setTimeout(()=>{const a=window._nudgeAt;if(a&&loc&&Math.abs(a.lat-loc.lat)<0.2&&Math.abs(a.lng-loc.lng)<0.2)return;try{_nudgeRefresh();}catch(_){}},1500);} // sunrise depends on where you are
-function restoreLoc(){try{const raw=localStorage.getItem("birden_loc");if(!raw)return false;const d=JSON.parse(raw);if(d&&d.loc){loc=d.loc;if(d.locRegion)locRegion=d.locRegion;return true;}}catch(e){}return false;}
+function restoreLoc(){try{const raw=localStorage.getItem("birden_loc");if(!raw)return false;const d=JSON.parse(raw);if(d&&d.loc){loc=d.loc;if(d.locRegion)locRegion=d.locRegion;_placesEntry();return true;}}catch(e){}return false;}
+// The way in to Places to explore shows whenever there is somewhere to look around.
+function _placesEntry(){const b=document.getElementById("walking-nudge");if(b)b.hidden=!loc||loc.lat==null;}
 
 // ── ONBOARDING ──
 let obIdx=0;
@@ -4447,9 +4525,6 @@ function buildRadarFromCache(){
       actTxt.textContent=`${todaySightings.length} ${todaySightings.length===1?"bird":"birds"} logged ${locLabel} today`;
       actEl.classList.add("show");
     }
-
-    // After radar loads, update walking nudge
-    buildWalkingNudge(sorted);
   }catch(e){document.getElementById("radar-list").innerHTML=_radarOfflineMsg();_radarSetLive(false);}
 }
 
@@ -4478,6 +4553,26 @@ function _rareDays(){
 }
 // The exact spot never leaves the phone for this: two decimals is about 1 km.
 const _nearLL=()=>`lat=${(+loc.lat).toFixed(2)}&lng=${(+loc.lng).toFixed(2)}`;
+// On how many of 7 sample days each bird was reported in a region, kept 30 days. `part`: some days didn't load.
+const _areaAsks=new Map();
+function _areaDays(code){
+  const ck="birden_days_"+code;let c=null;
+  try{c=JSON.parse(localStorage.getItem(ck)||"null");}catch(_){}
+  if(c&&Date.now()-c.t<=_RARE_TTL)return Promise.resolve(c);
+  if(!_areaAsks.has(code))_areaAsks.set(code,(async()=>{
+    const rows=await Promise.all(_rareDays().map(d=>{const [y,m,x]=d.split("-").map(Number);
+      return fetchJSON(`${API.ebird}/data/obs/${code}/historic/${y}/${m}/${x}`,{timeout:10000});}));
+    const days={};let good=0;
+    rows.forEach(r=>{if(!Array.isArray(r))return;
+      const set=new Set(r.map(o=>_sp(o.sciName)));if(set.size<30)return; // a quiet day tells us nothing
+      good++;set.forEach(k=>{days[k]=(days[k]||0)+1;});});
+    const c={t:Date.now(),good,days};
+    if(rows.every(Array.isArray))try{localStorage.setItem(ck,JSON.stringify(c));}catch(_){}
+    else c.part=true;
+    return c;
+  })().finally(()=>_areaAsks.delete(code)));
+  return _areaAsks.get(code);
+}
 async function _loadRare(){
   if(!loc||loc.lat==null||!navigator.onLine)return;
   const key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
@@ -4490,18 +4585,7 @@ async function _loadRare(){
   if(!n.length)return;
   let code=_idRegionCodes()[0]; if(!code)code=await _packResolveCountry();
   if(!code||_rareFor!==key)return;
-  const ck="birden_days_"+code;let c=null;
-  try{c=JSON.parse(localStorage.getItem(ck)||"null");}catch(_){}
-  if(!c||Date.now()-c.t>_RARE_TTL){
-    const rows=await Promise.all(_rareDays().map(d=>{const [y,m,x]=d.split("-").map(Number);
-      return fetchJSON(`${API.ebird}/data/obs/${code}/historic/${y}/${m}/${x}`,hdr);}));
-    const days={};let good=0;
-    rows.forEach(r=>{if(!Array.isArray(r))return;
-      const set=new Set(r.map(o=>_sp(o.sciName)));if(set.size<30)return; // a quiet day tells us nothing
-      good++;set.forEach(k=>{days[k]=(days[k]||0)+1;});});
-    c={t:Date.now(),good,days};
-    if(rows.every(Array.isArray))try{localStorage.setItem(ck,JSON.stringify(c));}catch(_){}
-  }
+  const c=await _areaDays(code);
   if(_rareFor!==key)return;
   _notable=new Set(n.map(o=>_sp(o.sciName)));
   _notableDays=c.good>=5?c.days:null;
@@ -4540,6 +4624,7 @@ async function fetchEB(opts){
   _ebRaw=[];
   const at=loc;
   if(loc.lat!=null)_idNewPlace();
+  _placesEntry();
   document.getElementById("bcount").textContent="loading…";
   // Show radar scanning state — only when we're online and not refreshing quietly.
   const radarEl=document.getElementById("radar-list");
@@ -5224,6 +5309,7 @@ function restoreScroll(){
 
 // Logged birds keep the word they have in My Birds; anything else is judged for here, now.
 function _detRarity(b){
+  if(b._spotRare)return _rareHere(b.sci)?"rare":null; // opened from a place where it isn't usual: never "Common" (v115)
   const e=LL.find(x=>(x.sci||x.name)===(b.sci||b.name));
   return _rareHere(b.sci)?"rare":e?_rarityLogged(e):_rarityNow(b);
 }
@@ -5685,7 +5771,7 @@ function logBird(){
   const isBotd=window._botdKey&&window._botdKey===key;
   const awardedXp=isBotd?(bird.xp||20)*2:(bird.xp||20);
   const subLocation=document.getElementById('log-subloc')?.value?.trim()||null;
-  const entry={...bird,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,..._hourNow(today),...at,subLocation}],botd:isBotd||undefined,subLocation};
+  const entry={...bird,_spotRare:undefined,xp:awardedXp,date:today,...at,id:Date.now(),count:1,history:[{date:today,..._hourNow(today),...at,subLocation}],botd:isBotd||undefined,subLocation};
   if(_rareHere(bird.sci)){entry.rarity="rare";entry.rareOk=true;}
   _logPlace=null;_logDay=null;
   if(place&&!place.region)_placeRegion(place).then(r=>{ // the region can arrive after you've tapped the button
@@ -6360,38 +6446,242 @@ function buildMissions(){
   if(sub)sub.textContent=done>0?`${done} noticed today`:`A few gentle invitations`;
 }
 
-// ── WALKING NUDGE ──
-function buildWalkingNudge(radarData){
-  const el=document.getElementById("walking-nudge");
-  if(!el)return;
-  // Birds spotted today within 800m (≈10-min walk)
-  const nearbyToday=radarData.filter(s=>{
-    const km=s._km||9999;
-    const dt=new Date(s.obsDt?.replace(" ","T")||0);
-    return km<0.8&&(Date.now()-dt.getTime())<86400000;
-  }).length;
-  // Any bird in a named location within 5km
-  const nearest=radarData.find(s=>s.locName&&s._km<5);
-  if(nearbyToday>0){
-    el.innerHTML=`<strong>${nearbyToday} bird${nearbyToday>1?"s":""} noticed within a 10-minute walk today.</strong> Worth exploring outside.`;
-    el.classList.add("show");
-  }else if(nearest){
-    const km=nearest._km<1?`${Math.round(nearest._km*1000)}m`:`${nearest._km.toFixed(1)}km`;
-    el.innerHTML=`<strong>${escapeHTML(nearest.locName.split(/--|,|\s*\(/)[0].trim().slice(0,30))}</strong> is ${km} away. A good spot to explore.`;
-    el.classList.add("show");
-  }else if(radarData.length>0){
-    // Always show *something* if any birds are nearby (even if >800m)
-    const anyNearest=radarData[0]; // already sorted by distance
-    if(anyNearest&&anyNearest._km<30){
-      const km=anyNearest._km<1?`${Math.round(anyNearest._km*1000)}m`:`${anyNearest._km.toFixed(1)}km`;
-      el.innerHTML=`<strong>${radarData.length} species nearby</strong> — the closest is ${km} away. Worth a look outside.`;
-      el.classList.add("show");
-    }else{el.classList.remove("show");}
-  }else{
-    el.classList.remove("show");
+// ── PLACES TO EXPLORE (v115) ── a map of public birding spots, and the birds at each. No totals, no rankings.
+// Places come from eBird's hotspots visited in the last 30 days. eBird doesn't say how common a bird is at a
+// place, so we count the days it was seen there. The map's centre is rounded to about 1 km before it's sent.
+const _PL_ZOOM=12,_PL_FAR=50,_PL_KEEP=12*3600000;
+const _PL_PIN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+// all: places loaded, area: the circle they cover, ask: the circle being asked for, sel: the chosen place, view: its birds
+const _pl={map:null,me:null,pins:new Map(),all:[],area:null,ask:null,askN:0,t:null,failed:null,sel:null,spotN:0,tab:"likely",view:null};
+const _placesOpen=()=>document.getElementById("places").classList.contains("open");
+function openPlaces(){
+  if(!loc||loc.lat==null)return;
+  document.getElementById("places").classList.add("open");
+  if(!_pl.map){
+    const m=_pl.map=L.map("pl-map",{zoomControl:false,minZoom:3,maxZoom:18});
+    m.attributionControl.setPrefix(false);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(m);
+    m.setView([loc.lat,loc.lng],_PL_ZOOM);
+    m.on("moveend",_placesMoved);
   }
+  _pl.map.invalidateSize({pan:false});
+  _placesUnpick();
+  _placesHome(false);
+  if(!_placesCover(_pl.area,_placesView()))_placesLoad(); // no need to wait on opening
+  document.getElementById("pl-back").focus({preventScroll:true});
+}
+function closePlaces(){
+  document.getElementById("places").classList.remove("open");
+  clearTimeout(_pl.t);_pl.askN++;_pl.ask=null;_placesUnpick(); // nothing still on its way may show later
+  document.getElementById("walking-nudge").focus({preventScroll:true});
+}
+function _placesHome(slow){
+  if(!loc||loc.lat==null)return;
+  if(_pl.me)_pl.me.remove();
+  _pl.me=L.marker([loc.lat,loc.lng],{interactive:false,keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:"pl-me",html:"<i></i>",iconSize:[38,38]})}).addTo(_pl.map);
+  _pl.map.setView([loc.lat,loc.lng],_PL_ZOOM,{animate:slow!==false&&!_reducedMotion()});
+  _placesMoved();
+}
+function _placesView(){ // the middle of the map, and how far its corners are
+  const m=_pl.map,c=m.getCenter(),w=c.wrap();
+  return {lat:w.lat,lng:w.lng,r:c.distanceTo(m.getBounds().getNorthEast())/1000};
+}
+const _placesCover=(a,v)=>!!a&&Date.now()-a.t<3600000&&haversineKm(a.lat,a.lng,v.lat,v.lng)+v.r*.9<=a.km;
+function _placesMoved(){
+  if(!_placesOpen())return;
+  const v=_placesView();
+  if(v.r<=_PL_FAR&&_pl.ask&&_placesCover(_pl.ask,v)){_placesDraw();return;} // the answer on its way still fits
+  clearTimeout(_pl.t);_pl.askN++;_pl.ask=null;_pl.failed=null;
+  if(v.r<=_PL_FAR&&!_placesCover(_pl.area,v)){_pl.ask={};_pl.t=setTimeout(_placesLoad,600);}
+  _placesDraw();
+}
+async function _placesLoad(){
+  clearTimeout(_pl.t);
+  const v=_placesView(),n=++_pl.askN;
+  _pl.ask=null;_pl.failed=null;
+  if(v.r>_PL_FAR){_placesDraw();return;}
+  if(!navigator.onLine){_pl.failed="offline";_placesDraw();return;}
+  // A little wider than the screen, so a small nudge doesn't ask again.
+  const a=_pl.ask={lat:+v.lat.toFixed(2),lng:+v.lng.toFixed(2),km:Math.min(_PL_FAR,Math.max(5,Math.ceil(v.r*1.3))),t:Date.now()};
+  _placesDraw();
+  const rows=await fetchJSON(`${API.ebird}/ref/hotspot/geo?lat=${a.lat.toFixed(2)}&lng=${a.lng.toFixed(2)}&dist=${a.km}&back=30`,{timeout:15000});
+  if(n!==_pl.askN)return; // the map moved on, or closed
+  _pl.ask=null;
+  if(!Array.isArray(rows))_pl.failed=navigator.onLine?"failed":"offline";
+  else{
+    _pl.area=a;
+    _pl.all=rows.filter(h=>h&&/^L\d+$/.test(h.locId)&&isFinite(h.lat)&&isFinite(h.lng)&&_spotName(h.locName)).map(h=>({id:h.locId,name:_spotName(h.locName),lat:+h.lat,lng:+h.lng,at:String(h.latestObsDt||""),
+      code:/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(h.subnational1Code||"")?h.subnational1Code:/^[A-Z]{2}$/.test(h.countryCode||"")?h.countryCode:null}))
+      .sort((x,y)=>y.at.localeCompare(x.at));
+  }
+  _placesDraw();
+}
+function _placesDraw(){
+  const m=_pl.map,far=_placesView().r>_PL_FAR,seen=m.getBounds(),near=seen.pad(.2),z=m.getZoom(),put=[],want=new Set();
+  const list=far?[]:_pl.all.filter(h=>h.id!==_pl.sel?.id);
+  if(_pl.sel)list.unshift(_pl.sel);
+  list.forEach(h=>{ // newest visit first: a pin that would touch one already placed waits until you zoom in
+    const q=m.project([h.lat,h.lng],z);
+    if(put.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<44))return;
+    put.push(q);
+    if(h===_pl.sel||near.contains([h.lat,h.lng]))want.add(h.id);
+  });
+  _pl.pins.forEach((k,id)=>{if(!want.has(id)){k.remove();_pl.pins.delete(id);}});
+  list.forEach(h=>{
+    if(!want.has(h.id))return;
+    let k=_pl.pins.get(h.id);
+    if(!k){
+      k=L.marker([h.lat,h.lng],{icon:L.divIcon({className:"pl-pin",html:`<i>${_PL_PIN}</i>`,iconSize:[44,44]})}).addTo(m);
+      k.on("click",()=>_placesPick(h));k.getElement().setAttribute("aria-label",h.name);
+      _pl.pins.set(h.id,k);
+    }
+    const on=h.id===_pl.sel?.id;
+    k.getElement().classList.toggle("on",on);k.getElement().setAttribute("aria-pressed",String(on));k.setZIndexOffset(on?1000:0);
+  });
+  const again='<button type="button" class="pl-link" onclick="_placesLoad()">Try again</button>';
+  const html=far?"Zoom in to see places."
+    :_pl.failed==="offline"?"You're offline, so new places can't load."+again
+    :_pl.failed?"Couldn't load places just now."+again
+    :_pl.all.some(h=>seen.contains([h.lat,h.lng]))?"<strong>Where could you wander today?</strong>Tap a place to see which birds are around, or move the map."
+    :_pl.ask?"Looking for places…"
+    :'<strong>No public birding places just here.</strong>That doesn\'t mean no birds. Try moving the map a little.<button type="button" class="pl-link" onclick="_placesHome()">Back to near you</button>';
+  const card=document.getElementById("pl-card");
+  card.hidden=!!_pl.sel;
+  if(card.dataset.h!==html){card.dataset.h=html;card.innerHTML=html;}
+  _placesFoot();
+}
+function _placesFoot(){ // keep the map's credit in sight, above whatever is at the bottom
+  const box=document.getElementById("places"),low=document.getElementById(_pl.sel?"pl-sheet":"pl-card");
+  box.style.setProperty("--pl-b",Math.max(0,box.getBoundingClientRect().bottom-low.getBoundingClientRect().top)+"px");
 }
 
+// ── One place
+function _placesPick(h){
+  if(_pl.sel?.id===h.id)return;
+  _pl.sel=h;_pl.tab="likely";
+  document.getElementById("pl-sheet").hidden=false;
+  document.getElementById("pl-name").textContent=h.name;
+  const km=radarDistKm(h.lat,h.lng);
+  document.getElementById("pl-km").textContent=km<1?"Under 1 km away":`${km<10?km.toFixed(1):Math.round(km)} km away`;
+  _placesDraw();
+  const m=_pl.map,q=m.latLngToContainerPoint([h.lat,h.lng]),size=m.getSize(),free=size.y-document.getElementById("pl-sheet").offsetHeight;
+  m.panBy([q.x-size.x/2,q.y-(free+(size.y<=700?116:60))/2],{animate:!_reducedMotion()}); // into the space above the sheet
+  document.getElementById("pl-name").focus({preventScroll:true});
+  _placesBirds();
+}
+function _placesUnpick(){
+  _pl.spotN++;_pl.sel=null;_pl.view=null; // stops asking about it too
+  document.getElementById("pl-sheet").hidden=true;
+  if(_pl.map&&_placesOpen())_placesDraw();
+}
+function _placesGo(){const h=_pl.sel;if(h)_openExternal(`https://www.google.com/maps/dir/?api=1&destination=${h.lat.toFixed(5)},${h.lng.toFixed(5)}`);}
+function _spotDays(recent,today=new Date()){ // up to 10 days worth asking about: days we know someone visited, then the days just gone
+  const out=[...new Set(recent.map(o=>String(o.obsDt||"").slice(0,10)).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)))].sort().reverse().slice(0,10);
+  for(let i=1;out.length<10&&i<=30;i++){const d=new Date(today);d.setDate(d.getDate()-i);const k=_localDay(d);if(!out.includes(k))out.push(k);}
+  return out;
+}
+function _spotViews(recent,days,area){ // area: {good,days} from _areaDays(), or null
+  const birds=new Map(),ok=o=>!!(o&&o.sciName&&o.comName)&&!/\bsp\.|\/| x |hybrid/i.test(o.sciName+" "+o.comName);
+  const add=o=>{
+    if(!ok(o))return;
+    const k=_sp(o.sciName),last=String(o.obsDt||""),b=birds.get(k);
+    if(!b)birds.set(k,{name:o.comName,sci:k,code:o.speciesCode,last,n:0});else if(last>b.last)b.last=last;
+  };
+  recent.forEach(add);
+  const visits=days.filter(d=>Array.isArray(d)&&d.length); // an empty day means nobody visited, not that there were no birds
+  visits.forEach(d=>{d.forEach(add);new Set(d.filter(ok).map(o=>_sp(o.sciName))).forEach(k=>birds.get(k).n++);});
+  const all=[...birds.values()],newest=(a,b)=>b.last.localeCompare(a.last),lately=[...all].sort(newest);
+  if(visits.length<4)return {visits:visits.length,lately,likely:null,rarest:null};
+  const share=b=>(area.days[b.sci]||0)/area.good,known=!!area&&area.good>=5;
+  return {visits:visits.length,lately,
+    likely:all.filter(b=>b.n>=2).sort((a,b)=>b.n-a.n||newest(a,b)),
+    rarest:known?all.filter(b=>b.n<=1&&share(b)<.5).sort((a,b)=>share(a)-share(b)||a.n-b.n||newest(a,b)):null};
+}
+function _spotSaved(){try{return JSON.parse(localStorage.getItem("birden_places")||"{}")||{};}catch(_){return {};}}
+function _spotSave(id,v){ // 12 hours, newest 30 places; only ever a complete answer
+  const all=_spotSaved();all[id]={t:Date.now(),v};
+  try{localStorage.setItem("birden_places",JSON.stringify(Object.fromEntries(Object.entries(all).sort((a,b)=>b[1].t-a[1].t).slice(0,30))));}catch(_){}
+}
+// The wider area to compare with: the place's state, or its whole country when few people bird the state
+// (Penang has 3 usable sample days of 7, Malaysia has all 7).
+async function _placeArea(code){
+  const a=code?await _areaDays(code):null;
+  return a&&!a.part&&a.good<5&&code.includes("-")?_areaDays(code.slice(0,2)):a;
+}
+// view.st: "loading" | "failed" | "ok" for the sightings; .days the same for the counts; .area the same for the wider area ("thin": too little to go on)
+async function _placesBirds(){
+  const h=_pl.sel,n=++_pl.spotN,mine=()=>n===_pl.spotN;
+  const show=v=>{const cut=l=>l&&l.slice(0,8);_pl.view={...v,lately:cut(v.lately),likely:cut(v.likely),rarest:cut(v.rarest)};_placesList();};
+  const kept=_spotSaved()[h.id];
+  if(kept&&Date.now()-kept.t<_PL_KEEP){show(kept.v);return;}
+  show({st:"loading"});
+  const at=`${API.ebird}/data/obs/${h.id}`;
+  const recent=navigator.onLine?await fetchJSON(`${at}/recent?back=30`,{timeout:12000}):null;
+  if(!mine())return;
+  if(!Array.isArray(recent)){show({st:"failed"});return;}
+  const first=_spotViews(recent,[],null);
+  if(!recent.length){const v={...first,st:"ok",days:"ok",area:"ok"};show(v);_spotSave(h.id,_pl.view);return;} // nobody has been: no need to ask day by day
+  show({...first,st:"ok",days:"loading",area:"loading"});
+  const area=_placeArea(h.code).catch(()=>null);
+  const ask=_spotDays(recent),days=[];let i=0,bad=0;
+  await Promise.all(Array.from({length:4},async()=>{
+    while(i<ask.length&&bad<=3&&mine()){
+      const [y,m,d]=ask[i++].split("-").map(Number);
+      const rows=await fetchJSON(`${at}/historic/${y}/${m}/${d}`,{timeout:12000});
+      if(Array.isArray(rows))days.push(rows);else bad++;
+    }
+  }));
+  if(!mine())return;
+  if(bad>3){show({...first,st:"ok",days:"failed",area:"failed"});return;}
+  let v=_spotViews(recent,days,null);
+  if(v.likely){
+    show({...v,st:"ok",days:"ok",area:"loading"});
+    const a=await area;if(!mine())return;
+    v=_spotViews(recent,days,a);
+    v.area=v.rarest?"ok":a&&!a.part?"thin":"failed";
+    if(a?.part)bad++;
+  }else v.area="ok";
+  show({...v,st:"ok",days:"ok"});
+  if(!bad&&v.area!=="failed")_spotSave(h.id,_pl.view);
+}
+function _placesTab(t){_pl.tab=t;document.getElementById("pl-list").scrollTop=0;_placesList();}
+const _agoDays=at=>Math.max(0,Math.round((_parseDay(_localDay())-_parseDay(String(at).slice(0,10)))/86400000));
+const _agoWords=at=>{const n=_agoDays(at);return n<1?"today":n<2?"yesterday":`${n} days ago`;};
+function _placesList(){
+  const v=_pl.view,t=_pl.tab,el=document.getElementById("pl-list");if(!v)return;
+  ["likely","lately","rarest"].forEach(k=>document.getElementById("pl-t-"+k).setAttribute("aria-selected",String(k===t)));
+  el.setAttribute("aria-labelledby","pl-t-"+t);
+  const wait=x=>`<div class="pl-wait" role="status"><div class="s"></div>${x}</div>`,say=x=>`<p class="pl-note" role="status">${x}</p>`;
+  const again='<button type="button" class="pl-link" onclick="_placesBirds()">Try again</button>';
+  const failed=say(navigator.onLine?"Couldn't load the birds here just now.":"You're offline, so the birds here can't load.")+again;
+  const birds=v[t];
+  let html="";
+  if(v.st==="loading")html=wait("Finding the birds here…");
+  else if(v.st==="failed"||(t!=="lately"&&v.days==="failed"))html=failed;
+  else if(t!=="lately"&&v.days==="loading")html=wait("Counting the days each bird was seen…");
+  else if(t!=="lately"&&!v.likely)html=say("Not enough visits lately to tell.");
+  else if(t==="rarest"&&v.area==="loading")html=wait("Comparing with the wider area…");
+  else if(t==="rarest"&&!birds)html=v.area==="thin"?say("Not enough visits lately to tell."):say("Couldn't check this just now.")+again;
+  else if(!birds.length)html=say(t==="rarest"?"Nothing unusual lately.":t==="likely"?"No bird was seen on more than one day lately.":"No sightings here lately.");
+  else html=`<p class="pl-note">${{likely:"Birds you have a good chance of noticing here.",lately:"The latest sightings, newest first.",rarest:"Unusual here, so you may not meet one."}[t]}</p>`
+    +birds.map((b,i)=>`<button type="button" class="pl-bird" onclick="_placesBird(${i})"><span class="pl-ph"><img alt=""></span><span><b>${escapeHTML(b.name)}</b><small>${
+      t==="likely"?`Seen on ${b.n} of the last ${v.visits} days people visited`:t==="lately"?`Seen ${_agoWords(b.last)}`:`Last seen ${_agoWords(b.last)}`}</small></span>${_CHEV}</button>`).join("")
+    +`<div class="ebird-credit">Sightings from <a href="https://ebird.org" onclick="event.preventDefault();_openExternal(this.href)">eBird.org</a></div>`;
+  if(el._h===html)return; // the same list again: leave the photos and the scroll alone
+  el._h=html;el.innerHTML=html;
+  el.querySelectorAll(".pl-bird img").forEach((img,i)=>{
+    img.onload=()=>img.classList.add("loaded");
+    img.onerror=()=>{img.onerror=null;img.src=FALLBACK_BIRD_SVG;};
+    _lazyThumb(img,{sci:birds[i].sci,name:birds[i].name});
+  });
+}
+function _placesBird(i){
+  const b=_pl.view?.[_pl.tab]?.[i];if(!b)return;
+  if(b.code)_mlCodeCache.set(b.sci.toLowerCase(),b.code); // so "Where to look" works on its page
+  const usual=b.n>=2,p=POOL.find(x=>x.sci&&_sp(x.sci)===b.sci); // only a bird seen on several days may be called common
+  openDet({...(p||{size:undefined,colors:[],beh:[],hab:[],learn:null,endemic:false,xp:20}),name:b.name,sci:p?.sci||b.sci,rarity:usual?p?.rarity||"common":"rare",_spotRare:usual?undefined:true,fromEbird:true});
+}
+addEventListener("resize",()=>{if(_pl.map&&_placesOpen()){_pl.map.invalidateSize();_placesFoot();}});
 
 // ── SHARE A MOMENT (v100) ── one picture, made before you share it, so what you see is what goes out.
 // Only openly licensed photos, with their credit on the picture. The place is left off unless switched on.
@@ -7914,7 +8204,7 @@ function _inviteDue(){
 }
 function _momentOpen(){ // anything on screen we must not interrupt
   if(document.hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||""))return true;
-  if(document.querySelector(".overlay.open,.modal.open,#first-modal.open,#logged-modal.open,#auth-modal.open,#det-modal.open,#ai-modal.open,#onboarding.show,#search-overlay.open"))return true;
+  if(document.querySelector(".overlay.open,.modal.open,#first-modal.open,#logged-modal.open,#auth-modal.open,#det-modal.open,#ai-modal.open,#onboarding.show,#search-overlay.open,#places.open"))return true;
   return ["levelup-modal"].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=="none";});
 }
 let _inviteT=null;
@@ -8714,11 +9004,12 @@ function _aroundCard(line,spots){
   return `<div class="around-hd">${_PIN}<span>${escapeHTML(head)}</span></div>`
     +(spots.length&&line?`<div class="around-line">${escapeHTML(line)}</div>`:"")
     +(spots.length?`<div class="around-spots">${spots.map(p=>
-      `<button type="button" class="around-spot" data-lat="${p.lat}" data-lng="${p.lng}" data-name="${escapeHTML(p.name)}" onclick="_openSpot(this.dataset)" aria-label="${escapeHTML(p.name)}, open in Maps">
+      `<button type="button" class="around-spot" data-lat="${p.lat}" data-lng="${p.lng}" data-name="${escapeHTML(p.name)}" onclick="_openSpot(this.dataset)" aria-label="${escapeHTML(p.name)}, open in Google Maps">
         <span class="around-txt"><span class="around-name">${escapeHTML(p.name)}</span><span class="around-meta">${p.km<1?"Under 1":Math.round(p.km)} km away · ${_daysAgo(p.age)}</span></span>
         <span class="around-go">${_CHEV}</span></button>`).join("")}</div>
       <div class="around-credit">Public hotspots from eBird.org</div>`:"");
 }
+const _spotName=n=>String(n||"").replace(/--.*$/,"").trim().slice(0,80); // "Gurney Drive--mudflats" → "Gurney Drive"
 async function _renderAround(bird){
   const el=document.getElementById("dp-around");if(!el)return;
   const key=bird.sci||bird.name;el.dataset.for=key;
@@ -8734,7 +9025,7 @@ async function _renderAround(bird){
     if(!o||o.lat==null||!o.locName)return;
     const age=o.obsDt?(Date.now()-new Date(String(o.obsDt).replace(" ","T")).getTime())/86400000:99,k=o.locId||o.locName;
     const cur=spots.get(k);
-    if(!cur||age<cur.age)spots.set(k,{name:String(o.locName).replace(/--.*$/,"").trim().slice(0,80),lat:+o.lat,lng:+o.lng,age,km:radarDistKm(+o.lat,+o.lng)});
+    if(!cur||age<cur.age)spots.set(k,{name:_spotName(o.locName),lat:+o.lat,lng:+o.lng,age,km:radarDistKm(+o.lat,+o.lng)});
   });
   const top=[...spots.values()].sort((a,b)=>a.age-b.age||a.km-b.km).slice(0,3);
   if(!top.length)return;
@@ -8743,7 +9034,7 @@ async function _renderAround(bird){
 }
 function _openSpot(d){
   const lat=+d.lat,lng=+d.lng;if(!isFinite(lat)||!isFinite(lng))return;
-  _openExternal(`https://maps.apple.com/?ll=${lat.toFixed(4)},${lng.toFixed(4)}&q=${encodeURIComponent(d.name||"Birding spot")}`);
+  _openExternal(`https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)},${lng.toFixed(5)}`);
 }
 async function loadBirdWikiInfo(bird){
   const el=document.getElementById("dp-learn");

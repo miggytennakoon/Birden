@@ -119,7 +119,7 @@ R.whereCardLooksCalm = around.softCard && around.wraps && around.chevrons === 3 
 R.noMapSighting = !around.mapSighting && !/Map sighting|maps\.google\.com\?q=/.test(RAW);
 R.hotspotsOnlyRoughPlace = /lat=3\.14&lng=101\.69&dist=30&back=30&hotspot=true/.test(ask);
 await p.evaluate(() => { window.__opened = null; window._openExternal = u => { window.__opened = u; }; document.querySelector('#dp-around .around-spot').click(); });
-R.spotOpensMaps = /^https:\/\/maps\.apple\.com\/\?ll=3\.1430,101\.6840&q=Taman%20Tasik%20Perdana$/.test(await p.evaluate(() => window.__opened || ''));
+R.spotOpensMaps = /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=3\.14300,101\.68400$/.test(await p.evaluate(() => window.__opened || ''));
 const quiet = await p.evaluate(async () => { ebMonth = []; _ebRaw = []; closeDet(); await openDet({ name: 'Snowy Owl', sci: 'Bubo scandiacus', rarity: 'rare' }); await new Promise(r => setTimeout(r, 300)); return document.getElementById('dp-around').hidden; });
 R.nothingWhenUnknown = quiet;
 const notHere = await p.evaluate(() => { ebMonth = Array.from({ length: 50 }, (_, i) => ({ sciName: 'X y' + i, comName: 'x', lat: 3.14, lng: 101.69, obsDt: '2026-12-10 08:00' })); return _aroundLine({ sci: 'Bubo scandiacus' }); });
@@ -228,5 +228,5 @@ R.noPageErrors = errs.length === 0;
 await browser.close();
 console.log(JSON.stringify(R, null, 1)); errs.forEach(e => console.log('ERR', e));
 const pass = Object.values(R).every(Boolean);
-console.log(pass ? '\n✅ COMFORTS v114 PASSED' : '\n❌ COMFORTS v114 FAILED: ' + Object.keys(R).filter(k => !R[k]));
+console.log(pass ? '\n✅ COMFORTS v115 PASSED' : '\n❌ COMFORTS v115 FAILED: ' + Object.keys(R).filter(k => !R[k]));
 process.exit(pass ? 0 : 1);

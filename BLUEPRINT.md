@@ -11,7 +11,7 @@ nudges), and remove the pressuring ones (streak-guilt, leaderboards, grind).
 self-contained, with a clear "Done when." Check items off as we go. Phases 0–3 make
 the app *worth* shipping; Phase 4 ships it; Phase 5 is post-launch.
 
-**Where we are (24 Dec 2026):** newest version on a branch (its number is in CONTEXT.md, section 0), v93 live. Phases 0 to 3 and offline packs are done, and
+**Where we are (28 Dec 2026):** newest version on a branch (its number is in CONTEXT.md, section 0), v93 live. Phases 0 to 3 and offline packs are done, and
 we're in Phase 4. The ordered to-do list is in `CONTEXT.md` section 0; this file keeps the history and detail.
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
@@ -131,6 +131,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v112: paintings, plates and specimens from Wikipedia are skipped as bird photos; iNaturalist instead.
 - [x] v113: area-list birds' cards say "Area list" or "This month", not "Common · Seen often here".
 - [x] v114: retrying keeps area lists that had loaded; moving place drops the old place's birds at once.
+- [x] v115: Places to explore, a map of public birding spots with Most likely, Seen lately and Rarest, and directions in Google Maps.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.

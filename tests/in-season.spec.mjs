@@ -57,7 +57,7 @@ R.botdNeverRarity = top.botd !== 'Botaurus stellaris';
 R.lookOutOnlyIfClose = top.badge === ['Erithacus rubecula', 'Turdus merula', 'Parus major', 'Cyanistes caeruleus', 'Columba palumbus'].includes(top.botd);
 R.order = /botd.*radar-section.*duo-row.*id-compact/.test(top.order);
 R.stepOutsideGone = await p.evaluate(() => !document.querySelector('[id^=step-],[class^=step-]:not(.step-q)') && typeof openStep === 'undefined' && !/step outside/i.test(document.body.innerText));
-R.walkingNudgeBack = /^Hyde Park is 2\.\dkm away\. A good spot to explore\.$/.test((await p.locator('#walking-nudge').innerText()).replace(/\s+/g, ' ').trim());
+R.placesButton = await p.locator('button#walking-nudge').isVisible() && (await p.locator('#walking-nudge').innerText()).trim() === 'Places to explore' && await p.evaluate(() => typeof buildWalkingNudge === 'undefined' && document.querySelectorAll('.leaflet-tile').length === 0);
 R.fiveRows = top.rows === 5 && top.all === 'Show all 6';
 R.commonFirst = top.sort === 'Common first ✓' && top.first.every(x => x === 'Common');
 R.offSeasonTucked = /^Not usually here this time of year · \d+$/.test(top.off);

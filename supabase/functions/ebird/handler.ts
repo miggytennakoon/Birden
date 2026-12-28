@@ -38,6 +38,10 @@ const ROUTES: { path: RegExp; need?: string[]; params: Record<string, Check>; tt
   // One species near you, public hotspots only ("Where to look" on a bird's card). Never "notable" (matched above).
   { path: /^\/data\/obs\/geo\/recent\/[a-z0-9]{3,12}$/, need: ["lat", "lng"], params: { ...AREA, hotspot: (v) => v === "true" ? "true" : null }, ttl: 60 * MIN },
   { path: new RegExp(`^/data/obs/${REGION}/historic/\\d{4}/\\d{1,2}/\\d{1,2}$`), params: {}, ttl: DAY },
+  // Places to explore: public hotspots around a point, then one hotspot's birds. L123456 is eBird's id for a place.
+  { path: /^\/ref\/hotspot\/geo$/, need: ["lat", "lng"], params: AREA, ttl: DAY, fixed: "fmt=json" },
+  { path: /^\/data\/obs\/L\d{1,10}\/recent$/, params: { back: int(30) }, ttl: 60 * MIN },
+  { path: /^\/data\/obs\/L\d{1,10}\/historic\/\d{4}\/\d{1,2}\/\d{1,2}$/, params: {}, ttl: DAY },
   { path: new RegExp(`^/product/spplist/${REGION}$`), params: {}, ttl: 7 * DAY },
   { path: /^\/ref\/region\/list\/subnational1\/[A-Z]{2}$/, params: {}, ttl: 30 * DAY },
   { path: /^\/ref\/taxonomy\/ebird$/, params: { species: (v) => /^[a-z0-9,]{1,4000}$/.test(v) ? v : null }, ttl: 30 * DAY, fixed: "fmt=json" },

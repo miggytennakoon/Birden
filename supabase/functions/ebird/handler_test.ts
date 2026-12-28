@@ -45,7 +45,7 @@ Deno.test("works under the short path the function sees in production", async ()
 
 Deno.test("anything else is refused and never reaches eBird", async () => {
   const w = world();
-  for (const p of ["", "/", "/product/lists/GB", "/product/spplist/GB/extra", "/product/spplist/gb", "/ref/hotspot/geo?lat=1&lng=1", "/data/obs/geo/recent/EURGOL?lat=1&lng=1", "/data/obs/geo/recent/eu?lat=1&lng=1", "/ref/taxonomy/ebird/../../product/top100/GB/2026/1/1", "/data/obs/GB/historic/2026/1/1%2F..", "//evil.test/product/spplist/GB"]) {
+  for (const p of ["", "/", "/product/lists/GB", "/product/spplist/GB/extra", "/product/spplist/gb", "/data/obs/geo/recent/EURGOL?lat=1&lng=1", "/data/obs/geo/recent/eu?lat=1&lng=1", "/ref/taxonomy/ebird/../../product/top100/GB/2026/1/1", "/data/obs/GB/historic/2026/1/1%2F..", "//evil.test/product/spplist/GB"]) {
     eq((await get(w, p)).status, 404, p);
   }
   eq((await get(w, "/product/spplist/GB", "1.1.1.1", "POST")).status, 405);
@@ -124,4 +124,17 @@ Deno.test("one species near you, at public hotspots: rounded and kept an hour", 
   eq((await get(w, "/data/obs/geo/recent/eurrob1?lat=51.46&lng=-2.59&hotspot=false")).status, 400, "hotspot is true or left out");
   eq((await get(w, "/data/obs/geo/recent/eurrob1")).status, 400, "needs a place");
   eq((await get(w, "/data/obs/geo/recent/notable?lat=1&lng=1&hotspot=true")).cache, "public, max-age=300", "notable keeps its own rules");
+});
+
+Deno.test("places to explore: hotspots around a point, then one hotspot's birds", async () => {
+  const w = world();
+  const r = await get(w, "/ref/hotspot/geo?lat=5.4212&lng=100.3345&dist=20&back=30&fmt=csv&sneaky=1");
+  eq([r.status, r.cache], [200, "public, max-age=86400"]);
+  eq(w.asked[0].url, "https://api.ebird.org/v2/ref/hotspot/geo?fmt=json&lat=5.42&lng=100.33&dist=20&back=30");
+  eq((await get(w, "/ref/hotspot/geo?lat=5.42")).status, 400, "needs a place");
+  const recent = await get(w, "/data/obs/L123456/recent?back=30"), day = await get(w, "/data/obs/L123456/historic/2026/12/6");
+  eq([recent.status, recent.cache, day.status, day.cache], [200, "public, max-age=3600", 200, "public, max-age=86400"]);
+  eq(w.asked.slice(1).map((a) => a.url), ["https://api.ebird.org/v2/data/obs/L123456/recent?back=30", "https://api.ebird.org/v2/data/obs/L123456/historic/2026/12/6"]);
+  for (const p of ["/data/obs/L12x/recent", "/data/obs/L123456/recent/notable", "/ref/hotspot/info/L123456"]) eq((await get(w, p)).status, 404, p);
+  eq(w.asked.length, 3);
 });
