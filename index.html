@@ -230,6 +230,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 #walking-nudge span{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;padding:7px 9px 8px;font-size:0.8125rem;font-weight:700;line-height:1.25;}
 #walking-nudge span svg{flex-shrink:0;}
 #places{position:fixed;inset:0;margin:0 auto;width:100%;max-width:430px;z-index:270;display:none;background:#DDE8EA;overflow:hidden;}
+@media(max-width:500px){#places{max-width:none;}} /* the largest iPhones are 440 wide: no gaps at the sides */
 #places.open{display:block;animation:fade-up .18s ease;}
 #pl-map,#pl-map.leaflet-container{position:absolute;inset:0;background:#DDE8EA;touch-action:none;font-family:inherit;z-index:0;}
 #pl-map .leaflet-tile-pane{filter:saturate(.62) brightness(1.05);}
@@ -1773,7 +1774,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <div id="pl-map"></div>
   <div class="pl-top">
     <button type="button" class="pl-round" id="pl-back" onclick="closePlaces()" aria-label="Back to Discover"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <h2 class="pl-title" id="pl-title">Places to explore</h2>
+    <h2 class="pl-title" id="pl-title" tabindex="-1" style="outline:none">Places to explore</h2>
   </div>
   <div class="pl-tools">
     <button type="button" class="pl-round" onclick="_pl.map.zoomIn()" aria-label="Zoom in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -6468,12 +6469,12 @@ function openPlaces(){
   _placesUnpick();
   _placesHome(false);
   if(!_placesCover(_pl.area,_placesView()))_placesLoad(); // no need to wait on opening
-  document.getElementById("pl-back").focus({preventScroll:true});
+  document.getElementById("pl-title").focus({preventScroll:true});
 }
 function closePlaces(){
   document.getElementById("places").classList.remove("open");
   clearTimeout(_pl.t);_pl.askN++;_pl.ask=null;_placesUnpick(); // nothing still on its way may show later
-  document.getElementById("walking-nudge").focus({preventScroll:true});
+  document.getElementById("walking-nudge").focus({preventScroll:true,focusVisible:false});
 }
 function _placesHome(slow){
   if(!loc||loc.lat==null)return;
