@@ -1788,8 +1788,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <button type="button" class="pl-round" onclick="_placesUnpick()" aria-label="Close this place"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <button type="button" class="pl-go" id="pl-go" onclick="_placesGo()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>Take me there</button>
     <div class="pl-tabs" id="pl-tabs" role="tablist" aria-label="Birds at this place">
-      <button type="button" role="tab" id="pl-t-likely" aria-controls="pl-list" onclick="_placesTab('likely')">Most likely</button>
       <button type="button" role="tab" id="pl-t-lately" aria-controls="pl-list" onclick="_placesTab('lately')">Seen lately</button>
+      <button type="button" role="tab" id="pl-t-likely" aria-controls="pl-list" onclick="_placesTab('likely')">Most likely</button>
       <button type="button" role="tab" id="pl-t-rarest" aria-controls="pl-list" onclick="_placesTab('rarest')">Rarest</button>
     </div>
     <div class="pl-list" id="pl-list" role="tabpanel"></div>
@@ -1918,7 +1918,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v119"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v120"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -6457,7 +6457,7 @@ function buildMissions(){
 const _PL_ZOOM=12,_PL_FAR=50,_PL_KEEP=12*3600000;
 const _PL_PIN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 // all: places loaded, area: the circle they cover, ask: the circle being asked for, sel: the chosen place, view: its birds
-const _pl={map:null,me:null,pins:new Map(),all:[],area:null,ask:null,askN:0,t:null,failed:null,sel:null,spotN:0,tab:"likely",view:null};
+const _pl={map:null,me:null,pins:new Map(),all:[],area:null,ask:null,askN:0,t:null,failed:null,sel:null,spotN:0,tab:"lately",view:null};
 // A quiet map, for Places to explore and My Birds: land, water, green, roads and a few names. The shapes come from OpenFreeMap (free, no key) and are
 // drawn here by protomaps-leaflet. If either can't load, the ordinary OpenStreetMap picture tiles take over.
 async function _calmMap(m){
@@ -6557,8 +6557,18 @@ async function _placesLoad(){
     _pl.all=rows.filter(h=>h&&/^L\d+$/.test(h.locId)&&isFinite(h.lat)&&isFinite(h.lng)&&_spotName(h.locName)).map(h=>({id:h.locId,name:_spotName(h.locName),lat:+h.lat,lng:+h.lng,at:String(h.latestObsDt||""),
       code:/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(h.subnational1Code||"")?h.subnational1Code:/^[A-Z]{2}$/.test(h.countryCode||"")?h.countryCode:null}))
       .sort((x,y)=>y.at.localeCompare(x.at));
+    _placesWarm(a);
   }
   _placesDraw();
+}
+// v120: the wider area is the slowest part of a place's birds, and it's the same for every place in a state (kept 30 days).
+// So it's fetched once the pins are up, for the place nearest you, before anyone taps one.
+const _warmed=new Set();
+function _placesWarm(a){
+  if(!loc||loc.lat==null||radarDistKm(a.lat,a.lng)>30)return; // only around you, not wherever the map is moved
+  const h=_pl.all.reduce((b,x)=>!b||radarDistKm(x.lat,x.lng)<radarDistKm(b.lat,b.lng)?x:b,null);
+  if(!h?.code||_warmed.has(h.code))return;
+  _warmed.add(h.code);_placeArea(h.code).catch(()=>{});
 }
 function _placesDraw(){
   const m=_pl.map,far=_placesView().r>_PL_FAR,seen=m.getBounds(),near=seen.pad(.2),z=m.getZoom(),put=[],want=new Set();
@@ -6602,7 +6612,7 @@ function _placesFoot(){ // keep the map's credit in sight, above whatever is at 
 // ── One place
 function _placesPick(h){
   if(_pl.sel?.id===h.id)return;
-  _pl.sel=h;_pl.tab="likely";
+  _pl.sel=h;_pl.tab="lately"; // the first list to arrive (v120)
   document.getElementById("pl-sheet").hidden=false;
   document.getElementById("pl-name").textContent=h.name;
   const km=radarDistKm(h.lat,h.lng);
@@ -6619,9 +6629,9 @@ function _placesUnpick(){
   if(_pl.map&&_placesOpen())_placesDraw();
 }
 function _placesGo(){const h=_pl.sel;if(h)_openExternal(`https://www.google.com/maps/dir/?api=1&destination=${h.lat.toFixed(5)},${h.lng.toFixed(5)}`);}
-function _spotDays(recent,today=new Date()){ // up to 10 days worth asking about: days we know someone visited, then the days just gone
+function _spotDays(recent,today=new Date()){ // up to 10 days worth asking about: days we know someone visited, then the ones before the last visit (after it, nobody came)
   const out=[...new Set(recent.map(o=>String(o.obsDt||"").slice(0,10)).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)))].sort().reverse().slice(0,10);
-  for(let i=1;out.length<10&&i<=30;i++){const d=new Date(today);d.setDate(d.getDate()-i);const k=_localDay(d);if(!out.includes(k))out.push(k);}
+  for(let i=1;out.length<10&&i<=30;i++){const d=new Date(today);d.setDate(d.getDate()-i);const k=_localDay(d);if(!out.includes(k)&&!(k>out[0]))out.push(k);}
   return out;
 }
 // area: {good,days} from _areaDays(), or null. near: sightings within 15 km, or null. A list with fewer than three birds of its
@@ -6661,12 +6671,14 @@ function _spotSave(id,v){ // 12 hours, newest 30 places; only ever a complete an
 // A state with enough days but few birds on each (Kedah lists about 45 kinds a day, England 200) makes everyday birds look rare,
 // so its country comes along as `wide`. A huge country's days can be too slow to load: then the state decides alone, `soft`
 // (not kept on the phone), and we don't ask again until the app is reopened.
+// `early` gets the state as soon as it's enough for Most likely, before the country has come.
 const _noCountry=new Set();
-async function _placeArea(code){
+async function _placeArea(code,early){
   const a=code?await _areaDays(code):null,cc=(code||"").slice(0,2);
   if(!a||a.part||!code.includes("-"))return a;
   const few=a.good<5;
   if(!few&&Object.values(a.days).reduce((x,n)=>x+n,0)/a.good>=100)return a;
+  if(!few&&early)early(a);
   const c=_noCountry.has(cc)?null:await _areaDays(cc);
   if(!c||(c.part&&!c.good)){_noCountry.add(cc);return {...a,soft:true};}
   if(few)return c;
@@ -6685,7 +6697,9 @@ async function _placesBirds(){
   if(!Array.isArray(recent)){show({st:"failed"});return;}
   const first=_spotViews(recent,[],null,null);
   show({...first,st:"ok",days:"loading",area:"loading"});
-  const area=_placeArea(h.code).catch(()=>null);
+  let ready;const soon=new Promise(r=>{ready=r;}),area=_placeArea(h.code,x=>ready(x)).catch(()=>null);area.then(x=>ready(x));
+  let nearAsk=null;const nearby=()=>nearAsk||=fetchJSON(`${API.ebird}/data/obs/geo/recent?lat=${h.lat.toFixed(2)}&lng=${h.lng.toFixed(2)}&dist=15&back=30`,{timeout:12000});
+  if(new Set(recent.map(o=>String(o.obsDt||"").slice(0,10))).size<4)nearby(); // looks quiet: it will need the birds around it, so ask now
   const ask=recent.length?_spotDays(recent):[],days=[];let i=0,bad=0; // nobody has been: no need to ask day by day
   await Promise.all(Array.from({length:4},async()=>{
     while(i<ask.length&&bad<=3&&mine()){
@@ -6699,11 +6713,15 @@ async function _placesBirds(){
   let v=_spotViews(recent,days,null,null);
   const own=v.likely.length>=3&&!v.likely[0].fill;
   if(own)show({...v,st:"ok",days:"ok",area:"loading"}); // Most likely is ready; Rarest waits for the wider area
-  const a=await area;if(!mine())return;
   let near=null;
+  if(!own){ // a quiet place: Most likely needs the state and the birds nearby, but not the country
+    const [x,l]=await Promise.all([soon,nearby()]);if(!mine())return;
+    if(x&&Array.isArray(l)){v=_spotViews(recent,days,x,l);if(v.likely.length)show({...v,st:"ok",days:"ok",area:"loading"});}
+  }
+  const a=await area;if(!mine())return;
   v=_spotViews(recent,days,a,null);
   if(!own||v.rarest.filter(b=>!b.fill).length<3){
-    near=await fetchJSON(`${API.ebird}/data/obs/geo/recent?lat=${h.lat.toFixed(2)}&lng=${h.lng.toFixed(2)}&dist=15&back=30`,{timeout:12000});
+    near=await nearby();
     if(!mine())return;
     if(Array.isArray(near))v=_spotViews(recent,days,a,near);else{near=null;bad++;}
   }

@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v119**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v120**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -204,7 +204,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - Pins are eBird hotspots visited in the last 30 days (`ref/hotspot/geo`), 5 to 50 km around the middle of the map, asked
     for a little wider than the screen and again only when the map leaves that area. Overlapping pins show the most
     recently visited. No totals, no rankings, no numbers on pins.
-  - A place has **Take me there** (Google Maps, no travel mode set) and three tabs: Most likely, Seen lately, Rarest. eBird
+  - A place has **Take me there** (Google Maps, no travel mode set) and three tabs: Seen lately (first since v120), Most likely, Rarest. eBird
     doesn't say how common a bird is at a place, so `_spotDays()` picks up to 10 days and `_spotViews()` counts the days each
     bird was seen. Rarest = seen on at most one of those days AND on under half the sample days in the wider area.
   - **Quiet places (v117):** a list with fewer than three birds of its own is filled with birds seen within 15 km in the last
@@ -216,6 +216,14 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v120 (faster places, 28 Dec 2026)**
+  - A place opens on **Seen lately**, which needs one request, while the other two tabs load.
+  - `_placesWarm()` fetches the wider area once the pins are up, for the place nearest you, before a tap. It's kept 30 days, and
+    is only done within 30 km of you, so moving the map around doesn't ask for it.
+  - `_spotDays()` no longer asks about days after the last visit, which are always empty. Nearby birds load alongside the days
+    if a place looks quiet, and Most likely no longer waits for the country's days (only Rarest needs them).
+  - With the same simulated delays, three seconds after the pins appear: quiet place, Most likely 8.6 to 3.2 seconds and Rarest
+    8.6 to 4; busy place, Rarest 8.6 to 4.8. Still at most four day requests at once, because of eBird's limit.
 - **v119 (tap-through fix, 28 Dec 2026)** Picking a place in the search also opened whatever was behind the box, such as the
   bird of the day. `_oneTap()` acts when the finger lifts, and the phone's own click then landed on the page underneath. That
   click is now stopped anywhere on the page until the next finger down. This covers every place search and the offline

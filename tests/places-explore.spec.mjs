@@ -68,7 +68,7 @@ async function open({ state = {}, w = 390, h = 844, noLoc = false, big = false }
 }
 const pins = p => p.locator('#pl-map .pl-pin').evaluateAll(l => l.map(e => e.getAttribute('aria-label')));
 const enter = async p => { await p.click('#walking-nudge'); await p.waitForFunction(() => !_pl.ask, null, { timeout: 8000 }); await p.waitForTimeout(150); };
-const pick = (p, id) => p.evaluate(id => _placesPick(_pl.all.find(h => h.id === id)), id);
+const pick = (p, id) => p.evaluate(id => { _placesPick(_pl.all.find(h => h.id === id)); _placesTab('likely'); }, id); // most checks start from Most likely
 const list = p => p.evaluate(() => ({ tab: document.querySelector('#pl-tabs [aria-selected=true]').textContent, names: [...document.querySelectorAll('#pl-list b')].map(e => e.textContent), subs: [...document.querySelectorAll('#pl-list small')].map(e => e.textContent), note: document.querySelector('#pl-list .pl-note')?.textContent || '', text: document.getElementById('pl-list').textContent }));
 const ready = p => p.waitForFunction(() => _pl.view && _pl.view.st !== 'loading' && _pl.view.days !== 'loading' && _pl.view.area !== 'loading', null, { timeout: 15000 });
 const hot = p => p.asked.filter(u => u.includes('/ref/hotspot/geo')).length;
@@ -104,12 +104,14 @@ R.tooFar = (await card(p)) === 'Zoom in to see places.' && (await pins(p)).lengt
 await p.click('#pl-back');
 R.backSameScroll = !(await p.locator('#places').isVisible()) && y0 > 0 && await p.evaluate(() => document.querySelector('.pane.active').scrollTop) === y0;
 
-// ── A place: Most likely first, the right order, instant tabs that don't move anything
+// ── A place: opens on Seen lately (v120), the right order, instant tabs that don't move anything
 await enter(p); await p.locator('.pl-pin[aria-label="Gurney Bay"]').click();
 await ready(p); await p.waitForTimeout(400);
+R.latelyFirst = (await list(p)).tab === 'Seen lately' && eq(await p.locator('#pl-tabs button').allInnerTexts(), ['Seen lately', 'Most likely', 'Rarest']);
+await p.click('#pl-t-likely');
 const likely = await list(p), box = () => p.evaluate(() => JSON.stringify([document.getElementById('pl-sheet').getBoundingClientRect(), _pl.map.getCenter()]));
 R.head = (await p.locator('#pl-name').innerText()) === 'Gurney Bay' && /^\d\.\d km away$/.test(await p.locator('#pl-km').innerText());
-R.likelyFirst = likely.tab === 'Most likely' && eq(likely.names, ['Little Egret', 'Asian Glossy Starling', 'Collared Kingfisher', 'Brahminy Kite']) && eq(likely.subs.slice(0, 3), [10, 9, 8].map(n => `Seen on ${n} of the last 10 days people visited`)) && /good chance/.test(likely.note);
+R.likelyOrder = likely.tab === 'Most likely' && eq(likely.names, ['Little Egret', 'Asian Glossy Starling', 'Collared Kingfisher', 'Brahminy Kite']) && eq(likely.subs.slice(0, 3), [10, 9, 8].map(n => `Seen on ${n} of the last 10 days people visited`)) && /good chance/.test(likely.note);
 R.atMostFourAtOnce = p.peak <= 4;
 const pinAt = await p.evaluate(() => { const a = document.querySelector('.pl-pin.on').getBoundingClientRect(), s = document.getElementById('pl-sheet').getBoundingClientRect(); return a.top > 60 && a.bottom < s.top; });
 R.pinAboveSheet = pinAt;
@@ -138,10 +140,10 @@ const urls = await p.evaluate(() => window.__opened);
 R.whereToLookGoogle = urls[0] === 'https://www.google.com/maps/search/?api=1&query=5.44000,100.30900';
 R.takeMeThere = urls[1] === 'https://www.google.com/maps/dir/?api=1&destination=5.44000,100.30900';
 
-// ── Kept on the phone; a name with HTML in it is just text; a new place opens on Most likely
+// ── Kept on the phone; a name with HTML in it is just text; a new place opens on Seen lately
 const n2 = p.asked.length; await p.click('#pl-t-rarest');
-await p.click('[aria-label="Close this place"]'); await pick(p, 'L1'); await p.waitForTimeout(200);
-R.secondTapKept = p.asked.length === n2 && (await list(p)).names.length === 4 && (await list(p)).tab === 'Most likely';
+await p.click('[aria-label="Close this place"]'); await p.evaluate(() => _placesPick(_pl.all.find(h => h.id === 'L1'))); await p.waitForTimeout(200);
+R.secondTapKept = p.asked.length === n2 && (await list(p)).names.length === 6 && (await list(p)).tab === 'Seen lately'; await p.click('#pl-t-likely');
 await pick(p, 'L3'); await ready(p);
 R.nameIsText = (await p.locator('#pl-name').innerText()).startsWith('<img src=x') && !(await p.evaluate(() => window.__pwn)) && await p.locator('#pl-hd img, .pl-pin img').count() === 0;
 R.keeps30 = await p.evaluate(() => { for (let i = 0; i < 40; i++) { const t = Date.now(); while (Date.now() === t); _spotSave('L9' + i, { a: i }); } return Object.keys(_spotSaved()).length === 30 && !!_spotSaved().L939; });
@@ -191,9 +193,19 @@ const v118 = await p.evaluate(async () => {
   return out;
 });
 Object.assign(R, v118);
+// v120: no asking about days after the last visit; the wider area is fetched once, before a tap; Most likely doesn't wait for the country
+R.noDaysAfterLastVisit = await p.evaluate(() => { const t = new Date(2026, 11, 28), one = _spotDays([{ obsDt: '2026-12-01 08:00' }], t), two = _spotDays([{ obsDt: '2026-12-20 08:00' }, { obsDt: '2026-12-05 08:00' }], t); return one[0] === '2026-12-01' && one.length === 4 && one.every(d => d <= '2026-12-01') && two.length === 10 && two.every(d => d <= '2026-12-20') && two.includes('2026-12-05'); });
 R.waitingLines = await p.evaluate(() => { const t = {}; for (const k of ['likely', 'lately', 'rarest']) { _pl.view = { st: 'ok', days: 'loading', area: 'loading', lately: [{ name: 'A', sci: 'A b', last: '2026-12-01', n: 0 }] }; _placesTab(k); t[k] = document.querySelectorAll('#pl-list .pl-bird').length; } return t.likely === 0 && t.rarest === 0 && t.lately === 1; });
 R.roughPlaceOnly = p.asked.filter(u => /[?&](lat|lng)=/.test(u)).every(u => [...u.matchAll(/[?&](?:lat|lng)=([^&]+)/g)].every(m => !/\.\d{3,}/.test(m[1]))) && !p.direct;
 R.hotspotsAsk = p.asked.filter(u => u.includes('hotspot')).every(u => { const q = new URLSearchParams(u.split('?')[1]); return q.get('back') === '30' && +q.get('dist') >= 5 && +q.get('dist') <= 50; });
+await p.context().close();
+
+p = await open(); await enter(p); await p.waitForTimeout(400);
+R.areaBeforeATap = p.asked.filter(u => /obs\/MY-07\/historic/.test(u)).length === 7 && !p.asked.some(u => /obs\/L\d/.test(u));
+await p.evaluate(() => { _pl.area = null; _placesLoad(); }); await p.waitForTimeout(500);
+R.areaOnlyOnce = p.asked.filter(u => /obs\/MY-07\/historic/.test(u)).length === 7;
+R.likelyBeforeCountry = await p.evaluate(async () => { const real = window._placeArea; let go; window._placeArea = async (c, early) => { const a = await _areaDays(c); early && early(a); await new Promise(r => go = r); return a; };
+  _placesPick(_pl.all.find(h => h.id === 'L4')); _placesTab('likely'); await new Promise(r => setTimeout(r, 1500)); const mid = [_pl.view.area, document.querySelectorAll('#pl-list .pl-bird').length]; go(); await new Promise(r => setTimeout(r, 300)); const end = [_pl.view.area, document.querySelectorAll('#pl-list .pl-bird').length]; window._placeArea = real; return mid[0] === 'loading' && mid[1] >= 3 && end[0] === 'ok' && end[1] === mid[1]; });
 await p.context().close();
 
 // ── No places, failed, offline, closed while loading, no location
