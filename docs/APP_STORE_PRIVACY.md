@@ -20,4 +20,4 @@ Not collected: health, financial, contacts, browsing or search history, purchase
 Crash reports, if turned on, are Apple's own and don't need declaring by us.
 
 Third parties that receive data so the app can work: Supabase (our server), Anthropic (the photo, for photo ID),
-eBird (the rough place), OpenStreetMap / Open-Meteo (a place to name), Wikipedia and iNaturalist (bird names only).
+eBird (the rough place), OpenFreeMap (the map area you look at; OpenStreetMap if it can't be reached), OpenStreetMap / Open-Meteo (a place to name), Wikipedia and iNaturalist (bird names only).

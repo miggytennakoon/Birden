@@ -12,8 +12,8 @@ const sleep = ms => new Promise(x => setTimeout(x, ms));
 
 const HOT = [
   ['L1', 'Gurney Bay--mudflats', 5.440, 100.309, 1], ['L2', 'Botanic Gardens', 5.440, 100.290, 2], ['L3', '<img src=x onerror=window.__pwn=1>Hill', 5.424, 100.269, 3],
-  ['L4', 'Quiet Corner', 5.400, 100.320, 4], ['L5', 'Right beside Gurney', 5.4401, 100.3091, 9], ['L6', 'Slow Marsh', 5.390, 100.290, 5], ['L7', 'Broken Pond', 5.460, 100.290, 6], ['L8', 'Area Fails', 5.380, 100.330, 7], ['L9', 'Few Birders', 5.470, 100.330, 8]]
-  .map(([locId, locName, lat, lng, n]) => ({ locId, locName, lat, lng, countryCode: 'MY', subnational1Code: { L8: 'MY-08', L9: 'MY-09' }[locId] || 'MY-07', latestObsDt: ago(n) + ' 08:00', numSpeciesAllTime: 99 }));
+  ['L4', 'Quiet Corner', 5.400, 100.320, 4], ['L5', 'Right beside Gurney', 5.4401, 100.3091, 9], ['L6', 'Slow Marsh', 5.390, 100.290, 5], ['L7', 'Broken Pond', 5.460, 100.290, 6], ['L8', 'Area Fails', 5.380, 100.330, 7], ['L10', 'Nobody Yet', 5.360, 100.250, 9], ['L11', 'Nearby Fails', 5.350, 100.360, 9], ['L9', 'Few Birders', 5.470, 100.330, 8]]
+  .map(([locId, locName, lat, lng, n]) => ({ locId, locName, lat, lng, countryCode: 'MY', subnational1Code: { L8: 'MY-08', L9: 'MY-09', L10: 'ZZ-01' }[locId] || 'MY-07', latestObsDt: ago(n) + ' 08:00', numSpeciesAllTime: 99 }));
 const B = { egret: ['Little Egret', 'Egretta garzetta', 'litegr'], star: ['Asian Glossy Starling', 'Aplonis panayensis', 'asgsta'], king: ['Collared Kingfisher', 'Todiramphus chloris', 'colkin1'], kite: ['Brahminy Kite', 'Haliastur indus', 'brakit1'],
   spoon: ['Spoon-billed Sandpiper', 'Calidris pygmaea', 'spbsan1'], crow: ['House Crow', 'Corvus splendens', 'houcro1'], gull: ['gull sp.', 'Larinae sp.', 'gull1'], hyb: ['Mallard x Duck (hybrid)', 'Anas platyrhynchos x poecilorhyncha', 'x001'], marsh: ['Marsh Only Bird', 'Marshia sola', 'marsh1'] };
 const o = (k, day, t = '08:00') => ({ speciesCode: B[k][2], comName: B[k][0], sciName: B[k][1], obsDt: `${ago(day)} ${t}`, lat: 5.44, lng: 100.3, locName: 'x' });
@@ -40,6 +40,7 @@ async function open({ state = {}, w = 390, h = 844, noLoc = false, big = false }
       if (m[1] === 'L6') { await sleep(1500); return json(r, [o('marsh', 1)]); }
       if (s.recentFail) return r.abort().catch(() => {});
       if (m[1] === 'L4') return json(r, [o('egret', 2)]);
+      if (m[1] === 'L10' || m[1] === 'L11') return json(r, []);
       return json(r, RECENT);
     }
     if ((m = /\/data\/obs\/(L\d+)\/historic\/(\d+)\/(\d+)\/(\d+)/.exec(u))) {
@@ -53,6 +54,7 @@ async function open({ state = {}, w = 390, h = 844, noLoc = false, big = false }
     if (u.includes('/data/obs/MY-09/historic')) return json(r, AREA.slice(0, 9));
     if (/\/data\/obs\/MY(-07)?\/historic/.test(u)) return json(r, AREA);
     if (/\/data\/obs\/geo\/recent\/litegr/.test(u)) return json(r, [{ ...o('egret', 1), locId: 'L1', locName: 'Gurney Bay--mudflats', lat: 5.44, lng: 100.309 }]);
+    if (/geo\/recent\?.*lat=5\.35&/.test(u)) return r.abort().catch(() => {});
     if (/geo\/recent\?/.test(u)) return json(r, [o('egret', 1), o('star', 1), o('king', 1), o('kite', 1), o('crow', 1)]);
     return json(r, []);
   });
@@ -142,7 +144,7 @@ await p.click('[aria-label="Close this place"]'); await pick(p, 'L1'); await p.w
 R.secondTapKept = p.asked.length === n2 && (await list(p)).names.length === 4 && (await list(p)).tab === 'Most likely';
 await pick(p, 'L3'); await ready(p);
 R.nameIsText = (await p.locator('#pl-name').innerText()).startsWith('<img src=x') && !(await p.evaluate(() => window.__pwn)) && await p.locator('#pl-hd img, .pl-pin img').count() === 0;
-R.keeps30 = await p.evaluate(() => { for (let i = 0; i < 40; i++) _spotSave('L9' + i, { a: i }); return Object.keys(_spotSaved()).length === 30 && !!_spotSaved().L939; });
+R.keeps30 = await p.evaluate(() => { for (let i = 0; i < 40; i++) { const t = Date.now(); while (Date.now() === t); _spotSave('L9' + i, { a: i }); } return Object.keys(_spotSaved()).length === 30 && !!_spotSaved().L939; });
 
 // ── A slow place, then another: nothing crosses over
 await p.evaluate(() => localStorage.removeItem('birden_places'));
@@ -152,7 +154,15 @@ R.slowNeverCrosses = (await p.locator('#pl-name').innerText()) === 'Botanic Gard
 
 // ── Quiet, broken, and an area that won't load
 await pick(p, 'L4'); await ready(p); const q1 = await list(p); await p.click('#pl-t-rarest'); const q2 = await list(p); await p.click('#pl-t-lately'); const q3 = await list(p);
-R.quietPlace = [q1, q2].every(l => l.text === 'Not enough visits lately to tell.') && eq(q3.names, ['Little Egret']);
+R.quietPlace = q1.names[0] === 'Little Egret' && eq([...q1.names].sort(), ['Asian Glossy Starling', 'House Crow', 'Little Egret']) && eq(q1.subs, ['Seen here 2 days ago', 'Seen nearby yesterday', 'Seen nearby yesterday'])
+  && eq([...q2.names].sort(), ['Brahminy Kite', 'Collared Kingfisher']) && q2.subs.every(s => s === 'Seen nearby yesterday') && [q1, q2].every(l => /some are from nearby/.test(l.text)) && eq(q3.names, ['Little Egret']);
+await p.click('#pl-t-likely'); await p.locator('.pl-bird').first().click(); await p.waitForTimeout(400);
+R.quietLikelyNotRare = await p.evaluate(() => !/rare/i.test(document.getElementById('dp-rar').textContent)); await p.evaluate(() => closeDet());
+// Nobody has been, in a country eBird says nothing about: Birden's own common, uncommon and rare tags decide
+await pick(p, 'L10'); await ready(p); const n10 = await list(p), tags = await p.evaluate(() => _pl.view.likely.map(b => POOL.find(x => x.sci && _sp(x.sci) === b.sci)?.rarity));
+R.tagsWhenAreaUnknown = n10.names.length > 0 && tags.every(x => x === 'common') && n10.subs.every(s => s.startsWith('Seen nearby')) && !p.asked.some(u => /L10\/historic/.test(u));
+await pick(p, 'L11'); await ready(p); const n11 = await list(p);
+R.nearbyFails = /Couldn't check this just now\.Try again/.test(n11.text) && !(await p.evaluate(() => 'L11' in _spotSaved()));
 await pick(p, 'L7'); await ready(p); const f1 = await list(p); await p.click('#pl-t-lately'); const f2 = await list(p);
 R.brokenPlace = /Couldn't load the birds here just now\.Try again/.test(f1.text) && f2.names.length === 6 && p.asked.filter(u => /L7\/historic/.test(u)).length < 10 && !(await p.evaluate(() => 'L7' in _spotSaved()));
 await pick(p, 'L8'); await ready(p); const a1 = await list(p); await p.click('#pl-t-rarest'); const a2 = await list(p);

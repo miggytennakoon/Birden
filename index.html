@@ -54,6 +54,7 @@
 <link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/protomaps/protomaps-leaflet.js" defer></script>
 <script src="vendor/html2canvas.min.js"></script>
 <style>
 /* v88 — launch intro lined up with the native splash. Both centre a 200 pt logo-only
@@ -233,7 +234,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 @media(max-width:500px){#places{max-width:none;}} /* the largest iPhones are 440 wide: no gaps at the sides */
 #places.open{display:block;animation:fade-up .18s ease;}
 #pl-map,#pl-map.leaflet-container{position:absolute;inset:0;background:#DDE8EA;touch-action:none;font-family:inherit;z-index:0;}
-#pl-map .leaflet-tile-pane{filter:saturate(.62) brightness(1.05);}
+#pl-map.plain .leaflet-tile-pane{filter:saturate(.62) brightness(1.05);}
 #pl-map .leaflet-bottom{bottom:var(--pl-b,0px);}
 #places button{font-family:inherit;cursor:pointer;}
 .pl-top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;}
@@ -1917,7 +1918,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v116"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v117"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -6454,14 +6455,53 @@ const _PL_ZOOM=12,_PL_FAR=50,_PL_KEEP=12*3600000;
 const _PL_PIN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 // all: places loaded, area: the circle they cover, ask: the circle being asked for, sel: the chosen place, view: its birds
 const _pl={map:null,me:null,pins:new Map(),all:[],area:null,ask:null,askN:0,t:null,failed:null,sel:null,spotN:0,tab:"likely",view:null};
+// A quiet map, for Places to explore and My Birds: land, water, green, roads and a few names. The shapes come from OpenFreeMap (free, no key) and are
+// drawn here by protomaps-leaflet. If either can't load, the ordinary OpenStreetMap picture tiles take over.
+async function _calmMap(m){
+  m.attributionControl.setPrefix(false); // the credit fits on one line
+  const plain=()=>{m.getContainer().classList.add("plain");L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(m);};
+  const j=await fetchJSON("https://tiles.openfreemap.org/planet",{timeout:8000}),url=j?.tiles?.[0]; // the address changes with each week's map
+  if(typeof protomapsL==="undefined"||!/^https:\/\/tiles\.openfreemap\.org\//.test(url||"")){plain();return;}
+  const P=protomapsL,is=(k,...v)=>(z,f)=>v.includes(f.props[k]),area=f=>f.geomType===3,line=f=>f.geomType===2;
+  const fill=(dataLayer,c,filter,minzoom)=>({dataLayer,minzoom,symbolizer:new P.PolygonSymbolizer({fill:c}),filter:(z,f)=>area(f)&&(!filter||filter(z,f))});
+  const road=(c,w,filter,minzoom,dash)=>({dataLayer:"transportation",minzoom,symbolizer:new P.LineSymbolizer({color:c,width:P.exp(1.5,w),lineCap:"round",lineJoin:"round",...(dash&&{dash,dashColor:c,dashWidth:1.2,skip:true})}),filter:(z,f)=>line(f)&&filter(z,f)});
+  const big=is("class","motorway","trunk","primary"),mid=is("class","secondary","tertiary"),wee=is("class","minor");
+  const names=(z,f)=>/^[\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F]+$/.test(f?.props.name||"")?["name"]:["name_en","name:latin","name"]; // the name on the signs, or English where the script isn't Latin
+  const words=(dataLayer,size,c,filter,minzoom,maxzoom,labelProps=names)=>({dataLayer,minzoom,maxzoom,filter,sort:(a,b)=>(a.rank||99)-(b.rank||99),
+    symbolizer:new P.CenteredTextSymbolizer({labelProps,fontFamily:"DM Sans,sans-serif",fontWeight:500,fontSize:size,fill:c,stroke:"#FBF8F2",width:3,lineHeight:1.15,maxLineChars:14})});
+  const base=P.leafletLayer({url,maxDataZoom:14,maxZoom:19,backgroundColor:"#F3EEE4",lang:"en",attribution:"OpenFreeMap &copy; OpenMapTiles &copy; OpenStreetMap",
+    paintRules:[
+      fill("landuse","#EDE6DA",is("class","residential","suburb","neighbourhood")),
+      fill("landcover","#E6E9D3",is("class","farmland")),
+      fill("landcover","#D9E6D2",is("class","grass","wetland")),
+      fill("park","#CFE0CB"),
+      fill("landcover","#C9DEC7",is("class","wood")),
+      fill("landcover","#F2E3BF",is("class","sand")),
+      fill("water","#BFD8DF",(z,f)=>f.props.brunnel!=="tunnel"),
+      {dataLayer:"waterway",minzoom:11,symbolizer:new P.LineSymbolizer({color:"#BFD8DF",width:1.4}),filter:(z,f)=>line(f)&&f.props.brunnel!=="tunnel"},
+      {dataLayer:"boundary",symbolizer:new P.LineSymbolizer({color:"#C9BFAE",width:1}),filter:(z,f)=>f.props.admin_level===2&&!f.props.maritime},
+      road("#A9BF9F",[[13,1],[18,2]],is("class","path","track"),13,[3,3]),
+      road("#FFFFFF",[[12,.6],[14,2],[18,12]],wee,12),
+      road("#DDD3C2",[[10,1.2],[14,4.6],[18,18]],mid,10),
+      road("#DCC9A3",[[7,1],[10,2.4],[14,6],[18,22]],big,7),
+      road("#FFFFFF",[[10,.7],[14,3.4],[18,16]],mid,10),
+      road("#FBEFD3",[[7,.5],[10,1.5],[14,4.6],[18,19]],big,7)],
+    labelRules:[
+      words("place",13,"#6B675C",is("class","country"),2,6,["name_en","name"]),
+      words("place",15,"#4A4A40",is("class","city"),5,14),
+      words("place",13,"#4A4A40",is("class","town"),9),
+      words("place",12,"#6B675C",is("class","village"),12),
+      words("place",12,"#6B675C",is("class","island"),9),
+      words("water_name",12,"#55808C",(z,f)=>f.geomType===1,9)]});
+  base.addTo(m);
+}
 const _placesOpen=()=>document.getElementById("places").classList.contains("open");
 function openPlaces(){
   if(!loc||loc.lat==null)return;
   document.getElementById("places").classList.add("open");
   if(!_pl.map){
     const m=_pl.map=L.map("pl-map",{zoomControl:false,minZoom:3,maxZoom:18});
-    m.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(m);
+    _calmMap(m);
     m.setView([loc.lat,loc.lng],_PL_ZOOM);
     m.on("moveend",_placesMoved);
   }
@@ -6581,22 +6621,30 @@ function _spotDays(recent,today=new Date()){ // up to 10 days worth asking about
   for(let i=1;out.length<10&&i<=30;i++){const d=new Date(today);d.setDate(d.getDate()-i);const k=_localDay(d);if(!out.includes(k))out.push(k);}
   return out;
 }
-function _spotViews(recent,days,area){ // area: {good,days} from _areaDays(), or null
+// area: {good,days} from _areaDays(), or null. near: sightings within 15 km, or null. A list with fewer than three birds of its
+// own is topped up: birds seen here first, then nearby ones, sorted by how often the wider area sees them, or by Birden's own
+// common, uncommon and rare tags when that isn't known. Topped-up birds carry `fill`, and `near` if nobody saw them here.
+function _spotViews(recent,days,area,near){
   const birds=new Map(),ok=o=>!!(o&&o.sciName&&o.comName)&&!/\bsp\.|\/| x |hybrid/i.test(o.sciName+" "+o.comName);
-  const add=o=>{
+  const add=(o,far)=>{
     if(!ok(o))return;
     const k=_sp(o.sciName),last=String(o.obsDt||""),b=birds.get(k);
-    if(!b)birds.set(k,{name:o.comName,sci:k,code:o.speciesCode,last,n:0});else if(last>b.last)b.last=last;
+    if(!b)birds.set(k,{name:o.comName,sci:k,code:o.speciesCode,last,n:0,...(far&&{near:true})});else if(!far&&last>b.last)b.last=last;
   };
-  recent.forEach(add);
+  recent.forEach(o=>add(o));
   const visits=days.filter(d=>Array.isArray(d)&&d.length); // an empty day means nobody visited, not that there were no birds
-  visits.forEach(d=>{d.forEach(add);new Set(d.filter(ok).map(o=>_sp(o.sciName))).forEach(k=>birds.get(k).n++);});
-  const all=[...birds.values()],newest=(a,b)=>b.last.localeCompare(a.last),lately=[...all].sort(newest);
-  if(visits.length<4)return {visits:visits.length,lately,likely:null,rarest:null};
-  const share=b=>(area.days[b.sci]||0)/area.good,known=!!area&&area.good>=5;
+  visits.forEach(d=>{d.forEach(o=>add(o));new Set(d.filter(ok).map(o=>_sp(o.sciName))).forEach(k=>birds.get(k).n++);});
+  const newest=(a,b)=>b.last.localeCompare(a.last),here=[...birds.values()],lately=[...here].sort(newest);
+  (near||[]).forEach(o=>add(o,true));
+  const some=!!area&&area.good>=2,known=some&&area.good>=5,tag=b=>POOL.find(x=>x.sci&&_sp(x.sci)===b.sci)?.rarity;
+  const share=b=>known||some&&area.days[b.sci]?(area.days[b.sci]||0)/area.good:{common:1,uncommon:.3,rare:.1,epic:.1}[tag(b)]??null; // null: we don't know
+  const enough=visits.length>=4,all=[...birds.values()],far=b=>b.near?1:0,odd=b=>tag(b)==="common"?0:1;
+  const top=(own,more)=>own.length>=3?own:[...own,...more.filter(b=>!own.includes(b)).map(b=>({...b,fill:true}))];
   return {visits:visits.length,lately,
-    likely:all.filter(b=>b.n>=2).sort((a,b)=>b.n-a.n||newest(a,b)),
-    rarest:known?all.filter(b=>b.n<=1&&share(b)<.5).sort((a,b)=>share(a)-share(b)||a.n-b.n||newest(a,b)):null};
+    likely:top(enough?here.filter(b=>b.n>=2).sort((a,b)=>b.n-a.n||newest(a,b)):[],
+      all.filter(b=>share(b)>=.5).sort((a,b)=>share(b)-share(a)||far(a)-far(b)||odd(a)-odd(b)||newest(a,b))),
+    rarest:top(enough&&known?here.filter(b=>b.n<=1&&share(b)<.5).sort((a,b)=>share(a)-share(b)||a.n-b.n||newest(a,b)):[],
+      all.filter(b=>b.n<=1&&share(b)!==null&&share(b)<.5).sort((a,b)=>far(a)-far(b)||share(a)-share(b)||newest(a,b)))};
 }
 function _spotSaved(){try{return JSON.parse(localStorage.getItem("birden_places")||"{}")||{};}catch(_){return {};}}
 function _spotSave(id,v){ // 12 hours, newest 30 places; only ever a complete answer
@@ -6609,22 +6657,21 @@ async function _placeArea(code){
   const a=code?await _areaDays(code):null;
   return a&&!a.part&&a.good<5&&code.includes("-")?_areaDays(code.slice(0,2)):a;
 }
-// view.st: "loading" | "failed" | "ok" for the sightings; .days the same for the counts; .area the same for the wider area ("thin": too little to go on)
+// view.st: "loading" | "failed" | "ok" for the sightings; .days the same for the counts; .area the same for the wider area and nearby birds
 async function _placesBirds(){
   const h=_pl.sel,n=++_pl.spotN,mine=()=>n===_pl.spotN;
   const show=v=>{const cut=l=>l&&l.slice(0,8);_pl.view={...v,lately:cut(v.lately),likely:cut(v.likely),rarest:cut(v.rarest)};_placesList();};
   const kept=_spotSaved()[h.id];
-  if(kept&&Date.now()-kept.t<_PL_KEEP){show(kept.v);return;}
+  if(kept&&kept.v?.v===2&&Date.now()-kept.t<_PL_KEEP){show(kept.v);return;} // v 2: saved since quiet places are topped up
   show({st:"loading"});
   const at=`${API.ebird}/data/obs/${h.id}`;
   const recent=navigator.onLine?await fetchJSON(`${at}/recent?back=30`,{timeout:12000}):null;
   if(!mine())return;
   if(!Array.isArray(recent)){show({st:"failed"});return;}
-  const first=_spotViews(recent,[],null);
-  if(!recent.length){const v={...first,st:"ok",days:"ok",area:"ok"};show(v);_spotSave(h.id,_pl.view);return;} // nobody has been: no need to ask day by day
+  const first=_spotViews(recent,[],null,null);
   show({...first,st:"ok",days:"loading",area:"loading"});
   const area=_placeArea(h.code).catch(()=>null);
-  const ask=_spotDays(recent),days=[];let i=0,bad=0;
+  const ask=recent.length?_spotDays(recent):[],days=[];let i=0,bad=0; // nobody has been: no need to ask day by day
   await Promise.all(Array.from({length:4},async()=>{
     while(i<ask.length&&bad<=3&&mine()){
       const [y,m,d]=ask[i++].split("-").map(Number);
@@ -6634,16 +6681,20 @@ async function _placesBirds(){
   }));
   if(!mine())return;
   if(bad>3){show({...first,st:"ok",days:"failed",area:"failed"});return;}
-  let v=_spotViews(recent,days,null);
-  if(v.likely){
-    show({...v,st:"ok",days:"ok",area:"loading"});
-    const a=await area;if(!mine())return;
-    v=_spotViews(recent,days,a);
-    v.area=v.rarest?"ok":a&&!a.part?"thin":"failed";
-    if(a?.part)bad++;
-  }else v.area="ok";
-  show({...v,st:"ok",days:"ok"});
-  if(!bad&&v.area!=="failed")_spotSave(h.id,_pl.view);
+  let v=_spotViews(recent,days,null,null);
+  const own=v.likely.length>=3&&!v.likely[0].fill;
+  if(own)show({...v,st:"ok",days:"ok",area:"loading"}); // Most likely is ready; Rarest waits for the wider area
+  const a=await area;if(!mine())return;
+  let near=null;
+  v=_spotViews(recent,days,a,null);
+  if(!own||v.rarest.filter(b=>!b.fill).length<3){
+    near=await fetchJSON(`${API.ebird}/data/obs/geo/recent?lat=${h.lat.toFixed(2)}&lng=${h.lng.toFixed(2)}&dist=15&back=30`,{timeout:12000});
+    if(!mine())return;
+    if(Array.isArray(near))v=_spotViews(recent,days,a,near);else{near=null;bad++;}
+  }
+  if(h.code&&(!a||a.part))bad++;
+  show({...v,v:2,st:"ok",days:"ok",area:bad?"failed":"ok"});
+  if(!bad)_spotSave(h.id,_pl.view);
 }
 function _placesTab(t){_pl.tab=t;document.getElementById("pl-list").scrollTop=0;_placesList();}
 const _agoDays=at=>Math.max(0,Math.round((_parseDay(_localDay())-_parseDay(String(at).slice(0,10)))/86400000));
@@ -6660,13 +6711,12 @@ function _placesList(){
   if(v.st==="loading")html=wait("Finding the birds here…");
   else if(v.st==="failed"||(t!=="lately"&&v.days==="failed"))html=failed;
   else if(t!=="lately"&&v.days==="loading")html=wait("Counting the days each bird was seen…");
-  else if(t!=="lately"&&!v.likely)html=say("Not enough visits lately to tell.");
   else if(t==="rarest"&&v.area==="loading")html=wait("Comparing with the wider area…");
-  else if(t==="rarest"&&!birds)html=v.area==="thin"?say("Not enough visits lately to tell."):say("Couldn't check this just now.")+again;
-  else if(!birds.length)html=say(t==="rarest"?"Nothing unusual lately.":t==="likely"?"No bird was seen on more than one day lately.":"No sightings here lately.");
-  else html=`<p class="pl-note">${{likely:"Birds you have a good chance of noticing here.",lately:"The latest sightings, newest first.",rarest:"Unusual here, so you may not meet one."}[t]}</p>`
+  else if(t!=="lately"&&v.area==="failed"&&!birds.length)html=say("Couldn't check this just now.")+again;
+  else if(!birds.length)html=say(t==="rarest"?"Nothing unusual lately.":t==="likely"?"No sightings around here lately.":"No sightings here lately.");
+  else html=`<p class="pl-note">${{likely:"Birds you have a good chance of noticing here.",lately:"The latest sightings, newest first.",rarest:"Unusual here, so you may not meet one."}[t]}${t!=="lately"&&birds.some(b=>b.near)?" Few people log birds here, so some are from nearby.":""}</p>`
     +birds.map((b,i)=>`<button type="button" class="pl-bird" onclick="_placesBird(${i})"><span class="pl-ph"><img alt=""></span><span><b>${escapeHTML(b.name)}</b><small>${
-      t==="likely"?`Seen on ${b.n} of the last ${v.visits} days people visited`:t==="lately"?`Seen ${_agoWords(b.last)}`:`Last seen ${_agoWords(b.last)}`}</small></span>${_CHEV}</button>`).join("")
+      b.near?`Seen nearby ${_agoWords(b.last)}`:t==="likely"&&!b.fill?`Seen on ${b.n} of the last ${v.visits} days people visited`:t==="likely"?`Seen here ${_agoWords(b.last)}`:t==="lately"?`Seen ${_agoWords(b.last)}`:`Last seen ${_agoWords(b.last)}`}</small></span>${_CHEV}</button>`).join("")
     +`<div class="ebird-credit">Sightings from <a href="https://ebird.org" onclick="event.preventDefault();_openExternal(this.href)">eBird.org</a></div>`;
   if(el._h===html)return; // the same list again: leave the photos and the scroll alone
   el._h=html;el.innerHTML=html;
@@ -6679,7 +6729,7 @@ function _placesList(){
 function _placesBird(i){
   const b=_pl.view?.[_pl.tab]?.[i];if(!b)return;
   if(b.code)_mlCodeCache.set(b.sci.toLowerCase(),b.code); // so "Where to look" works on its page
-  const usual=b.n>=2,p=POOL.find(x=>x.sci&&_sp(x.sci)===b.sci); // only a bird seen on several days may be called common
+  const usual=b.n>=2||_pl.tab==="likely",p=POOL.find(x=>x.sci&&_sp(x.sci)===b.sci); // only a bird seen on several days may be called common
   openDet({...(p||{size:undefined,colors:[],beh:[],hab:[],learn:null,endemic:false,xp:20}),name:b.name,sci:p?.sci||b.sci,rarity:usual?p?.rarity||"common":"rare",_spotRare:usual?undefined:true,fromEbird:true});
 }
 addEventListener("resize",()=>{if(_pl.map&&_placesOpen()){_pl.map.invalidateSize();_placesFoot();}});
@@ -6813,15 +6863,9 @@ function initLLMap(){
 
   if(window._llMap) return;
 
-  window._llMap = L.map(el).setView([7.8731, 80.7718], 7);
+  window._llMap = L.map(el).setView([20,0],1);
 
-  // OpenStreetMap standard tiles — free, no API key required.
-  // (CARTO basemaps now require an API key, which is why the map was blank.)
-  // v108: OSM asks apps to use tile.openstreetmap.org itself, with no a/b/c subdomains
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(window._llMap);
+  _calmMap(window._llMap);
 
   setTimeout(()=>{
     if(window._llMap) window._llMap.invalidateSize();
@@ -6855,12 +6899,12 @@ function updateLLMap(){
   const geoLL = !_where ? LL.filter(b=>b.lat && b.lng)
     : LL.flatMap(b=>{const x=_sightingPlaces(b).find(x=>_inWhere(x.p)&&x.h.lat&&x.h.lng);return x?[{...b,lat:x.h.lat,lng:x.h.lng,city:x.h.city||b.city,date:x.h.date||b.date}]:[];});
 
-  // EMPTY state overlay + Sri Lanka view
+  // EMPTY state overlay
   if(!geoLL.length){
     _llMarkers.forEach(m=>m.remove());_llMarkers=[];
-    // Priority: user location → Sri Lanka fallback
+    // Where you are, or the whole world
     if(loc&&loc.lat){window._llMap.setView([loc.lat,loc.lng],11);}
-    else{window._llMap.setView([7.8731,80.7718],7);}
+    else{window._llMap.setView([20,0],1);}
     let overlay = wrap.querySelector('.map-no-data');
     if(!overlay){
       overlay = document.createElement('div');
@@ -6918,7 +6962,7 @@ function updateLLMap(){
     m.addTo(window._llMap);_llMarkers.push(m);bounds.push([cl.lat,cl.lng]);
   });
 
-  if(bounds.length===1){window._llMap.setView(bounds[0],12);} else {window._llMap.fitBounds(bounds,{padding:[22,22],maxZoom:13});}
+  if(bounds.length===1){window._llMap.setView(bounds[0],12);} else {window._llMap.fitBounds(bounds,{paddingTopLeft:[22,22],paddingBottomRight:[22,40],maxZoom:13});}
   setTimeout(()=>window._llMap.invalidateSize(),180);
 }
 // Allow popup bird taps to open detail sheet

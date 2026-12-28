@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v116**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v117**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v114**, run from Xcode (the owner's answer, 24 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -207,12 +207,25 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A place has **Take me there** (Google Maps, no travel mode set) and three tabs: Most likely, Seen lately, Rarest. eBird
     doesn't say how common a bird is at a place, so `_spotDays()` picks up to 10 days and `_spotViews()` counts the days each
     bird was seen. Rarest = seen on at most one of those days AND on under half the sample days in the wider area.
+  - **Quiet places (v117):** a list with fewer than three birds of its own is filled with birds seen within 15 km in the last
+    30 days (`fill`, and `near` if nobody saw them at the place itself), sorted by how many of the wider area's sample days
+    they were seen on, or by our own common, uncommon and rare tags if the area is unknown. "Not enough visits lately" is gone.
   - `_areaDays(code)` holds the 7-day area counts, shared with `_loadRare()`. A state with too few busy days (Penang has 3 of
     7) is compared with its whole country instead (`_placeArea()`).
   - A place's result is kept 12 hours, newest 30 places (`birden_places`); anything incomplete is never kept.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v117 (calmer map, birds at quiet places, 28 Dec 2026)**
+  - `_calmMap()` draws Places to explore and My Birds: land, water, green, roads and a few names in our colours. The data is
+    OpenFreeMap (free, no key, credit required, no uptime guarantee), drawn by `vendor/protomaps/` (protomaps-leaflet 5.1.0,
+    identical to npm's). If its address lookup or the library fails, OpenStreetMap tiles take over (`.plain`).
+  - With no birds and no location, My Birds opens on the whole world, not Sri Lanka.
+  - Checked with live eBird at quiet places in Malaysia, England, Kenya and Japan. Kenya and Japan look right. **Open, rules
+    not changed yet:** (1) a quiet state makes everyday birds look rare: Brown-throated Sunbird is Rarest at Pantai Tengah, on 0
+    of Kedah's 6 sample days but 7 of Malaysia's 7. (2) A big busy region makes every bird look everyday: Western Barn Owl
+    was Most likely at Wasdale Head, on 7 of England's 7. (3) England's day lists can pass the 10-second limit, so the wait is
+    about 11 seconds, Rarest is incomplete and nothing is kept.
 - **v116 (Describe finds small birds, 28 Dec 2026)** Sunbirds, flowerpeckers, warblers and other small olive or brown birds now
   turn up in Describe, because their colours match what people call them. Details under "Describe data" below.
 
@@ -362,7 +375,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 
 ### My Birds (the life list)
 - Life list with **Overall / This Year** toggle, species count, **map** of sightings
-  (Leaflet + OpenStreetMap tiles), **List/Grid** views, sort options.
+  (Leaflet; OpenFreeMap since v117, OpenStreetMap tiles as the fallback), **List/Grid** views, sort options.
 - **Regions** — species-per-region counts ("how many birds around Nuwara Eliya"),
   endemic count. (Kept and valued — framed as exploration.) The modal shows just
   "N species" per region (no totals/bars as of Phase 4). **GB is county-level**: a shared
@@ -551,7 +564,7 @@ Each can break independently (CARTO already did — it started requiring an API 
 - **Nominatim (OSM)** — one-off reverse geocoding / place names / regions.
 - **IP geolocation** — ipwho.is → ipapi.co (ip-api.com dropped in v80: no HTTPS on its free plan, and commercial use isn't allowed).
 - **sunrise-sunset.org** — dawn/dusk nudge timing.
-- **OpenStreetMap tiles** — map base layer (replaced CARTO).
+- **OpenFreeMap** — map base layer since v117. **OpenStreetMap tiles** are the fallback (they replaced CARTO).
 - ~~HuggingFace Space (BirdNET sound ID)~~ — removed from the app in v81 (`app.py` stays in the repo for a possible future revival).
 - **Supabase** — accounts, sightings, caches.
 - **Offline packs** survive all of the above going dark (Phase 5).
@@ -934,7 +947,7 @@ Any new UI must feel like it belongs in this world: calm, warm, literary, unclut
 - **`Notif`** — the notification layer (Capacitor Local Notifications or the web API).
 - **`birdenConfirm`** — the in-app confirm sheet (use it instead of `window.confirm`).
 - **`BirdenNative`** — the native bridge; `BirdenNative.on` is true only inside the iOS app.
-- **`vendor/`** — local copies of Leaflet, Supabase JS, html2canvas and the fonts.
+- **`vendor/`** — local copies of Leaflet, protomaps-leaflet, Supabase JS, html2canvas and the fonts.
 - **BOTD** — Bird of the Day.
 - **radar** — the "Spotted Nearby" live eBird feed on Discover.
 - **describe filters** — size/colour/behaviour chips for name-free narrowing.

@@ -7,12 +7,13 @@
    - Everything else (API JSON): straight to network, never cached here (the app
      handles its own data caching in localStorage + IndexedDB).
    Bump CACHE whenever the shell should be force-refreshed. */
-const CACHE = 'birden-shell-v116';
+const CACHE = 'birden-shell-v117';
 // Photos and map tiles have their own cache (v106): it survives app updates and keeps about 300 of them,
 // dropping the oldest first. Offline region packs are kept by the app itself, not here.
 const IMG = 'birden-img-v1', IMG_MAX = 300;
 const SHELL = ['./', './index.html', './data/avonet-mass.json', './data/traits.json',
   './vendor/fonts.css', './vendor/leaflet/leaflet.css', './vendor/leaflet/leaflet.js',
+  './vendor/protomaps/protomaps-leaflet.js',
   './vendor/html2canvas.min.js', './vendor/supabase.js',
   './vendor/fonts/lora-latin-400-normal.woff2', './vendor/fonts/lora-latin-400-italic.woff2',
   './vendor/fonts/lora-latin-600-normal.woff2', './vendor/fonts/lora-latin-600-italic.woff2',

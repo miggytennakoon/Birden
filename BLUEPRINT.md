@@ -133,6 +133,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v114: retrying keeps area lists that had loaded; moving place drops the old place's birds at once.
 - [x] v115: Places to explore, a map of public birding spots with Most likely, Seen lately and Rarest, and directions in Google Maps.
 - [x] v116: Describe finds sunbirds and other small birds; a colour in a bird's own name always counts.
+- [x] v117: a calmer map in our own colours (OpenFreeMap), and quiet places filled with the area's birds.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.
@@ -415,7 +416,7 @@ alter table sightings add column if not exists subdivision_label text;
 ## Privacy & support pages (v82)
 
 - ✅ `privacy/index.html` and `support/index.html` are public pages at `/privacy/` and `/support/`. They're self-contained in Birden's style, with local fonts, no scripts and nothing loaded from other sites.
-- The policy covers: the community feed (username, place names and dates, web only), deleting your account (Profile → Delete account), IP location (ipwho.is, ipapi.co), the services that get your location (eBird, iNaturalist, OpenStreetMap, Open-Meteo for place names, Sunrise-Sunset), photos you identify going to iNaturalist, offline packs staying on the device, CC0/BY/BY-SA and Wikipedia credits, and no ads, ad tracking or selling data.
+- The policy covers: the community feed (username, place names and dates, web only), deleting your account (Profile → Delete account), IP location (ipwho.is, ipapi.co), the services that get your location (eBird, iNaturalist, OpenFreeMap, OpenStreetMap, Open-Meteo for place names, Sunrise-Sunset), photos you identify going to iNaturalist, offline packs staying on the device, CC0/BY/BY-SA and Wikipedia credits, and no ads, ad tracking or selling data.
 - Profile has a "Privacy · Support" footer. `docs/APPSTORE_LISTING.md` review notes now carry both URLs and the deletion steps.
 - ✅ The contact address is set on both pages (`birden.app@gmail.com` since 18 Dec 2026).
 - Test: `tests/privacy-pages.spec.mjs` (18 checks).
@@ -523,7 +524,7 @@ radar, songs) show one calm line, no errors, no blank cards.
 - **Backend:** Supabase project `lkbwrphnwanvwgcjkmjd` (Mumbai) — profiles, sightings, bird_info_cache.
 - **Photo ID:** Claude, through the `identify-bird` edge function (v94). **Sound ID:** removed (v81).
 - **Data:** eBird (nearby/radar), iNaturalist (photos), Wikipedia (bird info), Xeno-canto (audio), Nominatim (geocode).
-- **Map:** Leaflet + OpenStreetMap tiles.
+- **Map:** Leaflet, drawn from OpenFreeMap data by protomaps-leaflet, with OpenStreetMap tiles as the fallback (v117).
 
 ## iOS project (v83)
 
