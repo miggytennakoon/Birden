@@ -5,7 +5,7 @@
 import pkg from 'playwright';
 import { readFileSync } from 'fs';
 const { chromium } = pkg;
-const FILE = 'birden_v125.html';
+const FILE = 'birden_v126.html';
 const BASE = 'http://localhost:8777/' + FILE;
 
 const run = async () => {

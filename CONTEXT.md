@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v125**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v126**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v123**, run from Xcode (the owner's answer, 29 Dec 2026). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,19 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v126 (smoother on the iPhone, 29 Dec 2026)** From a Safari recording of v123 on the owner's iPhone and an Xcode log. The owner's
+  patch was written as "v125" on top of v124; v125 was already taken, so it went in as v126.
+  - **Photos ahead of the scroll:** `_thumbWatch` replaces `_thumbObserver`: one watcher per scrolling box, 1400 px ahead. A watcher
+    measured from the window can't look ahead inside `.pane`.
+  - `#ll-cards` is now `overflow-x:clip`. **Don't put `overflow-x:hidden` on a list:** browsers then count it as a scrolling box, and all its
+    photos load at once (found while adding the patch: My Birds asked for 70 of 70, now 20).
+  - **Most likely sooner at quiet places** (fewer than 4 visit days): shown once the state and nearby birds are in, without the day counts.
+    Rarest still waits. No extra requests, still at most four day-by-day ones at once. Checked with live eBird data on 29 Dec 2026: nine
+    quiet places in Kenya, England and Idaho were ready in 0.6 to 1.1 s and no list changed afterwards; three busy ones took about 1.8 s.
+  - **The Live dot** moves only opacity and transform, pauses under Places to explore, and is still with Reduce Motion.
+  - **Reminders** are set again only when something changed (`_nudgesStand`, `birden_nudge_set`): a new day, the time, the place (about 20 km),
+    a first nearby spot, or one missing on the phone. All go in one request (`Notif.scheduleAll`).
+  - Test: `tests/phone-speed.spec.mjs`. Not timed on the real iPhone yet.
 - **v125 (one "Times spotted" section, same-named places, 29 Dec 2026)**
   - "Where you've seen it" is no longer its own row on a bird's card. Its facts sit under "Times spotted" ("Since February 2025 · 4 places",
     `_seenSub`), and a **Map** button beside "Sighting history" opens My Birds for that bird (`_seenOpen`). No button when no sighting has a position.

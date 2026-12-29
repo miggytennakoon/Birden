@@ -190,7 +190,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .radar-title{font-size:1.125rem;font-weight:700;color:var(--text);letter-spacing:-.3px;}
 .radar-subtitle{font-size:0.8125rem;color:var(--text3);margin-top:2px;}
 .radar-live{display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--green);font-weight:600;}
-.radar-dot{width:7px;height:7px;border-radius:50%;background:#E8A0A0;animation:radar-live-pulse 1.5s infinite;}
+.radar-dot{width:7px;height:7px;border-radius:50%;background:#E8A0A0;position:relative;}
+/* v126: only opacity and transform move, so the phone doesn't redraw the page for it, and it rests under a full-screen page */
+.radar-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:rgba(220,100,100,.3);animation:radar-live-pulse 1.5s ease-in-out infinite;}
+body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *::after{animation-play-state:paused;}
+@media (prefers-reduced-motion:reduce){.radar-dot::after{animation:none;opacity:0;}}
 .radar-legend{display:flex;gap:2px 8px;margin:4px 0 0;flex-wrap:wrap;}
 .rl-item{display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--text3);}
 .rl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
@@ -454,7 +458,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
 /* ── MY BIRDS ── */
 #p-lifelist{overflow-x:hidden;} /* the .pane padding clears the binoculars button */
-#ll-cards{overflow-x:hidden;}
+#ll-cards{overflow-x:clip;} /* not hidden: that would make it a scrolling box of its own, and every photo would load at once (v126) */
 .ll-stats{display:flex;gap:0;margin:8px 16px 0;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
 .ll-stat{flex:1;padding:12px 10px;text-align:center;cursor:pointer;}
 .ll-stat+.ll-stat{border-left:1px solid var(--border);}
@@ -865,7 +869,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .first-close-btn{width:100%;padding:13px;background:var(--green);color:#fff;border-radius:14px;border:none;font-family:"DM Sans",sans-serif;font-size:0.875rem;font-weight:600;cursor:pointer;}
 .confetti-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:24px;}
 .confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confetti-fall 2.5s ease-in forwards;}
-@keyframes radar-live-pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,100,100,.4);background:#F9CCCC;}50%{box-shadow:0 0 0 5px rgba(220,100,100,.15);background:#E8A0A0;}}}
+@keyframes radar-live-pulse{0%,100%{transform:scale(.4);opacity:0;}50%{transform:scale(1);opacity:1;}}
 @keyframes confetti-fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(500px) rotate(720deg);opacity:0;}}
 
 /* ── STATS ROW (My Birds + Profile) ── */
@@ -2002,7 +2006,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v125"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v126"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -3117,7 +3121,7 @@ async function _resolveThumb(b,wanted){
 // Give an <img> its bird photo when it's about to be seen. size: "list" (default) or "grid".
 function _lazyThumb(img,b,size){
   img.decoding="async"; img._bird=b; img._size=size||"list";
-  if(_thumbObserver&&b.sci) _thumbObserver.observe(img);
+  if('IntersectionObserver' in window&&b.sci) queueMicrotask(()=>_thumbWatch(img)); // once the row is on the page, so its box can be found
   else _resolveThumb(b).then(u=>_setThumb(img,u));
 }
 function _setThumb(img,url){
@@ -3890,16 +3894,27 @@ if(typeof window!=='undefined') Object.assign(window, { _packLogStorage, _packIn
 // Lazy-load thumbnails only when a card nears the viewport, so a 70-bird list
 // fetches ~a screenful at a time instead of all at once (the real cause of the
 // rate-limiting that left ~40% of cards blank).
-const _thumbObserver = ('IntersectionObserver' in window)
-  ? new IntersectionObserver((entries,obs)=>{
+// v126: the pages scroll inside their own box, and a head start measured from the window doesn't reach inside one, so photos
+// were only asked for once their row was already showing. Each scrolling box now has its own watcher, a screen and a half ahead.
+const _thumbWatchers=new WeakMap();
+function _thumbWatch(img){
+  let box=img.parentElement;
+  while(box&&box!==document.body&&!/auto|scroll/.test(getComputedStyle(box).overflowY))box=box.parentElement;
+  if(!box||box===document.body)box=document;
+  let o=_thumbWatchers.get(box);
+  if(!o){
+    o=new IntersectionObserver((entries,obs)=>{
       entries.forEach(e=>{
         if(!e.isIntersecting) return;
         const img=e.target; obs.unobserve(img);
         const b=img._bird; if(!b) return;
         _resolveThumb(b,()=>img.isConnected).then(url=>_setThumb(img,url));
       });
-    },{rootMargin:'300px'})
-  : null;
+    },{root:box===document?null:box,rootMargin:'1400px 0px'});
+    _thumbWatchers.set(box,o);
+  }
+  o.observe(img);
+}
 
 // ── MACAULAY LIBRARY (eBird) PHOTO SOURCE ──
 // Taxonomy index: sciName.toLowerCase() → eBird speciesCode
@@ -5220,7 +5235,7 @@ function renderBirds(){
   }
   nb.style.display="none";
 
-  // (Thumbnails lazy-load per card via _thumbObserver.)
+  // (Thumbnails lazy-load per card via _lazyThumb.)
   const makeCard=(bRaw)=>{
     const b=getBirdSafe(bRaw);
     const key=b.sci||b.name;
@@ -6910,7 +6925,14 @@ async function _placesBirds(){
   show({...first,st:"ok",days:"loading",area:"loading"});
   let ready;const soon=new Promise(r=>{ready=r;}),area=_placeArea(h.code,x=>ready(x)).catch(()=>null);area.then(x=>ready(x));
   let nearAsk=null;const nearby=()=>nearAsk||=fetchJSON(`${API.ebird}/data/obs/geo/recent?lat=${h.lat.toFixed(2)}&lng=${h.lng.toFixed(2)}&dist=15&back=30`,{timeout:12000});
-  if(new Set(recent.map(o=>String(o.obsDt||"").slice(0,10))).size<4)nearby(); // looks quiet: it will need the birds around it, so ask now
+  let quick=null;
+  if(new Set(recent.map(o=>String(o.obsDt||"").slice(0,10))).size<4){ // looks quiet: it will need the birds around it, so ask now
+    // v126: and then Most likely doesn't need the day-by-day counts, so it's shown before they're in. Rarest still waits for them.
+    Promise.all([soon,nearby()]).then(([x,l])=>{
+      if(!mine()||_pl.view?.days!=="loading"||!x||!Array.isArray(l))return;
+      const q=_spotViews(recent,[],x,l);if(q.likely.length){quick={...q,rarest:[]};show({...quick,st:"ok",days:"ok",area:"loading"});}
+    }).catch(()=>{});
+  }
   const ask=recent.length?_spotDays(recent):[],days=[];let i=0,bad=0; // nobody has been: no need to ask day by day
   await Promise.all(Array.from({length:4},async()=>{
     while(i<ask.length&&bad<=3&&mine()){
@@ -6920,7 +6942,7 @@ async function _placesBirds(){
     }
   }));
   if(!mine())return;
-  if(bad>3){show({...first,st:"ok",days:"failed",area:"failed"});return;}
+  if(bad>3){show(quick?{...quick,st:"ok",days:"ok",area:"failed"}:{...first,st:"ok",days:"failed",area:"failed"});return;}
   let v=_spotViews(recent,days,null,null);
   const own=v.likely.length>=3&&!v.likely[0].fill;
   if(own)show({...v,st:"ok",days:"ok",area:"loading"}); // Most likely is ready; Rarest waits for the wider area
@@ -8029,6 +8051,13 @@ const Notif={
     this._web[id]={at,t:setTimeout(()=>{ delete this._web[id]; try{ new Notification(title,{body,tag}); }catch(_){} }, ms)};
     return true;
   },
+  async scheduleAll(list){ // one trip to the phone for all of them (v126); ids already waiting are cleared by the caller
+    if(!list.length) return true;
+    const LN=this._ln();
+    if(!LN){ let ok=true; for(const n of list) ok=await this.schedule(n)&&ok; return ok; }
+    try{ await LN.schedule({notifications:list.map(({id,title,body,at})=>({id,title,body,schedule:{at,allowWhileIdle:true}}))}); return true; }
+    catch(e){ console.warn("[Birden] schedule notifications failed",e); return false; }
+  },
   _web:{}, // web timers by id (they only live while the page is open)
   async cancel(ids){
     const LN=this._ln();
@@ -8090,6 +8119,26 @@ function _nudgeBody(at,i){
 }
 // The next 7 days at the chosen time (weekdays only if asked). Topped up on every launch, so it
 // carries on for a few days without the app being opened, and then stops on its own.
+function _nudgeWhen(cfg){
+  const [h,m]=cfg.time.split(":").map(Number);
+  if(h<7||h>=21)return [];
+  const now=new Date(),days=[];
+  for(let i=0;days.length<7&&i<8;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);if(d>now)days.push(d);}
+  return days.filter(d=>!cfg.weekdays||(d.getDay()>0&&d.getDay()<6));
+}
+// v126: opening Birden, or coming back to it, only sets the reminders again when something changed: a new day, another time,
+// another place, or a nearby spot to mention that wasn't known before. The phone is asked what's really waiting.
+const NUDGE_SET_KEY="birden_nudge_set";
+const _nudgeMade=cfg=>({day:_localDay(),cfg:JSON.stringify(cfg),at:loc?.lat!=null?[loc.lat,loc.lng]:null,spot:!!_nearestSpot()});
+async function _nudgesStand(){
+  let was=null;try{was=JSON.parse(localStorage.getItem(NUDGE_SET_KEY)||"null");}catch(_){}
+  const cfg=_nudgeCfg();if(!was||!cfg)return false;
+  const now=_nudgeMade(cfg);
+  if(was.day!==now.day||was.cfg!==now.cfg||(now.spot&&!was.spot))return false;
+  if(now.at&&!(was.at&&Math.abs(was.at[0]-now.at[0])<0.2&&Math.abs(was.at[1]-now.at[1])<0.2))return false;
+  const want=_nudgeWhen(cfg),wait=(await Notif.pending()).filter(n=>NUDGE_IDS.includes(n.id)&&n.at);
+  return wait.length===want.length&&want.every(d=>wait.some(n=>Math.abs(n.at-d)<60000));
+}
 async function scheduleNudges(){
   await Notif.cancel([...NUDGE_IDS,1001,1002]); // 1001/1002: the old dawn/dusk nudges
   const cfg=_nudgeCfg();
@@ -8099,13 +8148,9 @@ async function scheduleNudges(){
     if(d&&d.status==="OK")try{localStorage.setItem("birden_sun",JSON.stringify({lat:loc.lat,lng:loc.lng,results:{sunrise:d.results.sunrise,sunset:d.results.sunset}}));}catch(_){}
     if(!_nudgeCfg())return [];
   }
-  const [h,m]=cfg.time.split(":").map(Number);
-  if(h<7||h>=21)return [];
-  const now=new Date(),days=[];
-  for(let i=0;days.length<7&&i<8;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);if(d>now)days.push(d);}
-  const when=days.filter(d=>!cfg.weekdays||(d.getDay()>0&&d.getDay()<6));
-  for(let i=0;i<when.length;i++)
-    await Notif.schedule({id:NUDGE_IDS[i],tag:"birden-nudge-"+i,at:when[i],title:"Birden",body:_nudgeBody(when[i],i)});
+  const when=_nudgeWhen(cfg),made=_nudgeMade(cfg);
+  const ok=await Notif.scheduleAll(when.map((at,i)=>({id:NUDGE_IDS[i],tag:"birden-nudge-"+i,at,title:"Birden",body:_nudgeBody(at,i)})));
+  try{if(ok)localStorage.setItem(NUDGE_SET_KEY,JSON.stringify(made));else localStorage.removeItem(NUDGE_SET_KEY);}catch(_){}
   window._nudgeAt=loc?{lat:loc.lat,lng:loc.lng}:null;
   return when;
 }
@@ -8329,7 +8374,7 @@ async function onNotifBellTap(){
 // On every launch and resume: migrate, then keep the next 7 days topped up.
 async function _nudgeRefresh(){
   await _nudgeMigrate();
-  if(await _nudgeOn())await scheduleNudges();
+  if(await _nudgeOn()){if(!await _nudgesStand())await scheduleNudges();else window._nudgeAt=loc?{lat:loc.lat,lng:loc.lng}:null;}
   else await Notif.cancel([1001,1002]);
   renderNotifRow();
 }
@@ -8621,7 +8666,7 @@ function soSearch(q){
       openDet(bird);
     };
     results.appendChild(row);
-    // Thumbnail: reuse the Discover lazy path (_thumbObserver + _resolveThumb) so a
+    // Thumbnail: reuse the Discover lazy path (_lazyThumb + _resolveThumb) so a
     // long list fetches ~a screenful at a time instead of all at once (rate-limiting).
     const img=row.querySelector("img");
     img.onload=()=>img.classList.add("loaded");
