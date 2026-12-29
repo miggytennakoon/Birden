@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v124**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v125**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v123**, run from Xcode (the owner's answer, 29 Dec 2026). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,9 +216,18 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v125 (one "Times spotted" section, same-named places, 29 Dec 2026)**
+  - "Where you've seen it" is no longer its own row on a bird's card. Its facts sit under "Times spotted" ("Since February 2025 · 4 places",
+    `_seenSub`), and a **Map** button beside "Sighting history" opens My Birds for that bird (`_seenOpen`). No button when no sighting has a position.
+  - **Places that share a name:** a sighting with no position of its own no longer borrows the bird's latest one when the saved region or
+    position says it was elsewhere (`_sightingPlaces`). Before, a bird seen at Victoria Park in both England and Sri Lanka went missing from
+    the Sri Lankan one. A name match also fails when the sighting is over 100 km from the pin (`_NAME_KM`, `_apart`), which covers sightings
+    or places with no country saved. "N places" counts them separately. Limit: a sighting saved with only a name, no country or position,
+    counts for every place with that name; with only a country, for every one in that country.
+  - Test: `samename` in `tests/favourites.spec.mjs`.
 - **v124 (favourites in Reflections, synced to the account, 29 Dec 2026)**
-  - **Waiting for the owner:** `supabase/migrations/20261229_favourites.sql` isn't run yet. Until it is, favourites stay on the
-    phone and nothing complains; they go up by themselves afterwards.
+  - `supabase/migrations/20261229_favourites.sql` was run by the owner on 29 Dec 2026 and checked read-only: row level security on,
+    each account sees only its own rows, signed-out visitors have no access, rows go with the profile. Favourites are already arriving.
   - **Heart on every bird card** (`#dp-heart`), logged or not, offline too. Birds: `birden_fav_birds`; places: `birden_hearts`
     (as in v123, `t: 1` when it has no time); removals: `birden_fav_gone`, tagged with whose removal it is (`u`), so it
     never reaches another account. `_favToggle` is the one way in.

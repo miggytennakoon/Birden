@@ -274,13 +274,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .dp-name-row>div:first-child{flex:1 1 9rem;min-width:0;overflow-wrap:break-word;}
 .dp-btn-pair{display:flex;align-items:center;gap:10px;flex-shrink:0;}
 .dp-btn-pair .pl-heart{width:48px;min-height:46px;}
-.seen-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:4px 0 12px;padding:10px 14px;border:none;border-radius:14px;background:var(--green-lt);color:var(--green);text-align:left;}
-.seen-row[hidden]{display:none;}
-.seen-row svg{flex-shrink:0;}
-.seen-row>span{flex:1;min-width:0;}
-.seen-row b{display:block;font-size:0.9375rem;font-weight:600;color:var(--text);}
-.seen-row small{display:block;font-size:0.8125rem;color:var(--text2);margin-top:1px;line-height:1.35;}
-.fv-tile,.fv-all,.seen-row,.ll-only{font-family:'DM Sans',sans-serif;cursor:pointer;}
+.sh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:2px 0 4px;}
+.sh-hd .sh-lbl{margin:0;}
+.sh-map{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:none;border-radius:22px;background:var(--green-lt);color:var(--green);font-size:0.875rem;font-weight:600;flex-shrink:0;}
+.fv-tile,.fv-all,.sh-map,.ll-only{font-family:'DM Sans',sans-serif;cursor:pointer;}
 #p-achievements .sec-hd{gap:12px;}
 .halves{container-type:inline-size;margin:10px 16px 18px;}
 .halves:empty{display:none;}
@@ -1689,7 +1686,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="dp-btn-pair"><button type="button" id="dp-call" class="dp-call" aria-label="Play its call" aria-pressed="false" hidden onclick="playAudio()"><svg class="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="ic-stop" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="dp-call-lbl">Call</span></button>
       <button type="button" id="dp-heart" class="pl-heart" onclick="_favBird()" aria-label="Favourite" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.5 2.7c0 6.2-8.5 11.1-8.5 11.1z"/></svg></button></div></div>
       <div id="dp-call-credit" class="call-credit" hidden></div>
-      <button type="button" id="dp-seen" class="seen-row" onclick="_seenOpen()" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>Where you've seen it</b><small id="dp-seen-sub"></small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div id="dp-note" style="margin:0 0 10px"></div>
       <div id="dp-tags" class="dp-tags"></div>
       <div id="dp-range" class="dp-range-text"></div>
@@ -2006,7 +2002,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v124"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v125"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -5763,7 +5759,6 @@ function renderCTA(llEntry,bird){
   if(_logPicker){_logPicker.destroy();_logPicker=null;}
   if(_shPicker){_shPicker.destroy();_shPicker=null;}
   const cta=document.getElementById("dp-cta");
-  _renderSeen(llEntry);
   const key=bird.sci||bird.name;
   const isBotd=window._botdKey&&window._botdKey===key;
   const todayVal=_localDay();
@@ -5805,13 +5800,13 @@ function renderCTA(llEntry,bird){
       <div class="resight-top">
         <div>
           <div class="rs-label">Times spotted</div>
-          <div class="rs-count" id="rs-num">${llEntry.count||1}</div>
-          <div class="rs-sub">In your bird list${llEntry.botd?" · Bird of the Day ✓":""}</div>
+          <div class="rs-count" id="rs-num">${_timesSeen(llEntry).times}</div>
+          <div class="rs-sub">${escapeHTML(_seenSub(llEntry))}${llEntry.botd?" · Bird of the Day ✓":""}</div>
           ${returnBadge}
         </div>
         <button class="rs-pill" onclick="addSighting()">I saw it again +</button>
       </div>
-      <div class="sh-lbl">Sighting history</div>
+      <div class="sh-hd"><div class="sh-lbl">Sighting history</div>${_seenList(llEntry).some(x=>x.g)?`<button type="button" class="sh-map" onclick="_seenOpen()" aria-label="See where you've seen it on the map"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20"/></svg>Map</button>`:""}</div>
       ${hist.map((h,i)=>{
         const rawDate=h.date||"";
         const fmtDate=rawDate?_parseDay(rawDate).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
@@ -7809,13 +7804,14 @@ const _onlyBird=()=>_only?_loggedAs(_only):null;
 const _dayWords=d=>_parseDay(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
 function _seenList(b){ // newest first
   const one=(b.history?.length||1)===1;
-  return _sightingPlaces(b).map(({h,p,g})=>({g,day:_day(h.date||(one?b.date:"")),place:h.city||(one?b.city:"")||h.subLocation||(p.cc?p.label:""),spot:h.city&&h.subLocation!==h.city?h.subLocation||"":""}))
+  return _sightingPlaces(b).map(({h,p,g})=>({g,cc:p.cc,day:_day(h.date||(one?b.date:"")),place:h.city||(one?b.city:"")||h.subLocation||(p.cc?p.label:""),spot:h.city&&h.subLocation!==h.city?h.subLocation||"":""}))
     .sort((x,y)=>y.day.localeCompare(x.day));
 }
-function _renderSeen(b){
-  const el=document.getElementById("dp-seen");el.hidden=!b;if(!b)return;
-  const {times:n,first}=_timesSeen(b),since=first?_parseDay(first).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"",places=new Set(_seenList(b).map(x=>_plain(x.place)).filter(Boolean)).size;
-  document.getElementById("dp-seen-sub").textContent=(n===1?"Once"+(since?`, in ${since}`:""):(n===2?"Twice":`${n} times`)+(since?` since ${since}`:""))+(places?` · ${places} place${places===1?"":"s"}`:"");
+function _seenSub(b){ // under "Times spotted": when it began, and how many places
+  const {first}=_timesSeen(b),seen=[]; // two places can share a name (v125)
+  _seenList(b).filter(x=>x.place).sort((x,y)=>!!y.cc-!!x.cc).forEach(x=>{if(!seen.some(y=>_plain(y.place)===_plain(x.place)&&(!x.cc||!y.cc||x.cc===y.cc)&&!_apart(x.g,y.g)))seen.push(x);});
+  const places=seen.length;
+  return [first?`Since ${_parseDay(first).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}`:"",places?`${places} place${places===1?"":"s"}`:""].filter(Boolean).join(" · ")||"In your bird list";
 }
 function _seenOpen(){
   const b=curBird&&_loggedAs(_sciOrName(curBird.sci,curBird.name));if(!b)return;
@@ -9898,18 +9894,23 @@ function _countryName(cc){
 }
 const _flagOf=cc=>_REGION_FLAGS[cc]||(/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):"");
 // Every sighting of a bird with its place. One without its own region uses the bird's,
-// when it clearly happened in the same spot.
+// when it clearly happened in the same spot: the same name, and nothing saved that says it was somewhere else.
+const _NAME_KM=100; // the same name further apart than this is a different place
+const _apart=(a,b)=>!!a&&!!b&&haversineKm(a.lat,a.lng,b.lat,b.lng)>_NAME_KM;
 function _sightingPlaces(b){
   const hs=b.history?.length?b.history:[b];
   const at=o=>o.lat!=null&&o.lng!=null&&isFinite(o.lat)&&isFinite(o.lng)?{lat:+o.lat,lng:+o.lng}:null;
-  return hs.map(h=>{const same=hs.length===1||(h.city&&h.city===b.city);return {h,p:_placeOf(h.isoSubdivision?h:same?b:h),g:at(h)||(same?at(b):null)};}); // g: where it was, if saved
+  const bp=_placeOf(b),moved=h=>{const p=h.isoSubdivision&&b.isoSubdivision?_placeOf(h):null;return !!p&&(p.cc!==bp.cc||p.region!==bp.region)||_apart(at(h),at(b));};
+  return hs.map(h=>{const same=hs.length===1||(h.city&&h.city===b.city&&!moved(h));return {h,p:_placeOf(h.isoSubdivision?h:same?b:h),g:at(h)||(same?at(b):null)};}); // g: where it was, if saved
 }
 // _where is a country or region {cc,region?,label}, or one favourite place {spot,label} (v124).
 const _SPOT_KM=2; // a sighting this close to a favourite place's pin was at that place
 const _plain=t=>String(t||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
-// ...or it was saved under the place's own name, unless we know it was in another country (there are many Victoria Parks).
+// ...or it was saved under the place's own name, unless we know it was somewhere else: another country, or too far
+// away to be the same place (there are many Victoria Parks). A big park's sightings can be a long way from its pin.
 function _atSpot(x,s){
   if(x.g&&haversineKm(x.g.lat,x.g.lng,s.lat,s.lng)<=_SPOT_KM)return true;
+  if(_apart(x.g,s))return false;
   const n=_plain(s.name),cc=_spotCC(s);
   return !!n&&(_plain(x.h.city)===n||_plain(x.h.subLocation)===n)&&(!cc||!x.p.cc||x.p.cc===cc);
 }

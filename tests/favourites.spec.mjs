@@ -63,7 +63,7 @@ const tests = {
     await p.reload(); await p.waitForTimeout(800); await p.click('#n-achievements');
     R.surviveReload = (await tiles(p, 'Your favourites')).join() === 'Atlantic Puffin|Not seen yet,Common Kingfisher|Seen 4 times';
     await p.locator('[data-k="bird:fratercula arctica"]').click();
-    R.unloggedOpens = await p.evaluate(() => document.getElementById('dp-name').textContent + document.getElementById('dp-sci').textContent + document.getElementById('dp-seen').hidden + (document.getElementById('sticky-log-btn').offsetParent !== null || !!document.querySelector('#dp-cta button'))) === 'Atlantic PuffinFratercula arcticatruetrue';
+    R.unloggedOpens = await p.evaluate(() => document.getElementById('dp-name').textContent + document.getElementById('dp-sci').textContent + !document.querySelector('.sh-map') + (document.getElementById('sticky-log-btn').offsetParent !== null || !!document.querySelector('#dp-cta button'))) === 'Atlantic PuffinFratercula arcticatruetrue';
     await p.click('#dp-heart'); R.offAgain = await toastText(p) === 'Removed from your favourites' && (await keys(p, 'Your favourites')).join() === 'bird:alcedo atthis';
     R.removalKept = (await store(p, 'birden_fav_gone')).map(g => g.kind + g.key).join() === 'birdfratercula arctica';
     await p.click('#dp-heart'); R.againClearsRemoval = (await store(p, 'birden_fav_gone')).length === 0;
@@ -117,15 +117,16 @@ const tests = {
       await done(p); } },
   async seen() {
     const p = await open({ storage: { birden_fav_birds: [{ sci: 'Alcedo atthis', name: 'Common Kingfisher', t: 5 }] } }); await p.click('#n-achievements');
-    await p.locator('[data-k="bird:alcedo atthis"]').first().click(); R.seenRow = await p.locator('#dp-seen-sub').innerText() === '4 times since February 2025 · 4 places';
-    await p.evaluate(() => { _setLLYr('year'); setWhere({ cc: 'KE', label: 'Kenya' }); }); await p.click('#dp-seen'); await p.waitForTimeout(700);
+    await p.locator('[data-k="bird:alcedo atthis"]').first().click(); R.togetherOnTheCard = await p.evaluate(() => { const b = document.querySelector('#dp-cta .resight-box'), m = b.querySelector('.sh-map').getBoundingClientRect(); return b.querySelector('#rs-num').textContent === '4' && b.querySelector('.rs-sub').textContent === 'Since February 2025 · 4 places' && m.height >= 44 && m.width >= 44 && document.querySelectorAll('#det-modal .sh-map').length === 1; });
+    await p.locator('.sh-map').scrollIntoViewIfNeeded(); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/card.png' });
+    await p.evaluate(() => { _setLLYr('year'); setWhere({ cc: 'KE', label: 'Kenya' }); }); await p.click('.sh-map'); await p.waitForTimeout(700);
     const s = await p.evaluate(() => ({ pins: _llMarkers.length, inView: _llMarkers.every(m => _llMap.getBounds().contains(m.getLatLng())), list: [...document.querySelectorAll('.seen-item b')].map(e => e.textContent).join(), dates: document.querySelector('.seen-item span').textContent, chip: document.getElementById('ll-only-n').textContent, where: _where, yr: _llYrFilter, cards: document.getElementById('ll-cards').offsetParent === null, card: document.getElementById('det-modal').classList.contains('open'), back: document.getElementById('ll-back').offsetParent !== null }));
     R.everyPin = s.pins === 4 && s.inView; R.listNewestFirst = s.list === 'Haarlem,Nairobi,Cley,Kandy' && s.dates === '5 Apr 2026'; R.onlyThatBird = s.chip === 'Common Kingfisher' && s.where === null && s.yr === 'all' && s.cards && !s.card && s.back;
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/seen.png' });
     await p.evaluate(() => setWhere({ cc: 'KE', label: 'Kenya' })); R.placeClearsBird = await p.evaluate(() => _only === null && document.getElementById('ll-cards').offsetParent !== null);
     await p.evaluate(() => { openDet(LL[0]); _seenOpen(); }); R.noBackFromMyBirds = await p.evaluate(() => document.getElementById('ll-back').offsetParent === null && _only === 'alcedo atthis' && document.getElementById('where-clear').style.display === 'none');
     await p.click('#ll-only'); R.chipClears = await p.evaluate(() => _only === null && document.getElementById('ll-head').hidden && document.querySelectorAll('#ll-cards .bcard').length === LL.length);
-    await p.click('#n-achievements'); await p.evaluate(() => { openDet(LL.find(b => b.name === 'Mystery Finch')); _seenOpen(); }); await p.waitForTimeout(500);
+    await p.click('#n-achievements'); await p.evaluate(() => { openDet(LL.find(b => b.name === 'Mystery Finch')); window.__noMap = !document.querySelector('.sh-map'); _seenOpen(); }); R.noMapButtonWithoutPlaces = await p.evaluate(() => __noMap); await p.waitForTimeout(500);
     R.noPlacesQuiet = await p.evaluate(() => document.getElementById('ll-map-wrap').offsetParent === null && document.querySelectorAll('.seen-item').length === 2 && /there's no map/.test(document.getElementById('ll-seen').innerText));
     await p.click('#ll-back'); R.backLink = await p.evaluate(() => !!document.querySelector('#p-achievements.active'));
     await p.click('#n-lifelist'); R.linkGoneFromTheTab = await p.evaluate(() => document.getElementById('ll-back').offsetParent === null); await done(p); },
@@ -137,7 +138,7 @@ const tests = {
     R.within2kmAndByName = s.n === '2 species' && s.names === 'Hadada Ibis,Ostrich'; R.placeMapAgrees = s.pins === 1 && s.reg === '1'; R.placeHead = s.chip === s.t && s.t === 'Nairobi National Park' && s.back;
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/place.png' });
     R.whereSheetFine = await p.evaluate(() => { openWhere(); const on = document.querySelectorAll('#where-list .where-item.on').length, title = document.getElementById('where-title').textContent; closeWhere(); return on === 0 && title === 'Where'; });
-    R.otherCountrySameName = await p.evaluate(() => { const s = { name: 'Victoria Park', lat: 6.97, lng: 80.77, code: 'LK-2' }, x = cc => ({ h: { city: 'Victoria Park' }, p: { cc }, g: { lat: 51.5, lng: 0 } }); return !_atSpot(x('GB'), s) && _atSpot(x('LK'), s) && _atSpot(x(''), s); });
+
     R.noRegionIsNoPlace = await p.evaluate(() => { setWhere({ cc: '', label: 'Unknown place' }); const a = _filteredLL().map(b => b.name).join(); setWhere(null); return a === 'Mystery Finch'; });
     await p.evaluate(() => { setWhere({ spot: _hearts()[0], label: _hearts()[0].name }); }); await p.click('#ll-heart'); R.heartInMyBirds = await p.locator('#ll-heart').getAttribute('aria-pressed') === 'false' && (await store(p, 'birden_hearts')).length === 1;
     await p.click('#n-achievements'); await p.waitForTimeout(100); // no location is saved here at all
@@ -146,6 +147,20 @@ const tests = {
     R.noBirdsOpensMap = o.loc && o.open && o.name === 'Horton Plains' && o.sheet && o.near && o.on === 'true' && o.d < 15 && o.km === "You haven't logged a bird here yet"; if (!R.noBirdsOpensMap) console.log(o);
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/nobirds.png' });
     await p.click('#pl-back'); R.focusComesBack = await p.evaluate(() => document.activeElement.dataset.k === 'place:L222' && !!document.querySelector('#p-achievements.active')); await done(p); },
+  async samename() { // Victoria Park is in England, Sri Lanka, Kenya and more: only the right one's birds count
+    const VP = (date, iso, lat, lng) => ({ ...at(date, 'Victoria Park', iso, lat, lng), ...(iso ? {} : { isoSubdivision: null, subdivisionLabel: null }) });
+    const ll = [bird('England, all saved', 'a a', [VP('2026-01-01', 'GB-LND', 51.536, -0.039)]), bird('England, no coordinates', 'b b', [VP('2026-01-02', 'GB-LND')]), bird('England, no country', 'c c', [VP('2026-01-03', null, 51.536, -0.039)]),
+      bird('Glasgow', 'd d', [VP('2026-01-04', 'GB-GLG', 55.875, -4.335)]), bird('Lanka at the pin', 'e e', [VP('2026-01-05', 'LK-2', 6.968, 80.768)]), bird('Lanka by name', 'f f', [VP('2026-01-06', 'LK-2')]), bird('Name only', 'g g', [VP('2026-01-07', null)]),
+      bird('Both', 'h h', [VP('2026-01-08', 'LK-2'), VP('2026-01-09', 'GB-LND', 51.536, -0.039)])];
+    const LKP = { id: 'L31', name: 'Victoria Park', lat: 6.968, lng: 80.768, code: 'LK-2', t: 2 }, UK = { id: 'L32', name: 'Victoria Park', lat: 51.536, lng: -0.039, code: 'GB-ENG', t: 1 };
+    const p = await open({ ll, storage: { birden_hearts: [LKP, UK, { ...LKP, id: 'L33', code: null }] } });
+    for (const [id, want, pins] of [['L31', 'Both,Lanka at the pin,Lanka by name,Name only', 1], ['L32', 'Both,England, all saved,England, no coordinates,England, no country,Name only', 1]]) {
+      await p.click('#n-achievements'); const tile = p.locator(`#reflect-places [data-k="place:${id}"]`), n = await tile.locator('.place-sub').innerText(); await tile.click(); await p.waitForTimeout(600);
+      const s = await p.evaluate(() => ({ names: [...document.querySelectorAll('#ll-cards .bcard-name')].map(e => e.textContent).sort().join(), sub: document.getElementById('ll-sub').textContent, pins: _llMarkers.length, both: _shownAt(LL.find(b => b.name === 'Both')).date }));
+      R['sameName_' + id] = s.names === want && s.sub === n && s.pins === pins && s.both === (id === 'L31' ? '2026-01-08' : '2026-01-09'); if (!R['sameName_' + id]) console.log(id, n, s); }
+    R.sameNameCard = await p.evaluate(() => { openDet(LL.find(b => b.name === 'Both')); return document.querySelector('.rs-sub').textContent === 'Since January 2026 · 2 places' && _seenList(LL.find(b => b.name === 'Both')).filter(x => x.g).length === 1; });
+    R.sameNameBorrow = await p.evaluate(() => { const c = { city: 'Victoria Park' }, own = _sightingPlaces({ ...c, isoSubdivision: 'LK-2', lat: 6.968, lng: 80.768, history: [{ ...c, lat: 51.536, lng: -0.039 }, { ...c }, { ...c, isoSubdivision: 'LK-2', lat: 6.968, lng: 80.768 }] }); return own[0].p.cc !== 'LK' && own[0].g.lat === 51.536 && own[1].p.cc === 'LK' && own[1].g.lat === 6.968; });
+    R.sameNameNoCode = await p.evaluate(() => { const s = _hearts().find(h => h.id === 'L33'), on = n => _sightingPlaces(LL.find(b => b.name === n)).some(x => _atSpot(x, s)); return on('Lanka by name') && !on('England, all saved') && !on('England, no country') && !on('Glasgow'); }); await done(p); },
   async phones() { // two phones, one account
     const give = async (a, b) => { const f = await a.evaluate(() => __db.favourites); await b.evaluate(f => { __db.favourites = f; }, f); };
     const a = await open({ user: 'ann', storage: { birden_fav_birds: [fb(1)], birden_hearts: [{ ...PARK }] } }), b = await open({ user: 'ann' });
