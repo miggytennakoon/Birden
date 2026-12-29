@@ -230,7 +230,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     "Flying" counts for 0.7 (`FLY_PT`), because nearly every bird flies. Clear all is on the left.
   - **`ebird` function:** both daily limits are checked together. Same limits. An address already over its limit is refused from
     memory, so it doesn't use up everyone's total.
-    **Not deployed yet (29 Dec 2026): waiting for the owner's yes.** The app works with the older one.
+    Deployed 29 Dec 2026 with the owner's yes (function version 5), and checked live.
   - England stays slow: eBird took 10 to 12 seconds for one day there, so Most likely and Rarest took about 10 seconds near Norwich.
   - Privacy pages (EN and MS): saved places, places near the middle of the map, and the early OpenFreeMap request.
   - Test: `tests/places-ahead.spec.mjs`.
