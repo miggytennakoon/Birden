@@ -84,10 +84,17 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (kept && kept.until > deps.now()) return reply(kept.body, 200, good);
 
   const ip = req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  // If the counter itself is down, people still get their birds.
-  if (await deps.claim(await sha256("ebird-ip:" + ip), "ip", IP_CAP).catch(() => 0) < 0) return fail("limit", 429);
+  const who = await sha256("ebird-ip:" + ip), over = "over:" + who + new Date(deps.now()).toISOString().slice(0, 10);
+  if (deps.cache.has(over)) return fail("limit", 429); // already over today: don't spend everyone's total on them
+  // Both counts at once (v123): one after the other, they took longer than eBird did.
   // One count for everyone, under its own name so it never touches photo ID's total.
-  if (await deps.claim("ebird-total", "total", deps.totalCap || TOTAL_CAP).catch(() => 0) < 0) return fail("limit", 429);
+  // If the counter itself is down, people still get their birds.
+  const [mine, all] = await Promise.all([
+    deps.claim(who, "ip", IP_CAP).catch(() => 0),
+    deps.claim("ebird-total", "total", deps.totalCap || TOTAL_CAP).catch(() => 0),
+  ]);
+  if (mine < 0) remember(deps.cache, over, "", deps.now() + DAY * 1000);
+  if (mine < 0 || all < 0) return fail("limit", 429);
 
   try {
     const r = await deps.fetch(EBIRD + ask, { headers: { "X-eBirdApiToken": deps.key, "User-Agent": AGENT }, signal: AbortSignal.timeout(15_000) });

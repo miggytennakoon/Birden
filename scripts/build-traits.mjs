@@ -28,7 +28,9 @@ const FAM_DOES = Object.entries({
   flying: "Hirundinidae Apodidae Hemiprocnidae Fregatidae Laridae Sulidae Procellariidae Diomedeidae Accipitridae Pandionidae Ciconiidae Cathartidae Falconidae Pelecanidae Meropidae Psittacidae Psittaculidae Cacatuidae Bucerotidae Phaethontidae",
   soaring: "Accipitridae Cathartidae Ciconiidae Pelecanidae Fregatidae Pandionidae Diomedeidae",
   hovering: "Trochilidae Nectariniidae",
+  feeder: "Paridae Aegithalidae Sittidae Fringillidae Passeridae Emberizidae Passerellidae Cardinalidae Icteridae Columbidae Picidae Trochilidae Sturnidae Corvidae Psittacidae Psittaculidae Cacatuidae Psittrichasiidae Mimidae Turdidae Prunellidae Troglodytidae Thraupidae Pycnonotidae Nectariniidae Zosteropidae Estrildidae Ploceidae Viduidae Meliphagidae Ramphastidae Capitonidae Semnornithidae Megalaimidae Lybiidae Artamidae", // v123: families that come to seed, fruit, scraps or sugar water
 }).map(([d, f]) => [d, new Set(f.split(" "))]);
+const FEEDS = new Set(["Erithacus rubecula", "Sylvia atricapilla"]); // the only ones of their families that often do
 const byCom = new Map(tax.map((t) => [t.com.toLowerCase(), t]));
 const codes = (s) => (s || "").trim().split(/\s+/).filter(Boolean).map((x) => { if (!CODE[x]) throw new Error("bad colour code " + x); return CODE[x]; }).slice(0, 4);
 const famDefault = {}, explicit = {}, unknown = [];
@@ -93,7 +95,7 @@ for (const t of tax) {
   const a = avFor(t); if (a && HAB[a.hab]) o.h = HAB[a.hab];
   // v111: s = bigger sizes its length suggests that its weight doesn't (a malkoha is light but crow-length);
   // z = the size to show when the length says it's bigger than its weight does.
-  const d = [...new Set([...((a && LIFE[a.life]) || []), ...FAM_DOES.filter(([, f]) => f.has(t.fam)).map(([x]) => x)])]; if (d.length) o.d = d;
+  const d = [...new Set([...((a && LIFE[a.life]) || []), ...FAM_DOES.filter(([, f]) => f.has(t.fam)).map(([x]) => x), ...(FEEDS.has(t.sci) ? ["feeder"] : [])])]; if (d.length) o.d = d;
   const cm = lookLength(a);
   if (cm) {
     const byMass = new Set([0.8, 1, 1.25].map((f) => massSize(a.m * f)));

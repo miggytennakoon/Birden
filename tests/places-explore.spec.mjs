@@ -149,7 +149,7 @@ R.nameIsText = (await p.locator('#pl-name').innerText()).startsWith('<img src=x'
 R.keeps30 = await p.evaluate(() => { for (let i = 0; i < 40; i++) { const t = Date.now(); while (Date.now() === t); _spotSave('L9' + i, { a: i }); } return Object.keys(_spotSaved()).length === 30 && !!_spotSaved().L939; });
 
 // ── A slow place, then another: nothing crosses over
-await p.evaluate(() => localStorage.removeItem('birden_places'));
+await p.evaluate(() => { localStorage.removeItem('birden_places'); _spotAsks.clear(); });
 await pick(p, 'L6'); await p.waitForTimeout(200); R.saysLoading = /Finding the birds here/.test((await list(p)).text);
 await pick(p, 'L2'); await ready(p); await p.waitForTimeout(1800);
 R.slowNeverCrosses = (await p.locator('#pl-name').innerText()) === 'Botanic Gardens' && (await list(p)).names[0] === 'Little Egret' && !p.asked.some(u => /L6\/historic/.test(u)) && !(await p.evaluate(() => 'L6' in _spotSaved()));
@@ -201,7 +201,7 @@ R.hotspotsAsk = p.asked.filter(u => u.includes('hotspot')).every(u => { const q 
 await p.context().close();
 
 p = await open(); await enter(p); await p.waitForTimeout(400);
-R.areaBeforeATap = p.asked.filter(u => /obs\/MY-07\/historic/.test(u)).length === 7 && !p.asked.some(u => /obs\/L\d/.test(u));
+R.areaBeforeATap = p.asked.filter(u => /obs\/MY-07\/historic/.test(u)).length === 7 && !p.asked.some(u => /obs\/L\d+\/historic/.test(u)); // v123: the nearest places' latest birds may be fetched ahead, never their days
 await p.evaluate(() => { _pl.area = null; _placesLoad(); }); await p.waitForTimeout(500);
 R.areaOnlyOnce = p.asked.filter(u => /obs\/MY-07\/historic/.test(u)).length === 7;
 R.likelyBeforeCountry = await p.evaluate(async () => { const real = window._placeArea; let go; window._placeArea = async (c, early) => { const a = await _areaDays(c); early && early(a); await new Promise(r => go = r); return a; };

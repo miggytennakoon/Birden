@@ -17,8 +17,8 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v122**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
-| On the owner's iPhone | **v122**, run from Xcode (the owner's answer, 29 Dec 2026). On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
+| Newest version | **v123**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| On the owner's iPhone | **v122**, run from Xcode (the owner's answer, 29 Dec 2026). Confirmed on it the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
 
@@ -216,6 +216,24 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v123 (faster Places, saved places, true colours, simpler answers, 29 Dec 2026)**
+  - **Ready before it's opened:** `_placesAhead()` asks for the places near you while you're on Discover. The last three areas
+    are kept 12 hours (`birden_spots`). It also asks OpenFreeMap for this week's map address, which sends no place.
+  - **Ready before a tap:** `_placesPeek()` fetches the latest birds and photos of the five places nearest the middle, one at a
+    time. It stops on a tap, a move or leaving, and after 40 places per launch.
+  - **A slow region doesn't hold up Rarest:** after 4 seconds, 5 usable days of 7 are enough. An answer missing days is `soft`:
+    used, not saved. Still at most four day-by-day requests at once for a place: eBird refuses bursts (429), so don't raise it.
+  - **Saved places:** the heart beside Take me there. Kept on this phone only (`birden_hearts`), not in the account. Hearts always
+    show, even zoomed far out, and no other pin hides them.
+  - **Describe:** real black and white (white has a grey outline), plain colours first. "What was it doing?" has six answers;
+    `BEH_ASK` says which behaviours in the data each one covers. "feeder" is new in `d` (by family, rough, ranking only).
+    "Flying" counts for 0.7 (`FLY_PT`), because nearly every bird flies. Clear all is on the left.
+  - **`ebird` function:** both daily limits are checked together. Same limits. An address already over its limit is refused from
+    memory, so it doesn't use up everyone's total.
+    **Not deployed yet (29 Dec 2026): waiting for the owner's yes.** The app works with the older one.
+  - England stays slow: eBird took 10 to 12 seconds for one day there, so Most likely and Rarest took about 10 seconds near Norwich.
+  - Privacy pages (EN and MS): saved places, places near the middle of the map, and the early OpenFreeMap request.
+  - Test: `tests/places-ahead.spec.mjs`.
 - **v122 (In a tree, and places that don't hide the right bird, 28 Dec 2026)**
   - "Sitting on a branch" is now **In a tree** (still `data-val="tree"`), so it also fits birds hopping, feeding or calling there.
   - "What was it doing?" now works for nearly every bird, from the new `d` field in `traits.json`. "Where were you?" counts for

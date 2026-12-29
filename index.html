@@ -247,6 +247,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .pl-pin{display:flex;align-items:center;justify-content:center;}
 .pl-pin i{width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #8DC5A8;color:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:width .15s,height .15s;}
 .pl-pin.on i{width:42px;height:42px;background:var(--green);border-color:#fff;color:#fff;}
+.pl-pin.heart i,.pl-pin.heart.on i{width:36px;height:36px;border:none;background:none;box-shadow:none;color:#D2555A;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));}
+.pl-pin.heart.on i{width:46px;height:46px;}
+.pl-pin.heart svg{width:100%;height:100%;}
 .pl-me{border-radius:50%;background:rgba(62,111,178,.22);display:flex;align-items:center;justify-content:center;}
 .pl-me i{width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:#3E6FB2;border:3px solid #fff;}
 .pl-card{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 4px 20px rgba(0,0,0,.14);font-size:0.9375rem;line-height:1.45;color:var(--text);}
@@ -260,6 +263,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .pl-km{font-size:0.875rem;color:var(--text3);margin-top:2px;}
 .pl-hd .pl-round{margin:-4px -10px 0 0;color:var(--text3);background:none;}
 .pl-go{flex-shrink:0;min-height:48px;margin-top:10px;padding:8px 14px;border:none;border-radius:14px;background:var(--green);color:#fff;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;}
+.pl-do{display:flex;gap:8px;flex-shrink:0;margin-top:10px;}
+.pl-do .pl-go{flex:1;margin-top:0;}
+.pl-heart{width:52px;min-height:48px;flex-shrink:0;border:1.5px solid var(--border2);border-radius:14px;background:var(--surface);color:var(--text2);display:flex;align-items:center;justify-content:center;}
+.pl-heart[aria-pressed=true]{color:#D2555A;border-color:#E9B4B6;background:#FCF1F1;}
+.pl-heart[aria-pressed=true] path{fill:currentColor;}
 .pl-tabs{flex-shrink:0;display:flex;margin-top:12px;padding:3px;border-radius:14px;background:var(--bg2);}
 .pl-tabs button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 2px;border:none;border-radius:11px;background:none;color:var(--text3);font-size:0.8125rem;font-weight:700;}
 .pl-tabs button[aria-selected=true]{background:var(--surface);color:var(--green);box-shadow:0 1px 5px rgba(0,0,0,.12);}
@@ -303,10 +311,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .chips-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px;}
 .chip{padding:5px 10px;border-radius:99px;border:1.5px solid var(--border2);background:var(--bg);font-size:0.8125rem;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--text2);}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff;}
-.filter-foot{display:none;padding:0 16px;margin-top:8px;}
-.filter-foot.show{display:flex;align-items:center;justify-content:space-between;}
+.filter-foot{display:none;padding:0;margin-top:8px;}
+.filter-foot.show{display:flex;align-items:center;gap:14px;} /* Clear all on the left, away from the binoculars button (v123) */
 .match-txt{font-size:0.8125rem;color:var(--text2);}
-.clear-link{font-size:0.8125rem;color:var(--green);cursor:pointer;font-weight:500;}
+.clear-link{min-height:44px;padding:0;border:none;background:none;font-family:inherit;font-size:0.8125rem;color:var(--green);cursor:pointer;font-weight:600;flex-shrink:0;}
 
 /* ── SEC HEADER ── */
 .sec-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0;}
@@ -525,7 +533,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 /* v107: the controls sit on their own layer above the photos, so iPhone shows them on first open, not after a tap */
 #dp-slide-wrap{z-index:0;}
 .dp-dots,.dp-arrow,#dp-photo-count{z-index:6;transform:translateZ(0);}
-.describe-missing{font-size:0.8125rem;color:var(--text3);padding:2px 2px 10px;line-height:1.4;}
+.describe-missing{font-size:0.8125rem;color:var(--text3);padding:2px 16px 10px;line-height:1.4;}
 .dp-photo-credit{position:absolute;bottom:8px;left:8px;right:8px;font-size:0.75rem;line-height:1.3;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.5);font-family:'DM Sans',sans-serif;z-index:5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
 .dp-dots{position:absolute;bottom:30px;left:50%;right:auto;transform:translate(-50%,0) translateZ(0);display:flex;justify-content:center;gap:5px;padding:4px 7px;border-radius:99px;background:rgba(0,0,0,.28);}
 .dp-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);}
@@ -886,12 +894,14 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 
 /* ── COLOUR FILTER SECTION LABEL ── */
 .filter-sect-lbl{font-size:0.75rem;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin:10px 0 6px;padding:0 2px;}
-.band-head{font-size:0.8125rem;font-weight:600;color:var(--text2);margin:10px 2px 6px;letter-spacing:.02em;}
-.band-note{font-size:0.875rem;color:var(--text3);margin:0 2px 8px;}
-.band-toggle{display:block;width:100%;background:none;border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:10px;margin:8px 0;font:inherit;font-size:0.875rem;color:var(--green);cursor:pointer;}
-.cswatches{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
-.cswatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .15s;}
-.cswatch.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green-lt);}
+.band-head{font-size:0.8125rem;font-weight:600;color:var(--text2);margin:10px 16px 6px;letter-spacing:.02em;}
+.band-note{font-size:0.875rem;color:var(--text3);margin:0 16px 8px;}
+.band-toggle{display:block;width:calc(100% - 28px);background:none;border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:10px;margin:8px 14px;font:inherit;font-size:0.875rem;color:var(--green);cursor:pointer;}
+.cswatches{display:flex;flex-wrap:wrap;gap:10px 6px;margin:2px 0 6px;}
+.cswatch{position:relative;width:28px;height:28px;padding:0;border:none;border-radius:50%;cursor:pointer;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:box-shadow .15s;}
+.cswatch[data-c="white"]{box-shadow:inset 0 0 0 2px #8C877B;}
+.cswatch.on,.cswatch.on[data-c]{box-shadow:0 0 0 2px var(--surface),0 0 0 4.5px var(--green);} /* a gap, then a ring: clear on black and on white */
+.cswatch::before{content:"";position:absolute;inset:-8px -3px;} /* easier to tap */
 
 
 /* ── NOTIF BELL HEADER ── */
@@ -1310,7 +1320,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         <button class="chip" data-cat="size" data-val="huge" onclick="tog(this)">Huge <span style="font-size:0.75rem;opacity:.85">stork</span></button>
       </div>
       <!-- MORE FILTERS toggle -->
-      <button id="more-filters-btn" onclick="toggleMoreFilters()" style="font-size:0.8125rem;color:var(--green);font-weight:600;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;margin-bottom:8px">
+      <button id="more-filters-btn" onclick="toggleMoreFilters()" style="font-family:inherit;font-size:0.8125rem;color:var(--green);font-weight:600;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;margin-bottom:8px">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
         More filters
       </button>
@@ -1322,14 +1332,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         <!-- Behaviour -->
         <div class="step-q" style="margin-bottom:6px">What was it doing?</div>
         <div class="chips-row" style="margin-bottom:10px">
-          <button class="chip" data-cat="beh" data-val="flying" onclick="tog(this)">Only saw it flying</button>
-          <button class="chip" data-cat="beh" data-val="soaring" onclick="tog(this)">Gliding high up</button>
-          <button class="chip" data-cat="beh" data-val="tree" onclick="tog(this)">In a tree</button>
-          <button class="chip" data-cat="beh" data-val="perched" onclick="tog(this)">Perched on a post</button>
+          <button class="chip" data-cat="beh" data-val="feeder" onclick="tog(this)">At a bird feeder</button>
+          <button class="chip" data-cat="beh" data-val="swim" onclick="tog(this)">In or by the water</button>
           <button class="chip" data-cat="beh" data-val="ground" onclick="tog(this)">Walking on the ground</button>
-          <button class="chip" data-cat="beh" data-val="bush" onclick="tog(this)">Moving in bushes</button>
-          <button class="chip" data-cat="beh" data-val="water" onclick="tog(this)">Near or on water</button>
-          <button class="chip" data-cat="beh" data-val="hovering" onclick="tog(this)">Hovering in one spot</button>
+          <button class="chip" data-cat="beh" data-val="trees" onclick="tog(this)">In a tree or bush</button>
+          <button class="chip" data-cat="beh" data-val="wire" onclick="tog(this)">Sitting on a wire or post</button>
+          <button class="chip" data-cat="beh" data-val="fly" onclick="tog(this)">Flying</button>
         </div>
         <!-- Location/habitat -->
         <div class="step-q" style="margin-bottom:6px">Where were you?</div>
@@ -1343,8 +1351,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
         </div>
       </div>
       <div id="filter-foot" class="filter-foot">
-        <div id="match-txt" style="font-size:0.8125rem;color:var(--text3)"></div>
-        <span class="clear-link" onclick="clearFilters()">Clear all</span>
+        <button type="button" class="clear-link" onclick="clearFilters()">Clear all</button>
       </div>
     </div>
 
@@ -1786,7 +1793,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
   <section class="pl-sheet" id="pl-sheet" aria-labelledby="pl-name" hidden>
     <div class="pl-hd"><div><h3 class="pl-name" id="pl-name" tabindex="-1" style="outline:none"></h3><div class="pl-km" id="pl-km"></div></div>
       <button type="button" class="pl-round" onclick="_placesUnpick()" aria-label="Close this place"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <button type="button" class="pl-go" id="pl-go" onclick="_placesGo()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>Take me there</button>
+    <div class="pl-do">
+      <button type="button" class="pl-go" id="pl-go" onclick="_placesGo()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>Take me there</button>
+      <button type="button" class="pl-heart" id="pl-heart" onclick="_placesHeart()" aria-label="Save this place" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.5 2.7c0 6.2-8.5 11.1-8.5 11.1z"/></svg></button>
+    </div>
     <div class="pl-tabs" id="pl-tabs" role="tablist" aria-label="Birds at this place">
       <button type="button" role="tab" id="pl-t-lately" aria-controls="pl-list" onclick="_placesTab('lately')">Seen lately</button>
       <button type="button" role="tab" id="pl-t-likely" aria-controls="pl-list" onclick="_placesTab('likely')">Most likely</button>
@@ -1918,7 +1928,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v122"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v123"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2361,7 +2371,8 @@ const ACH=[
 // Ladder families (one chip = highest earned rung). Order sets chip order.
 const _FAM_ORDER=["species","days","places","regions","countries","oneDay","returning","endemics","rarity"];
 const _FAM_UNIT={species:"species",days:"days outside",places:"places",regions:"regions",countries:"countries",oneDay:"in a day",returning:"return trips",endemics:"endemics",rarity:""};
-const COLORS={red:"#EF4444",orange:"#F97316",yellow:"#EAB308",green:"#22C55E",blue:"#3B82F6",purple:"#A855F7",brown:"#92400E",black:"#374151",white:"#D1D5DB",grey:"#9CA3AF",pink:"#F472B6"};
+// v123: plain feather colours first (most birds are these), then the rainbow with pink beside red.
+const COLORS={black:"#1A1A1A",grey:"#8E9196",white:"#FFFFFF",brown:"#8A4B20",red:"#DC3535",pink:"#F08DB5",orange:"#F0801F",yellow:"#F4C81E",green:"#3FA652",blue:"#3478D8",purple:"#8B4FC4"};
 
 // ── OFFLINE TRAIT HINTS ──
 // Keyed by scientific name. Used ONLY to RANK birds in Discover's "describe"
@@ -4598,23 +4609,32 @@ function _rareDays(){
 // The exact spot never leaves the phone for this: two decimals is about 1 km.
 const _nearLL=()=>`lat=${(+loc.lat).toFixed(2)}&lng=${(+loc.lng).toFixed(2)}`;
 // On how many of 7 sample days each bird was reported in a region, kept 30 days. `part`: some days didn't load.
-const _areaAsks=new Map();
+// v123: once 5 usable days are in and 4 seconds have passed, that's enough to compare with: England's busiest days can take
+// eBird over 15 seconds, or never come. `soft` marks an answer without every day (used, but not kept on the phone).
+const _areaAsks=new Map(),_areaSome=new Map(),_AREA_WAIT=4000;
 function _areaDays(code){
   const ck="birden_days_"+code;let c=null;
   try{c=JSON.parse(localStorage.getItem(ck)||"null");}catch(_){}
   if(c&&Date.now()-c.t<=_RARE_TTL)return Promise.resolve(c);
-  if(!_areaAsks.has(code))_areaAsks.set(code,(async()=>{
-    const rows=await Promise.all(_rareDays().map(d=>{const [y,m,x]=d.split("-").map(Number);
-      return fetchJSON(`${API.ebird}/data/obs/${code}/historic/${y}/${m}/${x}`,{timeout:20000});})); // a busy region's day can take over 10 seconds
-    const days={};let good=0;
-    rows.forEach(r=>{if(!Array.isArray(r))return;
-      const set=new Set(r.map(o=>_sp(o.sciName)));if(set.size<30)return; // a quiet day tells us nothing
-      good++;set.forEach(k=>{days[k]=(days[k]||0)+1;});});
-    const c={t:Date.now(),good,days};
-    if(rows.every(Array.isArray))try{localStorage.setItem(ck,JSON.stringify(c));}catch(_){}
-    else c.part=true;
-    return c;
-  })().finally(()=>_areaAsks.delete(code)));
+  c=_areaSome.get(code);if(c&&Date.now()-c.t<3600000)return Promise.resolve(c);
+  if(!_areaAsks.has(code))_areaAsks.set(code,new Promise(done=>{
+    const days={},t=Date.now();let good=0;
+    const enough=()=>{if(good>=5&&Date.now()-t>=_AREA_WAIT)done({t,good,days:{...days},soft:true});};
+    const late=setTimeout(enough,_AREA_WAIT);
+    Promise.all(_rareDays().map(async d=>{const [y,m,x]=d.split("-").map(Number);
+      const r=await fetchJSON(`${API.ebird}/data/obs/${code}/historic/${y}/${m}/${x}`,{timeout:20000}); // a busy region's day can take over 10 seconds
+      if(!Array.isArray(r))return false;
+      const set=new Set(r.map(o=>_sp(o.sciName)));
+      if(set.size>=30){good++;set.forEach(k=>{days[k]=(days[k]||0)+1;});enough();} // a quiet day tells us nothing
+      return true;
+    })).then(ok=>{
+      const c={t:Date.now(),good,days};
+      if(ok.every(Boolean))try{localStorage.setItem(ck,JSON.stringify(c));}catch(_){}
+      else if(good>=5){c.soft=true;_areaSome.set(code,c);}
+      else c.part=true;
+      done(c);
+    }).finally(()=>{clearTimeout(late);_areaAsks.delete(code);});
+  }));
   return _areaAsks.get(code);
 }
 async function _loadRare(){
@@ -4724,6 +4744,7 @@ if (!window._ebRenderedOnce) {
 buildRadarFromCache(); // use already-fetched data — no second API call
 _loadRare().catch(()=>{}); // what's genuinely rare here (non-blocking)
 _idLoadExtras();       // 30-day + area checklist for Describe (non-blocking)
+_placesAhead();        // the map's places, ready before it's opened (v123)
 }
 
 // ── ID CANDIDATES (v84) ──
@@ -4926,7 +4947,11 @@ function _sizeGap(b){
   return best;
 }
 
+const FLY_PT=0.7; // "Flying": nearly every bird flies, so it counts for less than the others
 const HAB_PT=0.65; // what "Where were you?" counts for
+// v123: the six answers to "What was it doing?" and the behaviours in the bird data each one covers. Any other value stands for itself.
+const BEH_ASK={swim:["water"],trees:["tree","bush"],wire:["perched"],fly:["flying","soaring","hovering"]};
+const _behOf=v=>BEH_ASK[v]||[v],_sawFlying=()=>filt.beh.some(v=>_behOf(v).some(x=>x==="flying"||x==="soaring"));
 const ALSO_PT=1.6; // what a colour counts for when people report it but it isn't a main colour (a main one is 2)
 // Score a bird against the current describe chips. Higher = more likely.
 // Nothing here ever excludes a bird — we rank, like a field guide's "most likely".
@@ -4942,7 +4967,7 @@ function _matchScore(b){
   if(filt.colors.length){
     if(b.colors&&b.colors.length){
       // Seen flying/soaring? Also match the colours shown from below/in flight.
-      const flying=filt.beh.includes("flying")||filt.beh.includes("soaring");
+      const flying=_sawFlying();
       const cs=flying&&b.fcol?new Set([...b.colors,...b.fcol]):new Set(b.colors);
       const al=b.also||[];
       // v111: a colour people also report counts for a bit less than a main colour, so the plainest match still leads.
@@ -4959,7 +4984,7 @@ function _matchScore(b){
   // v85: birds mostly seen overhead (they have in-flight colours) count as flying/soaring.
   const bb=b.fcol?new Set([...(b.beh||[]),...(b.does||[]),"flying","soaring"]):new Set([...(b.beh||[]),...(b.does||[])]);
   if(filt.beh.length&&bb.size){
-    filt.beh.forEach(v=>{if(bb.has(v))s+=(v==="flying"?0.4:1);});
+    filt.beh.forEach(v=>{if(_behOf(v).some(x=>bb.has(x)))s+=v==="flying"?0.4:v==="fly"?FLY_PT:1;});
   }
   // Habitat: +0.65 per match (v122, was 1). It says where YOU were, and a forest bird can fly past a beach,
   // so it nudges the order but can't push a good size and colour match out of "Best matches" by itself.
@@ -5006,7 +5031,7 @@ function _whyMatch(b){
   const bits=[];
   if(b.size)bits.push(b.size.charAt(0).toUpperCase()+b.size.slice(1));
   if(filt.colors.length&&b.colors&&b.colors.length){
-    const fl=(filt.beh.includes("flying")||filt.beh.includes("soaring"))&&b.fcol?b.fcol:[];
+    const fl=_sawFlying()&&b.fcol?b.fcol:[];
     const m=filt.colors.filter(c=>b.colors.includes(c)||fl.includes(c)||(b.also||[]).includes(c));
     if(m.length)bits.push(m.join(" & "));
   }else if(b.colors&&b.colors.length){
@@ -5098,7 +5123,7 @@ function renderBirds(){
   // v110: one quiet line when the area's full list couldn't load, so a missing bird isn't a mystery
   if(scoredMode&&_idExtrasSt()==="failed"){const m=document.createElement("div");m.className="describe-missing";m.textContent="Couldn't load the full list for your area, so some birds may be missing.";el.appendChild(m);}
   const ff=document.getElementById("filter-foot");
-  if(scoredMode){ff.classList.add("show");document.getElementById("match-txt").innerHTML="Best guesses for what you described";}
+  if(scoredMode){ff.classList.add("show");}
   else ff.classList.remove("show");
   const rns=document.getElementById("rare-near-sec");
   if(rns)rns.style.display="none";
@@ -5196,7 +5221,7 @@ function clearFilters(){
   filt={size:[],colors:[],beh:[],hab:[]};
   window._describeShowAll=false;
   document.querySelectorAll(".chip.on").forEach(c=>c.classList.remove("on"));
-  document.querySelectorAll(".cswatch.on").forEach(s=>{s.classList.remove("on");s.style.boxShadow="none";});
+  document.querySelectorAll(".cswatch.on").forEach(s=>{s.classList.remove("on");s.setAttribute("aria-pressed","false");});
   renderBirds();
 }
 function toggleFilters(link){
@@ -5204,31 +5229,6 @@ function toggleFilters(link){
   const open=panel.classList.toggle("open");
   link.textContent=open?"Hide filters ↑":"Describe instead ↓";
 }
-function buildColors(){
-  const el=document.getElementById("color-row");
-  if (!el) return;
-  Object.entries(COLORS).forEach(([n,h])=>{
-    const b=document.createElement("button");
-    b.className="cswatch";
-    b.style.cssText=`background:${h};width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;`;
-    b.title=n;
-    b.onclick=()=>{
-      _feel("tap");
-      const i=filt.colors.indexOf(n);
-      if(i===-1){
-        filt.colors.push(n);b.classList.add("on");
-        b.style.borderColor="var(--green)";b.style.boxShadow=`0 0 0 2px var(--green-lt), 0 2px 8px ${h}88`;
-      }else{
-        filt.colors.splice(i,1);b.classList.remove("on");
-        b.style.borderColor="transparent";b.style.boxShadow="none";
-      }
-      renderBirds();
-      _idLoadExtras(); // v110: retry the area lists after a failed load
-    };
-    el.appendChild(b);
-  });
-}
-
 // ── SEARCH (legacy inline — redirected to fullscreen overlay) ──
 function onSearch(q){
   // Old inline header search removed — open fullscreen overlay instead
@@ -6498,7 +6498,57 @@ function buildMissions(){
 const _PL_ZOOM=12,_PL_FAR=50,_PL_KEEP=12*3600000;
 const _PL_PIN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 // all: places loaded, area: the circle they cover, ask: the circle being asked for, sel: the chosen place, view: its birds
-const _pl={map:null,me:null,pins:new Map(),all:[],area:null,ask:null,askN:0,t:null,failed:null,sel:null,spotN:0,tab:"lately",view:null};
+const _pl={map:null,me:null,pins:new Map(),all:[],area:null,ask:null,askN:0,t:null,failed:null,sel:null,spotN:0,tab:"lately",view:null,peekT:null,peeks:0};
+// v123: the places near you are asked for while you're still on Discover, and the last three areas are kept on the phone for
+// 12 hours, so the map opens with its pins already there.
+function _placesKept(){try{const l=JSON.parse(localStorage.getItem("birden_spots")||"[]");return Array.isArray(l)?l.filter(k=>k?.area&&Array.isArray(k.all)&&Date.now()-k.area.t<_PL_KEEP):[];}catch(_){return [];}}
+function _placesKeep(area,all){
+  if(!all.length)return;
+  const same=k=>k.area.lat===area.lat&&k.area.lng===area.lng;
+  try{localStorage.setItem("birden_spots",JSON.stringify([{area,all},..._placesKept().filter(k=>!same(k))].slice(0,3)));}catch(_){}
+}
+function _placesHave(v){ // true when this view is covered, by what's loaded or by an area kept on the phone
+  if(_placesCover(_pl.area,v))return true;
+  const k=_placesKept().find(k=>_placesCover(k.area,v));
+  if(k){_pl.area=k.area;_pl.all=k.all;}
+  return !!k;
+}
+// A little wider than the screen, so a small nudge doesn't ask again.
+const _placesCircle=v=>({lat:+v.lat.toFixed(2),lng:+v.lng.toFixed(2),km:Math.min(_PL_FAR,Math.max(5,Math.ceil(v.r*1.3))),t:Date.now()});
+const _placesAsks=new Map(); // question -> {a,p}, while it's on its way
+function _placesAsk(a){ // the same circle is only asked for once at a time
+  const q=`lat=${a.lat.toFixed(2)}&lng=${a.lng.toFixed(2)}&dist=${a.km}&back=30`;
+  if(!_placesAsks.has(q))_placesAsks.set(q,{a,p:fetchJSON(`${API.ebird}/ref/hotspot/geo?${q}`,{timeout:15000}).then(rows=>{
+    if(!Array.isArray(rows))return null;
+    const all=_placesRows(rows);_placesKeep(a,all);return all;
+  }).finally(()=>_placesAsks.delete(q))});
+  return _placesAsks.get(q).p;
+}
+// Saved places (v123): the heart beside "Take me there". Kept on this phone only, always on the map, even zoomed far out.
+const _PL_HEART='<svg viewBox="0 0 24 24" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 21S2.5 15.6 2.5 8.9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.5 2.9C21.5 15.6 12 21 12 21z"/></svg>';
+function _hearts(){try{const l=JSON.parse(localStorage.getItem("birden_hearts")||"[]");return Array.isArray(l)?l.filter(h=>h&&/^L\d+$/.test(h.id)&&isFinite(h.lat)&&isFinite(h.lng)&&h.name):[];}catch(_){return [];}}
+function _placesHeart(){
+  const h=_pl.sel;if(!h)return;
+  const all=_hearts(),had=all.some(x=>x.id===h.id);
+  try{localStorage.setItem("birden_hearts",JSON.stringify(had?all.filter(x=>x.id!==h.id):[...all,{id:h.id,name:h.name,lat:h.lat,lng:h.lng,at:h.at,code:h.code}]));}
+  catch(_){toast("Couldn't save this place. Your phone's storage may be full.");return;}
+  _feel("tap");_heartShow();_placesDraw();
+}
+function _heartShow(){
+  const on=_hearts().some(x=>x.id===_pl.sel?.id),b=document.getElementById("pl-heart");
+  b.setAttribute("aria-pressed",String(on));
+}
+let _aheadT=null;
+function _placesAhead(){ // once Discover has settled
+  clearTimeout(_aheadT);
+  _aheadT=setTimeout(()=>{
+    if(!loc||loc.lat==null||!navigator.onLine||document.hidden||_placesOpen())return;
+    const px=156543.03*Math.cos(loc.lat*Math.PI/180)/2**_PL_ZOOM,v={lat:loc.lat,lng:loc.lng,r:Math.hypot(innerWidth,innerHeight)/2*px/1000};
+    if(v.r>_PL_FAR||_placesHave(v))return;
+    _placesAsk(_placesCircle(v));
+    if(!_pl.map)fetchJSON("https://tiles.openfreemap.org/planet",{timeout:8000}); // where this week's map is; says nothing about where you are
+  },1500);
+}
 // A quiet map, for Places to explore and My Birds: land, water, green, roads and a few names. The shapes come from OpenFreeMap (free, no key) and are
 // drawn here by protomaps-leaflet. If either can't load, the ordinary OpenStreetMap picture tiles take over.
 async function _calmMap(m){
@@ -6552,7 +6602,7 @@ function openPlaces(){
   _pl.map.invalidateSize({pan:false});
   _placesUnpick();
   _placesHome(false);
-  if(!_placesCover(_pl.area,_placesView()))_placesLoad(); // no need to wait on opening
+  if(_placesHave(_placesView()))_placesWarm(_pl.area);else _placesLoad(); // no need to wait on opening
   document.getElementById("pl-title").focus({preventScroll:true});
 }
 function closePlaces(){
@@ -6571,13 +6621,13 @@ function _placesView(){ // the middle of the map, and how far its corners are
   const m=_pl.map,c=m.getCenter(),w=c.wrap();
   return {lat:w.lat,lng:w.lng,r:c.distanceTo(m.getBounds().getNorthEast())/1000};
 }
-const _placesCover=(a,v)=>!!a&&Date.now()-a.t<3600000&&haversineKm(a.lat,a.lng,v.lat,v.lng)+v.r*.9<=a.km;
+const _placesCover=(a,v)=>!!a&&Date.now()-a.t<_PL_KEEP&&haversineKm(a.lat,a.lng,v.lat,v.lng)+v.r*.9<=a.km;
 function _placesMoved(){
   if(!_placesOpen())return;
   const v=_placesView();
   if(v.r<=_PL_FAR&&_pl.ask&&_placesCover(_pl.ask,v)){_placesDraw();return;} // the answer on its way still fits
   clearTimeout(_pl.t);_pl.askN++;_pl.ask=null;_pl.failed=null;
-  if(v.r<=_PL_FAR&&!_placesCover(_pl.area,v)){_pl.ask={};_pl.t=setTimeout(_placesLoad,600);}
+  if(v.r<=_PL_FAR&&!_placesHave(v)){_pl.ask={};_pl.t=setTimeout(_placesLoad,600);}
   _placesDraw();
 }
 async function _placesLoad(){
@@ -6586,22 +6636,18 @@ async function _placesLoad(){
   _pl.ask=null;_pl.failed=null;
   if(v.r>_PL_FAR){_placesDraw();return;}
   if(!navigator.onLine){_pl.failed="offline";_placesDraw();return;}
-  // A little wider than the screen, so a small nudge doesn't ask again.
-  const a=_pl.ask={lat:+v.lat.toFixed(2),lng:+v.lng.toFixed(2),km:Math.min(_PL_FAR,Math.max(5,Math.ceil(v.r*1.3))),t:Date.now()};
+  const a=_pl.ask=[..._placesAsks.values()].find(x=>_placesCover(x.a,v))?.a||_placesCircle(v); // join one already on its way if it covers this view
   _placesDraw();
-  const rows=await fetchJSON(`${API.ebird}/ref/hotspot/geo?lat=${a.lat.toFixed(2)}&lng=${a.lng.toFixed(2)}&dist=${a.km}&back=30`,{timeout:15000});
+  const all=await _placesAsk(a);
   if(n!==_pl.askN)return; // the map moved on, or closed
   _pl.ask=null;
-  if(!Array.isArray(rows))_pl.failed=navigator.onLine?"failed":"offline";
-  else{
-    _pl.area=a;
-    _pl.all=rows.filter(h=>h&&/^L\d+$/.test(h.locId)&&isFinite(h.lat)&&isFinite(h.lng)&&_spotName(h.locName)).map(h=>({id:h.locId,name:_spotName(h.locName),lat:+h.lat,lng:+h.lng,at:String(h.latestObsDt||""),
-      code:/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(h.subnational1Code||"")?h.subnational1Code:/^[A-Z]{2}$/.test(h.countryCode||"")?h.countryCode:null}))
-      .sort((x,y)=>y.at.localeCompare(x.at));
-    _placesWarm(a);
-  }
+  if(!all)_pl.failed=navigator.onLine?"failed":"offline";
+  else{_pl.area=a;_pl.all=all;_placesWarm(a);}
   _placesDraw();
 }
+const _placesRows=rows=>rows.filter(h=>h&&/^L\d+$/.test(h.locId)&&isFinite(h.lat)&&isFinite(h.lng)&&_spotName(h.locName)).map(h=>({id:h.locId,name:_spotName(h.locName),lat:+h.lat,lng:+h.lng,at:String(h.latestObsDt||""),
+      code:/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(h.subnational1Code||"")?h.subnational1Code:/^[A-Z]{2}$/.test(h.countryCode||"")?h.countryCode:null}))
+      .sort((x,y)=>y.at.localeCompare(x.at)); // newest visit first
 // v120: the wider area is the slowest part of a place's birds, and it's the same for every place in a state (kept 30 days).
 // So it's fetched once the pins are up, for the place nearest you, before anyone taps one.
 const _warmed=new Set();
@@ -6613,11 +6659,12 @@ function _placesWarm(a){
 }
 function _placesDraw(){
   const m=_pl.map,far=_placesView().r>_PL_FAR,seen=m.getBounds(),near=seen.pad(.2),z=m.getZoom(),put=[],want=new Set();
-  const list=far?[]:_pl.all.filter(h=>h.id!==_pl.sel?.id);
+  const hearts=_hearts(),loved=new Set(hearts.map(h=>h.id));
+  const list=[...hearts,...(far?[]:_pl.all.filter(h=>!loved.has(h.id)))].filter(h=>h.id!==_pl.sel?.id); // saved places come first, so another pin never hides one
   if(_pl.sel)list.unshift(_pl.sel);
   list.forEach(h=>{ // newest visit first: a pin that would touch one already placed waits until you zoom in
     const q=m.project([h.lat,h.lng],z);
-    if(put.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<44))return;
+    if(!loved.has(h.id)&&put.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<44))return; // a saved place always shows, even touching another
     put.push(q);
     if(h===_pl.sel||near.contains([h.lat,h.lng]))want.add(h.id);
   });
@@ -6630,20 +6677,55 @@ function _placesDraw(){
       k.on("click",()=>_placesPick(h));k.getElement().setAttribute("aria-label",h.name);
       _pl.pins.set(h.id,k);
     }
-    const on=h.id===_pl.sel?.id;
-    k.getElement().classList.toggle("on",on);k.getElement().setAttribute("aria-pressed",String(on));k.setZIndexOffset(on?1000:0);
+    const on=h.id===_pl.sel?.id,love=loved.has(h.id);
+    if(!!k._love!==love){k._love=love;k.getElement().classList.toggle("heart",love);k.getElement().firstElementChild.innerHTML=love?_PL_HEART:_PL_PIN;k.getElement().setAttribute("aria-label",love?h.name+", saved":h.name);}
+    k.getElement().classList.toggle("on",on);k.getElement().setAttribute("aria-pressed",String(on));k.setZIndexOffset(on?1000:love?500:0);
   });
   const again='<button type="button" class="pl-link" onclick="_placesLoad()">Try again</button>';
   const html=far?"Zoom in to see places."
     :_pl.failed==="offline"?"You're offline, so new places can't load."+again
     :_pl.failed?"Couldn't load places just now."+again
-    :_pl.all.some(h=>seen.contains([h.lat,h.lng]))?"<strong>Where could you wander today?</strong>Tap a place to see which birds are around, or move the map."
+    :[..._pl.all,...hearts].some(h=>seen.contains([h.lat,h.lng]))?"<strong>Where could you wander today?</strong>Tap a place to see which birds are around, or move the map."
     :_pl.ask?"Looking for places…"
     :'<strong>No public birding places just here.</strong>That doesn\'t mean no birds. Try moving the map a little.<button type="button" class="pl-link" onclick="_placesHome()">Back to near you</button>';
   const card=document.getElementById("pl-card");
   card.hidden=!!_pl.sel;
   if(card.dataset.h!==html){card.dataset.h=html;card.innerHTML=html;}
   _placesFoot();
+  clearTimeout(_pl.peekT);if(_placesOpen()&&!_pl.sel&&!far&&!_pl.ask)_pl.peekT=setTimeout(_placesPeek,500);
+}
+// v123: All Birds feels quick because its birds and photos are fetched before you scroll to them. Places does the same: while you
+// look at the map, the latest birds at the five places nearest its middle are fetched one by one, with their photos, so a tap
+// shows them at once. It stops when you tap, move or leave, and after 40 places.
+const _plPics=new Map(); // photos already fetched, held so they aren't dropped before they're shown
+function _placesPhotos(birds){
+  (birds||[]).slice(0,8).forEach(b=>{
+    if(_plPics.has(b.sci))return;
+    _plPics.set(b.sci,null);
+    _resolveThumb(b,_placesOpen).then(u=>{
+      if(!u||!navigator.onLine){_plPics.delete(b.sci);return;}
+      const i=new Image();i.src=_sizedPhoto(u,"list");_plPics.set(b.sci,i);
+      if(_plPics.size>120)_plPics.delete(_plPics.keys().next().value);
+    }).catch(()=>_plPics.delete(b.sci));
+  });
+}
+const _spotAsks=new Map(); // id -> {t,p}
+function _spotRecent(id){
+  const k=_spotAsks.get(id);if(k&&Date.now()-k.t<3600000)return k.p;
+  const p=navigator.onLine?fetchJSON(`${API.ebird}/data/obs/${id}/recent?back=30`,{timeout:12000}):Promise.resolve(null);
+  _spotAsks.set(id,{t:Date.now(),p});p.then(r=>{if(!Array.isArray(r))_spotAsks.delete(id);}); // a failure is asked again
+  return p;
+}
+async function _placesPeek(){
+  const v=_placesView(),seen=_pl.map.getBounds(),n=_pl.askN,saved=_spotSaved(),far=h=>haversineKm(h.lat,h.lng,v.lat,v.lng);
+  const near=_pl.all.filter(h=>_pl.pins.has(h.id)&&seen.contains([h.lat,h.lng])).sort((a,b)=>far(a)-far(b)).slice(0,5);
+  for(const h of near){
+    if(!_placesOpen()||_pl.sel||n!==_pl.askN||!navigator.onLine||document.hidden)return;
+    if(_spotAsks.has(h.id)||saved[h.id]&&Date.now()-saved[h.id].t<_PL_KEEP)continue;
+    if(_pl.peeks++>=40)return;
+    const r=await _spotRecent(h.id);
+    if(Array.isArray(r))_placesPhotos(_spotViews(r,[],null,null).lately);
+  }
 }
 function _placesFoot(){ // keep the map's credit in sight, above whatever is at the bottom
   const box=document.getElementById("places"),low=document.getElementById(_pl.sel?"pl-sheet":"pl-card");
@@ -6655,7 +6737,7 @@ function _placesPick(h){
   if(_pl.sel?.id===h.id)return;
   _pl.sel=h;_pl.tab="lately"; // the first list to arrive (v120)
   document.getElementById("pl-sheet").hidden=false;
-  document.getElementById("pl-name").textContent=h.name;
+  document.getElementById("pl-name").textContent=h.name;_heartShow();
   const km=radarDistKm(h.lat,h.lng);
   document.getElementById("pl-km").textContent=km<1?"Under 1 km away":`${km<10?km.toFixed(1):Math.round(km)} km away`;
   _placesDraw();
@@ -6723,17 +6805,17 @@ async function _placeArea(code,early){
   const c=_noCountry.has(cc)?null:await _areaDays(cc);
   if(!c||(c.part&&!c.good)){_noCountry.add(cc);return {...a,soft:true};}
   if(few)return c;
-  return c.good>=5?{...a,wide:c,part:c.part}:{...a,part:c.part};
+  return {...a,...(c.good>=5&&{wide:c}),part:c.part,soft:a.soft||c.soft};
 }
 // view.st: "loading" | "failed" | "ok" for the sightings; .days the same for the counts; .area the same for the wider area and nearby birds
 async function _placesBirds(){
   const h=_pl.sel,n=++_pl.spotN,mine=()=>n===_pl.spotN;
-  const show=v=>{const cut=l=>l&&l.slice(0,8);_pl.view={...v,lately:cut(v.lately),likely:cut(v.likely),rarest:cut(v.rarest)};_placesList();};
+  const show=v=>{const cut=l=>l&&l.slice(0,8);_pl.view={...v,lately:cut(v.lately),likely:cut(v.likely),rarest:cut(v.rarest)};_placesList();if(v.days==="ok"){_placesPhotos(_pl.view.likely);_placesPhotos(_pl.view.rarest);}}; // the other two lists' photos, before they're opened
   const kept=_spotSaved()[h.id];
   if(kept&&kept.v?.v===3&&Date.now()-kept.t<_PL_KEEP){show(kept.v);return;} // v 3: saved since v118's rules
   show({st:"loading"});
   const at=`${API.ebird}/data/obs/${h.id}`;
-  const recent=navigator.onLine?await fetchJSON(`${at}/recent?back=30`,{timeout:12000}):null;
+  const recent=await _spotRecent(h.id);
   if(!mine())return;
   if(!Array.isArray(recent)){show({st:"failed"});return;}
   const first=_spotViews(recent,[],null,null);
@@ -8007,7 +8089,6 @@ function checkDailyChallenge(type){
     if(card)card.style.opacity="0.65";
   }
 }
-buildColors();
 initBotd();
 buildRender();
 const LEVEL_NAMES=["Fledgling","Observer","Spotter","Watcher","Field Birder","Lister","Twitcher","Naturalist","Ornithologist","Master Birder"];
@@ -9720,7 +9801,7 @@ function onDescribeInput(q){
   const v=q.trim().toLowerCase();
   if(v){filt.size=[];filt.colors=[];filt.beh=[];filt.hab=[];
     document.querySelectorAll(".chip.on").forEach(ch=>ch.classList.remove("on"));
-    document.querySelectorAll(".cswatch.on").forEach(s=>{s.classList.remove("on");s.style.boxShadow="none";s.style.borderColor="transparent";});}
+    document.querySelectorAll(".cswatch.on").forEach(s=>{s.classList.remove("on");s.setAttribute("aria-pressed","false");});}
   window._describeShowAll=false;
   window._describeQ=v;
   renderBirds();
@@ -10595,18 +10676,16 @@ function buildColorRow(containerId){
   Object.entries(COLORS).forEach(([n,h])=>{
     const b=document.createElement("button");
     b.className="cswatch";
-    b.style.cssText=`background:${h};width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;`;
-    b.title=n;
+    b.type="button";b.dataset.c=n;b.style.background=h;b.title=n;b.setAttribute("aria-label",n);b.setAttribute("aria-pressed","false");
     b.onclick=()=>{
       _feel("tap");
       const i=filt.colors.indexOf(n);
       if(i===-1){
         filt.colors.push(n);b.classList.add("on");
-        b.style.borderColor="var(--green)";b.style.boxShadow=`0 0 0 2px var(--green-lt), 0 2px 8px ${h}88`;
       }else{
         filt.colors.splice(i,1);b.classList.remove("on");
-        b.style.borderColor="transparent";b.style.boxShadow="none";
       }
+      b.setAttribute("aria-pressed",String(i===-1));
       window._describeShowAll=false;
       renderBirds();
       _idLoadExtras(); // v110: retry the area lists after a failed load
