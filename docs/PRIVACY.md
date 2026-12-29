@@ -8,7 +8,7 @@ so the two copies can't drift apart.
 Before submitting to the App Store:
 - The contact address is `birden.app@gmail.com` on both pages (since 18 Dec 2026).
 - Make sure the App Privacy answers in App Store Connect match the page: username,
-  sightings with place names, approximate location from IP, photos, date and rough location
+  sightings with place names, favourite birds and places (v124, only if signed in), approximate location from IP, photos, date and rough location
   sent to Anthropic (Claude) for photo ID and not kept by Birden, photo ID usage records,
   no ads or tracking.
 - Places to explore (v115) also sends eBird the rough middle of the map wherever it's moved, through our server.

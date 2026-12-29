@@ -23,7 +23,7 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
-		<!-- Where each sighting happened, saved to your account if you sign up. Only you can read it. -->
+		<!-- Where each sighting happened, and favourite places, saved to your account if you sign up. Only you can read them. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypePreciseLocation</string>
@@ -62,7 +62,7 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
-		<!-- Your sightings and private notes (if you sign up), and ideas you send. -->
+		<!-- Your sightings, favourites and private notes (if you sign up), and ideas you send. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>

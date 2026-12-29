@@ -140,6 +140,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v121: the place search finds places while you type.
 - [x] v122: Describe has "In a tree", behaviour works for nearly every bird, and a place no longer hides the right bird.
 - [x] v123: Places to explore is ready before it's opened, places can be saved with a heart, and Describe has true colours and six simple answers.
+- [x] v124: Favourite birds and places in Reflections, side by side with regulars and places, and synced to the account (migration waiting for the owner). "Where you've seen it" maps every sighting of a bird.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.

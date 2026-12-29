@@ -1,12 +1,12 @@
 // In-memory stand-in for vendor/supabase.js. window.__db holds the rows; window.__net logs calls.
 // window.__keepDb = true: the rows survive a reload, like a real account.
-window.__db = (window.__keepDb && JSON.parse(localStorage.getItem('fake_db') || 'null')) || window.__seedDb || { profiles: [], sightings: [], sighting_private: [], suggestions: [] };
+window.__db = (window.__keepDb && JSON.parse(localStorage.getItem('fake_db') || 'null')) || window.__seedDb || { profiles: [], sightings: [], sighting_private: [], suggestions: [], favourites: [] };
 window.__net = []; window.__fail = {}; window.__delay = 15;
 window.supabase = { createClient() {
   let session = JSON.parse(localStorage.getItem('fake_session') || 'null'); const subs = [];
   const set = (s, ev) => { session = s; s ? localStorage.setItem('fake_session', JSON.stringify(s)) : localStorage.removeItem('fake_session'); return Promise.all(subs.map(f => f(ev, s))); };
   const from = (table) => {
-    const q = { op: 'select', f: [], r: null };
+    const q = { op: 'select', f: [], lt: [], r: null };
     const keep = r => { if (window.__keepDb) localStorage.setItem('fake_db', JSON.stringify(window.__db)); return r; };
     const run = async () => keep(await run1());
     const run1 = async () => {
@@ -14,17 +14,17 @@ window.supabase = { createClient() {
       window.__net.push({ table, op: q.op, n: Array.isArray(q.rows) ? q.rows.length : undefined });
       if (window.__fail[table + ':' + q.op]) return { data: null, error: { message: 'fake failure' } };
       const T = window.__db[table]; if (!T) return { data: null, error: { message: 'relation does not exist' } };
-      const hit = T.filter(x => q.f.every(([k, v]) => Array.isArray(v) ? v.includes(x[k]) : x[k] === v));
+      const hit = T.filter(x => q.f.every(([k, v]) => Array.isArray(v) ? v.includes(x[k]) : x[k] === v) && q.lt.every(([k, v]) => x[k] < v));
       if (q.op === 'delete') { hit.forEach(x => T.splice(T.indexOf(x), 1)); return { data: null, error: null }; }
       if (q.op === 'insert') { [].concat(q.rows).forEach(x => T.push({ id: (window.__nid = (window.__nid || 1000) + 1), ...x })); return { data: null, error: null }; }
-      if (q.op === 'upsert') { const ks = (q.o?.onConflict || 'id').split(','); [].concat(q.rows).forEach(x => { const e = T.find(y => ks.every(k => y[k] === x[k])); e ? Object.assign(e, x) : T.push({ ...x }); }); return { data: q.one ? [].concat(q.rows)[0] : null, error: null }; }
+      if (q.op === 'upsert') { const ks = (q.o?.onConflict || 'id').split(','); [].concat(q.rows).forEach(x => { const e = T.find(y => ks.every(k => y[k] === x[k])); e ? (q.o?.ignoreDuplicates || Object.assign(e, x)) : T.push({ ...x }); }); return { data: q.one ? [].concat(q.rows)[0] : null, error: null }; }
       if (q.op === 'update') { hit.forEach(x => Object.assign(x, q.rows)); return { data: null, error: null }; }
       let d = JSON.parse(JSON.stringify(hit)); d = q.r ? d.slice(q.r[0], q.r[1] + 1) : d; d = d.slice(0, 1000);
       return { data: q.one ? d[0] || null : d, error: null, count: hit.length };
     };
     const b = { then: (a, c) => run().then(a, c) };
     for (const m of ['order', 'limit', 'not', 'gte', 'neq']) b[m] = () => b;
-    b.select = () => b; b.eq = (k, v) => { q.f.push([k, v]); return b; }; b.in = (k, v) => { q.f.push([k, v]); return b; }; b.range = (a, c) => { q.r = [a, c]; return b; };
+    b.select = () => b; b.eq = (k, v) => { q.f.push([k, v]); return b; }; b.in = (k, v) => { q.f.push([k, v]); return b; }; b.lt = (k, v) => { q.lt.push([k, v]); return b; }; b.range = (a, c) => { q.r = [a, c]; return b; };
     b.single = b.maybeSingle = () => { q.one = true; return b; };
     for (const op of ['insert', 'upsert', 'update', 'delete']) b[op] = (rows, o) => { q.op = op; q.rows = rows; q.o = o; return b; };
     return b;

@@ -148,7 +148,7 @@ const run = async () => {
   if (process.env.SHOTS) await pl.screenshot({ path: process.env.SHOTS + '/places.png' });
   await pl.evaluate(() => _setLLYr('year')); await pl.click('#reflect-places .place-row'); await pl.waitForTimeout(300);
   const there = await pl.evaluate(() => document.querySelector('#p-lifelist.active') && document.getElementById('where-lbl').textContent + ':' + document.getElementById('ll-sub').textContent);
-  const placesOk = places.length === 1 && /Berkshire\s+2 days · 2 species/.test(places[0]) && notEmpty && there === 'Berkshire:2 species';
+  const placesOk = places.length === 1 && /Berkshire\s+2 species/.test(places[0]) && notEmpty && there === 'Berkshire:2 species';
   console.log('your places:', placesOk, places, there);
 
   await browser.close();

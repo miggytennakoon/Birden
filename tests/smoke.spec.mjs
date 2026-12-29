@@ -14,7 +14,7 @@ const FILE = pathToFileURL(join(__dirname, '..', 'index.html')).href;
 
 const KEY_FUNCTIONS = [
   'fetchJSON', 'updateUI', 'renderBirds', 'fetchEB', 'openDet', 'logBird',
-  'buildReflections', 'buildRegulars', 'editBirdNote', 'updateLL',
+  'buildReflections', 'buildBirdHalves', 'editBirdNote', 'updateLL',
 ];
 
 const JS_ERROR = /is not defined|Uncaught|ReferenceError|TypeError|SyntaxError|is not a function/i;

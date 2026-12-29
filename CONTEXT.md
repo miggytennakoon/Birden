@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v123**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v124**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v123**, run from Xcode (the owner's answer, 29 Dec 2026). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,24 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v124 (favourites in Reflections, synced to the account, 29 Dec 2026)**
+  - **Waiting for the owner:** `supabase/migrations/20261229_favourites.sql` isn't run yet. Until it is, favourites stay on the
+    phone and nothing complains; they go up by themselves afterwards.
+  - **Heart on every bird card** (`#dp-heart`), logged or not, offline too. Birds: `birden_fav_birds`; places: `birden_hearts`
+    (as in v123, `t: 1` when it has no time); removals: `birden_fav_gone`, tagged with whose removal it is (`u`), so it
+    never reaches another account. `_favToggle` is the one way in.
+  - **Reflections in halves** (`_HALVES`, `_buildHalves`): Your regulars | Your favourites, Your places | Favourite places. Three
+    at most, favourites picked by the day (`_favPick`), anything hearted today first. "See all" opens `#all-modal`. One column with very large text.
+  - **Where you've seen it** on a logged bird's card: My Birds for that bird only (`_only`), every sighting on the map and listed.
+  - **A favourite place** opens My Birds with the birds seen there: within `_SPOT_KM` (2 km) or saved under the same name. A name
+    match in a different country doesn't count (our addition: there are many Victoria Parks). `_where` can hold `{spot}`, and
+    `_inWhere` now takes the whole sighting. With no birds yet, `openPlaces(place)` opens the map there, even with no location.
+  - With a place chosen in My Birds, the pins now follow This Year too, and show the latest sighting there.
+  - **Sync** (`_favSync`): the latest change wins, per bird or place. Updates only go over something older (`changed_at` checked
+    in the same request). Separate from the sightings sync; one at a time; dropped if the account changes.
+  - Guest file on iPhone also holds hearts and removals. Privacy (EN and MS), support page and store answers updated; the
+    `PrivacyInfo.xcprivacy` types didn't need to change. The new Malay lines need the native-speaker check too.
+  - Test: `tests/favourites.spec.mjs`. That deleting an account removes its favourites is in the SQL (`on delete cascade`) but not tried on the live database yet.
 - **v123 (faster Places, saved places, true colours, simpler answers, 29 Dec 2026)**
   - **Ready before it's opened:** `_placesAhead()` asks for the places near you while you're on Discover. The last three areas
     are kept 12 hours (`birden_spots`). It also asks OpenFreeMap for this week's map address, which sends no place.
@@ -223,7 +241,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     time. It stops on a tap, a move or leaving, and after 40 places per launch.
   - **A slow region doesn't hold up Rarest:** after 4 seconds, 5 usable days of 7 are enough. An answer missing days is `soft`:
     used, not saved. Still at most four day-by-day requests at once for a place: eBird refuses bursts (429), so don't raise it.
-  - **Saved places:** the heart beside Take me there. Kept on this phone only (`birden_hearts`), not in the account. Hearts always
+  - **Saved places:** the heart beside Take me there. Kept on this phone only (`birden_hearts`) until v124 added the account. Hearts always
     show, even zoomed far out, and no other pin hides them.
   - **Describe:** real black and white (white has a grey outline), plain colours first. "What was it doing?" has six answers;
     `BEH_ASK` says which behaviours in the data each one covers. "feeder" is new in `d` (by family, rough, ranking only).
