@@ -63,12 +63,14 @@ const tests=[
       set({time:'12:30',weekdays:false});localStorage.removeItem('birden_nudge_set');
       await run('first');await run('back');await run('lost',()=>q.pop());await run('time',()=>set({time:'17:30',weekdays:false}));await run('back2');
       await run('moved',()=>{loc={...loc,lat:loc.lat+1};});await run('day',()=>{const s=JSON.parse(localStorage.birden_nudge_set);s.day='2020-01-01';localStorage.birden_nudge_set=JSON.stringify(s);});
+      localStorage.removeItem('birden_nudge_set');q=[];n=0;await Promise.all([_nudgeRefresh(),_nudgeRefresh()]);out.twice=[n,q.length]; // opening asks twice
       return out;});
+    R.askedTwiceSetOnce=r.twice+''==='2,7';
     R.remindersSetTogether=r.first+''==='2,7';R.comingBackChangesNothing=r.back+''==='0,7'&&r.back2+''==='0,7';
     R.setAgainWhenChanged=['lost','time','moved','day'].every(k=>r[k]+''==='2,7');await p.done();},
 ];
 await Promise.all(tests.map(t=>t().catch(e=>errs.push(String(e.stack||e)))));
 const bad=Object.entries(R).filter(([,v])=>v!==true);
 console.log(R);errs.forEach(e=>console.log(e));
-if(bad.length||errs.length||Object.keys(R).length!==12){console.log('FAILED',bad.map(x=>x[0]).join());process.exit(1);}
+if(bad.length||errs.length||Object.keys(R).length!==13){console.log('FAILED',bad.map(x=>x[0]).join());process.exit(1);}
 console.log('all good');

@@ -143,6 +143,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v124: Favourite birds and places in Reflections, side by side with regulars and places, and synced to the account. "Where you've seen it" maps every sighting of a bird.
 - [x] v125: A bird's times spotted, places and history sit together on its card, with a Map button. Places that share a name in different countries stay separate.
 - [x] v126: Smoother on the iPhone: photos load ahead of the scroll, Most likely opens sooner at quiet places, the Live dot rests, and reminders are left alone when nothing changed.
+- [x] v127: Reminders are set once at launch, not twice.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.

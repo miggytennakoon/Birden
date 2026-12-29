@@ -2006,7 +2006,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v126"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v127"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -8372,7 +8372,10 @@ async function onNotifBellTap(){
   openNudgeSheet();
 }
 // On every launch and resume: migrate, then keep the next 7 days topped up.
-async function _nudgeRefresh(){
+// One at a time (v127): opening Birden asks twice, at once and when the location arrives, and the second should see what the first did.
+let _nudgeTurn=Promise.resolve();
+function _nudgeRefresh(){return _nudgeTurn=_nudgeTurn.then(_nudgeCheck).catch(e=>console.warn("[Birden] reminders",e));}
+async function _nudgeCheck(){
   await _nudgeMigrate();
   if(await _nudgeOn()){if(!await _nudgesStand())await scheduleNudges();else window._nudgeAt=loc?{lat:loc.lat,lng:loc.lng}:null;}
   else await Notif.cancel([1001,1002]);
