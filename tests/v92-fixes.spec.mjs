@@ -100,7 +100,7 @@ await shot(page, 'where-uk');
 await page.click('.where-item:has-text("Greater London")');
 const names = () => page.evaluate(() => [...document.querySelectorAll('#ll-cards .bcard-name')].map(x => x.textContent));
 ok('list and count follow the place', (await names()).join() === 'European Robin' && (await page.textContent('#ll-sub')).startsWith('1 species') && (await page.textContent('#s-log')) === '1');
-ok('card shows the sighting from that place', /2025-10-01.*London/.test(await page.evaluate(() => document.querySelector('#ll-cards .bcard-tags').innerText.replace(/\s+/g, ' '))));
+ok('card shows the sighting from that place', /1 Oct 2025.*London/.test(await page.evaluate(() => document.querySelector('#ll-cards .bcard-tags').innerText.replace(/\s+/g, ' '))));
 await shot(page, 'mybirds-filtered');
 await page.evaluate(() => _setLLYr('year'));
 ok('year and place must be the same sighting', (await names()).length === 0 && await page.isVisible('#ll-none'));

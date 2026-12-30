@@ -144,6 +144,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v125: A bird's times spotted, places and history sit together on its card, with a Map button. Places that share a name in different countries stay separate.
 - [x] v126: Smoother on the iPhone: photos load ahead of the scroll, Most likely opens sooner at quiet places, the Live dot rests, and reminders are left alone when nothing changed.
 - [x] v127: Reminders are set once at launch, not twice.
+- [x] v128: The last of the levels is gone. Regions and places are counted from every sighting, milestones show one number, and dates and distances read calmly.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.
@@ -190,7 +191,7 @@ Goal: the app's *behaviour* matches its *words* ("No counts. No timers. Worry le
       Global header readout shows *days outside* instead of raw XP.
 - [x] Kept & celebrate regions — "Places" tile + existing Regions modal/per-region counts.
 - [x] Kept the gentle "go outside" encouragements (quotes, today's invitation).
-- Note: XP/level machinery still exists under the hood (level-up modal, achievement XP
+- Note (the level-up modal and progress line were removed in v128; only each bird's stored `xp` is left): XP/level machinery still exists under the hood (level-up modal, achievement XP
       maths); it's just de-emphasised in the UI. Full removal is optional future work.
 - **Done when:** opening the app rewards *having gone outside*, not *having accumulated points*.
 

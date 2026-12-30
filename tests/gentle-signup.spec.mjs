@@ -25,7 +25,7 @@ const run = async () => {
   };
   const log = (p, i, sci) => p.evaluate(([i, sci]) => { curBird = sci ? { ...POOL.find(b => b.sci === sci) } : { ...POOL[i] }; logBird(); }, [i, sci]);
   const settle = p => p.evaluate(async () => { // close whatever celebrates, like a person would
-    for (let k = 0; k < 6; k++) { await new Promise(r => setTimeout(r, 150)); closeFirstModal(); closeLogged(); document.getElementById('levelup-modal').style.display = 'none'; } });
+    for (let k = 0; k < 6; k++) { await new Promise(r => setTimeout(r, 150)); closeFirstModal(); closeLogged(); } });
   const shown = p => p.evaluate(() => document.getElementById('invite-sheet').classList.contains('open'));
   const total = p => p.evaluate(() => LL.length);
 

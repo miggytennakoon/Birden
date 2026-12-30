@@ -63,7 +63,7 @@ const run = async () => {
   await p.click('#set-hap-sw'); await hits(p);
   await p.evaluate(() => { curBird = { ...POOL[1] }; logBird(); addSighting(); tog(document.querySelector('.chip[data-cat="size"]')); });
   R.switchOffSilent = (await hits(p)) === '' && await p.evaluate(() => localStorage.getItem('birden_haptics') === 'off');
-  await p.evaluate(() => { closeLogged(); document.getElementById('levelup-modal').style.display = 'none'; go('profile'); });
+  await p.evaluate(() => { closeLogged(); go('profile'); });
 
   // Notifications: one reminder a day, chosen in a small sheet. Nothing asked at launch.
   const ids = p => p.evaluate(() => Object.keys(__ln.pend).map(Number).sort());
@@ -113,7 +113,7 @@ const run = async () => {
   p = await open({ ask: true });
   R.notAtLaunch = !(await p.locator('#nudge-sheet').isVisible());
   await p.evaluate(() => { curBird = { ...POOL[0] }; logBird(); });
-  for (let k = 0; k < 10; k++) { await p.waitForTimeout(500); await p.evaluate(() => { closeFirstModal(); closeLogged(); document.getElementById('levelup-modal').style.display = 'none'; }); }
+  for (let k = 0; k < 10; k++) { await p.waitForTimeout(500); await p.evaluate(() => { closeFirstModal(); closeLogged(); }); }
   R.askedAfterFirstBird = await p.locator('#nudge-sheet').isVisible();
   await p.click('#nudge-no');
   await p.evaluate(() => { curBird = { ...POOL[1] }; logBird(); }); await p.waitForTimeout(3000);

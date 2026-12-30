@@ -136,12 +136,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .search-wrap{display:none;}
 .hdr-r{display:none;}
 
-/* ── XP BAR ── */
-.xp-wrap{padding:5px 16px 3px;flex-shrink:0;}
-.xp-row{display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text3);margin-bottom:3px;}
-.xp-track{height:2px;background:var(--bg3);border-radius:99px;overflow:hidden;}
-.xp-fill{height:100%;background:var(--green);border-radius:99px;transition:width .4s ease;}
-
 /* ── MAIN + PANES ── */
 #main{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;overflow:hidden;z-index:1;pointer-events:none;}
 .pane{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:76px;padding-bottom:calc(160px + env(safe-area-inset-bottom,0px));display:none;pointer-events:auto;}
@@ -1297,12 +1291,6 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
   <!-- DISCOVER -->
   <div id="p-discover" class="pane active">
 
-    <!-- Presence bar (2b): leads with noticing, not XP -->
-    <div class="xp-wrap">
-      <div class="xp-row"><span id="xp-lbl"></span><span><span id="xp-count">0</span> species · <span id="xp-pts">0</span> days outside</span></div>
-      <div class="xp-track"><div id="xp-fill" class="xp-fill" style="width:0%"></div></div>
-    </div>
-
     <div class="app-tagline">Notice more. Worry less.</div><div id="personal-insight" style="font-size:0.8125rem;font-style:italic;color:var(--text3);padding:2px 16px 0;"></div>
     <div id="offline-banner">You're offline — radar unavailable. <strong>Your bird list still works.</strong></div>
 
@@ -1516,7 +1504,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
     <div class="stats-row" style="margin-bottom:0">
       <div class="stat-box"><div id="ps-days" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Days outside</div></div>
       <div class="stat-box"><div id="ps-b" class="stat-val" style="color:var(--green)">0</div><div class="stat-lbl">Species</div></div>
-      <div class="stat-box"><div id="ps-reg" class="stat-val" style="color:var(--blue)">0</div><div class="stat-lbl">Places</div></div>
+      <div class="stat-box"><div id="ps-reg" class="stat-val" style="color:var(--blue)">0</div><div class="stat-lbl">Regions</div></div>
     </div>
     <div id="prof-thismonth" style="text-align:center;font-size:0.8125rem;color:var(--text3);margin-top:8px;min-height:15px;"></div>
 
@@ -1712,16 +1700,6 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 </div>
 
 
-<!-- LEVEL UP MODAL -->
-<div id="levelup-modal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);align-items:center;justify-content:center;animation:fade-in .2s ease">
-  <div style="background:var(--surface);border-radius:24px;padding:36px 28px;text-align:center;max-width:300px;width:90%;box-shadow:var(--shadow-lg);position:relative">
-    <div id="lu-confetti" class="confetti-wrap" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:24px"></div>
-    <div style="font-size:3rem;font-weight:800;color:var(--green);line-height:1;margin-bottom:4px" id="lu-level">2</div>
-    <div style="font-size:0.75rem;font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase">Observer</div>
-    <div style="font-size:0.8125rem;color:var(--text2);margin-bottom:20px" id="lu-msg">You're getting serious about this.</div>
-    <button onclick="document.getElementById('levelup-modal').style.display='none'" style="background:var(--green);color:#fff;border:none;border-radius:12px;padding:10px 28px;font-size:0.875rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Keep going</button>
-  </div>
-</div>
 <!-- ENDEMICS -->
 <div id="end-modal" class="overlay" onclick="if(event.target===this)closeEndemics()">
   <div class="sheet">
@@ -2006,7 +1984,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v127"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v128"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2379,17 +2357,17 @@ const ACH=[
   {id:65,name:"Regular",desc:"Log on 7 different days",icon:"7d",fam:"days",n:7,chk:()=>_daysOutsideSet().size>=7},
   {id:66,name:"Devoted",desc:"Log birds on 30 different days",icon:"30d",fam:"days",n:30,chk:()=>_daysOutsideSet().size>=30},
   // ── PLACES LADDER (fam:places) ──
-  {id:54,name:"Local Explorer",desc:"Log birds at 3 different locations",icon:"3·",fam:"places",n:3,chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=3},
-  {id:55,name:"Wanderer",desc:"Log birds at 10 different locations",icon:"10·",fam:"places",n:10,chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=10},
-  {id:56,name:"Birding Far from Home",desc:"Log birds at 20 different locations",icon:"20·",fam:"places",n:20,chk:(b)=>new Set(b.map(x=>x.city).filter(Boolean)).size>=20},
+  {id:54,name:"Local Explorer",desc:"Log birds at 3 different locations",icon:"3·",fam:"places",n:3,chk:(b,f,been)=>been.places>=3},
+  {id:55,name:"Wanderer",desc:"Log birds at 10 different locations",icon:"10·",fam:"places",n:10,chk:(b,f,been)=>been.places>=10},
+  {id:56,name:"Birding Far from Home",desc:"Log birds at 20 different locations",icon:"20·",fam:"places",n:20,chk:(b,f,been)=>been.places>=20},
   // ── REGIONS LADDER (fam:regions) ──
-  {id:101,name:"Region Hopper",desc:"Birded in 3 different regions",icon:"3r",fam:"regions",n:3,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=3},
-  {id:102,name:"Province Explorer",desc:"Birded in 5 different regions",icon:"5r",fam:"regions",n:5,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=5},
-  {id:103,name:"Districts Done",desc:"Birded in 10 different regions",icon:"10r",fam:"regions",n:10,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean)).size>=10},
+  {id:101,name:"Region Hopper",desc:"Birded in 3 different regions",icon:"3r",fam:"regions",n:3,chk:(b,f,been)=>been.regions>=3},
+  {id:102,name:"Province Explorer",desc:"Birded in 5 different regions",icon:"5r",fam:"regions",n:5,chk:(b,f,been)=>been.regions>=5},
+  {id:103,name:"Districts Done",desc:"Birded in 10 different regions",icon:"10r",fam:"regions",n:10,chk:(b,f,been)=>been.regions>=10},
   // ── COUNTRIES LADDER (fam:countries) ──
-  {id:104,name:"Two Countries",desc:"Birded in 2 different countries",icon:"2c",fam:"countries",n:2,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=2},
-  {id:105,name:"World Birder",desc:"Birded in 5 different countries",icon:"5c",fam:"countries",n:5,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=5},
-  {id:106,name:"Global Lister",desc:"Birded in 10 different countries",icon:"10c",fam:"countries",n:10,chk:(b)=>new Set(b.map(x=>x.isoSubdivision).filter(Boolean).map(c=>c.split('-')[0])).size>=10},
+  {id:104,name:"Two Countries",desc:"Birded in 2 different countries",icon:"2c",fam:"countries",n:2,chk:(b,f,been)=>been.countries>=2},
+  {id:105,name:"World Birder",desc:"Birded in 5 different countries",icon:"5c",fam:"countries",n:5,chk:(b,f,been)=>been.countries>=5},
+  {id:106,name:"Global Lister",desc:"Birded in 10 different countries",icon:"10c",fam:"countries",n:10,chk:(b,f,been)=>been.countries>=10},
   // ── BIRDS IN ONE DAY LADDER (fam:oneDay) ──
   {id:57,name:"Flock Member",desc:"Log 3 birds in one day",icon:"3/d",fam:"oneDay",n:3,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=_localDay(x.date);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=3);}},
   {id:58,name:"An Attentive Day",desc:"Log 10 birds in one day",icon:"10/d",fam:"oneDay",n:10,chk:(b)=>{const d={};b.forEach(x=>{if(x.date){const k=_localDay(x.date);d[k]=(d[k]||0)+1;}});return Object.values(d).some(v=>v>=10);}},
@@ -4599,7 +4577,7 @@ function buildRadarFromCache(){
     window._rareAlertBird=null;
     if(rareNearby){
       const poolM=POOL.find(b=>b.sci===rareNearby.sciName);
-      const distStr=rareNearby._km<1?`${Math.round(rareNearby._km*1000)}m`:`${rareNearby._km.toFixed(1)}km`;
+      const distStr=_kmWords(rareNearby._km).toLowerCase();
       document.getElementById("rare-alert-title").textContent=`Rare: ${rareNearby.comName} spotted ${distStr} away`;
       document.getElementById("rare-alert-sub").textContent=`A lovely one to go and see`;
       rareEl.classList.add("show");
@@ -4625,7 +4603,7 @@ function buildRadarFromCache(){
       else if(daysAgo<1){dotCls="r-fresh-today";seenLabel=minsAgo<60?`${minsAgo}m ago`:`${Math.round(minsAgo/60)}h ago`;}
       else if(daysAgo<7){dotCls="r-fresh-week";seenLabel=`${Math.round(daysAgo)}d ago`;}
       else{dotCls="r-fresh-week";seenLabel=`${Math.round(daysAgo)}d ago`;}
-      const distStr=s._km<1?`${Math.round(s._km*1000)}m`:`${s._km.toFixed(1)}km`;
+      const distStr=_kmWords(s._km);
       const rarLabel={common:"Common",uncommon:"Uncommon",rare:"Rare"}[shown];
       const rarClass="rpill-"+shown;
       const card=document.createElement("div");
@@ -4681,6 +4659,8 @@ function buildRadarFromCache(){
 }
 
 function rareAlertClick(){if(window._rareAlertBird)openDet(window._rareAlertBird);}
+// Only a rough place is used for nearby birds, so a distance is never given in metres (v128).
+const _kmWords=km=>km<1?"Under 1 km":`${Math.round(km)} km`;
 function radarDistKm(lat2,lng2){
   if(!loc||lat2==null||lng2==null)return 9999;
   const R=6371,dLat=(lat2-loc.lat)*Math.PI/180,dLon=(lng2-loc.lng)*Math.PI/180;
@@ -4922,13 +4902,6 @@ async function _idLoadExtras(){
   if(ov&&ov.classList.contains("open"))soSearch(document.getElementById("so-input")?.value||""); // results appear without retyping
 }
 
-function distLabel(b){
-  if(!loc||!b.lat||!b.lng)return null;
-  const R=6371,dLat=(b.lat-loc.lat)*Math.PI/180,dLon=(b.lng-loc.lng)*Math.PI/180;
-  const a=Math.sin(dLat/2)**2+Math.cos(loc.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;
-  const km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-  return km<1?`${Math.round(km*1000)}m`:`${km.toFixed(1)}km`;
-}
 function daysAgo(dt){
   if(!dt)return null;
   const d=Math.round((_parseDay(_localDay())-_parseDay(dt.split(" ")[0]))/86400000);
@@ -6042,9 +6015,6 @@ async function deleteBird(key){
 
 let _loggedBird=null;
 function showLogged(bird,isBotd,awardedXp){
-  // Check for level up
-  const _curXp=LL.reduce((s,b)=>s+(b.xp||20),0);
-  checkLevelUp(_curXp-awardedXp, _curXp);
   // First bird ever? Show a gentle celebration (confetti only here, and
   // only when the device hasn't asked for reduced motion — 2h).
   if(LL.length===1){
@@ -6841,7 +6811,7 @@ function _placesPick(h){
   document.getElementById("pl-sheet").hidden=false;
   document.getElementById("pl-name").textContent=h.name;_heartShow();
   const km=radarDistKm(h.lat,h.lng);
-  document.getElementById("pl-km").textContent=[!loc||loc.lat==null?"":km<1?"Under 1 km away":`${km<10?km.toFixed(1):Math.round(km)} km away`,
+  document.getElementById("pl-km").textContent=[!loc||loc.lat==null?"":`${_kmWords(km)} away`,
     _pl.from===h.id&&!_spotSpecies(h)?"You haven't logged a bird here yet":""].filter(Boolean).join(" · "); // the second only from Reflections (v124)
   _placesDraw();
   const m=_pl.map,q=m.latLngToContainerPoint([h.lat,h.lng]),size=m.getSize(),free=size.y-document.getElementById("pl-sheet").offsetHeight;
@@ -7455,10 +7425,11 @@ function toggleDiscoveries(){
   buildReflections();
 }
 window.toggleDiscoveries=toggleDiscoveries;
-function _famNow(fam){
-  const subs=LL.map(x=>x.isoSubdivision).filter(Boolean);
-  return {species:LL.length,days:_daysOutsideSet().size,places:new Set(LL.map(x=>x.city).filter(Boolean)).size,
-    regions:new Set(subs).size,countries:new Set(subs.map(c=>c.split("-")[0])).size}[fam]??null;
+function _famNow(fam,been){
+  const most=l=>Math.max(0,...l),byDay=new Map();
+  if(fam==="oneDay")LL.forEach(b=>{if(b.date)byDay.set(_day(b.date),(byDay.get(_day(b.date))||0)+1);});
+  return {species:()=>LL.length,days:()=>_daysOutsideSet().size,endemics:()=>LL.filter(b=>b.endemic).length,
+    oneDay:()=>most([...byDay.values()]),returning:()=>most(LL.map(b=>new Set(_allSightingDates(b)).size))}[fam]?.()??been[fam]??null;
 }
 function _mchip(a,label){
   return `<div class="milestone-chip" onclick="_milestoneTap(${a.id})" style="display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:0.8125rem;color:var(--text);cursor:pointer;">
@@ -7522,7 +7493,7 @@ function dismissRecap(){
 }
 
 function buildReflections(){
-  const earned=ACH.filter(a=>a.chk(LL,FL));
+  const been=_beenTo(LL.flatMap(_sightingPlaces)),earned=ACH.filter(a=>a.chk(LL,FL,been));
   // Monthly recap — previous month, shown only during the first 7 days of a new month.
   const rcEl=document.getElementById("reflect-recap");
   if(rcEl){
@@ -7570,8 +7541,8 @@ function buildReflections(){
       if(!inFam.length)return null;
       const top=inFam.reduce((best,a)=>((a.n||0)>(best.n||0)?a:best));
       const unit=_FAM_UNIT[fam];
-      const now=_famNow(fam); // the real count, so it matches the header and Profile
-      const label=unit?`${now!=null?Math.max(now,top.n):top.n} ${unit} · ${top.name}`:top.name;
+      const now=_famNow(fam,been); // the real count, so it matches the header and Profile
+      const label=unit?`${now!=null?Math.max(now,top.n):top.n} ${unit}`:top.name; // a rung's name says another number ("4 countries · Two Countries"), so it's left out (v128)
       return {a:top,label};
     }).filter(Boolean);
     discoveries=earned.filter(a=>a.fam==="discoveries");
@@ -7830,9 +7801,7 @@ function _seenList(b){ // newest first
     .sort((x,y)=>y.day.localeCompare(x.day));
 }
 function _seenSub(b){ // under "Times spotted": when it began, and how many places
-  const {first}=_timesSeen(b),seen=[]; // two places can share a name (v125)
-  _seenList(b).filter(x=>x.place).sort((x,y)=>!!y.cc-!!x.cc).forEach(x=>{if(!seen.some(y=>_plain(y.place)===_plain(x.place)&&(!x.cc||!y.cc||x.cc===y.cc)&&!_apart(x.g,y.g)))seen.push(x);});
-  const places=seen.length;
+  const {first}=_timesSeen(b),places=_placesIn(_seenList(b));
   return [first?`Since ${_parseDay(first).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}`:"",places?`${places} place${places===1?"":"s"}`:""].filter(Boolean).join(" · ")||"In your bird list";
 }
 function _seenOpen(){
@@ -7869,26 +7838,18 @@ function _llHead(){ // the top of My Birds, when it's about one bird or a favour
     +(more>0?`<p class="seen-note">And ${more} more sighting${more===1?"":"s"}, saved without the details.</p>`:"");
 }
 function updateUI(){const _el=id=>{const e=document.getElementById(id);return e||{textContent:null,innerHTML:null,style:{},classList:{add:()=>{},remove:()=>{},toggle:()=>{}}};};
-  const xp=LL.reduce((s,b)=>s+(b.xp||20),0);
-  const lv=Math.floor(xp/100)+1,xi=xp%100;
   const _daysOut=_daysOutsideSet().size;
-  _el("xp-lbl").textContent="";
-  _el("xp-count").textContent=LL.length;
-  _el("xp-pts").textContent=_daysOut;
-  _el("xp-fill").style.width=`${xi}%`;
   // Presence-based header pill (rank removed): username when signed in, else days outside.
   _el("lv-badge").textContent=(sbUser&&sbProfile)?sbProfile.username:(_daysOut?`${_daysOut} day${_daysOut===1?"":"s"} out`:"New here");
   // Stats filtered by year if pill is set
   const fLL=_filteredLL();
-  const fxp=fLL.reduce((s,b)=>s+(b.xp||20),0);
   const yearSuffix=_llYrFilter==="year"?" this year":"";
   _el("ll-sub").textContent=`${fLL.length} species${yearSuffix}`;
   _el("ll-sub").title=_where?_where.label:"";
   _el("s-log").textContent=fLL.length;
   _el("s-end").textContent=fLL.filter(b=>b.endemic).length;
-  _el("s-xp").textContent=fxp;
   _el("s-reg").textContent=_where?new Set(fLL.flatMap(b=>_whereHits(b).map(x=>x.p.region)).filter(Boolean)).size
-    :new Set(fLL.map(b=>b.isoSubdivision).filter(v=>v!=null&&v!==undefined&&v!=="")).size;
+    :_beenTo(fLL.flatMap(_whereHits)).regions; // every sighting, not just each bird's latest (v128)
   updateLL();_llHead();
   // Reflections (2d) — quiet timeline + earned milestones only
   // Show swipe hint on first visit
@@ -7900,10 +7861,9 @@ if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElemen
   // 2b — profile leads with presence (days outside) and exploration (places),
   // not XP or rank. Days outside = distinct calendar days with a sighting.
   const daysOutside=_daysOutsideSet().size;
-  const placesCount=new Set(LL.map(b=>b.isoSubdivision).filter(v=>v!=null&&v!=="")).size;
   _el("ps-days").textContent=daysOutside;
   _el("ps-b").textContent=LL.length;
-  _el("ps-reg").textContent=placesCount;
+  _el("ps-reg").textContent=_beenTo(LL.flatMap(_sightingPlaces)).regions;
   // Quiet current-month-so-far note.
   const _nowD=new Date();const _tm=_monthRecap(_nowD.getFullYear(),_nowD.getMonth());
   _el("prof-thismonth").textContent=_tm.days?`This month: ${_tm.days} day${_tm.days===1?"":"s"} outside`:"";
@@ -7941,7 +7901,7 @@ function updateLL(){
       const card=document.createElement("div");card.className="bcard";
       card.appendChild(makeThumb(b));
       const bd=document.createElement("div");bd.className="bcard-body";
-      bd.innerHTML=`<div class="bcard-name">${escapeHTML(b.name)}</div><div class="bcard-tags"><span class="btag">${escapeHTML(at.date||"")}</span>${at.city?`<span class="btag">${escapeHTML(at.city)}</span>`:""} ${b.endemic?`<span class="btag">Endemic</span>`:""} ${(b.count||1)>1?`<span class="btag">${b.count}×</span>`:""}</div>${b.note?`<div class="bcard-note" style="font-size:0.8125rem;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${_escNote(b.note)}”</div>`:""}`;
+      bd.innerHTML=`<div class="bcard-name">${escapeHTML(b.name)}</div><div class="bcard-tags">${at.date?`<span class="btag">${escapeHTML(_dayWords(at.date))}</span>`:""}${at.city?`<span class="btag">${escapeHTML(at.city)}</span>`:""} ${b.endemic?`<span class="btag">Endemic</span>`:""} ${(b.count||1)>1?`<span class="btag">${b.count}×</span>`:""}</div>${b.note?`<div class="bcard-note" style="font-size:0.8125rem;color:var(--text2);font-style:italic;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">“${_escNote(b.note)}”</div>`:""}`;
       card.appendChild(bd);
       const rt=document.createElement("div");rt.className="bcard-right";
       if(rc)rt.innerHTML=`<div class="rpip ${rc.c}">${rc.l}</div>`;
@@ -7992,7 +7952,7 @@ function updateLL(){
       th.appendChild(delB);gc.appendChild(th);
       const at=_shownAt(b);
       const gbody=document.createElement("div");gbody.className="gc-body";
-      gbody.innerHTML=`<div class="gc-name">${escapeHTML(b.name)}</div><div class="gc-sub">${escapeHTML(at.date||"")}${at.city?" · "+escapeHTML(at.city):""}</div>`;
+      gbody.innerHTML=`<div class="gc-name">${escapeHTML(b.name)}</div><div class="gc-sub">${escapeHTML([at.date&&_dayWords(at.date),at.city].filter(Boolean).join(" · "))}</div>`;
       gc.appendChild(gbody);
       gc.onclick=()=>openDet(b);
       gr.appendChild(gc);
@@ -8455,8 +8415,6 @@ function checkDailyChallenge(type){
 }
 initBotd();
 buildRender();
-const LEVEL_NAMES=["Fledgling","Observer","Spotter","Watcher","Field Birder","Lister","Twitcher","Naturalist","Ornithologist","Master Birder"];
-updateUI();
 buildMissions();
 _prefetchSpeciesCodes(); // background-load eBird species codes (for eBird links and lookups)
 
@@ -8769,7 +8727,7 @@ function _inviteDue(){
 function _momentOpen(){ // anything on screen we must not interrupt
   if(document.hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||""))return true;
   if(document.querySelector(".overlay.open,.modal.open,#first-modal.open,#logged-modal.open,#auth-modal.open,#det-modal.open,#ai-modal.open,#onboarding.show,#search-overlay.open,#places.open"))return true;
-  return ["levelup-modal"].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=="none";});
+  return false;
 }
 let _inviteT=null;
 function _inviteAfterLog(){
@@ -9570,7 +9528,7 @@ function _aroundCard(line,spots){
     +(spots.length&&line?`<div class="around-line">${escapeHTML(line)}</div>`:"")
     +(spots.length?`<div class="around-spots">${spots.map(p=>
       `<button type="button" class="around-spot" data-lat="${p.lat}" data-lng="${p.lng}" data-name="${escapeHTML(p.name)}" onclick="_openSpot(this.dataset)" aria-label="${escapeHTML(p.name)}, open in Google Maps">
-        <span class="around-txt"><span class="around-name">${escapeHTML(p.name)}</span><span class="around-meta">${p.km<1?"Under 1":Math.round(p.km)} km away · ${_daysAgo(p.age)}</span></span>
+        <span class="around-txt"><span class="around-name">${escapeHTML(p.name)}</span><span class="around-meta">${_kmWords(p.km)} away · ${_daysAgo(p.age)}</span></span>
         <span class="around-go">${_CHEV}</span></button>`).join("")}</div>
       <div class="around-credit">Public hotspots from eBird.org</div>`:"");
 }
@@ -9926,6 +9884,7 @@ const _UK_COUNTY={"bradford":"West Yorkshire","calderdale":"West Yorkshire","kir
 function _placeOf(o){
   const iso=String(o?.isoSubdivision||""),cc=iso.split("-")[0].toUpperCase();
   if(!/^[A-Z]{2}$/.test(cc))return {cc:"",region:"",label:"Unknown place"};
+  const code=cc!=="GB"&&iso.includes("-")?iso:""; // an eBird import can have a code with no name: enough to tell regions apart
   let label=o.subdivisionLabel||_REGION_NAMES[iso]||(iso.includes("-")?iso.slice(3):"");
   if(/^[A-Z0-9]{1,3}$/.test(label.trim())||/^[A-Z]{2}-/.test(label))label=""; // never a bare code like "23" or "ENG" (v106)
   if(cc==="GB"){
@@ -9933,7 +9892,25 @@ function _placeOf(o){
     label=_LONDON.test(bare)?"Greater London":_UK_COUNTY[label.toLowerCase()]||label;
     return {cc,region:label.toLowerCase(),label:label||_countryName(cc)}; // no county: the region stays empty
   }
-  return {cc,region:iso.includes("-")&&label?iso:"",label:label||_countryName(cc)};
+  return {cc,code,region:label?code:"",label:label||_countryName(cc)};
+}
+// How many places, regions and countries some sightings cover (v128). Every sighting counts, not just a bird's latest.
+// A country with no region known counts as one, like Singapore.
+const _regKey=p=>p.region||p.code||"";
+function _beenTo(xs){
+  const by=new Map();
+  xs.forEach(({p})=>{if(!p.cc)return;if(!by.has(p.cc))by.set(p.cc,new Set());const k=_regKey(p);if(k)by.get(p.cc).add(k);});
+  return {countries:by.size,regions:[...by.values()].reduce((n,s)=>n+Math.max(1,s.size),0),
+    places:_placesIn(xs.map(({p,g,city})=>({g,cc:p.cc,place:city})))};
+}
+// Different places among {place,cc,g}. Two can share a name: another country, or too far apart (v125).
+function _placesIn(l){
+  const by=new Map();let n=0;
+  l.filter(x=>x.place).sort((x,y)=>!!y.cc-!!x.cc).forEach(x=>{
+    const k=_plain(x.place),same=by.get(k)||[];
+    if(!same.some(y=>(!x.cc||!y.cc||x.cc===y.cc)&&!_apart(x.g,y.g))){same.push(x);by.set(k,same);n++;}
+  });
+  return n;
 }
 var _dispCC=null;
 function _countryName(cc){
@@ -9949,7 +9926,7 @@ function _sightingPlaces(b){
   const hs=b.history?.length?b.history:[b];
   const at=o=>o.lat!=null&&o.lng!=null&&isFinite(o.lat)&&isFinite(o.lng)?{lat:+o.lat,lng:+o.lng}:null;
   const bp=_placeOf(b),moved=h=>{const p=h.isoSubdivision&&b.isoSubdivision?_placeOf(h):null;return !!p&&(p.cc!==bp.cc||p.region!==bp.region)||_apart(at(h),at(b));};
-  return hs.map(h=>{const same=hs.length===1||(h.city&&h.city===b.city&&!moved(h));return {h,p:_placeOf(h.isoSubdivision?h:same?b:h),g:at(h)||(same?at(b):null)};}); // g: where it was, if saved
+  return hs.map(h=>{const same=hs.length===1||(h.city&&h.city===b.city&&!moved(h));return {h,p:_placeOf(h.isoSubdivision?h:same?b:h),g:at(h)||(same?at(b):null),city:h.city||(hs.length===1?b.city:"")||""};}); // g: where it was, if saved
 }
 // _where is a country or region {cc,region?,label}, or one favourite place {spot,label} (v124).
 const _SPOT_KM=2; // a sighting this close to a favourite place's pin was at that place
@@ -9965,7 +9942,8 @@ function _atSpot(x,s){
 const _spotCC=s=>/^[A-Z]{2}(-|$)/.test(s.code||"")?s.code.slice(0,2):"";
 const _spotSpecies=s=>LL.filter(b=>_sightingPlaces(b).some(x=>_atSpot(x,s))).length;
 const _inWhere=x=>!_where||(_where.spot?_atSpot(x,_where.spot):x.p.cc===_where.cc&&(_where.region==null||x.p.region===_where.region));
-const _inYear=h=>_llYrFilter!=="year"||(!!h.date&&_parseDay(h.date).getFullYear()===new Date().getFullYear());
+const _thisYear=h=>!!h.date&&_parseDay(h.date).getFullYear()===new Date().getFullYear();
+const _inYear=h=>_llYrFilter!=="year"||_thisYear(h);
 const _whereHits=b=>_sightingPlaces(b).filter(x=>_inWhere(x)&&_inYear(x.h.date?x.h:{date:b.date}));
 // The date and place to print on a card: with a place chosen, the latest sighting there.
 function _shownAt(b){
@@ -10163,25 +10141,6 @@ async function saveSightingEdit(key,idx,row){
   if(sbUser&&supa)syncSightingsToCloud();
   if(place&&!place.region&&navigator.onLine)setTimeout(()=>{try{_backfillRegions();}catch(_){}},1500);
   toast(place?"Place updated":"Date updated");
-}
-
-const LU_MESSAGES=["Every expert was once a beginner.","The forest is starting to know you.","You're getting serious about this.","Real dedication. The birds notice.","You see what others walk past.","A true field naturalist in the making.","The rarest bird is the one you're becoming."];
-
-function getLevelName(lv){return LEVEL_NAMES[Math.min(lv-1,LEVEL_NAMES.length-1)];}
-
-function checkLevelUp(oldXp, newXp){
-  const oldLv=Math.floor(oldXp/100)+1;
-  const newLv=Math.floor(newXp/100)+1;
-  if(newLv<=oldLv)return;
-  // Level up!
-  const modal=document.getElementById("levelup-modal");
-  document.getElementById("lu-level").textContent=getLevelName(newLv);
-  document.getElementById("lu-msg").textContent=LU_MESSAGES[newLv%LU_MESSAGES.length]||"Level up!";
-  // No confetti here — level-ups are marked with a calm modal only (2h).
-  const wrap=document.getElementById("lu-confetti");
-  if(wrap)wrap.innerHTML="";
-  modal.style.display="flex";
-  setTimeout(()=>{if(modal.style.display==="flex")modal.style.display="none";},4000);
 }
 
 function onDescribeInput(q){
@@ -10954,8 +10913,6 @@ function openRegionsModal(){
 
 function _renderRegionsModal(){
   const listEl=document.getElementById('regions-list');
-  const curYear=new Date().getFullYear();
-  const filtLL=_regYrFilter==='year'?LL.filter(b=>b.date&&_parseDay(b.date).getFullYear()===curYear):LL;
 
   // Year pills
   listEl.innerHTML=`<div class="yr-pill-row" style="padding:0 18px;margin-bottom:16px;">
@@ -10963,16 +10920,19 @@ function _renderRegionsModal(){
     <button class="yr-pill yr-pill-sm${_regYrFilter==='year'?' active':''}" onclick="_regYrFilter='year';_renderRegionsModal()">This Year</button>
   </div>`;
 
-  // Group by country, then region
-  const countryMap=new Map(); // cc -> Map<isoCode, count>
-  const _regionLabels={};     // isoCode -> readable label (for GB counties etc.)
-  filtLL.forEach(b=>{
-    if(!b.isoSubdivision)return;
-    const cc=b.isoSubdivision.split('-')[0].replace(/[^A-Za-z0-9]/g,''); // used in element ids
-    if(!countryMap.has(cc))countryMap.set(cc,new Map());
-    const rm=countryMap.get(cc);
-    rm.set(b.isoSubdivision,(rm.get(b.isoSubdivision)||0)+1);
-    if(b.subdivisionLabel&&!_regionLabels[b.isoSubdivision])_regionLabels[b.isoSubdivision]=b.subdivisionLabel;
+  // Group by country, then region. A bird counts once in every region it was seen in (v128).
+  const countryMap=new Map(); // cc -> {n: species, regs: Map(region -> {label,n})}
+  LL.forEach(b=>{
+    const here=new Map();
+    _sightingPlaces(b).forEach(({h,p})=>{
+      if(!p.cc||(_regYrFilter==='year'&&!_thisYear(h.date?h:{date:b.date})))return;
+      if(!here.has(p.cc))here.set(p.cc,new Map());
+      const k=_regKey(p);here.get(p.cc).set(k,p.region?p.label:k?_REGION_NAMES[k]||k.slice(3):"");
+    });
+    here.forEach((regs,cc)=>{
+      const c=countryMap.get(cc)||{n:0,regs:new Map()};countryMap.set(cc,c);c.n++;
+      regs.forEach((label,k)=>{const r=c.regs.get(k)||{label,n:0};r.n++;c.regs.set(k,r);});
+    });
   });
 
   if(countryMap.size===0){
@@ -10983,14 +10943,10 @@ function _renderRegionsModal(){
 
   const autoExpand=countryMap.size===1;
   // Sort countries by species count (most first)
-  const _countriesSorted=[...countryMap.entries()].sort((a,b)=>
-    filtLL.filter(x=>x.isoSubdivision&&x.isoSubdivision.split('-')[0]===b[0]).length-
-    filtLL.filter(x=>x.isoSubdivision&&x.isoSubdivision.split('-')[0]===a[0]).length);
-  _countriesSorted.forEach(([cc,regionMap])=>{
-    const flag=_REGION_FLAGS[cc]||'';
-    const countryName=_COUNTRY_NAMES[cc]||cc;
-    const speciesSeen=filtLL.filter(b=>b.isoSubdivision&&b.isoSubdivision.split('-')[0]===cc).length;
-    const cBarId=`cbar-${cc}`;const cTxtId=`ctxt-${cc}`;
+  const _countriesSorted=[...countryMap.entries()].sort((a,b)=>b[1].n-a[1].n);
+  _countriesSorted.forEach(([cc,{n:speciesSeen,regs}])=>{
+    const flag=_flagOf(cc);
+    const countryName=_countryName(cc);
 
     const section=document.createElement('div');section.className='reg-country-section';
 
@@ -11000,7 +10956,7 @@ function _renderRegionsModal(){
       <span style="font-size:1.5rem;line-height:1;">${flag}</span>
       <div style="flex:1;min-width:0;">
         <div style="font-size:0.875rem;font-weight:700;color:var(--text);font-family:'DM Sans',sans-serif;">${escapeHTML(countryName)}</div>
-        <div id="${cTxtId}" style="font-size:0.8125rem;color:var(--text3);margin-top:1px;">${speciesSeen} species</div>
+        <div style="font-size:0.8125rem;color:var(--text3);margin-top:1px;">${speciesSeen} species</div>
       </div>
       <button class="reg-arr" id="rarr-${cc}" aria-label="expand">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -11009,20 +10965,18 @@ function _renderRegionsModal(){
     // Region body (hidden by default unless single country)
     const body=document.createElement('div');body.className='reg-country-body'+(autoExpand?' open':'');
 
-    // Build region rows (sorted by count desc)
-    const sortedRegions=[...regionMap.entries()].sort((a,b)=>b[1]-a[1]);
-    sortedRegions.forEach(([code,count])=>{
-      // Use static lookup first; API names will update asynchronously
-      const humanName=_regionLabels[code]||_REGION_NAMES[code]||code.split('-').slice(1).join('-')||_countryName(code);
-      const rBarId=`rbar-${code.replace(/[^a-z0-9]/gi,'_')}`;
-      const rTxtId=`rtxt-${code.replace(/[^a-z0-9]/gi,'_')}`;
-      const rNameId=`rname-${code.replace(/[^a-z0-9]/gi,'_')}`;
+    // Build region rows (sorted by count desc, "Region not known" last)
+    const sortedRegions=[...regs.entries()].sort((a,b)=>(!a[0]-!b[0])||b[1].n-a[1].n),nameEls=new Map();
+    sortedRegions.forEach(([code,{label,n}])=>{
+      // Use the saved name first; API names will update asynchronously
+      const humanName=label||(regs.size>1?'Region not known':countryName);
       const row=document.createElement('div');row.className='reg-region-row';
       row.innerHTML=`
         <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px;">
-          <div id="${rNameId}" style="font-size:0.875rem;font-weight:600;color:var(--text);font-family:'DM Sans',sans-serif;">${escapeHTML(humanName)}</div>
-          <div id="${rTxtId}" style="font-size:0.8125rem;color:var(--text3);flex-shrink:0;margin-left:10px;">${count} species</div>
+          <div class="reg-name" style="font-size:0.875rem;font-weight:600;color:var(--text);font-family:'DM Sans',sans-serif;">${escapeHTML(humanName)}</div>
+          <div style="font-size:0.8125rem;color:var(--text3);flex-shrink:0;margin-left:10px;">${n} species</div>
         </div>`;
+      nameEls.set(code,row.querySelector('.reg-name'));
       body.appendChild(row);
     });
 
@@ -11030,10 +10984,7 @@ function _renderRegionsModal(){
     _fetchSubnationalNames(cc).then(nameMap=>{
       if(!nameMap||!Object.keys(nameMap).length)return;
       sortedRegions.forEach(([code])=>{
-        if(nameMap[code]){
-          const nameEl=document.getElementById(`rname-${code.replace(/[^a-z0-9]/gi,'_')}`);
-          if(nameEl)nameEl.textContent=nameMap[code];
-        }
+        if(code&&nameMap[code])nameEls.get(code).textContent=nameMap[code];
       });
     });
 
@@ -11080,6 +11031,8 @@ function buildColorRow(containerId){
     row.appendChild(b);
   });
 }
+// The first count waits for everything above: it needs the region names and the place rules (v128).
+updateUI();
 </script>
 <!-- FULLSCREEN SEARCH OVERLAY -->
 <div id="search-overlay">

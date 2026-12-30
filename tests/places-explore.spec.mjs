@@ -110,7 +110,7 @@ await ready(p); await p.waitForTimeout(400);
 R.latelyFirst = (await list(p)).tab === 'Seen lately' && eq(await p.locator('#pl-tabs button').allInnerTexts(), ['Seen lately', 'Most likely', 'Rarest']);
 await p.click('#pl-t-likely');
 const likely = await list(p), box = () => p.evaluate(() => JSON.stringify([document.getElementById('pl-sheet').getBoundingClientRect(), _pl.map.getCenter()]));
-R.head = (await p.locator('#pl-name').innerText()) === 'Gurney Bay' && /^\d\.\d km away$/.test(await p.locator('#pl-km').innerText());
+R.head = (await p.locator('#pl-name').innerText()) === 'Gurney Bay' && /^\d+ km away$/.test(await p.locator('#pl-km').innerText());
 R.likelyOrder = likely.tab === 'Most likely' && eq(likely.names, ['Little Egret', 'Asian Glossy Starling', 'Collared Kingfisher', 'Brahminy Kite']) && eq(likely.subs.slice(0, 3), [10, 9, 8].map(n => `Seen on ${n} of the last 10 days people visited`)) && /good chance/.test(likely.note);
 R.atMostFourAtOnce = p.peak <= 4;
 const pinAt = await p.evaluate(() => { const a = document.querySelector('.pl-pin.on').getBoundingClientRect(), s = document.getElementById('pl-sheet').getBoundingClientRect(); return a.top > 60 && a.bottom < s.top; });

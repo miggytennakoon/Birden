@@ -4,20 +4,20 @@
 > conversations about ideas, features, strategy, and code can start fully informed.
 > Companion files: `BLUEPRINT.md` (the phased roadmap) and `index.html` (the app — identical
 > to the newest `birden_vNN.html`; the number is in the "Newest version" row of section 0).
-> Last refreshed 28 Dec 2026.
+> Last refreshed 30 Dec 2026.
 > **Short on time? Read section 0.** It says where things stand and what is left.
 > If this file and the code ever disagree, the code wins — but tell the human.
 
 ---
 
-## 0. Where we are (28 Dec 2026): start here
+## 0. Where we are (30 Dec 2026): start here
 
 **In one line:** the app is close to ready for a few friends to try; the App Store comes after that.
 
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v127**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v128**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v126**, run from Xcode (seen in the owner's Xcode log, 29 Dec 2026: all seven reminders set in one request, which is new in v126). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,19 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v128 (the last of the levels, places counted properly, 30 Dec 2026)**
+  - **Levels are gone:** the level-up pop-up, its names and messages, and the whole line at the top of Discover. Each bird's stored `xp`
+    stays, so saved lists, sync and imports don't change. The first-ever-bird celebration stays.
+  - **Counts use every sighting** (`_beenTo` over `_sightingPlaces`), not each bird's latest: Regions on My Birds and Profile (it was
+    called Places there), the Regions Birded sheet, and the places, regions and countries milestones. This Year uses each sighting's own
+    date. Regions are grouped as in Where: London boroughs are one region. A code with no name (eBird imports) still counts as its own
+    region (`_regKey`), and a country with no region known counts as one. Places that share a name are kept apart (`_placesIn`, v125).
+  - **The first `updateUI()` runs at the end of the main script.** Don't move it back up: it needs the place rules and region names, and
+    the app stops loading without them.
+  - **Milestone chips** show one number ("4 countries"), and it's always the real one, "in a day", "return trips" and "endemics" too.
+    Rarity chips and little discoveries keep their names.
+  - **Wording:** My Birds dates read "18 Dec 2026". Distances use `_kmWords`: "Under 1 km", then whole kilometres, never metres.
+  - Test: `tests/calm-v128.spec.mjs`.
 - **v127 (reminder checks take turns, 29 Dec 2026)** The owner's log of v126 showed the reminders set twice at launch: the check at 0.5 s and
   the one when the location arrives overlapped. `_nudgeRefresh` now queues them, and the second finds nothing to do.
   - **Expected, not a bug:** the first return to Birden each day can set them once more, because the nearby spot ("Laman Padi had 3 kinds of
