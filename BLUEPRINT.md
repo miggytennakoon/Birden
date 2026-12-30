@@ -145,6 +145,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v126: Smoother on the iPhone: photos load ahead of the scroll, Most likely opens sooner at quiet places, the Live dot rests, and reminders are left alone when nothing changed.
 - [x] v127: Reminders are set once at launch, not twice.
 - [x] v128: The last of the levels is gone. Regions and places are counted from every sighting, milestones show one number, and dates and distances read calmly.
+- [x] v129: Evening colours, with Off, Automatic and On in Settings. The maps, launch screen, clock and keyboard follow.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
 - [x] Dropped the unused `community_feed()` database function (`20261223_drop_community_feed.sql`). Applied and checked 21 Dec 2026.
