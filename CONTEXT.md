@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v129**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v130**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v126**, run from Xcode (seen in the owner's Xcode log, 29 Dec 2026: all seven reminders set in one request, which is new in v126). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,13 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v130 (softer evening colours, 30 Dec 2026)**
+  - Evening only; the cream look is unchanged. Filled buttons, chosen chips and switches use the new `--green-fill`, a deeper green with
+    white words. The pale green stays for words, icons and outlines.
+  - Background and cards are slightly warmer and further apart (`#1A1B17`, `#252822`). `Backdrop` in `Assets.xcassets` has the same
+    background: change the two together.
+  - The close and expand buttons on a bird's card are dark, not white. Choosing Black in Describe shows its ring again.
+  - Test: `tests/evening-v129.spec.mjs` (37 checks).
 - **v129 (evening colours, 30 Dec 2026)**
   - **Setting:** Profile > Settings > "Evening colours": Off, Automatic (the starting choice, follows the phone's light or dark
     setting) or On. Kept on this phone in `birden_look` ("off", "auto", "on"); not synced. The colours are in section 13.
@@ -226,8 +233,9 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     covers the keyboard and iOS pop-ups. The strips at the top and bottom, and the launch screen, use the `Backdrop` colour in
     `Assets.xcassets`; it replaces the fixed `backgroundColor` in `capacitor.config.json`. The one under `SplashScreen` is gone: don't
     put it back, or it paints over the adaptive one.
-  - **Build number:** iOS keeps an old launch screen until the build number changes (reinstalling and restarting didn't help).
-    `CURRENT_PROJECT_VERSION` is now 129. Raise it to the version number with each version.
+  - **Launch screen after a change:** iOS keeps the old launch picture in memory until the phone restarts. Restart it, then install or
+    Run again. A new build number alone isn't enough (tested in the Simulator for v130). `CURRENT_PROJECT_VERSION` still goes up to the
+    version number each time, because TestFlight needs a rising number.
   - **Known limit:** iOS draws the very first launch screen and only knows the phone's own setting. If Birden's choice differs, the
     other colour shows for under a second, then fades. The logo doesn't move.
   - Checked in the Simulator: each choice with the phone on light and dark. Test: `tests/evening-v129.spec.mjs`.
@@ -1057,8 +1065,9 @@ deliberately, so existing users don't see onboarding again.
   `#EAF3EE`, amber `#967550` (endemic/secondary accent), blue `#5B7EA8`, red `#C04040`
   (rare/alert). Shadows are soft and low-opacity.
 - **Evening colours (v129):** the same token names under `html[data-look="evening"]`, one block at the end of the main stylesheet:
-  bg `#171B18`, surface `#1F2421`, text `#F1EDE4`, green `#8CC7A5`. Warm and dim, never pure black. The evening green is light, so
-  words on a green fill use `--on-green`. **Never write `color:#fff` on `var(--green)`.** Use tokens, not fixed colours, in new UI.
+  bg `#1A1B17`, surface `#252822`, text `#F1EDE4`, green `#8CC7A5`. Warm and dim, never pure black. The evening green is light, for
+  words, icons and outlines only. **Fill with `--green-fill` (evening `#3F7F60`, cream `#3D7A5C`), never `--green`,** with words in
+  `--on-green` (white in both looks). Use tokens, not fixed colours, in new UI.
 - **Typography:** **Lora** (serif) for display/headings & quotes — gives the reflective,
   literary feel; **DM Sans** for UI/body.
 - **Rarity language:** Common / Uncommon / Rare / Special (never harsh), with gentle

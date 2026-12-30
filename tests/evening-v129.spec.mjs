@@ -50,7 +50,7 @@ const tests = {
   async choices() {
     for (const [look, phone, want] of [[undefined, 'light', 'day'], [undefined, 'dark', 'evening'], ['auto', 'dark', 'evening'], ['auto', 'light', 'day'], ['off', 'dark', 'day'], ['on', 'light', 'evening'], ['nonsense', 'light', 'day']]) {
       const p = await open({ look, phone }); R[`${look}_${phone}`] = await now(p) === want && await p.evaluate(() => window.__first) === want
-        && await bg(p) === (want === 'day' ? 'rgb(247, 244, 239)' : 'rgb(23, 27, 24)'); await done(p); } },
+        && await bg(p) === (want === 'day' ? 'rgb(247, 244, 239)' : 'rgb(26, 27, 23)'); await done(p); } },
   async setting() {
     const p = await open(); await p.evaluate(() => go('profile')); R.startsAutomatic = await checked(p) === 'Automatic';
     R.bigEnough = (await p.locator('#look-row button').evaluateAll(l => l.every(b => b.getBoundingClientRect().height >= 44)));
@@ -60,7 +60,7 @@ const tests = {
     await p.click('[data-look-set=auto]'); R.followsPhone = await now(p) === 'evening';
     await p.emulateMedia({ colorScheme: 'light' }); await p.waitForTimeout(100); R.followsLive = await now(p) === 'day';
     await p.focus('[data-look-set=auto]'); await p.keyboard.press('ArrowRight'); R.arrows = await checked(p) === 'On' && await p.evaluate(() => document.activeElement.dataset.lookSet) === 'on';
-    R.themeColour = await p.evaluate(() => document.querySelector('meta[name=theme-color]').content) === '#171B18'; await done(p); },
+    R.themeColour = await p.evaluate(() => document.querySelector('meta[name=theme-color]').content) === '#1A1B17'; await done(p); },
   async phoneShell() {
     const p = await open({ look: 'on', native: true }); R.lightClock = await p.evaluate(() => window.__bar.at(-1) === 'DARK' && window.__look.at(-1) === 'on');
     await p.evaluate(() => setLook('off')); await p.waitForTimeout(60); R.darkClock = await p.evaluate(() => window.__bar.at(-1) === 'LIGHT' && window.__look.at(-1) === 'off'); await done(p); },
@@ -68,6 +68,7 @@ const tests = {
     const p = await open({ look: 'on' }); const see = async (n, f) => { await p.evaluate(f); await p.waitForTimeout(350); const l = await faint(p); R['reads_' + n] = l.length === 0; if (l.length) console.log(n, l.slice(0, 8)); };
     await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
     await see('discover', () => go('discover')); await see('describe', () => { toggleMoreFilters(); document.querySelector('.chip').click(); document.getElementById('p-discover').scrollTop = document.querySelector('.id-compact').offsetTop - 90; });
+    { await p.evaluate(() => { const b = document.querySelector('.cswatch[data-c=black]'); if (!b.classList.contains('on')) b.click(); }); const ring = c => p.evaluate(c => getComputedStyle(document.querySelector(`.cswatch[data-c=${c}]`)).boxShadow, c); const black = await ring('black'); await p.click('.cswatch[data-c=grey]'); await p.waitForTimeout(250); R.blackShowsChosen = black === await ring('grey'); }
     await see('birds', () => go('lifelist')); await see('grid', () => setView('grid')); await see('reflections', () => go('achievements')); await see('profile', () => go('profile'));
     await see('card', () => openDet(LL[2])); await see('newCard', () => { closeDet(); openDet({ name: 'Atlantic Puffin', sci: 'Fratercula arctica' }); });
     await see('signIn', () => { closeDet(); openAuth(); }); await see('confirm', () => { document.getElementById('auth-modal').classList.remove('open'); document.getElementById('auth-modal').style.display = 'none'; birdenConfirm({ title: 'Remove this sighting?', body: 'Kandy, 19 April', yes: 'Remove', danger: true }); });
