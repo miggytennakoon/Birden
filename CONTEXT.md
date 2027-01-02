@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v134**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v135**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v126**, run from Xcode (seen in the owner's Xcode log, 29 Dec 2026: all seven reminders set in one request, which is new in v126). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,17 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v135 (tap a month's card, and feathers for remembered photos, 2 Jan 2027)**
+  - **The month's cards open (owner's idea):** days outside lists each day with its birds, new birds lists them all in the order they were
+    met, places lists each place with its birds. "Kept you company", a note and a single new bird open that bird's card. Time of day has
+    nothing more to show, so it isn't a button. The lists use the "See all" sheet (`openAll("new:2026-2")`, also `days:` and `places:`,
+    month counted from 0), built by `_monthList()`. The `.rc-all` button covers its whole card. No totals or comparisons in the lists.
+  - In Airplane Mode some rows in My Birds stayed blank: v134 drew a feather only when no photo had ever been found, not when Birden
+    remembered a photo's address but the phone couldn't load it. Now any small photo that fails to load becomes a feather (`_noThumb()`,
+    called from `_setThumb()`), and it's tried again when the signal returns.
+  - With no signal the bird card keeps only the photos the phone can still show (`_photoLoads()`), so there's no blank slide and no
+    photographer's credit without a photo. The "Added to your bird list" card does the same.
+  - Test: the v135 parts of `tests/quiet-v134.spec.mjs`.
 - **v134 (drawings in the quiet places, Past months, 2 Jan 2027)**
   - **Past months:** one row in Reflections, above Milestones, that swipes sideways, so the page never grows. The last 12 months with a
     sighting, newest first, each a branch with a leaf per day outside (`buildPastMonths()`, `_pastMonths()`). A tap opens that month's cards
