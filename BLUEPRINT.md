@@ -150,6 +150,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v131: Search finds birds however the name is typed (hyphens, accents, grey or gray); drawings stay out of bird photos.
 - [x] v132: Report a bird photo from its card (⋯). Reports are gone through with each update.
 - [x] v133: Drawn Reflections with monthly cards, flag stamps, and a small profile bird coloured like your top regular.
+- [x] v134: Past months in Reflections, and quiet drawings for the first bird, missing photos, empty lists and the welcome. No more confetti.
 - [ ] Later: a yearly look back at the end of December, in the same drawn style.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.

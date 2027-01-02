@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v133**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v134**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v126**, run from Xcode (seen in the owner's Xcode log, 29 Dec 2026: all seven reminders set in one request, which is new in v126). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,18 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v134 (drawings in the quiet places, Past months, 2 Jan 2027)**
+  - **Past months:** one row in Reflections, above Milestones, that swipes sideways, so the page never grows. The last 12 months with a
+    sighting, newest first, each a branch with a leaf per day outside (`buildPastMonths()`, `_pastMonths()`). A tap opens that month's cards
+    in a sheet (`openPastMonth()`, `#past-modal`). The month showing at the top isn't repeated; × there moves it into the row. Nothing new
+    is stored: the cards are made from the list each time.
+  - **First bird:** no confetti anywhere in the app now, and no grey pigeon. A feather in the bird's colours settles (still with Reduce
+    Motion). Shorter words; the Rock Pigeon words are only for *Columba livia*.
+  - **No photo:** lists with no signal (`_plumeImg()`), the bird card and the "Added to your bird list" card (`_plumeBox()`) show a feather.
+  - **Empty lists:** centred, with a small drawing. Add `data-art="nest"` or `"twig"` to an `.empty`, or use `_emptyArt(k)`; the drawings
+    are in `_QUIET`. **Welcome:** a feather on the second screen and a sun on the third, none on the first.
+  - Use the v133 helpers for any drawing: no other pictures, none on place tiles, and the loading screen stays as it is.
+  - Test: `tests/quiet-v134.spec.mjs`.
 - **v133 (drawn Reflections, monthly cards, flag stamps, profile bird, 2 Jan 2027)**
   - **Monthly cards:** in the first 7 days of a month, Reflections opens with swipeable drawn cards about the month before: days outside,
     new birds, the bird that kept you company, time of day, places, a note (`_recapCards()`, `_recapMore()`). A card is made only when

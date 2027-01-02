@@ -466,6 +466,20 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 .seen-ct{font-size:0.75rem;color:var(--text3);}
 .no-birds{text-align:center;padding:30px 20px;font-size:0.875rem;color:var(--text3);}
 .photo-ph{position:absolute;inset:0;background:var(--bg2);}
+/* ── DRAWN QUIET MOMENTS (v134) ── empty lists, a missing photo, the first bird, the welcome */
+.empty{text-align:center;padding:22px 28px 30px;}
+.empty-t{font-family:"Lora",serif;font-size:1.0625rem;font-weight:600;color:var(--text);margin-bottom:5px;}
+.empty-b{font-size:0.875rem;line-height:1.55;color:var(--text2);}
+.d-empty{display:block;width:140px;margin:0 auto 10px;}
+.empty .ghost-btn{padding-left:22px;padding-right:22px;}
+.d-plume{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--green-lt);}
+.d-plume svg{width:66%;height:82%;}
+#dp-gallery-skeleton .d-plume svg{width:150px;height:186px;}
+.logged-ph{position:relative;overflow:hidden;}
+.d-settle{animation:d-settle 2.2s cubic-bezier(.3,.1,.3,1) both;transform-origin:50% 0;}
+@keyframes d-settle{0%{transform:translate(-16px,-46px) rotate(-16deg);opacity:0;}45%{transform:translate(10px,-18px) rotate(9deg);opacity:1;}100%{transform:none;opacity:1;}}
+@media (prefers-reduced-motion:reduce){.d-settle{animation:none;}}
+.ob-art{display:block;margin:0 auto 20px;}
 
 /* ── MY BIRDS ── */
 #p-lifelist{overflow-x:hidden;} /* the .pane padding clears the binoculars button */
@@ -735,7 +749,6 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 .ob-wordmark{font-family:'Lora',serif;font-size:3.5rem;font-weight:600;line-height:1;letter-spacing:-1.5px;margin-bottom:32px;}
 .ob-wordmark span.b{color:var(--green);font-style:italic;}
 .ob-wordmark span.e{color:var(--text);font-style:normal;}
-.ob-icon{margin-bottom:22px;}
 .ob-title{font-family:'Lora',serif;font-size:1.375rem;font-weight:600;color:var(--text);margin-bottom:10px;}
 .ob-body{font-size:0.875rem;color:var(--text2);line-height:1.65;margin-bottom:26px;max-width:290px;}
 .ob-btn{padding:14px 32px;background:var(--green-fill);color:var(--on-green);border-radius:99px;font-family:'DM Sans',sans-serif;font-size:0.9375rem;font-weight:600;border:none;cursor:pointer;margin-bottom:16px;}
@@ -878,10 +891,8 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 .first-bird-name{font-family:"Lora",serif;font-size:1.0625rem;color:var(--green);font-weight:600;margin-bottom:4px;}
 .first-xp{font-size:0.8125rem;color:var(--green);font-weight:600;margin-bottom:20px;}
 .first-close-btn{width:100%;padding:13px;background:var(--green-fill);color:var(--on-green);border-radius:14px;border:none;font-family:"DM Sans",sans-serif;font-size:0.875rem;font-weight:600;cursor:pointer;}
-.confetti-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:24px;}
-.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confetti-fall 2.5s ease-in forwards;}
 @keyframes radar-live-pulse{0%,100%{transform:scale(.4);opacity:0;}50%{transform:scale(1);opacity:1;}}
-@keyframes confetti-fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(500px) rotate(720deg);opacity:0;}}
+
 
 /* ── STATS ROW (My Birds + Profile) ── */
 .stats-row{display:flex;gap:8px;margin:8px 16px 10px;padding:0;}
@@ -1121,10 +1132,6 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 .ll-card-inner.swiping~.ll-swipe-bg svg,.ll-swipe-bg.active svg{opacity:1!important;}
 
 
-/* ── LOG CONFETTI ── */
-.log-confetti{position:fixed;inset:0;pointer-events:none;z-index:999;}
-.lc-piece{position:absolute;width:9px;height:9px;border-radius:2px;animation:lc-fall 1.8s ease-in forwards;}
-@keyframes lc-fall{0%{transform:translateY(-10px) rotate(0deg) scale(1);opacity:1;}100%{transform:translateY(110vh) rotate(540deg) scale(.6);opacity:0;}}
 
 
 .nearby-sm{background:var(--green-lt);color:var(--green);font-weight:600;}
@@ -1216,6 +1223,13 @@ html[data-look="evening"]{--sun:#D9A765;--h1:#34483C;--h2:#3F6551;--h3:#4E8468;-
 .otd>div{flex:1;min-width:0;padding:14px 0 14px 16px;font-size:0.9375rem;line-height:1.4;color:var(--text);overflow-wrap:anywhere;}
 .otd h3{font-size:0.8125rem;font-weight:700;color:var(--green);margin:0 0 3px;}
 .otd svg{width:118px;flex-shrink:0;display:block;}
+/* Past months (v134): one row that swipes sideways, so the page never grows with it */
+.past-row{display:flex;gap:10px;margin:0;padding:2px 16px 14px;list-style:none;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;}
+.past-row::-webkit-scrollbar{display:none;}
+.past-row li{flex:none;width:max(104px,6.5rem);}
+.past-row .mile{width:100%;min-height:112px;}
+#past-modal .sheet{overflow-y:auto;}
+#past-cards{padding-top:10px;min-width:0;}
 .mile-t{padding:0 16px;margin:0 0 8px;font-size:0.8125rem;font-weight:700;color:var(--text2);}
 .mile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(94px,6.125rem),1fr));gap:10px;padding:0 16px 12px;}
 .mile{display:flex;flex-direction:column;min-width:0;min-height:118px;padding:0;border:none;border-radius:18px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);font-family:'DM Sans',sans-serif;cursor:pointer;}
@@ -1362,7 +1376,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
     <div class="ob-skip" onclick="obFinish()">Skip</div>
   </div>
   <div class="ob-slide" id="ob1">
-    <div class="ob-icon" style="width:80px;height:80px;background:var(--green-lt);border-radius:50%;display:flex;align-items:center;justify-content:center;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9l2 2 4-4"/></svg></div>
+    <div class="ob-art" data-ob-art="feather"></div>
     <div class="ob-title">One tap to log a bird</div>
     <div class="ob-body">No checklists. No timers. No pressure. Tap a bird, press <strong>"I saw this bird ✓"</strong> — done.</div>
     <button class="ob-btn" onclick="obNext()">Next</button>
@@ -1370,6 +1384,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
     <div class="ob-skip" onclick="obFinish()">Skip</div>
   </div>
   <div class="ob-slide" id="ob2">
+    <div class="ob-art" data-ob-art="sun"></div>
     <div class="ob-title">When do you usually get outside?</div>
     <div class="ob-body">Handy if you'd like a daily reminder later. We won't send anything unless you ask.</div>
     <div class="ob-choices">
@@ -1542,7 +1557,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
       <div class="sec-hd" style="padding-top:8px"><div class="sec-title" style="color:var(--amber)">✦ Rare Near You</div><div class="sec-sub" id="rare-near-sub"></div></div>
       <div id="rare-near-list"></div>
     </div>
-    <div id="no-birds" class="empty" style="display:none"><div class="empty-t">No matches</div><div class="empty-b">Try removing some filters.</div></div>
+    <div id="no-birds" class="empty" data-art="twig" style="display:none"><div class="empty-t">No matches</div><div class="empty-b">Try removing some filters.</div></div>
 
   </div>
   <!-- MY BIRDS -->
@@ -1599,8 +1614,8 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
     <div id="ll-cards"></div>
     <div id="ll-grid" class="ll-grid" style="display:none"></div>
     <div id="ll-account-line" class="quiet-line" style="display:none">This list lives on this phone. <button class="quiet-link" onclick="openSignUp()">Create a free account</button> to have it elsewhere too.</div>
-    <div id="ll-none" class="empty" style="display:none"><div class="empty-t">Nothing here for that choice</div><div class="empty-b">Try Overall, or clear the place.</div></div>
-    <div id="ll-empty" class="empty"><div class="empty-t">No birds logged yet</div><div class="empty-b">Head to Discover and tap a bird you've spotted — it'll appear here with a pin on your map.</div><button class="ghost-btn" style="margin-top:12px;width:auto;padding:8px 20px" onclick="go('discover')">Find your first bird →</button></div>
+    <div id="ll-none" class="empty" data-art="twig" style="display:none"><div class="empty-t">Nothing here for that choice</div><div class="empty-b">Try Overall, or clear the place.</div></div>
+    <div id="ll-empty" class="empty" data-art="nest"><div class="empty-t">No birds logged yet</div><div class="empty-b">Head to Discover and tap a bird you've spotted — it'll appear here with a pin on your map.</div><button class="ghost-btn" style="margin-top:12px;width:auto;padding:8px 20px" onclick="go('discover')">Find your first bird →</button></div>
   </div>
 
   <!-- REFLECTIONS -->
@@ -1611,6 +1626,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
     <div id="reflect-onthisday"></div>
     <div id="reflect-regulars" class="halves"></div>
     <div id="reflect-places" class="halves"></div>
+    <div id="reflect-past"></div>
     <div id="reflect-milestones"></div>
     <div id="reflect-end"></div>
     <div id="ach-list" style="display:none"></div>
@@ -1729,6 +1745,15 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
 
 
 <!-- WHERE — filter My Birds by country, then region -->
+<div id="past-modal" class="overlay" onclick="if(event.target===this)closePastMonth()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="past-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="past-title" tabindex="-1" style="outline:none"></div>
+    <div id="past-cards"></div>
+    <div style="padding:0 18px calc(16px + env(safe-area-inset-bottom))"><button class="ghost-btn" type="button" onclick="closePastMonth()">Close</button></div>
+  </div>
+</div>
+
 <div id="where-modal" class="overlay" onclick="if(event.target===this)closeWhere()">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="where-title">
     <div class="handle"></div>
@@ -1907,7 +1932,6 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
 <!-- LOGGED -->
 <div id="logged-modal">
   <div class="logged-inner">
-    <div id="log-confetti" class="confetti-wrap"></div>
     <img id="lm-photo" class="logged-photo" style="display:none" alt="">
     <div id="lm-ph" class="logged-ph" style="display:none"></div>
     <div class="logged-check" id="lm-check"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></div>
@@ -1927,29 +1951,11 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
 <!-- FIRST SIGHTING CELEBRATION MODAL -->
 <div id="first-modal">
   <div class="first-inner" style="position:relative">
-    <div class="confetti-wrap" id="confetti-wrap"></div>
-    <div class="first-emoji-wrap">
-      <svg viewBox="0 0 80 80" width="72" height="72" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="40" cy="48" rx="20" ry="14" fill="var(--bg3)"/>
-        <ellipse cx="40" cy="40" rx="17" ry="13" fill="#9CA3AF"/>
-        <ellipse cx="40" cy="36" rx="12" ry="10" fill="#6B7280"/>
-        <ellipse cx="36" cy="32" rx="7" ry="7" fill="#6B7280"/>
-        <circle cx="34" cy="30" r="2" fill="#1C1A17"/>
-        <circle cx="34.6" cy="29.5" r=".7" fill="white"/>
-        <path d="M29 31 L25 32 L29 33Z" fill="#D97706"/>
-        <path d="M28 40 Q20 42 22 50 Q32 46 40 48" fill="#4B5563"/>
-        <path d="M53 44 L60 52 L55 48 L58 55 L50 50Z" fill="#4B5563"/>
-        <line x1="36" y1="52" x2="34" y2="60" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"/>
-        <line x1="44" y1="52" x2="46" y2="60" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"/>
-        <line x1="34" y1="60" x2="30" y2="62" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"/>
-        <line x1="46" y1="60" x2="50" y2="62" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"/>
-        <ellipse cx="37" cy="34" rx="4" ry="3" fill="#6EE7B7" opacity=".35"/>
-      </svg>
-    </div>
-    <div class="first-title">Your first bird!</div>
+    <div class="first-emoji-wrap" id="first-art"></div>
+    <div class="first-title">Your first bird</div>
     <div class="first-bird-name" id="first-bird-name"></div>
     <div class="first-xp" id="first-xp"></div>
-    <div class="first-body" id="first-body">You paused and noticed something alive in the world around you.<br>That simple act of attention is what Birden is really for.<br><em>Notice more. Worry less.</em></div>
+    <div class="first-body" id="first-body">You stopped and noticed.<br><em>Notice more. Worry less.</em></div>
     <div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px;">
       <button class="first-close-btn" onclick="closeFirstModal();go('lifelist')" style="background:var(--green-fill);color:var(--on-green);">View My Birds</button>
       <button class="first-close-btn" onclick="closeFirstModal();setTimeout(()=>openShare(window._lastLoggedBirdForShare),200)" style="background:var(--bg2);color:var(--text);border:1.5px solid var(--border2);">Share this sighting</button>
@@ -2127,7 +2133,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v133"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v134"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2983,10 +2989,10 @@ function buildKeyFeaturesCard(bird) {
     const snippet = bird.learn.split('.')[0];
     if (snippet && snippet.length > 10) features.push(snippet + '.');
   }
-  if (!features.length) features.push('No identification features stored. Try searching for this bird online when connected.');
+  if (!features.length) return _plumeBox(bird);
   return `
     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:18px 16px;background:var(--bg2);border-radius:16px;">
-      <div style="font-size:0.75rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:8px;">📴 Offline · Key Features</div>
+      <div style="font-size:0.75rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:8px;">Offline · Key features</div>
       <div style="font-family:'Lora',serif;font-size:0.875rem;font-weight:600;color:var(--text);margin-bottom:8px;">${escapeHTML(bird.name)}</div>
       ${features.map(f=>`<div style="font-size:0.8125rem;color:var(--text2);margin-bottom:4px;line-height:1.5;">• ${escapeHTML(f)}</div>`).join('')}
       <div style="font-size:0.75rem;color:var(--text3);margin-top:8px;line-height:1.4;">Connect to the internet to load photos.</div>
@@ -2995,9 +3001,6 @@ function buildKeyFeaturesCard(bird) {
 
 // ── IMAGE SYSTEM ──
 const FALLBACK_BIRD_SVG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E";
-// Offline, when there's no photo and none can arrive: a soft bird silhouette
-// (same shape as the Profile avatar) so a card never looks empty.
-const OFFLINE_BIRD_ART="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='xMidYMid slice'><rect width='100' height='100' fill='#EAF3EE'/><path d='M28 68 Q34 56 46 52 Q70 40 76 44 Q80 47 77 51 Q65 51 52 60 Q46 66 44 68 Z' fill='#C2DDD0'/><circle cx='76' cy='43' r='6' fill='#C2DDD0'/></svg>`);
 
 // ── Shared image cache state ──
 const _photoCache    = new Map();  // sci → primary url string | null
@@ -3256,8 +3259,8 @@ function _setThumb(img,url){
     img.src=small;
   }
   // null online → leave the placeholder (a photo may still arrive);
-  // null offline → nothing will arrive, so show the built-in bird art.
-  else if(!navigator.onLine){ img.src=OFFLINE_BIRD_ART; img.classList.add("loaded"); }
+  // null offline → nothing will arrive, so show a feather in the bird's colours.
+  else if(!navigator.onLine){ img.src=_plumeImg(img._bird); img.classList.add("loaded"); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -5692,7 +5695,7 @@ function buildGallery(bird,photos){
         sk.innerHTML=buildKeyFeaturesCard(bird);
         sk.style.cssText='position:absolute;inset:0;border-radius:16px;overflow:hidden;';
       }
-      // Online but no photo yet — leave neutral skeleton
+      else sk.innerHTML=_plumeBox(bird); // online, and no photo Birden may show
     }
     return;
   }
@@ -6183,10 +6186,8 @@ async function deleteBird(key){
 
 let _loggedBird=null;
 function showLogged(bird,isBotd,awardedXp){
-  // First bird ever? Show a gentle celebration (confetti only here, and
-  // only when the device hasn't asked for reduced motion — 2h).
+  // First bird ever? Its own card, with a feather in its colours (v134).
   if(LL.length===1){
-    if(!_reducedMotion()){playLogConfetti();showLogConfetti();}
     setTimeout(()=>showFirstModal(bird,awardedXp),500);
     return;
   }
@@ -6201,7 +6202,7 @@ function showLogged(bird,isBotd,awardedXp){
   const phEl=document.getElementById("lm-ph");
   const checkEl=document.getElementById("lm-check");
   photoEl.style.display="none";phEl.style.display="none";checkEl.style.display="flex";
-  getPhotosAsync(bird).then(urls=>{if(urls&&urls.length){photoEl.src=urls[0];photoEl.onload=()=>{photoEl.style.display="block";checkEl.style.display="none";phEl.style.display="none";};}else{phEl.style.display="block";checkEl.style.display="none";}});
+  getPhotosAsync(bird).then(urls=>{if(urls&&urls.length){photoEl.src=urls[0];photoEl.onload=()=>{photoEl.style.display="block";checkEl.style.display="none";phEl.style.display="none";};}else{phEl.innerHTML=_plumeBox(bird);phEl.style.display="block";checkEl.style.display="none";}});
   // No confetti for routine logs — a calm card is enough (2h).
   document.getElementById("logged-modal").classList.add("open");
   // streak toast removed (Feature 8 — no streak pressure)
@@ -6211,22 +6212,6 @@ function showLogged(bird,isBotd,awardedXp){
 
 function _reducedMotion(){
   try{return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}
-}
-function playLogConfetti(){
-  const wrap=document.getElementById("log-confetti");
-  if(!wrap)return;
-  wrap.innerHTML="";
-  const colors=["#3D7A5C","#F4C15D","#5B7EA8","#E85D75"];
-  const pieces=40;
-  for(let i=0;i<pieces;i++){
-    const p=document.createElement("div");
-    p.className="confetti-piece";
-    p.style.left=Math.random()*100+"%";
-    p.style.background=colors[i%colors.length];
-    p.style.animationDelay=(Math.random()*0.6)+"s";
-    wrap.appendChild(p);
-  }
-  setTimeout(()=>{if(wrap)wrap.innerHTML="";},2600);
 }
 function closeLogged(){document.getElementById("logged-modal").classList.remove("open");_loggedBird=null;}
 
@@ -6250,7 +6235,7 @@ function _renderEndemics(){
     <button class="yr-pill yr-pill-sm${_endYrFilter==='year'?' active':''}" onclick="_endYrFilter='year';_renderEndemics()">This Year</button>
   </div>`;
   if(!endemics.length){
-    el.innerHTML=pills+`<div class="empty" style="padding:0 18px 16px;"><div class="empty-t">No endemics yet</div><div class="empty-b">Log your first endemic species to see it here.</div></div>`;
+    el.innerHTML=pills+`<div class="empty" style="padding:0 18px 16px;">${_emptyArt("endemics")}<div class="empty-t">No endemics yet</div><div class="empty-b">Log your first endemic species to see it here.</div></div>`;
     return;
   }
   const groups=new Map();
@@ -7716,6 +7701,26 @@ const _MILE={
   endemics:()=>'<path d="M10 66C26 48 84 46 102 66Z" fill="var(--sun)"/><path d="M4 66H108V72C90 78 22 78 4 72Z" fill="#A9CBD6"/>'+_stem("M56 54C54 42 56 32 62 24",3)+_leaf(62,24,-8,.62)+_leaf(62,24,-168,.62)+_leaf(62,24,38,.56,"var(--h2)")+_leaf(62,24,-216,.56,"var(--h2)")+_leaf(62,24,-88,.4),
   rarity:()=>'<path d="M56 16C69 16 78 34 78 48C78 62 69 71 56 71S34 62 34 48C34 34 43 16 56 16Z" fill="#BFD9D0"/>'+[[48,34,2.6],[62,30,2],[66,44,3],[46,50,3.2],[57,42,1.8],[56,60,2.6],[68,57,2],[42,42,1.6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#9C7A55"/>`).join(""),
   discoveries:()=>'<g transform="translate(14 8) scale(.74)">'+_stem("M26 66C46 62 66 48 82 20",2.6)+_stem("M56 50C66 54 74 54 82 50",2)+_stem("M46 57C42 46 42 40 44 32",2)+_leaf(82,20,-58,.55)+_leaf(66,40,-128,.55,"var(--h2)")+_berry(85,49)+_berry(44,28)+_berry(36,33)+"</g>"};
+// Drawings for the quiet moments (v134): an empty list, a photo that can't come, the first bird, the welcome.
+const _QUIET={endemics:_MILE.endemics,regions:_MILE.regions,
+  twig:()=>_stem("M8 60C36 58 66 48 104 26",3)+_stem("M50 52C54 42 56 36 56 30",2.2)+_leaf(56,30,-78,.6),
+  nest:()=>_MILE.returning().replace(/<ellipse[^>]*>/g,"")+_leaf(92,42,-38,.5)+_leaf(20,42,-150,.42,"var(--h2)")};
+const _emptyArt=k=>_svg(112,78,_QUIET[k](),'class="d-empty"');
+const _plume=(b,cls="")=>_svg(100,136,_feather(b,50,68,22,.82),cls?`class="${cls}"`:"");
+// Where a bird's photo would be, when none can arrive.
+const _plumeBox=b=>`<div class="d-plume" aria-hidden="true">${_plume(b)}</div>`;
+// The same as a picture, for the small photos in lists. A picture can't read the page's colours, so they're filled in.
+function _plumeImg(b){
+  const css=getComputedStyle(document.documentElement);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice"><rect width="160" height="160" fill="var(--green-lt)"/>${_feather(b,80,80,22,.82)}</svg>`;
+  return "data:image/svg+xml,"+encodeURIComponent(svg.replace(/var\((--[\w-]+)\)/g,(_,v)=>css.getPropertyValue(v).trim()||"#8A6B4C"));
+}
+function _drawQuiet(){
+  document.querySelectorAll(".empty[data-art]").forEach(e=>{if(!e.querySelector(".d-empty"))e.insertAdjacentHTML("afterbegin",_emptyArt(e.dataset.art));});
+  const art={feather:()=>_svg(100,136,_feather({sci:"Alcedo atthis",colors:["blue","orange","white"]},50,68,22,.82),'width="92" height="125"'),sun:()=>_svg(112,78,_MILE.oneDay(),'width="146" height="102"')};
+  document.querySelectorAll("[data-ob-art]").forEach(e=>{if(!e.firstChild)e.innerHTML=art[e.dataset.obArt]();});
+}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",_drawQuiet):_drawQuiet();
 function _mileTile(fam,label,attr){
   return `<button type="button" class="milestone-chip mile" ${attr}>${_svg(112,78,_MILE[fam](),'preserveAspectRatio="xMidYMid slice"')}<span>${label}</span></button>`;
 }
@@ -7819,11 +7824,38 @@ function _recapSwipe(el){ // the dots follow the cards, and a tap on a dot goes 
   ul.addEventListener("scroll",mark,{passive:true});mark();
   dots.forEach((d,k)=>{d.onclick=()=>ul.scrollTo({left:k*step(),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
 }
+const _recapRow=(cards,month)=>`<ul class="rc-row" tabindex="0" aria-label="Cards about your ${month}">${cards.join("")}</ul>${cards.length>1?`<div class="rc-dots">${cards.map((_,i)=>`<button type="button" aria-label="Card ${i+1} of ${cards.length}"></button>`).join("")}</div>`:""}`;
+// Past months (v134): the last 12 months with a sighting, newest first. Made from the list each time, nothing is stored.
+// The month whose cards are at the top of the page isn't repeated here.
+function _pastMonths(){
+  const now=new Date(),n=now.getFullYear()*12+now.getMonth(),top=document.getElementById("reflect-recap"),shown=top?.firstChild?top.dataset.key:"",by=new Map();
+  _daysOutsideSet().forEach(d=>{const k=String(d||"").slice(0,7);if(/^\d{4}-\d\d$/.test(k))by.set(k,(by.get(k)||0)+1);});
+  return [...by].map(([key,days])=>({key,days,y:+key.slice(0,4),mi:+key.slice(5)-1})).filter(m=>{const ago=n-(m.y*12+m.mi);return ago>=1&&ago<=12&&m.key!==shown;}).sort((a,b)=>b.key.localeCompare(a.key));
+}
+const _monthName=(y,mi,o={month:"long"})=>new Date(y,mi,1).toLocaleDateString("en-GB",o);
+function buildPastMonths(){
+  const el=document.getElementById("reflect-past");if(!el)return;
+  const l=_pastMonths();
+  el.innerHTML=l.length?`<div class="mile-t" id="past-t">Past months</div><ul class="past-row" aria-labelledby="past-t">${l.map(m=>`<li><button type="button" class="mile" onclick="openPastMonth(${m.y},${m.mi})">${_svg(112,78,_branch(112,92,m.days,.48,.74,.3),'preserveAspectRatio="xMidYMid slice"')}<span>${_monthName(m.y,m.mi)}</span></button></li>`).join("")}</ul>`:"";
+}
+let _pastFrom=null; // the tile that opened the sheet gets the focus back
+function openPastMonth(y,mi){
+  const r=_monthRecap(y,mi);if(!r.days)return;
+  const box=document.getElementById("past-cards"),name=_monthName(y,mi);
+  _pastFrom=document.activeElement;
+  document.getElementById("past-title").textContent=`Your ${_monthName(y,mi,{month:"long",year:"numeric"})}`;
+  box.innerHTML=_recapRow(_recapCards(r),name);
+  document.getElementById("past-modal").classList.add("open");
+  _recapSwipe(box);
+  document.getElementById("past-title").focus({preventScroll:true});
+}
+function closePastMonth(){document.getElementById("past-modal").classList.remove("open");_pastFrom?.focus?.({preventScroll:true});_pastFrom=null;}
 function dismissRecap(){
   const el=document.getElementById("reflect-recap");
   const key=el&&el.dataset?el.dataset.key:"";
   if(key)localStorage.setItem("birden_recap_dismissed",key);
   if(el)el.innerHTML="";
+  buildPastMonths(); // it's kept there
 }
 
 function buildReflections(){
@@ -7842,12 +7874,13 @@ function buildReflections(){
         const r=_monthRecap(y,mi),cards=r.days?_recapCards(r):[]; // empty month: nothing to say
         if(cards.length){
           rcEl.dataset.key=key;
-          rcEl.innerHTML=`<section aria-label="Your ${monthName}"><div class="rc-hd"><h2>Your ${monthName}</h2><button type="button" class="rc-x" onclick="dismissRecap()" aria-label="Dismiss">×</button></div><ul class="rc-row" tabindex="0" aria-label="Cards about your ${monthName}">${cards.join("")}</ul>${cards.length>1?`<div class="rc-dots">${cards.map((_,i)=>`<button type="button" aria-label="Card ${i+1} of ${cards.length}"></button>`).join("")}</div>`:""}</section>`;
+          rcEl.innerHTML=`<section aria-label="Your ${monthName}"><div class="rc-hd"><h2>Your ${monthName}</h2><button type="button" class="rc-x" onclick="dismissRecap()" aria-label="Put away into Past months">×</button></div>${_recapRow(cards,monthName)}</section>`;
           _recapSwipe(rcEl);
         }
       }
     }
   }
+  buildPastMonths();
   // On this day (2g)
   const od=document.getElementById("reflect-onthisday");
   const o=_onThisDay();
@@ -8550,28 +8583,12 @@ function showFirstModal(bird, xp){
   window._lastLoggedBirdForShare=bird; // store for share action
   const m=document.getElementById("first-modal");
   document.getElementById("first-bird-name").textContent=bird.name;
-  document.getElementById("first-xp").textContent=["Your first bird",(_detRarity(bird)||"").replace(/^./,c=>c.toUpperCase())].filter(Boolean).join(" · ");
-  // Special pigeon celebration 🎉
-  const isPigeon = bird.sci==="Columba livia" || bird.name.toLowerCase().includes("pigeon");
-  document.getElementById("first-body").innerHTML = isPigeon
-    ? `A Rock Pigeon. The bird that's always been there, waiting to be noticed.<br><br>They navigated by the stars long before GPS existed. Darwin spent years studying their quiet intelligence.<br><br>Most people walk past one every day. You stopped and looked. That's what this is about.<br><em>Notice more. Worry less.</em>`
-    : `You paused and noticed something alive in the world around you.<br>That simple act of attention is what Birden is really for.<br><em>Notice more. Worry less.</em>`;
-  document.querySelector(".first-title").textContent = isPigeon
-    ? "Your first sighting 🕊️"
-    : "Your first bird!";
-  // Spawn confetti — the one place we celebrate, and only if motion is welcome (2h).
-  const wrap=document.getElementById("confetti-wrap");
-  if(wrap){
-    wrap.innerHTML="";
-    if(!_reducedMotion()){
-      const cols=["#3D7A5C","#7DAF96","#C2DDD0","#967550","#F5EEE4","#EAF3EE"];
-      for(let i=0;i<28;i++){
-        const p=document.createElement("div");p.className="confetti-piece";
-        p.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()*1.2}s;animation-duration:${1.8+Math.random()*1.2}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;`;
-        wrap.appendChild(p);
-      }
-    }
-  }
+  document.getElementById("first-xp").textContent=(_detRarity(bird)||"").replace(/^./,c=>c.toUpperCase());
+  document.getElementById("first-art").innerHTML=_svg(100,136,_feather(bird,50,68,22,.82),'class="d-settle" width="96" height="130"');
+  const isPigeon = bird.sci==="Columba livia"; // only the Rock Pigeon: these words are about that bird
+  document.getElementById("first-body").innerHTML = (isPigeon
+    ? "The Rock Pigeon has always been there. Today you stopped and looked."
+    : "You stopped and noticed.")+"<br><em>Notice more. Worry less.</em>";
   m.classList.add("open");
 }
 
@@ -8902,14 +8919,14 @@ function soSearch(q){
     hint.textContent=matches.length?`${matches.length} birds found`
       :st==="loading"?"Still loading the birds for your area…"
       :st==="failed"?"Couldn't load the full list for your area"
-      :"No birds found — try a different name";
+      :"";
   }
 
   if(!matches.length){
     const st=_idExtrasSt();
     results.innerHTML=st==="loading"?`<div class="so-empty">Still loading the birds for your area…</div>`
       :st==="failed"?`<div class="so-empty">Couldn't load the full list for your area. Check your signal and try again.</div>`
-      :`<div class="so-empty">No birds matching "<strong>${escapeHTML(q)}</strong>"<br><span style="font-size:0.8125rem;color:var(--text3)">Try the scientific name or a partial match</span></div>`;
+      :`<div class="so-empty">${_emptyArt("twig")}No birds matching "<strong>${escapeHTML(q)}</strong>"<br><span style="font-size:0.8125rem;color:var(--text3)">Try the scientific name or a partial match</span></div>`;
     return;
   }
 
@@ -9013,20 +9030,6 @@ async function onLocChipTap(){
     },
     {enableHighAccuracy:true,timeout:8000,maximumAge:60000}
   );
-}
-
-
-// ── LOG CONFETTI ──
-function showLogConfetti(){
-  const el=document.createElement("div");el.className="log-confetti";
-  document.body.appendChild(el);
-  const cols=["#3D7A5C","#7DAF96","#C2DDD0","#EAF3EE","#967550","#A7F3D0","#6EE7B7"];
-  for(let i=0;i<45;i++){
-    const p=document.createElement("div");p.className="lc-piece";
-    p.style.cssText=`left:${5+Math.random()*90}%;background:${cols[~~(Math.random()*cols.length)]};animation-delay:${Math.random()*.6}s;animation-duration:${1.4+Math.random()*.8}s;width:${7+Math.random()*8}px;height:${7+Math.random()*8}px;border-radius:${Math.random()>0.5?"50%":"3px"};`;
-    el.appendChild(p);
-  }
-  setTimeout(()=>el.remove(),3000);
 }
 
 
@@ -11273,7 +11276,7 @@ function _renderRegionsModal(){
 
   if(countryMap.size===0){
     const em=document.createElement('div');em.className='empty';em.style.cssText='padding:24px 18px;';
-    em.innerHTML='<div class="empty-t">No region data yet</div><div class="empty-b">Log birds with location to build your regions map.</div>';
+    em.innerHTML=_emptyArt("regions")+'<div class="empty-t">No region data yet</div><div class="empty-b">Log birds with location to build your regions map.</div>';
     listEl.appendChild(em);return;
   }
 
