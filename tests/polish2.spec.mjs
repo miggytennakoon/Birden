@@ -66,7 +66,7 @@ const run = async () => {
 
     // 2. Search rows — seed the saved thumbnail cache, then search (v92: rows fill in as they're seen).
     results.search = await page.evaluate(async (png) => {
-      POOL.forEach(b => _thumbCacheSet(b.sci, png));
+      _keepPhoto(png, '© T, CC BY'); POOL.forEach(b => _thumbCacheSet(b.sci, png)); // v108: saved thumbnails keep their credit
       openSearch(); soSearch('robin');
       const row = [...document.querySelectorAll('#so-results .so-item')].find(r => /Robin/.test(r.querySelector('.so-name')?.textContent || ''));
       const img = row?.querySelector('.so-thumb img');
@@ -124,7 +124,7 @@ const run = async () => {
 
   const F = results.fab, S = results.search, R = results.regions;
   const pass =
-    F.hasBinoculars && F.hasPath && /from a photo/i.test(F.aria) && F.noTextLabel && F.noOldFingerprint &&
+    F.hasBinoculars && F.hasPath && F.aria === "Go to Identify a bird" && F.noTextLabel && F.noOldFingerprint &&
     S.photoShown && S.noOverlay && S.descHasTraits && S.noLatinName && S.commonHasNoLabel && S.uncommonHasSoftLabel &&
     R.regCount >= 3 && R.places >= 3 && R.listsAreas &&
     results.err12.length === 0 && results.err3.length === 0;

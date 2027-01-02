@@ -1,4 +1,5 @@
 -- Birden — account deletion (Apple App Store guideline 5.1.1(v))
+-- Updated by supabase/migrations/20261221_lock_down.sql (v105), which drops the friendships table.
 -- Run once in the Supabase SQL editor (project lkbwrphnwanvwgcjkmjd).
 -- The app calls it as: supa.rpc('delete_my_account')
 --
@@ -21,7 +22,6 @@ begin
   -- Other people's sightings logged "with" this user keep the bird, lose the link.
   update public.sightings set with_friend_id = null where with_friend_id = uid;
   delete from public.sightings   where user_id = uid;
-  delete from public.friendships where user_a = uid or user_b = uid;
   delete from public.profiles    where id = uid;
   delete from auth.users         where id = uid;
 end;

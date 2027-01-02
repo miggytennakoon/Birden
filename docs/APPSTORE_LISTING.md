@@ -43,14 +43,21 @@ Draft for review. Tune wording to taste; keep the calm, non-gamified voice.
 ## Keywords (≤100 chars, comma-separated, no spaces)
 
 ```
-bird,birds,birding,birdwatching,nature,identify,wildlife,outdoors,nearby,calm,mindful,life list,eBird
+bird,birding,birdwatching,birdwatch,birdsong,nature,identify,wildlife,outdoors,nearby,calm,mindful
 ```
-(Trim to fit 100 chars; drop the lowest-value tail first.)
+(98 characters. No other brands' names, such as eBird or Merlin: Apple doesn't allow them in keywords (guideline 2.3.7). "birds" and "life list" made room for birdwatch and birdsong; Apple matches singular and plural.)
 
 ## Category
 
 Primary: **Lifestyle** (fits the calm/wellbeing framing better than Health & Fitness).
 Secondary: **Education** or **Reference**.
+
+## Age rating
+
+Answer Apple's age rating questions honestly. Birden has no violence, mature themes, gambling, open chat,
+contact between users or web browsing, so expect **4+**. Don't market it to children or pick the Kids
+category: photo ID sends photos to Anthropic, and the privacy page says Birden is made for adults and teens,
+with children under 13 using it with a parent or guardian.
 
 ## Review notes (to App Review — counters "thin wrapper", Guideline 4.2)
 

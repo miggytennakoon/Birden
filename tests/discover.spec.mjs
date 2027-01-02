@@ -116,7 +116,7 @@ const run = async () => {
   // Stop any other external calls (photos, wiki, geocode) from hanging the test.
   await page.route('**://**', r => {
     const u = r.request().url();
-    if (u.includes('localhost') || u.includes('ebird.org')) return r.continue();
+    if (u.includes('localhost') || u.includes('/functions/v1/ebird')) return r.continue();
     return r.abort().catch(() => {});
   });
 

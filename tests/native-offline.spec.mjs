@@ -3,7 +3,7 @@
 //   B. boots with ALL external hosts blocked (fonts, map lib, Supabase, html2canvas local)
 //   C. no Notification API (like iOS WKWebView): nothing throws
 //   D. native (faked Capacitor): Local Notifications schedules the daily reminder (v91) for the future
-//   E. native camera: Camera.getPhoto → same photo-ID path (handleImg)
+//   E. native camera: Camera.takePhoto / chooseFromGallery → same photo-ID path (handleImg)
 //   F. Sound ID gone: no getUserMedia / MediaRecorder / BirdNET in the file
 // Run: node tests/native-offline.spec.mjs   (server on :8777 serving repo root)
 import pkg from 'playwright';
@@ -81,13 +81,8 @@ const run = async () => {
         const now = Date.now();
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'OK', results: { sunrise: new Date(now - 3 * 3600e3).toISOString(), sunset: new Date(now + 5 * 3600e3).toISOString() } }) });
       }
-      if (/computervision\/score_image/.test(url)) {
-        window_hits.push('score_image');
-        return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ results: [] }) });
-      }
       return route.abort();
     });
-    const window_hits = [];
     await page.route('**/fake-photo.png', r => r.fulfill({ contentType: 'image/png', body: PNG }));
     await page.addInitScript(() => {
       delete window.Notification;
@@ -110,7 +105,10 @@ const run = async () => {
           StatusBar: { setStyle: async (o) => { window.__sbStyle = o.style; } },
           SplashScreen: { hide: async () => {} },
           Camera: {
-            getPhoto: async (opts) => { window.__cam.calls.push(opts); return { webPath: location.origin + '/fake-photo.png', format: 'png' }; },
+            takePhoto: async () => { window.__cam.calls.push('take'); return { webPath: location.origin + '/fake-photo.png' }; },
+            chooseFromGallery: async (o) => { window.__cam.calls.push('choose' + o.mediaType); return { results: [{ webPath: location.origin + '/fake-photo.png' }] }; },
+            // the real plugin rejects this one: Info.plist has no NSPhotoLibraryAddUsageDescription
+            getPhoto: async () => { throw new Error('You are missing NSPhotoLibraryAddUsageDescription in your Info.plist file.'); },
           },
         },
       };
@@ -129,10 +127,13 @@ const run = async () => {
       out.lunchtime = sch.length > 0 && sch.every(n => { const d = new Date(n.schedule.at); return n.id >= 1101 && n.id <= 1107 && d.getHours() === 12 && d.getMinutes() === 30 && d.getDay() > 0 && d.getDay() < 6; });
       out.bellActive = document.getElementById('notif-bell')?.classList.contains('active') ?? null;
       // Camera
-      let handled = null; const real = window.handleImg;
       triggerCamera();
       await new Promise(r => setTimeout(r, 1500));
-      out.camCalls = window.__cam.calls.map(c => c.source);
+      
+      out.cropReady = document.getElementById('ai-step-crop').style.display === 'block';
+      triggerUpload(); await new Promise(r => setTimeout(r, 800));
+      out.cropReady &&= document.getElementById('ai-step-crop').style.display === 'block';
+      out.camCalls = window.__cam.calls;
       out.aiOpen = document.getElementById('ai-modal').classList.contains('open');
       return out;
     });
@@ -141,8 +142,8 @@ const run = async () => {
     results.D_statusBarDarkText = r.sbStyle === 'LIGHT';
     results.D_reminderScheduled = r.ids.length >= 4 && r.allFuture;
     results.D_weekdaysAtLunch = !!r.lunchtime;
-    results.E_nativeCameraPrompt = JSON.stringify(r.camCalls) === '["PROMPT"]' && r.aiOpen;
-    results.E_photoReachesPhotoID = window_hits.includes('score_image');
+    results.E_nativeCamera = JSON.stringify(r.camCalls) === '["take","choose0"]' && r.aiOpen;
+    results.E_photoReachesPhotoID = r.cropReady;
     results.DE_noPageErrors = errors.length === 0;
     results._errorsNative = errors;
     await ctx.close();

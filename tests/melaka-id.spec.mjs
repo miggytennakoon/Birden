@@ -61,7 +61,7 @@ const run = async () => {
   await page.route('**://**', r => {
     const u = r.request().url();
     if (u.includes('localhost')) return r.continue();
-    if (u.includes('ebird.org')) {
+    if (u.includes('/functions/v1/ebird/')) {
       if (u.includes('/data/obs/geo/recent')) return json(r, /back=30/.test(u) ? month : week);
       if (u.includes('/product/spplist/')) return json(r, ALL.map(x => x.code));
       if (u.includes('/ref/taxonomy/ebird')) {

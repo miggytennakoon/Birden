@@ -1,5 +1,7 @@
 # Phase 4 execution plan — ship Birden to the App Store
 
+> **History, written around v78.** Kept for the record. For what is true now, see `CONTEXT.md` section 0.
+
 Expands the BLUEPRINT Phase 4 skeleton into concrete steps, flags what needs **your**
 decision or Apple account, and sequences the work. Prereqs (Phases 1–3) are done;
 offline (3b) clears Apple Guideline 4.2.
