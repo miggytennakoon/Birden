@@ -97,11 +97,11 @@ input,select,textarea{font-size:1rem;}
 html{font-size:1rem;}
 body{font-size:0.875rem;}
 html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;}
-#app{height:100dvh;overflow:hidden;max-width:430px;margin:0 auto;background:var(--bg);position:relative;}
+#app{height:100dvh;overflow:hidden;max-width:440px;margin:0 auto;background:var(--bg);position:relative;}
 
 /* ── ID FAB ── */
 #id-fab{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom,0px));right:24px;z-index:260;background:var(--green-fill);border-radius:50%;width:52px;height:52px;border:none;box-shadow:0 4px 20px rgba(61,122,92,.55),0 2px 8px rgba(0,0,0,.18),0 0 0 3px rgba(61,122,92,.12);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .14s,box-shadow .14s;}
-@media(min-width:430px){#id-fab{right:calc(50% - 191px);}}
+@media(min-width:440px){#id-fab{right:calc(50% - 196px);}}
 
 #id-fab:active{transform:scale(.9);box-shadow:0 2px 10px rgba(61,122,92,.3);}
 #id-fab svg{display:block;}
@@ -114,7 +114,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 
 /* ── HEADER (floating pills) ── */
-#header{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:398px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:250;background:transparent;pointer-events:none;}
+#header{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:408px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:250;background:transparent;pointer-events:none;}
 .hdr-left-pill,.hdr-right-pill,.hdr-logo-pill,.hdr-loc-pill{
   background:var(--glass);
   backdrop-filter:blur(20px) saturate(180%);
@@ -154,7 +154,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .hdr-r{display:none;}
 
 /* ── MAIN + PANES ── */
-#main{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;overflow:hidden;z-index:1;pointer-events:none;}
+#main{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;overflow:hidden;z-index:1;pointer-events:none;}
 .pane{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:76px;padding-bottom:calc(160px + env(safe-area-inset-bottom,0px));display:none;pointer-events:auto;}
 .pane.active{display:block;}
 #rare-strip{display:none!important;}
@@ -245,7 +245,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 #walking-nudge>svg{display:block;width:100%;flex:1 1 52px;min-height:44px;}
 #walking-nudge span{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;padding:7px 9px 8px;font-size:0.8125rem;font-weight:700;line-height:1.25;}
 #walking-nudge span svg{flex-shrink:0;}
-#places{position:fixed;inset:0;margin:0 auto;width:100%;max-width:430px;z-index:270;display:none;background:#DDE8EA;overflow:hidden;}
+#places{position:fixed;inset:0;margin:0 auto;width:100%;max-width:440px;z-index:270;display:none;background:#DDE8EA;overflow:hidden;}
 @media(max-width:500px){#places{max-width:none;}} /* the largest iPhones are 440 wide: no gaps at the sides */
 #places.open{display:block;animation:fade-up .18s ease;}
 #pl-map,#pl-map.leaflet-container{position:absolute;inset:0;background:#DDE8EA;touch-action:none;font-family:inherit;z-index:0;}
@@ -535,7 +535,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 /* ── NAV (floating) ── */
 #nav{
   position:fixed;bottom:16px;left:50%;transform:translateX(-50%) scale(1);
-  transform-origin:bottom center;width:calc(100% - 32px);max-width:400px;
+  transform-origin:bottom center;width:calc(100% - 32px);max-width:408px;
   display:flex;align-items:center;
   background:var(--glass);
   backdrop-filter:blur(20px) saturate(180%);
@@ -577,7 +577,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 /* ── OVERLAYS / SHEETS ── */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:flex-end;backdrop-filter:blur(4px);}
 .overlay.open{display:flex;}
-.sheet{background:var(--surface);border-radius:22px 22px 0 0;width:100%;max-width:430px;margin:0 auto;animation:sheet-up .26s cubic-bezier(.34,1,.64,1);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+.sheet{background:var(--surface);border-radius:22px 22px 0 0;width:100%;max-width:440px;margin:0 auto;animation:sheet-up .26s cubic-bezier(.34,1,.64,1);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;}
 .handle{width:34px;height:4px;background:var(--bg3);border-radius:99px;margin:0 auto 16px;}
 .sheet-title{font-family:'Lora',serif;font-size:1.0625rem;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.3;padding:0 18px;}
 .sheet-sub{font-size:0.875rem;color:var(--text3);margin-bottom:14px;line-height:1.5;padding:0 18px;}
@@ -590,7 +590,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 /* ── DETAIL SHEET ── */
 #det-modal{position:fixed;inset:0;z-index:350;display:none;background:rgba(0,0,0,.3);backdrop-filter:blur(4px);}
 #det-modal.open{display:block;}
-.det-sheet{position:absolute;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:var(--surface);border-radius:22px 22px 0 0;max-height:92dvh;display:flex;flex-direction:column;animation:sheet-up .28s cubic-bezier(.34,1,.64,1);}
+.det-sheet{position:absolute;bottom:0;left:0;right:0;max-width:440px;margin:0 auto;background:var(--surface);border-radius:22px 22px 0 0;max-height:92dvh;display:flex;flex-direction:column;animation:sheet-up .28s cubic-bezier(.34,1,.64,1);}
 .dp-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 18px 24px;}
 .dp-gallery{height:260px;position:relative;overflow:hidden;flex-shrink:0;background:var(--bg2);border-radius:16px;margin:4px 0 12px;}
 .dp-slide{position:absolute;inset:0;}
@@ -787,7 +787,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 /* ── SHARE BOTTOM SHEET ── */
 #share-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-end;backdrop-filter:blur(5px);}
 #share-modal.open{display:flex;}
-.share-sheet{background:var(--surface);border-radius:22px 22px 0 0;width:100%;max-width:430px;margin:0 auto;padding:20px 18px calc(34px + env(safe-area-inset-bottom,0px));animation:sheet-up .26s cubic-bezier(.34,1,.64,1);}
+.share-sheet{background:var(--surface);border-radius:22px 22px 0 0;width:100%;max-width:440px;margin:0 auto;padding:20px 18px calc(34px + env(safe-area-inset-bottom,0px));animation:sheet-up .26s cubic-bezier(.34,1,.64,1);}
 .share-handle{width:34px;height:4px;background:var(--bg3);border-radius:99px;margin:0 auto 18px;}
 .share-title{font-family:'Lora',serif;font-size:1.1875rem;font-weight:600;color:var(--text);margin-bottom:12px;}
 .share-preview-wrap{width:min(100%,44vh);aspect-ratio:4/5;margin:0 auto 14px;border-radius:14px;overflow:hidden;position:relative;background:var(--bg2);box-shadow:0 2px 14px rgba(0,0,0,.1);}
@@ -941,7 +941,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 .place-row{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:3px 16px 7px;padding:10px 12px;border:none;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-family:'DM Sans',sans-serif;text-align:left;cursor:pointer;}
 .place-name{display:block;font-size:0.875rem;font-weight:600;color:var(--text);}
 .place-sub{display:block;font-size:0.8125rem;color:var(--text3);margin-top:2px;}
-.where-flag{font-size:1.25rem;width:24px;flex-shrink:0;text-align:center;}
+.where-flag{font-size:1.25rem;width:36px;flex-shrink:0;text-align:center;}
 .yr-pill-sm{padding:5px 0;font-size:0.8125rem;}
 .yr-pill.active{background:var(--green-fill);color:var(--on-green);}
 
@@ -1053,7 +1053,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 /* ── AUTH MODAL ── */
 #auth-modal{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.45);backdrop-filter:blur(5px);display:none;align-items:flex-end;}
 #auth-modal.open{display:flex;}
-.auth-sheet-inner{background:var(--surface);border-radius:24px 24px 0 0;padding:20px 22px calc(32px + env(safe-area-inset-bottom,0px));width:100%;max-width:430px;margin:0 auto;animation:sheet-up .28s cubic-bezier(.34,1,.64,1);max-height:90dvh;overflow-y:auto;}
+.auth-sheet-inner{background:var(--surface);border-radius:24px 24px 0 0;padding:20px 22px calc(32px + env(safe-area-inset-bottom,0px));width:100%;max-width:440px;margin:0 auto;animation:sheet-up .28s cubic-bezier(.34,1,.64,1);max-height:90dvh;overflow-y:auto;}
 .auth-tagline{font-size:0.875rem;color:var(--text3);font-style:italic;text-align:center;margin-bottom:18px;line-height:1.5;}
 .auth-view-login,.auth-view-signup{display:flex;flex-direction:column;gap:10px;}
 .auth-toggle-row{text-align:center;margin-top:4px;}
@@ -1174,6 +1174,58 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 #rare-near-sec{display:none!important;}
 
 
+
+/* ── DRAWN REFLECTIONS (v133) ── */
+:root{--sun:#E9B872;--h1:#C2DDD0;--h2:#8DC5A8;--h3:#3D7A5C;--bark:#8A6B4C;--dot:#CFC7B9;--sky:#F8E9D3;--edge:rgba(60,45,30,.22);--stamp:#F1E3C8;}
+html[data-look="evening"]{--sun:#D9A765;--h1:#34483C;--h2:#3F6551;--h3:#4E8468;--bark:#A58767;--dot:#4B4F45;--sky:#3A3125;--edge:rgba(255,255,255,.28);--stamp:#D8C9AB;}
+.stamp{display:inline-block;align-self:center;position:relative;flex-shrink:0;vertical-align:middle;line-height:0;}
+.stamp>svg,.where-flag .stamp>svg{display:block;width:100%;height:auto;margin:0;}
+.stamp>img{position:absolute;left:13%;top:16.2%;width:74%;height:67.6%;object-fit:cover;}
+#ach-sprig{flex-shrink:0;width:150px;margin:-6px -16px -8px 0;}
+#ach-sprig svg{display:block;width:100%;height:auto;}
+.rc-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 4px 16px;}
+.rc-hd h2{font-family:'Lora',serif;font-weight:600;font-size:1.25rem;line-height:1.25;margin:0;color:var(--text);}
+.rc-x{width:44px;height:44px;border:none;background:none;color:var(--text3);font-size:1.25rem;line-height:1;cursor:pointer;}
+.rc-row{display:flex;gap:12px;margin:0;padding:2px 16px 14px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain;}
+.rc-row::-webkit-scrollbar{display:none;}
+.rc-card{position:relative;flex:none;width:min(322px,calc(100% - 36px));min-height:300px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;}
+.rc-art{display:block;width:100%;flex:1 1 200px;min-height:0;}
+[data-card=when] .rc-art,.rc-map .rc-art{position:absolute;inset:0;height:100%;}
+.rc-words{position:relative;padding:0 20px 18px;}
+.rc-words h3{font-family:'Lora',serif;font-weight:600;font-size:1.75rem;line-height:1.15;margin:0;color:var(--text);text-wrap:balance;overflow-wrap:anywhere;}
+.rc-long h3{font-size:1.4375rem;}
+.rc-card p{margin:4px 0 0;font-size:0.9375rem;line-height:1.4;color:var(--text2);}
+.rc-card{container-type:inline-size;}
+.rc-map{position:absolute;left:0;right:0;top:0;aspect-ratio:322/300;}
+.rc-stop{position:absolute;font-family:'Lora',serif;font-weight:600;font-size:min(1.375rem,7.5cqw);line-height:1.15;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rc-far{font-size:min(1.0625rem,5.6cqw);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;}
+.rc-stop0{left:6.2%;bottom:36%;max-width:42%;}
+.rc-stop1{left:54%;top:65.5%;max-width:42%;}
+.rc-stop2{right:31%;bottom:65%;max-width:62%;}
+.rc-card .rc-stops{position:relative;padding:0 20px 16px 38%;text-align:right;margin:0;}
+.rc-note{justify-content:flex-start;padding:28px 24px 84px;}
+.rc-note q{font-family:'Lora',serif;font-style:italic;font-size:1.5rem;line-height:1.35;color:var(--text);quotes:"\201C" "\201D";overflow-wrap:anywhere;}
+.rc-note q.rc-small{font-size:1.1875rem;}
+.rc-note p{margin-top:12px;padding-right:56px;}
+.rc-tuck{position:absolute;right:10px;bottom:2px;width:74px;}
+.rc-dots{display:flex;justify-content:center;margin:-8px 0 6px;}
+.rc-dots button{width:24px;height:32px;border:none;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.rc-dots button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot);}
+.rc-dots button[aria-current]::before{background:var(--green);width:18px;border-radius:4px;}
+.otd{display:flex;align-items:center;margin:4px 16px 14px;border-radius:18px;background:var(--green-lt);overflow:hidden;}
+.otd>div{flex:1;min-width:0;padding:14px 0 14px 16px;font-size:0.9375rem;line-height:1.4;color:var(--text);overflow-wrap:anywhere;}
+.otd h3{font-size:0.8125rem;font-weight:700;color:var(--green);margin:0 0 3px;}
+.otd svg{width:118px;flex-shrink:0;display:block;}
+.mile-t{padding:0 16px;margin:0 0 8px;font-size:0.8125rem;font-weight:700;color:var(--text2);}
+.mile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(94px,6.125rem),1fr));gap:10px;padding:0 16px 12px;}
+.mile{display:flex;flex-direction:column;min-width:0;min-height:118px;padding:0;border:none;border-radius:18px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);font-family:'DM Sans',sans-serif;cursor:pointer;}
+.mile svg{display:block;width:100%;height:78px;flex-shrink:0;}
+.mile>span{flex:1;display:flex;align-items:center;justify-content:center;padding:5px 6px 9px;font-size:0.875rem;font-weight:600;line-height:1.25;color:var(--text);text-align:center;text-wrap:balance;overflow-wrap:anywhere;}
+.reflect-end{padding:6px 16px 18px;text-align:center;font-family:'Lora',serif;font-style:italic;font-size:1.0625rem;color:var(--text2);}
+.reflect-none{padding:40px 28px;text-align:center;}
+.reflect-none svg{width:min(290px,100%);height:auto;}
+.reflect-none h3{font-family:'Lora',serif;font-weight:600;font-size:1.375rem;line-height:1.25;color:var(--text);margin:14px 0 8px;text-wrap:balance;}
+.reflect-none p{font-size:0.9375rem;line-height:1.5;color:var(--text2);margin:0;}
 
 /* ── EVENING COLOURS (v129) ── <html data-look="evening"> is set by birdenLook, before the first paint.
    Anything white on a green fill uses --on-green: the evening green is light, so fills use --green-fill, a deeper green with white words. */
@@ -1553,13 +1605,14 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
 
   <!-- REFLECTIONS -->
   <div id="p-achievements" class="pane">
-    <div class="sec-hd"><div class="sec-title" id="ach-title" tabindex="-1" style="outline:none">Reflections</div><div id="ach-sub" class="sec-sub"></div></div>
+    <div class="sec-hd"><div><div class="sec-title" id="ach-title" tabindex="-1" style="outline:none">Reflections</div><div id="ach-sub" class="sec-sub"></div></div><div id="ach-sprig" aria-hidden="true"></div></div>
     <div id="reflect-empty"></div>
     <div id="reflect-recap"></div>
     <div id="reflect-onthisday"></div>
     <div id="reflect-regulars" class="halves"></div>
     <div id="reflect-places" class="halves"></div>
     <div id="reflect-milestones"></div>
+    <div id="reflect-end"></div>
     <div id="ach-list" style="display:none"></div>
   </div>
 
@@ -1629,7 +1682,6 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
       <div class="idea-line" id="idea-msg" role="status"></div>
     </div>
     <!-- Footer: privacy policy + support (public pages on the site) -->
-    <div class="prof-photo-note">Photo ID sends your photo, the date and your rough location to Claude, made by Anthropic, to suggest a bird. Birden doesn't keep the photo, and it isn't used to train AI models.</div>
     <div class="prof-photo-note">Bird sightings from <a style="color:inherit" href="https://ebird.org" onclick="event.preventDefault();_openExternal(this.href)">eBird.org</a> (Cornell Lab of Ornithology)</div>
     <div class="prof-end">
     <div class="prof-footer">
@@ -2075,7 +2127,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v132"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v133"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -2620,6 +2672,9 @@ async function _loadSpeciesData(){
   const get=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null;}catch(_){return null;}};
   const [m,t]=await Promise.all([_MASS?null:get("data/avonet-mass.json"),_TRAITS?null:get("data/traits.json")]);
   if(m)_MASS=m; if(t&&t.sp)_TRAITS=t.sp;
+  if(t){ // the feathers and the profile bird take their colours from here
+    try{_avatarShow();if(document.querySelector("#p-achievements.active"))buildReflections();}catch(_){}
+  }
   if(m||t){
     _auditPoolSizes();
     try{if(typeof buildRender==="function"&&(loc||allB.length))buildRender();}catch(_){}
@@ -7572,6 +7627,7 @@ function toggleDiscoveries(){
   const open=localStorage.getItem("birden_disc_open")==="1";
   localStorage.setItem("birden_disc_open",open?"0":"1");
   buildReflections();
+  document.getElementById("disc-tile")?.focus({preventScroll:true});
 }
 window.toggleDiscoveries=toggleDiscoveries;
 function _famNow(fam,been){
@@ -7583,6 +7639,85 @@ function _famNow(fam,been){
 function _mchip(a,label){
   return `<div class="milestone-chip" onclick="_milestoneTap(${a.id})" style="display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:0.8125rem;color:var(--text);cursor:pointer;">
     <span style="color:var(--green);display:flex;">${getAchSVG(a.id)}</span>${label}</div>`;
+}
+// ── DRAWINGS (v133) ── leaves, feathers, stamps and the small bird. All drawn here, so they work offline.
+// Nothing is drawn per species: a feather takes its colours from the bird's colours in data/traits.json. It's a nod to
+// the bird, not a likeness. Colours that change in the evening are CSS variables (--h1 and friends).
+const _INK={black:["#3A3631","#2A2723"],grey:["#A3A7AA","#888D92"],white:["#FBF7EE","#ECE5D8"],brown:["#9C6A42","#825433"],red:["#CF5048","#B53E38"],pink:["#E9A3BC","#D988A6"],orange:["#E08A48","#CB7336"],yellow:["#EDC650","#DBB03A"],green:["#5E9E68","#488653"],blue:["#4C84BE","#386DA6"],purple:["#9474B8","#7C5DA1"]};
+let _drawN=0; // clip paths need ids of their own
+function _birdInks(b){ // its main colours, most telling first
+  const t=_TRAITS&&b?.sci?_TRAITS[b.sci]:null,c=(t?.c?.length?t.c:b?.colors||[]).filter(k=>_INK[k]);
+  return c.length?c:["brown","grey"];
+}
+const _stem=(d,w=3)=>`<path d="${d}" fill="none" stroke="var(--bark)" stroke-width="${w}" stroke-linecap="round"/>`;
+const _leaf=(x,y,a,s=1,c="var(--h3)")=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${s})"><path d="M0 0C8 -13 27 -15 40 0C27 13 8 11 0 0Z" fill="${c}"/><path d="M2 0L32 0" stroke="var(--green-lt)" stroke-width="1.3" stroke-linecap="round"/></g>`;
+const _berry=(x,y,r=5.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#C9574E"/><circle cx="${x-1.6}" cy="${y-1.8}" r="1.4" fill="#F3C9C2"/>`;
+const _svg=(w,h,body,attr="")=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" ${attr}>${body}</svg>`;
+// One feather. The first colour is the ground and the next two mark it; the pattern is picked by the bird's name.
+const _FEATHER_D="M0 52C-26 30 -27 -38 2 -74C25 -40 25 30 0 52Z";
+function _feather(b,x,y,a,s=1){
+  const c=_birdInks(b).slice(0,3),p=c.map(k=>_INK[k]),c1=p[1]||p[0],c2=p[2],id="fth"+(++_drawN);
+  const band=(y0,y1)=>`<path d="M-32 ${y0+8}L0 ${y0}L32 ${y0+8}V${y1+8}L0 ${y1}L-32 ${y1+8}Z"/>`;
+  const two=(d,q)=>q?`<g fill="${q[0]}">${d}</g><g fill="${q[1]}" clip-path="url(#${id}r)">${d}</g>`:"";
+  const marks=[()=>two(band(-26,-15)+band(-2,9)+band(22,33),c1)+two(band(-90,-50),c2),()=>two(band(-90,-36),c1)+two(band(20,70),c2),
+    ()=>two(band(14,70),c1)+two(band(-90,-48),c2),()=>two(band(-90,-44),c1)+two(band(-36,-29)+band(-21,-14),c2)][_dayMix(String(b?.sci||b?.name||""))%4]();
+  return `<g class="d-feather" transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><clipPath id="${id}"><path d="${_FEATHER_D}"/></clipPath><clipPath id="${id}r"><path d="M0 -90H40V80H0Z"/></clipPath><g clip-path="url(#${id})">${two('<path d="M-32 -90H32V70H-32Z"/>',p[0])}${marks}</g><path d="${_FEATHER_D}" fill="none" stroke="var(--edge)" stroke-width="1.2"/><path d="M1 -64Q-2 0 0 52" fill="none" stroke="${c[0]==="white"?"#8A6B4C":"#FFF9EE"}" stroke-width="2" stroke-linecap="round"/>${_stem("M0 50L0 78",2.8)}</g>`;
+}
+// A branch with n leaves, smaller leaves as it fills.
+function _branch(w,h,n,s,y0=.82,y1=.4){
+  const P=[[w*.07,h*y0],[w*.34,h*(y0-.02)],[w*.55,h*.5],[w*.8,h*y1]],at=(t,i)=>(1-t)**3*P[0][i]+3*(1-t)**2*t*P[1][i]+3*(1-t)*t*t*P[2][i]+t**3*P[3][i];
+  s=s*(n<=9?1:n<=15?.78:n<=22?.6:.48);
+  let o=_stem(`M${P[0]}C${P[1]} ${P[2]} ${P[3]}`,3.5*Math.max(s,.6));
+  for(let i=0;i<n;i++){
+    const t=n===1?1:.12+.88*i/(n-1),d=Math.max(0,t-.02),lean=Math.atan2(at(t,1)-at(d,1),at(t,0)-at(d,0))*180/Math.PI;
+    o+=_leaf(at(t,0),at(t,1),lean+(i===n-1?0:i%2?50:-52),s,i%3===1?"var(--h2)":"var(--h3)");
+  }
+  return o;
+}
+// The branch beside the title. Seasons follow the half of the world you're in; near the equator it's always in leaf.
+function _season(d=new Date(),lat=null){
+  if(lat==null||!isFinite(lat)){const g=LL.map(b=>b.lat).find(v=>v!=null&&isFinite(v));lat=loc?.lat??g??null;}
+  if(lat!=null&&Math.abs(lat)<23.5)return "leaf";
+  return ["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][(d.getMonth()+(lat<0?6:0))%12];
+}
+function _sprig(season){
+  const twigs=_stem("M224 20C176 26 128 44 84 78")+_stem("M168 34C160 48 158 56 160 66",2)+_stem("M128 51C116 46 108 40 104 30",2)+_stem("M196 25C192 40 194 48 200 56",2);
+  const L=[[150,40,-118,.72],[112,58,98,.7],[84,78,142,.8],[182,29,74,.66]],more=[[160,66,84,.62],[104,30,-112,.62],[200,56,66,.62],[206,23,-98,.6],[134,48,108,.55]];
+  const put=(l,c)=>l.map((q,i)=>_leaf(...q,c[i%c.length])).join(""),G=["var(--h3)","var(--h2)"];
+  const bloom=(x,y)=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.700" ry="5" transform="rotate(${a} ${x} ${y})" fill="#F2C4CC"/>`).join("")+`<circle cx="${x}" cy="${y}" r="2.600" fill="#E9B04A"/>`;
+  return twigs+({winter:()=>put(L,G)+_berry(160,70)+_berry(152,64)+_berry(104,26)+_berry(97,33)+_berry(201,60)+_berry(209,54),
+    spring:()=>put(L.map(q=>[q[0],q[1],q[2],.5]),["var(--h2)","var(--h3)"])+bloom(160,70)+bloom(104,28)+bloom(200,60)+bloom(132,40)+bloom(190,17),
+    summer:()=>put([...L,...more],G),leaf:()=>put([...L,...more],G),
+    autumn:()=>put([...L,...more],["#D98A45","#C9654A","#E0B04C"])+_leaf(108,97,14,.5,"#D98A45")}[season])();
+}
+// Flags are postage stamps: the paper is drawn here, the flag is vendor/flags/xx.webp (flag-icons, MIT, colours softened).
+const _STAMP_D=(()=>{const r=3.1,E=[];let d="M2 5";
+  for(let x=8;x<97;x+=12)d+=`H${x-r}A${r} ${r} 0 0 0 ${x+r} 5`;d+="H98";
+  for(let y=17;y<70;y+=12)d+=`V${y-r}A${r} ${r} 0 0 0 98 ${y+r}`;d+="V75";
+  for(let x=92;x>3;x-=12)d+=`H${x+r}A${r} ${r} 0 0 0 ${x-r} 75`;d+="H2";
+  for(let y=65;y>10;y-=12)d+=`V${y+r}A${r} ${r} 0 0 0 2 ${y-r}`;return d+"Z";})();
+const _GLOBE='<path d="M13 15H87V65H13Z" fill="#A9CBD6"/><circle cx="50" cy="40" r="20" fill="#4C84BE"/><path d="M36 28C42 20 54 21 56 27C55 33 47 32 46 38C44 43 36 41 31 38C31 34 33 31 36 28ZM54 40C60 35 69 38 69 43C67 51 61 57 56 58C52 53 50 45 54 40Z" fill="#8DC5A8"/>';
+function _stamp(cc,w=36){ // cc: a country code, or "world"
+  const world=cc==="world",code=String(cc||"").toLowerCase();
+  if(!world&&!/^[a-z]{2}(-[a-z]{3})?$/.test(code))return "";
+  return `<span class="stamp" style="width:${w}px"><svg viewBox="0 3 100 74" aria-hidden="true"><path d="${_STAMP_D}" fill="var(--stamp)"/>${world?_GLOBE:""}</svg>${world?"":`<img src="vendor/flags/${code}.webp" alt="" loading="lazy" onerror="this.remove()">`}</span>`;
+}
+// The small drawings on the milestones, 112 x 78.
+const _stops=(pts)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="var(--green)" stroke="var(--surface)" stroke-width="2"/>`).join("");
+const _TRAIL='<path d="M6 66C34 68 30 42 54 42S74 20 106 16" fill="none" stroke="var(--green-md)" stroke-width="8" stroke-linecap="round"/>';
+const _MILE={
+  species:()=>_feather(LL[0],56,40,62,.58),
+  days:()=>_branch(112,92,7,.48,.74,.3),
+  places:()=>_TRAIL+_stops([[22,61],[54,42],[88,20]]),
+  regions:()=>_stem("M56 22V74",4)+'<path d="M34 24H78L87 32L78 40H34Z" fill="var(--h2)"/><path d="M78 45H36L27 52.500L36 60H78Z" fill="var(--h3)"/>'+_leaf(56,74,-28,.5)+_leaf(56,74,-152,.5,"var(--h2)"),
+  countries:()=>'<circle cx="78" cy="26" r="11" fill="var(--sun)"/><path d="M0 56C24 30 44 34 58 50S92 44 112 40V78H0Z" fill="var(--h1)"/><path d="M0 68C30 54 60 62 112 58V78H0Z" fill="var(--h2)"/>',
+  oneDay:()=>'<circle cx="56" cy="44" r="27" fill="var(--sun)" opacity=".25"/><circle cx="56" cy="44" r="15" fill="var(--sun)"/><path d="M20 24q6 -6 11 0q5 -6 11 0M72 18q5 -5 9 0q4 -5 9 0M82 34q4 -4 7.500 0q3.500 -4 7.500 0" fill="none" stroke="var(--text2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  returning:()=>[[42,34,-14],[70,34,14],[56,30,0]].map(([x,y,a])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="12" transform="rotate(${a} ${x} ${y})" fill="#A9CBD6"/>`).join("")+'<path d="M20 40C24 66 40 72 56 72S88 66 92 40C78 47 34 47 20 40Z" fill="#9C7A55"/>'+_stem("M16 42C34 52 78 52 96 42")+_stem("M24 52C42 62 70 62 88 52",2)+_stem("M32 62C46 69 66 69 80 62",2),
+  endemics:()=>'<path d="M10 66C26 48 84 46 102 66Z" fill="var(--sun)"/><path d="M4 66H108V72C90 78 22 78 4 72Z" fill="#A9CBD6"/>'+_stem("M56 54C54 42 56 32 62 24",3)+_leaf(62,24,-8,.62)+_leaf(62,24,-168,.62)+_leaf(62,24,38,.56,"var(--h2)")+_leaf(62,24,-216,.56,"var(--h2)")+_leaf(62,24,-88,.4),
+  rarity:()=>'<path d="M56 16C69 16 78 34 78 48C78 62 69 71 56 71S34 62 34 48C34 34 43 16 56 16Z" fill="#BFD9D0"/>'+[[48,34,2.6],[62,30,2],[66,44,3],[46,50,3.2],[57,42,1.8],[56,60,2.6],[68,57,2],[42,42,1.6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#9C7A55"/>`).join(""),
+  discoveries:()=>'<g transform="translate(14 8) scale(.74)">'+_stem("M26 66C46 62 66 48 82 20",2.6)+_stem("M56 50C66 54 74 54 82 50",2)+_stem("M46 57C42 46 42 40 44 32",2)+_leaf(82,20,-58,.55)+_leaf(66,40,-128,.55,"var(--h2)")+_berry(85,49)+_berry(44,28)+_berry(36,33)+"</g>"};
+function _mileTile(fam,label,attr){
+  return `<button type="button" class="milestone-chip mile" ${attr}>${_svg(112,78,_MILE[fam](),'preserveAspectRatio="xMidYMid slice"')}<span>${label}</span></button>`;
 }
 // ── MONTHLY RECAP (Phase 4) ──
 // Gentle, offline, computed from the life list. No new storage beyond a dismiss flag.
@@ -7622,17 +7757,67 @@ function _monthRecap(year,mi){
   perBirdDays.forEach((set,nm)=>{if(set.size>best){best=set.size;companion=nm;}});
   return {days:dayset.size,newBirds,companion,year,mi};
 }
-function _recapText(r,monthName){
-  if(!r||r.days===0)return null; // empty month → nothing to say
-  const dayStr=r.days===1?"a day":`${r.days} days`;
-  const n=r.newBirds.length;
-  let main=`In ${monthName} you spent ${dayStr} outside`;
-  if(n>0)main+=` and met ${n} new bird${n===1?"":"s"}`;
-  main+=".";
-  let detail="";
-  if(n===1)detail=`Your newest was the ${escapeHTML(r.newBirds[0])}.`;
-  else if(r.companion)detail=`The ${escapeHTML(r.companion)} kept you company most.`;
-  return {main,detail};
+// ── THE MONTH'S CARDS (v133) ── what _monthRecap found, one drawing per card. A card with nothing to say isn't made.
+const _NUM=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"];
+const _numWord=n=>_NUM[n]||String(n);
+const _andList=l=>l.length<2?l[0]||"":l.slice(0,-1).join(", ")+" and "+l[l.length-1];
+const _PART=h=>h>=4&&h<12?"mornings":h>=12&&h<17?"afternoons":h>=17&&h<21?"evenings":"nights";
+function _recapMore(year,mi){ // the rest of the month: when, where, and something you wrote
+  const hours=[],places=new Map(),days=new Map();let note=null;
+  LL.forEach(b=>{
+    let last="";
+    _sightingPlaces(b).forEach(({h,p,city})=>{
+      const d=_day(h.date||b.date);if(!_dateInMonth(d,year,mi))return;
+      if(d>last)last=d;
+      const at=h.hour??(h.date&&!_dayIsPlain(String(h.date))?new Date(h.date).getHours():null);
+      if(at!=null)hours.push(+at);
+      const name=String(city||"").split(",")[0].trim()||(p.region?p.label:""),k=_plain(name);
+      if(k&&(!places.has(k)||d<places.get(k).d))places.set(k,{name,d});
+    });
+    const seen=new Set(_allSightingDates(b).filter(d=>_dateInMonth(d,year,mi)));
+    if(seen.size)days.set(b.name,seen.size);
+    if(last&&b.note&&(!note||last>note.d))note={bird:b,text:b.note,d:last};
+  });
+  let when=null;
+  if(hours.length>=3){ // only when more than half agree
+    const by={};hours.forEach(h=>{const k=_PART(h);(by[k]=by[k]||[]).push(h);});
+    const [k,l]=Object.entries(by).sort((a,b)=>b[1].length-a[1].length)[0];
+    if(l.length*2>hours.length){l.sort((a,b)=>((a+20)%24)-((b+20)%24));when={part:k,hour:l[l.length>>1]};}
+  }
+  return {when,places:[...places.values()].sort((a,b)=>a.d.localeCompare(b.d)).map(p=>p.name),note,days};
+}
+const _hourWords=h=>h===0?"midnight":h===12?"midday":_numWord(h%12).toLowerCase();
+function _recapCards(r){
+  const m=_recapMore(r.year,r.mi),esc=escapeHTML,out=[],find=n=>LL.find(b=>(b.name||"a bird")===n);
+  const card=(kind,ground,art,title,sub,cls="")=>out.push(`<li class="rc-card ${cls}" data-card="${kind}" style="background:var(${ground})">${art}<div class="rc-words"><h3>${title}</h3>${sub?`<p>${sub}</p>`:""}</div></li>`);
+  const art=(h,body)=>_svg(322,h,body,'class="rc-art"');
+  card("days","--green-lt",art(210,_branch(322,210,r.days,1.12)),r.days===1?"One day outside":`${_numWord(r.days)} days outside`,r.days===1?"A leaf for the day you noticed a bird.":"A leaf for each day you noticed a bird.");
+  const nb=r.newBirds;
+  if(nb.length){
+    const f=nb.slice(0,5),gap=f.length>3?58:83,x0=161-gap*(f.length-1)/2,s=f.length>3?.86:1;
+    card("new","--amber-lt",art(210,f.map((n,i)=>_feather(find(n),x0+gap*i,103+(i%2?-4:2),f.length===1?10:(i-(f.length-1)/2)*(30/(f.length-1)),s)).join("")),
+      nb.length===1?"One new bird":`${_numWord(nb.length)} new birds`,esc(nb.length>3?`${nb.slice(0,3).join(", ")} and others`:_andList(nb)));
+  }
+  if(r.companion)card("company","--blue-lt",art(200,_feather(find(r.companion),158,106,64,1.55)),`The ${esc(r.companion)} kept you company most`,`Seen on ${_numWord(m.days.get(r.companion)).toLowerCase()} different days.`,"rc-long");
+  if(m.when){
+    const night=m.when.part==="nights",[x,y]={mornings:[92,92],afternoons:[161,70],evenings:[232,112],nights:[226,76]}[m.when.part];
+    card("when",night?"--blue-lt":"--sky",_svg(322,300,(night?`<path d="M${x-8} ${y-32}a32 32 0 1 0 38 44a26 26 0 0 1 -38 -44Z" fill="var(--sun)"/>`:`<circle cx="${x}" cy="${y}" r="54" fill="var(--sun)" opacity=".25"/><circle cx="${x}" cy="${y}" r="32" fill="var(--sun)"/>`)
+      +'<path d="M0 160C80 126 145 166 200 150S290 130 322 146V300H0Z" fill="var(--h1)"/><path d="M0 182C64 190 129 152 212 174S290 186 322 172V300H0Z" fill="var(--h2)"/><path d="M0 202H322V300H0Z" fill="var(--surface)"/>','class="rc-art"'),`Mostly ${m.when.part}`,`Often around ${_hourWords(m.when.hour)}.`);
+  }
+  if(m.places.length){
+    const n=m.places.length,at=n===1?[1]:n===2?[0,2]:[0,1,2],P=[[62,232],[163,187],[243,92]];
+    out.push(`<li class="rc-card" data-card="places" style="background:var(--surface)"><div class="rc-map">${_svg(322,300,'<path d="M-10 258C60 262 60 196 130 190S250 176 236 118S286 60 340 52" fill="none" stroke="var(--green-md)" stroke-width="15" stroke-linecap="round"/>'+at.map(i=>`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="9" fill="var(--green)" stroke="var(--surface)" stroke-width="3.5"/>`).join(""),'class="rc-art"')}${
+      at.map((i,j)=>`<span class="rc-stop rc-stop${i}${m.places[j].length>14?" rc-far":""}">${esc(m.places[j])}</span>`).join("")}</div><p class="rc-stops">${n===1?"The place you stopped to look.":n>3?`Three of the ${_numWord(n).toLowerCase()} places you stopped to look.`:`${_numWord(n)} places you stopped to look.`}</p></li>`);
+  }
+  if(m.note)out.push(`<li class="rc-card rc-note" data-card="note" style="background:var(--amber-lt)"><q class="${m.note.text.length>70?"rc-small":""}">${esc(m.note.text)}</q><p>Your note on the ${esc(m.note.bird.name)}</p>${_svg(90,130,_feather(m.note.bird,45,65,24,.8),'class="rc-tuck"')}</li>`);
+  return out;
+}
+function _recapSwipe(el){ // the dots follow the cards, and a tap on a dot goes to its card
+  const ul=el.querySelector(".rc-row"),dots=[...el.querySelectorAll(".rc-dots button")];if(!ul||!dots.length)return;
+  const step=()=>ul.children[1].offsetLeft-ul.children[0].offsetLeft;
+  const mark=()=>{const i=Math.max(0,Math.min(dots.length-1,Math.round(ul.scrollLeft/step())));dots.forEach((d,k)=>k===i?d.setAttribute("aria-current","true"):d.removeAttribute("aria-current"));};
+  ul.addEventListener("scroll",mark,{passive:true});mark();
+  dots.forEach((d,k)=>{d.onclick=()=>ul.scrollTo({left:k*step(),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
 }
 function dismissRecap(){
   const el=document.getElementById("reflect-recap");
@@ -7654,14 +7839,11 @@ function buildReflections(){
       const key=`${y}-${String(mi+1).padStart(2,'0')}`;
       if(localStorage.getItem("birden_recap_dismissed")!==key){
         const monthName=pm.toLocaleDateString("en-GB",{month:"long"});
-        const t=_recapText(_monthRecap(y,mi),monthName);
-        if(t){
+        const r=_monthRecap(y,mi),cards=r.days?_recapCards(r):[]; // empty month: nothing to say
+        if(cards.length){
           rcEl.dataset.key=key;
-          rcEl.innerHTML=`<div style="margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--green-lt);position:relative;">
-            <button onclick="dismissRecap()" aria-label="Dismiss" style="position:absolute;top:6px;right:9px;background:none;border:none;color:var(--text3);font-size:1.0625rem;line-height:1;cursor:pointer;padding:3px;">×</button>
-            <div style="font-size:0.75rem;font-weight:700;color:var(--green);letter-spacing:.3px;text-transform:uppercase;margin-bottom:3px;">Your ${escapeHTML(monthName)}</div>
-            <div style="font-size:0.875rem;color:var(--text);line-height:1.45;padding-right:14px;">${t.main}${t.detail?` <span style="color:var(--text2)">${t.detail}</span>`:""}</div>
-          </div>`;
+          rcEl.innerHTML=`<section aria-label="Your ${monthName}"><div class="rc-hd"><h2>Your ${monthName}</h2><button type="button" class="rc-x" onclick="dismissRecap()" aria-label="Dismiss">×</button></div><ul class="rc-row" tabindex="0" aria-label="Cards about your ${monthName}">${cards.join("")}</ul>${cards.length>1?`<div class="rc-dots">${cards.map((_,i)=>`<button type="button" aria-label="Card ${i+1} of ${cards.length}"></button>`).join("")}</div>`:""}</section>`;
+          _recapSwipe(rcEl);
         }
       }
     }
@@ -7670,12 +7852,7 @@ function buildReflections(){
   const od=document.getElementById("reflect-onthisday");
   const o=_onThisDay();
   if(od){
-    od.innerHTML = o
-      ? `<div style="margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--green-lt);">
-           <div style="font-size:0.75rem;font-weight:700;color:var(--green);letter-spacing:.3px;text-transform:uppercase;margin-bottom:3px;">On this day</div>
-           <div style="font-size:0.875rem;color:var(--text);line-height:1.45;">${o.years===1?"A year":`${o.years} years`} ago you noticed ${o.count>1?`${o.count} birds, including the`:"the"} <strong>${escapeHTML(o.bird.name)}</strong>.</div>
-         </div>`
-      : "";
+    od.innerHTML=o?`<div class="otd"><div><h3>On this day</h3>${o.years===1?"A year":`${o.years} years`} ago you noticed ${o.count>1?`${o.count} birds, including the`:"the"} <strong>${escapeHTML(o.bird.name)}</strong>.</div>${_svg(130,98,_feather(o.bird,66,46,58,.74))}</div>`:"";
   }
   // Your regulars | Your favourites, then Your places | Favourite places (v124)
   const regCount=buildBirdHalves();
@@ -7696,20 +7873,11 @@ function buildReflections(){
     }).filter(Boolean);
     discoveries=earned.filter(a=>a.fam==="discoveries");
     let html="";
-    if(famChips.length){
-      html+=`<div style="padding:0 16px;margin-bottom:6px;font-size:0.8125rem;font-weight:700;color:var(--text2);">Milestones</div>`
-        +`<div style="display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 10px;">`
-        +famChips.map(c=>_mchip(c.a,c.label)).join("")
-        +`</div>`;
-    }
-    if(discoveries.length){
+    if(famChips.length||discoveries.length){
       const open=localStorage.getItem("birden_disc_open")==="1";
-      html+=`<div onclick="toggleDiscoveries()" style="margin:0 16px 8px;padding:10px 13px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-          <span style="font-size:0.875rem;color:var(--text);">Little discoveries · ${discoveries.length}</span>
-          <span style="color:var(--text3);font-size:0.8125rem;">${open?"▾":"▸"}</span></div>`
-        +`<div id="reflect-discoveries" style="display:${open?"flex":"none"};flex-wrap:wrap;gap:7px;padding:0 16px 14px;">`
-        +discoveries.map(a=>_mchip(a,a.name)).join("")
-        +`</div>`;
+      html=`<h3 class="mile-t">Milestones</h3><div class="mile-grid">`+famChips.map(c=>_mileTile(c.a.fam,c.label,`onclick="_milestoneTap(${c.a.id})"`)).join("")
+        +(discoveries.length?_mileTile("discoveries","Little discoveries",`id="disc-tile" onclick="toggleDiscoveries()" aria-expanded="${open}"`):"")+`</div>`;
+      if(discoveries.length)html+=`<div id="reflect-discoveries" style="display:${open?"flex":"none"};flex-wrap:wrap;gap:7px;padding:0 16px 14px;">${discoveries.map(a=>_mchip(a,a.name)).join("")}</div>`;
     }
     ms.innerHTML=html;
   }
@@ -7720,7 +7888,9 @@ function buildReflections(){
   const emptyEl=document.getElementById("reflect-empty");
   if(emptyEl){
     const hasAny=o||regCount||placeCount||famChips.length||discoveries.length;
-    emptyEl.innerHTML=hasAny?"":`<div style="padding:28px 16px;text-align:center;color:var(--text3);font-size:0.875rem;line-height:1.5;">Your reflections will gather here as you notice birds.</div>`;
+    emptyEl.innerHTML=hasAny?"":`<div class="reflect-none">${_svg(290,120,`<g transform="translate(0 -50)">${_stem("M24 150C92 146 160 120 262 84",4)+_stem("M112 134C126 112 132 98 132 78",2.6)+_stem("M186 112C206 116 222 116 240 110",2.6)+_leaf(132,78,-58,.9)}</g>`)}<h3>Your reflections will gather here</h3><p>As you notice birds, this page fills in.</p></div>`;
+    document.getElementById("ach-sprig").innerHTML=hasAny?_svg(184,104,`<g transform="translate(-40 0)">${_sprig(_season())}</g>`):"";
+    document.getElementById("reflect-end").innerHTML=hasAny?`<div class="reflect-end">That's everything for now.</div>`:"";
   }
 }
 // ── FAVOURITES (v124) ── a heart on any bird's card, logged or not, and on a place in Places to explore.
@@ -7854,7 +8024,7 @@ function _favPick(list,id){ // list: newest first
 const _newest=l=>l.slice().sort((a,b)=>b.t-a.t);
 // A tile: k names it (so focus can find it again), open is what a tap does.
 const _birdTile=(b,line)=>({k:"bird:"+_sciOrName(b.sci,b.name),bird:{sci:b.sci,name:b.name},name:b.name,line,open:()=>_favOpenBird(b)});
-const _placeTile=(k,cc,name,n,open)=>({k,flag:cc?_flagOf(cc):_PL_HEART,name,line:n?`${n} species`:"No birds yet",open});
+const _placeTile=(k,cc,name,n,open)=>({k,flag:cc?_stamp(cc):_PL_HEART,name,line:n?`${n} species`:"No birds yet",open});
 const _HALVES={
   regulars:{t:"Your regulars",none:"Birds you see on 3 or more days show here.",
     // A "regular" = a bird noticed on 3+ occasions. Count distinct sighting
@@ -8003,7 +8173,7 @@ function updateUI(){const _el=id=>{const e=document.getElementById(id);return e|
   // Reflections (2d) — quiet timeline + earned milestones only
   // Show swipe hint on first visit
 if(LL.length===1&&!localStorage.getItem("birden_swipe_hint")&&document.getElementById("p-lifelist")?.classList.contains("active")){setTimeout(()=>{toast("← Swipe a bird left to remove it");localStorage.setItem("birden_swipe_hint","1");},800);}
-  buildReflections();
+  buildReflections();_avatarShow();
     // Profile — LL stores one entry per unique species; LL.length = species count.
   // Total sightings = sum of each entry's count field.
   const totalSightings=LL.reduce((s,b)=>s+(b.count||1),0);
@@ -9159,30 +9329,38 @@ function hasProfanity(s){
   return false;
 }
 
-// ── GENERATIVE BIRD AVATAR ──
-// Deterministic from any stable string (username / profile id).
-// Pure inline SVG — no network call, works offline.
-// Same id → identical SVG every load, even on a different device.
 function _hashStr(str){
   let h=5381;
   for(let i=0;i<str.length;i++) h=((h<<5)+h)^str.charCodeAt(i);
   return h>>>0;
 }
-// ── ACCOUNT PICTURE (v108) ── a kingfisher (assets/kingfisher.svg) on a soft round background. Every account gets
-// its own colour from its id, so it never changes: the background takes any hue, the blue back and wing move
-// between teal and indigo, and the orange breast a little, so it still looks like a kingfisher. A guest gets the
-// kingfisher as drawn.
-const _KINGFISHER=c=>`<path d="M200 956h580q20 0 20 20t-20 20H200q-20 0-20-20t20-20z" fill="#89613D"/><path d="M420 796h32v108h20q16 0 16 16t-16 16h-36q-16 0-16-16z m104-12h32v120h20q16 0 16 16t-16 16h-36q-16 0-16-16z" fill="#D65C36"/><path d="M680 300c8-132-92-204-200-172-96 32-132 136-96 240-152 72-172 216-112 332l-144 188q-16 28 20 20l192-88c132 48 264-28 296-164 32-128-28-220 12-268z" fill="${c.back}"/><path d="M540 408q44 24 88-4c-20 60 40 124 8 252-32 136-164 212-296 164 120-112 144-280 200-412z" fill="${c.breast}"/><path d="M368 464c96-32 188 40 168 132s-108 148-220 176c64-88 88-208 52-308z" fill="${c.wing}"/><path d="M540 364q48 24 100 0l-12 52q-60 40-120-8z" fill="#FFF1DA"/><path d="M704 280l272 44q20 8-4 20l-280 44z" fill="#263648"/><path d="M584 280m-32 0a32 32 0 1 0 64 0 32 32 0 1 0-64 0Z" fill="#BCEBF0"/><path d="M584 280m-18 0a18 18 0 1 0 36 0 18 18 0 1 0-36 0Z" fill="#172738"/>`;
-function generateBirdAvatar(id){
-  const guest=!id||id==='guest', h=_hashStr(id||'guest');
-  const shift=guest?0:((h>>9)%81)-40, warm=guest?0:((h>>17)%21)-10;   // blues -40…40°, orange -10…10°
-  const c=guest?{back:"#087DA5",wing:"#24BAD0",breast:"#EC8D35"}
-    :{back:`hsl(${195+shift},91%,34%)`,wing:`hsl(${187+shift},71%,48%)`,breast:`hsl(${29+warm},83%,57%)`};
-  const bg=guest?"hsl(195,45%,92%)":`hsl(${h%360},45%,92%)`;
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-label="Kingfisher" style="display:block;border-radius:50%;overflow:hidden">
-    <circle cx="50" cy="50" r="50" fill="${bg}"/>
-    <svg x="13" y="10" width="76" height="76" viewBox="0 0 1024 1024">${_KINGFISHER(c)}</svg>
-  </svg>`;
+// ── PROFILE PICTURE (v133) ── a small round bird looking at you, coloured like the bird you see most: your top regular, by the same
+// rule as the feathers. Until there's a regular it has kingfisher colours. The round background comes from the account's
+// id, so that part never changes. No network, works offline.
+function _topRegular(){return LL.map(b=>({b,n:_timesSeen(b).times})).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n||String(a.b.name).localeCompare(String(b.b.name)))[0]?.b||null;}
+function _smallBird(cols){
+  // The brightest warm or pale colour goes on the face, the next on the back, the next on the wing. A mostly black or
+  // white bird wears its yellow on the bill, and a mostly white one stays white.
+  let c=cols.filter((k,i)=>cols.indexOf(k)===i).slice(0,3);
+  const yellowBill=(c[0]==="black"||c[0]==="white")&&c.includes("yellow"),pale=c[0]==="white";
+  if(yellowBill)c=c.filter(k=>k!=="yellow");
+  const front=pale?"white":["orange","red","yellow","pink","purple","white"].find(k=>c.includes(k)),rest=c.filter(k=>k!==front);
+  if(rest[0]==="yellow")rest.reverse(); // a darker back suits more birds
+  const plain=c.length<2,bk=plain?c[0]:pale?"white":rest[0],br=plain?c[0]:front||rest[1],w=plain?null:pale?rest[0]:front?rest[1]:rest[2];
+  const back=_INK[bk][0],wing=w?_INK[w][0]:_INK[bk][1],breast=_INK[br][0],belly=plain?_INK[br][1]:br==="white"?_INK.white[1]:"#F0E8DA",S='stroke-linecap="round" stroke-linejoin="round"';
+  const bill=yellowBill||br==="black"?"#D9A441":"#3A322A",eye=x=>`${["black","brown","blue","purple","green"].includes(br)?`<circle cx="${x}" cy="37" r="4.1" fill="#F0E8DA"/>`:""}<circle cx="${x}" cy="37" r="3" fill="#1C1A17"/><circle cx="${x+1}" cy="36" r=".95" fill="#fff"/>`;
+  return `<path d="M-4 84C26 79 70 86 104 78" fill="none" stroke="#8A6B4C" stroke-width="4.5" ${S}/><path d="M50 18C69 18 78 34 79 52C80 71 68 82 50 82S20 71 21 52C22 34 31 18 50 18Z" fill="${back}"/>
+    <path d="M50 40C64 40 70 52 69 62C68 75 60 82 50 82S32 75 31 62C30 52 36 40 50 40Z" fill="${belly}"/><path d="M50 27C60 23 70 30 69 41C68 54 59 61 50 61S32 54 31 41C30 30 40 23 50 27Z" fill="${breast}"/>
+    <path d="M22 46C16 58 20 71 30 76C34 66 31 54 22 46ZM78 46C84 58 80 71 70 76C66 66 69 54 78 46Z" fill="${wing}"/><path d="M46 39L54 39L50 46Z" fill="${bill}"/>${eye(39.5)}${eye(60.5)}<path d="M43 82V86M46.5 82V86M53.5 82V86M57 82V86" stroke="#6B4B33" stroke-width="2" ${S}/>`;
+}
+function generateBirdAvatar(id,bird=_topRegular()){
+  const guest=!id||id==='guest',bg=guest?"hsl(195,45%,92%)":`hsl(${_hashStr(id)%360},45%,92%)`,cp="av"+(++_drawN);
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-label="${bird?`A small bird, coloured like the ${escapeHTML(bird.name)}`:"A small bird"}" data-like="${escapeHTML(bird?.name||"")}" style="display:block"><clipPath id="${cp}"><circle cx="50" cy="50" r="50"/></clipPath><circle cx="50" cy="50" r="50" fill="${bg}"/><g clip-path="url(#${cp})">${_smallBird(bird?_birdInks(bird):["blue","orange"])}</g></svg>`;
+}
+function _avatarShow(){ // after a sighting, and once the colours have loaded
+  const id=sbUser&&sbProfile?sbProfile.id||sbProfile.username:"guest",el=document.getElementById("prof-av-el"),big=document.getElementById("auth-av-big");
+  if(el){el.style.background="none";el.innerHTML=generateBirdAvatar(id);}
+  if(big&&id!=="guest"){big.style.background="none";big.innerHTML=generateBirdAvatar(id);}
 }
 
 function onUsernameInput(){
@@ -9859,12 +10037,12 @@ function buildRangeMap(bird){
 
   // Region display names
   const REGION_LABELS={
-    "global":"🌍 Worldwide","europe":"🇪🇺 Europe","uk":"🇬🇧 UK","north_america":"🌎 North America",
-    "central_america":"🌎 Central America","caribbean":"🌴 Caribbean","south_america":"🌎 South America",
-    "africa":"🌍 Africa","east_africa":"🌍 East Africa","west_africa":"🌍 West Africa",
-    "middle_east":"🌏 Middle East","central_asia":"🌏 Central Asia","south_asia":"🌏 South Asia",
-    "india":"🇮🇳 India","sl":"🇱🇰 Sri Lanka","asia":"🌏 Asia","southeast_asia":"🌏 SE Asia",
-    "east_asia":"🌏 East Asia","oceania":"🌏 Oceania","australia":"🇦🇺 Australia"
+    "global":["world","Worldwide"],"europe":["eu","Europe"],"uk":["gb","UK"],"north_america":["world","North America"],
+    "central_america":["world","Central America"],"caribbean":["world","Caribbean"],"south_america":["world","South America"],
+    "africa":["world","Africa"],"east_africa":["world","East Africa"],"west_africa":["world","West Africa"],
+    "middle_east":["world","Middle East"],"central_asia":["world","Central Asia"],"south_asia":["world","South Asia"],
+    "india":["in","India"],"sl":["lk","Sri Lanka"],"asia":["world","Asia"],"southeast_asia":["world","SE Asia"],
+    "east_asia":["world","East Asia"],"oceania":["world","Oceania"],"australia":["au","Australia"]
   };
 
   // If global/Worldwide is present, it covers everything — show only that
@@ -9882,8 +10060,8 @@ function buildRangeMap(bird){
   }
 
   const tags=displayRegions.map(r=>{
-    const label=REGION_LABELS[r]||r.replace(/_/g," ");
-    return `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;background:var(--green-lt);border:1px solid var(--green-md);font-size:0.8125rem;font-weight:600;color:var(--green);font-family:'DM Sans',sans-serif;">${label}</span>`;
+    const [cc,label]=REGION_LABELS[r]||["world",r.replace(/_/g," ")];
+    return `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;background:var(--green-lt);border:1px solid var(--green-md);font-size:0.8125rem;font-weight:600;color:var(--green);font-family:'DM Sans',sans-serif;">${_stamp(cc,26)}${label}</span>`;
   }).join("");
 
   mapEl.style.cssText="width:100%;border-radius:12px;overflow:hidden;padding:2px 0 4px;background:none;height:auto;";
@@ -10077,7 +10255,6 @@ function _countryName(cc){
   if(_COUNTRY_NAMES&&_COUNTRY_NAMES[cc])return _COUNTRY_NAMES[cc];
   try{_dispCC=_dispCC||new Intl.DisplayNames(["en"],{type:"region"});return _dispCC.of(cc)||cc;}catch(_){return cc;}
 }
-const _flagOf=cc=>_REGION_FLAGS[cc]||(/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):"");
 // Every sighting of a bird with its place. One without its own region uses the bird's,
 // when it clearly happened in the same spot: the same name, and nothing saved that says it was somewhere else.
 const _NAME_KM=100; // the same name further apart than this is a different place
@@ -10157,7 +10334,7 @@ function renderWhere(cc){
   };
   if(cc==null){
     add("Everywhere",null,!_where,()=>setWhere(null),"");
-    rows.forEach(r=>add(r.label,r.n,_where?.cc===r.k,()=>r.k?renderWhere(r.k):setWhere({cc:"",label:"Unknown place"}),r.k?_flagOf(r.k):""));
+    rows.forEach(r=>add(r.label,r.n,_where?.cc===r.k,()=>r.k?renderWhere(r.k):setWhere({cc:"",label:"Unknown place"}),r.k?_stamp(r.k):""));
   }else{
     add("‹ All countries",null,false,()=>renderWhere(null));
     const whole=_countryName(cc);
@@ -10746,7 +10923,6 @@ function importEbirdSightings(){
 }
 
 // ── REGIONS MODAL ──
-const _REGION_FLAGS={LA:'🇱🇦',LK:'🇱🇰',GB:'🇬🇧',NL:'🇳🇱',US:'🇺🇸',IN:'🇮🇳',AU:'🇦🇺',DE:'🇩🇪',FR:'🇫🇷',JP:'🇯🇵',CA:'🇨🇦',NZ:'🇳🇿',SG:'🇸🇬',MY:'🇲🇾',TH:'🇹🇭',ID:'🇮🇩',PH:'🇵🇭',VN:'🇻🇳',CN:'🇨🇳',TW:'🇹🇼',HK:'🇭🇰',KR:'🇰🇷',BR:'🇧🇷',ZA:'🇿🇦',KE:'🇰🇪',TZ:'🇹🇿',NG:'🇳🇬',ET:'🇪🇹'};
 const _REGION_NAMES={
   // Sri Lanka districts (ISO 3166-2:LK)
   'LK-11':'Colombo','LK-12':'Gampaha','LK-13':'Kalutara',
@@ -11105,7 +11281,6 @@ function _renderRegionsModal(){
   // Sort countries by species count (most first)
   const _countriesSorted=[...countryMap.entries()].sort((a,b)=>b[1].n-a[1].n);
   _countriesSorted.forEach(([cc,{n:speciesSeen,regs}])=>{
-    const flag=_flagOf(cc);
     const countryName=_countryName(cc);
 
     const section=document.createElement('div');section.className='reg-country-section';
@@ -11113,7 +11288,7 @@ function _renderRegionsModal(){
     // Country header
     const hdr=document.createElement('div');hdr.className='reg-country-hdr';
     hdr.innerHTML=`
-      <span style="font-size:1.5rem;line-height:1;">${flag}</span>
+      ${_stamp(cc,40)}
       <div style="flex:1;min-width:0;">
         <div style="font-size:0.875rem;font-weight:700;color:var(--text);font-family:'DM Sans',sans-serif;">${escapeHTML(countryName)}</div>
         <div style="font-size:0.8125rem;color:var(--text3);margin-top:1px;">${speciesSeen} species</div>

@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v132**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v133**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v126**, run from Xcode (seen in the owner's Xcode log, 29 Dec 2026: all seven reminders set in one request, which is new in v126). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -134,7 +134,7 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
     the app's Data folder, and read back at start-up if web storage comes back empty.
   - **Sign-in addresses:** new accounts use `name@birden.invalid` (can never receive mail). Sign-in tries that,
     then the old `name@birden.app`, so existing accounts keep working.
-  - **Account picture:** a kingfisher (`assets/kingfisher.svg`, from SVG Repo) on a soft round background. Each
+  - **Account picture (replaced in v133):** a kingfisher (`assets/kingfisher.svg`, from SVG Repo) on a soft round background. Each
     account gets its own background colour, its own blue (teal to indigo) and a slightly different orange, all
     worked out from its id, so it never changes. Guests get the kingfisher as drawn.
   - OSM map tiles use `tile.openstreetmap.org` (no a/b/c). The header says "Near you" instead of bare coordinates.
@@ -216,6 +216,23 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v133 (drawn Reflections, monthly cards, flag stamps, profile bird, 2 Jan 2027)**
+  - **Monthly cards:** in the first 7 days of a month, Reflections opens with swipeable drawn cards about the month before: days outside,
+    new birds, the bird that kept you company, time of day, places, a note (`_recapCards()`, `_recapMore()`). A card is made only when
+    there's something to say, and an empty month shows nothing. × hides them for that month (`birden_recap_dismissed`, as before).
+    No comparisons, rankings, percentages or streaks.
+  - **Feathers** (`_feather()`) are drawn by rule from a bird's colours in `data/traits.json`. They're a nod to the bird, not a likeness:
+    never call one "the robin's feather". Bird photos stay.
+  - **Reflections:** a branch by the title follows the season where the user is (`_season()`, always in leaf near the equator); drawn
+    milestones (`_MILE`); "That's everything for now." at the end.
+  - **Stamps:** every flag is a postage stamp from `_stamp(cc)`, or `_stamp("world")` for a globe. **Never use a flag emoji.** The flags
+    are in `vendor/flags/` (flag-icons 7.10.0, MIT, colours softened) and work offline.
+  - **Profile picture:** a small round bird coloured like the bird seen on the most days (3 or more); kingfisher colours until then.
+    The background still comes from the account. It replaces the SVG Repo kingfisher, so the app no longer uses `assets/kingfisher.svg`.
+  - The app's column is now up to 440 px wide (was 430), and the header and tab bar 408, so a Pro Max is filled to its edges.
+  - The Photo ID note at the end of Profile is gone: it repeated Settings. **Keep the note on the photo screen, before sending:** Apple
+    expects people to be told before their photo goes to an AI.
+  - Test: `tests/drawn-v133.spec.mjs`. Later: a yearly look back at the end of December, in the same style.
 - **v132 (report a bird photo, 2 Jan 2027)**
   - ⋯ beside expand and close on a bird's card (`#dp-more`) asks what's wrong with the photo showing: wrong bird, hard to see, a drawing,
     or upsetting. Once per photo and at most 20 a day on each phone. Hidden for photos saved with an offline region (they have no id).
@@ -547,7 +564,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
   - **Monthly recap** *(Phase 4)* — a gentle month-in-review ("In November you spent 9 days
     outside and met 3 new birds."), offline from the life list. Shows the previous month
     only during the first 7 days of a new month, then hides; "×" dismisses it
-    (`birden_recap_dismissed`). `_monthRecap()` / `_recapText()`. Profile also shows a quiet
+    (`birden_recap_dismissed`). Drawn cards since v133: `_monthRecap()` / `_recapCards()`. Profile also shows a quiet
     "This month: N days outside".
   - **On this day** — a gentle past-year memory ("A year ago you noticed the Kingfisher"), offline.
   - **Your regulars** — birds noticed on 3+ distinct days ("Seen N times since <month>").
@@ -1092,7 +1109,11 @@ deliberately, so existing users don't see onboarding again.
   literary feel; **DM Sans** for UI/body.
 - **Rarity language:** Common / Uncommon / Rare / Special (never harsh), with gentle
   colour pips.
-- **Iconography:** clean line SVGs; generated per-user bird-silhouette avatars.
+- **Iconography:** clean line SVGs.
+- **Drawings (v133):** flat leaves, feathers, berries and hills, drawn in code from shared helpers (`_leaf`, `_stem`, `_berry`, `_feather`,
+  `_svg`) with no outlines or gradients. Colours that change in the evening are tokens: `--h1` `--h2` `--h3` (hills and leaves), `--bark`,
+  `--sun`, `--sky`, `--stamp`, `--edge`, `--dot`. A bird's own colours come from `_INK`. Never draw one species by hand, and give new
+  drawings `aria-hidden`. Countries are shown with `_stamp(cc)`, never a flag emoji.
 - **Tone of copy:** second person, warm, unhurried, reassuring. Never competitive or
   urgent. Quotes lean mindful ("Listen before you look." / "A puddle is enough habitat.").
 

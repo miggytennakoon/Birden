@@ -1,5 +1,5 @@
 // Monthly recap test (Phase 4, branch phase4-recap).
-//   - "In November you spent 9 days outside and met 3 new birds." (days across
+//   - Drawn cards (v133): "Nine days outside", "Three new birds" (days across
 //     entry.date + history; new = species whose first-ever sighting is that month)
 //   - Shown only in the first 7 days of a new month; hidden after day 7.
 //   - Dismiss (×) hides it and remembers the month.
@@ -51,12 +51,12 @@ const run = async () => {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const results = {};
 
-  // 1) Dec 3 → shows November recap with the exact sentence.
+  // 1) Dec 3 → shows November's cards.
   {
     const { page, errors } = await load(browser, '2026-12-03T10:00:00');
     const txt = await recapText(page);
     results.novText = txt;
-    results.novExact = txt.includes('In November you spent 9 days outside and met 3 new birds.');
+    results.novExact = txt.includes('Nine days outside') && txt.includes('Three new birds') && txt.includes('The Great Tit kept you company most');
     results.novLabel = txt.includes('Your November');
     results.thisMonth = await page.evaluate(() => document.getElementById('prof-thismonth').textContent.trim());
     // dismiss

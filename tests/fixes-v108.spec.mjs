@@ -180,20 +180,15 @@ const LISTING = fs.readFileSync(new URL('../docs/APPSTORE_LISTING.md', import.me
 const kw = (LISTING.split('## Keywords')[1] || '').split('```')[1].trim();
 R.keywordsNoBrands = kw.length <= 100 && !/ebird|merlin/i.test(kw) && /birdsong|birdwatch/.test(kw) && /## Age rating[\s\S]*4\+/.test(LISTING);
 
-// ── 9. The kingfisher account picture
+// ── 9. The account picture: a small bird (v133) on a background of the account's own colour
 p = await open();
 const av = await p.evaluate(() => {
-  const look = id => { const d = document.createElement('div'); d.innerHTML = generateBirdAvatar(id); const svg = d.querySelector('svg');
-    const fills = [...svg.querySelectorAll('path')].map(x => x.getAttribute('fill'));
-    return { bg: svg.querySelector('circle').getAttribute('fill'), back: fills[2], breast: fills[3], bird: fills.length === 9 && fills.includes('#263648') }; };
-  const ids = ['u-1', 'u-2', 'u-3', 'u-4', 'u-5', 'u-6'].map(look), again = look('u-1'), guest = look('guest');
-  updateAuthUI(); const shown = document.getElementById('prof-av-el').innerHTML.includes('#263648');
-  return { ids, again, guest, shown };
+  const look = id => { const d = document.createElement('div'); d.innerHTML = generateBirdAvatar(id, null); return { bg: d.querySelector('circle[fill^=hsl]').getAttribute('fill'), blue: d.innerHTML.includes(_INK.blue[0]) && d.innerHTML.includes(_INK.orange[0]) }; };
+  const ids = ['u-1', 'u-2', 'u-3', 'u-4', 'u-5', 'u-6'].map(look); updateAuthUI();
+  return { ids, again: look('u-1'), shown: !!document.querySelector('#prof-av-el svg[data-like]') };
 });
-R.kingfisherPicture = av.ids.every(x => x.bird) && av.guest.bird && av.shown;
-const hue = c => +(/hsl\((\d+)/.exec(c) || [])[1];
-R.colourPerAccount = new Set(av.ids.map(x => x.bg + x.back)).size === av.ids.length && av.again.bg === av.ids[0].bg && av.again.back === av.ids[0].back
-  && av.ids.every(x => hue(x.back) >= 155 && hue(x.back) <= 235 && hue(x.breast) >= 19 && hue(x.breast) <= 39) && av.guest.back === '#087DA5' && av.guest.breast === '#EC8D35';
+R.smallBirdPicture = av.shown && av.ids.every(x => x.blue);
+R.colourPerAccount = new Set(av.ids.map(x => x.bg)).size === av.ids.length && av.again.bg === av.ids[0].bg;
 await p.context().close();
 
 R.noErrors = errs.length === 0;

@@ -112,7 +112,7 @@ const tests = {
         return { cols: cols === 2 ? Math.abs(L[0].top - F[0].top) < 1 && Math.abs(L[1].bottom - F[1].bottom) < 1 && Math.abs(L[0].width - F[0].width) < 1 && Math.abs(F[0].left - L[0].right - 10) < 1 : Math.abs(L[0].left - F[0].left) < 1 && F[0].top > L[2].bottom,
           inside: q('.halves button, .halves b').every(e => e.scrollWidth <= e.clientWidth + 1 && b(e).right <= innerWidth), buttons: q('.halves [data-k]').every(e => e.tagName === 'BUTTON' && b(e).height >= 44), page: document.getElementById('p-achievements').scrollWidth <= innerWidth }; }, cols);
       R[`halves_${w}_${fs}`] = r.cols && r.inside && r.buttons && r.page; if (!R[`halves_${w}_${fs}`]) console.log(w, fs, r);
-      if (w === 390 && fs === 16) { R.seeAllOnlyOverThree = await p.locator('[data-all]').count() === 1 && await p.locator('[data-all=regulars]').innerText() === 'See all 6'; R.noCodeShowsHeart = await p.locator('[data-k="place:L222"] .where-flag svg').count() === 1 && (await p.locator('[data-k="place:L111"] .where-flag').innerText()) === '🇰🇪'; }
+      if (w === 390 && fs === 16) { R.seeAllOnlyOverThree = await p.locator('[data-all]').count() === 1 && await p.locator('[data-all=regulars]').innerText() === 'See all 6'; R.noCodeShowsHeart = await p.locator('[data-k="place:L222"] .where-flag svg').count() === 1 && await p.locator('[data-k="place:L222"] .stamp').count() === 0 && (await p.locator('[data-k="place:L111"] .stamp img').getAttribute('src')) === 'vendor/flags/ke.webp'; }
       if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/halves_${w}_${fs}.png` });
       await done(p); } },
   async seen() {

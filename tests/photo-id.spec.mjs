@@ -160,6 +160,8 @@ const u0 = urls.length; p = await open({ signedIn: true, list: false }); await i
 R.nearbyListRetried = urls.slice(u0).filter(u => /geo\/recent\?.*back=30/.test(u)).length >= 2;
 R.signedIn = p.sent[0].headers.authorization === 'Bearer token-u-a' && !('nearby' in p.sent[0].body);
 R.wordsAreCalm = await p.evaluate(() => !/\bAI\b/.test([...document.querySelectorAll('#ai-modal,.id-compact')].map(e => e.textContent).join(' ').replace('train AI models', '')) && !ACH.some(a => /\bAI\b/.test(a.desc + a.icon)));
+R.ebirdCreditInProfile = await p.evaluate(() => /Bird sightings from eBird\.org/.test(document.getElementById('p-profile').textContent));
+R.noRepeatInProfile = await p.evaluate(() => !/isn't used to train/.test(document.getElementById('p-profile').textContent));
 R.privacyInProfile = await p.evaluate(() => /Claude, made by Anthropic/.test(document.getElementById('p-profile').textContent));
 await p.context().close();
 
