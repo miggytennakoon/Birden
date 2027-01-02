@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v135**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v136**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v126**, run from Xcode (seen in the owner's Xcode log, 29 Dec 2026: all seven reminders set in one request, which is new in v126). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,23 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v136 (everything drawn by hand, and a simpler top to Reflections, 2 Jan 2027)**
+  - **One drawing style:** a pencil line that wanders and loose paint, made in code by `Hand` in `index.html` (`Hand.feather()`,
+    `Hand.branch()`, `Hand.MILE`, `Hand.portrait()`, `Hand.peek()`…). No downloads. The same bird always gives the same drawing, and each is
+    kept once made. Colours are the `--w-` tokens and `--pencil`, so they suit day and evening. Use `Hand` or `_scene()` for anything new.
+  - **Scenes:** nine in `data/scenes.js` (only SVG paths), shown with `_scene(name, width)`: `sleepy` (end of Reflections), `hiding` (a search
+    that finds nothing), `rain` (no signal), `pair` (Your favourites), `holiday` (Favourite places), `tea` (daily reminder), `nesty` (Keep your
+    birds safe), `post` (Share an idea), `sunrise` (welcome). If the file is missing the app works without them.
+  - **After saving a bird,** a small bird in its colours looks over the top of the card (`#lm-peek`). The profile bird is redrawn and keeps
+    its day colours in the evening. Both wear the same `coat()`. Nothing is drawn as a particular species.
+  - **Flags** are painted and no longer on a stamp; `_stamp(cc)` keeps its name. All 268 files are 160 × 112.
+  - **Reflections:** "Your December" is the heading, with the season's branch beside it (the page's title is still read to screen readers).
+    There's no ×, and last month's cards stay until the next month's replace them. `birden_recap_dismissed` is no longer used.
+  - **Discover:** "Notice more. Worry less." is gone from the top. It stays on the loading screen, the first-bird card and shared pictures.
+  - Two fixes on top of the patch: in larger text the branch shrinks instead of crossing the month's name, and milestone and past month
+    drawings are shown whole on wide phones.
+  - Opening Reflections with 400 birds on a slowed-down browser: about 0.14 s (v135 about 0.12 s).
+  - Test: `tests/hand-drawn-v136.spec.mjs`.
 - **v135 (tap a month's card, and feathers for remembered photos, 2 Jan 2027)**
   - **The month's cards open (owner's idea):** days outside lists each day with its birds, new birds lists them all in the order they were
     met, places lists each place with its birds. "Kept you company", a note and a single new bird open that bird's card. Time of day has
@@ -230,26 +247,26 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
 - **v134 (drawings in the quiet places, Past months, 2 Jan 2027)**
   - **Past months:** one row in Reflections, above Milestones, that swipes sideways, so the page never grows. The last 12 months with a
     sighting, newest first, each a branch with a leaf per day outside (`buildPastMonths()`, `_pastMonths()`). A tap opens that month's cards
-    in a sheet (`openPastMonth()`, `#past-modal`). The month showing at the top isn't repeated; × there moves it into the row. Nothing new
+    in a sheet (`openPastMonth()`, `#past-modal`). The month showing at the top isn't repeated. Nothing new
     is stored: the cards are made from the list each time.
   - **First bird:** no confetti anywhere in the app now, and no grey pigeon. A feather in the bird's colours settles (still with Reduce
     Motion). Shorter words; the Rock Pigeon words are only for *Columba livia*.
   - **No photo:** lists with no signal (`_plumeImg()`), the bird card and the "Added to your bird list" card (`_plumeBox()`) show a feather.
   - **Empty lists:** centred, with a small drawing. Add `data-art="nest"` or `"twig"` to an `.empty`, or use `_emptyArt(k)`; the drawings
-    are in `_QUIET`. **Welcome:** a feather on the second screen and a sun on the third, none on the first.
-  - Use the v133 helpers for any drawing: no other pictures, none on place tiles, and the loading screen stays as it is.
+    are in `_QUIET`. **Welcome:** a feather on the second screen and a drawing on the third (a sunrise since v136), none on the first.
+  - Use `Hand` or `_scene()` (v136) for any drawing: no other pictures, none on place tiles, and the loading screen stays as it is.
   - Test: `tests/quiet-v134.spec.mjs`.
 - **v133 (drawn Reflections, monthly cards, flag stamps, profile bird, 2 Jan 2027)**
-  - **Monthly cards:** in the first 7 days of a month, Reflections opens with swipeable drawn cards about the month before: days outside,
+  - **Monthly cards:** Reflections opens with swipeable drawn cards about the month before: days outside,
     new birds, the bird that kept you company, time of day, places, a note (`_recapCards()`, `_recapMore()`). A card is made only when
-    there's something to say, and an empty month shows nothing. × hides them for that month (`birden_recap_dismissed`, as before).
+    there's something to say, and an empty month shows nothing. Since v136 they stay all month and there's no ×.
     No comparisons, rankings, percentages or streaks.
-  - **Feathers** (`_feather()`) are drawn by rule from a bird's colours in `data/traits.json`. They're a nod to the bird, not a likeness:
+  - **Feathers** (`Hand.feather()` since v136) are drawn by rule from a bird's colours in `data/traits.json`. They're a nod to the bird, not a likeness:
     never call one "the robin's feather". Bird photos stay.
-  - **Reflections:** a branch by the title follows the season where the user is (`_season()`, always in leaf near the equator); drawn
-    milestones (`_MILE`); "That's everything for now." at the end.
-  - **Stamps:** every flag is a postage stamp from `_stamp(cc)`, or `_stamp("world")` for a globe. **Never use a flag emoji.** The flags
-    are in `vendor/flags/` (flag-icons 7.10.0, MIT, colours softened) and work offline.
+  - **Reflections:** a branch beside the month follows the season where the user is (`_season()`, always in leaf near the equator); drawn
+    milestones (`Hand.MILE`); "That's everything for now." at the end.
+  - **Flags:** every flag comes from `_stamp(cc)` (a postage stamp then, painted since v136), or `_stamp("world")` for a globe. **Never use a flag emoji.** The flags
+    are in `vendor/flags/` (flag-icons 7.10.0, MIT, redrawn in pencil and watercolour in v136) and work offline.
   - **Profile picture:** a small round bird coloured like the bird seen on the most days (3 or more); kingfisher colours until then.
     The background still comes from the account. It replaces the SVG Repo kingfisher, so the app no longer uses `assets/kingfisher.svg`.
   - The app's column is now up to 440 px wide (was 430), and the header and tab bar 408, so a Pro Max is filled to its edges.
@@ -586,8 +603,7 @@ Bottom nav: **Discover · My Birds · Reflections · Profile**, plus a central
 - A calm journal, not a trophy cabinet. Top to bottom:
   - **Monthly recap** *(Phase 4)* — a gentle month-in-review ("In November you spent 9 days
     outside and met 3 new birds."), offline from the life list. Shows the previous month
-    only during the first 7 days of a new month, then hides; "×" dismisses it
-    (`birden_recap_dismissed`). Drawn cards since v133: `_monthRecap()` / `_recapCards()`. Profile also shows a quiet
+    until the next month's cards take its place (v136; no ×). Drawn cards since v133: `_monthRecap()` / `_recapCards()`. Profile also shows a quiet
     "This month: N days outside".
   - **On this day** — a gentle past-year memory ("A year ago you noticed the Kingfisher"), offline.
   - **Your regulars** — birds noticed on 3+ distinct days ("Seen N times since <month>").
@@ -1133,10 +1149,10 @@ deliberately, so existing users don't see onboarding again.
 - **Rarity language:** Common / Uncommon / Rare / Special (never harsh), with gentle
   colour pips.
 - **Iconography:** clean line SVGs.
-- **Drawings (v133):** flat leaves, feathers, berries and hills, drawn in code from shared helpers (`_leaf`, `_stem`, `_berry`, `_feather`,
-  `_svg`) with no outlines or gradients. Colours that change in the evening are tokens: `--h1` `--h2` `--h3` (hills and leaves), `--bark`,
-  `--sun`, `--sky`, `--stamp`, `--edge`, `--dot`. A bird's own colours come from `_INK`. Never draw one species by hand, and give new
-  drawings `aria-hidden`. Countries are shown with `_stamp(cc)`, never a flag emoji.
+- **Drawings (v133, redrawn v136):** one style, a wandering pencil line with loose paint. Use `Hand` (drawn in code) or `_scene(name, width)`
+  (`data/scenes.js`), with the `--w-` colours and `--pencil`, which change in the evening. A bird's own colours come from
+  `data/traits.json`: a nod to the bird, not a likeness. Never draw one species, and give new drawings `aria-hidden`. Place tiles have only
+  the flag, and the loading screen and first welcome screen have no new drawings. Countries are shown with `_stamp(cc)`, never a flag emoji.
 - **Tone of copy:** second person, warm, unhurried, reassuring. Never competitive or
   urgent. Quotes lean mindful ("Listen before you look." / "A puddle is enough habitat.").
 

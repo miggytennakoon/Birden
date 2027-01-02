@@ -52,14 +52,14 @@ const months = async iso => { const c = await b.newContext({ viewport: { width: 
   await q.goto(BASE); await q.waitForFunction(() => window.buildPastMonths && LL.length); await q.evaluate(() => { go('achievements'); buildReflections(); });
   return [q, () => q.$$eval('.past-row .mile span', e => e.map(x => x.textContent))]; };
 let [q, names] = await months('2027-01-12T10:00:00');
-const n12 = await names(); R.twelve = n12.length === 12 && n12[0] === 'December' && n12[11] === 'January';
+const n12 = await names(); R.twelve = n12.length === 11 && n12[0] === 'November' && n12[10] === 'January' && !!(await q.$('#reflect-recap .rc-card'));
 R.oneRow = await q.$eval('#reflect-past', e => e.offsetHeight < 190 && document.documentElement.scrollWidth <= 390);
-await q.click('.past-row .mile'); await q.waitForSelector('#past-modal.open .rc-card');
+await q.evaluate(() => openPastMonth(2026, 11)); await q.waitForSelector('#past-modal.open .rc-card');
 R.opens = (await q.textContent('#past-title')) === 'Your December 2026' && (await q.textContent('#past-cards')).includes('One day outside');
 await q.click('#past-modal .ghost-btn'); R.closes = !(await q.$('#past-modal.open'));
 [q, names] = await months('2027-01-02T10:00:00');
 R.notTwice = (await names())[0] === 'November' && !!(await q.$('#reflect-recap .rc-card'));
-await q.click('.rc-x'); R.putAway = (await names())[0] === 'December' && !(await q.$('#reflect-recap .rc-card'));
+R.noCross = !(await q.$('.rc-x')); // v136: the month stays until the next one takes its place
 // v135: a tap anywhere on "new birds" lists them all, in the order they were met; a bird opens; closing goes back to the month.
 await q.evaluate(() => { const B = (name, sci, d) => ({ name, sci, rarity: 'common', count: d.length, date: d.at(-1), city: 'York', history: d.map(date => ({ date, city: 'York' })) });
   LL.push(B('Robin <b>x</b>', 'Erithacus rubecula', ['2026-08-20']), B('Wren', 'Troglodytes troglodytes', ['2026-08-03', '2026-09-01']), B('Dunnock', 'Prunella modularis', ['2026-08-09']), B('Jay', 'Garrulus glandarius', ['2026-08-11']), B('Rook', 'Corvus frugilegus', ['2026-07-30', '2026-08-12'])); openPastMonth(2026, 7); });

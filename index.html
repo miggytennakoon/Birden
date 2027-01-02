@@ -73,6 +73,7 @@ window.birdenLook=(function(){
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/protomaps/protomaps-leaflet.js" defer></script>
 <script src="vendor/html2canvas.min.js"></script>
+<script src="data/scenes.js"></script>
 <style>
 /* v88 — launch intro lined up with the native splash. Both centre a 200 pt logo-only
    image (birden_logo_transparent.png) on the SAFE AREA: the storyboard constrains to it, and
@@ -834,7 +835,7 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 
 
 /* ── TAGLINE ── */
-.app-tagline{font-size:0.75rem;color:var(--text3);letter-spacing:.4px;padding:2px 16px 0;font-style:italic;}
+
 
 /* ── OFFLINE BANNER ── */
 .radar-offline{padding:14px 4px;font-size:0.875rem;line-height:1.55;color:var(--text2);}
@@ -1182,17 +1183,35 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 
 
 
+/* ── DRAWN BY HAND (v136) ── the paints for every drawing, by day and in the evening */
+:root,.d-day{--w-white:#FFFDF8;--eye:#3A332C;--pencil:#4A423A;--w-paper:#FDFAF4;--w-blue:#86A9BE;--w-peach:#E8A77C;--w-cream:#F3E3C6;--w-brown:#B08A68;--w-ochre:#E2B252;--w-pink:#DDA0A0;--w-leaf:#8DB48E;--w-moss:#A3AE72;--w-berry:#CC6A5E;--w-bark:#8A6B4E;--w-leg:#A8704A;--w-rain:#8FB6CB;--w-blush:#E58F7E;}
+html[data-look="evening"]{--w-white:#DDD5C6;--eye:#211D18;--pencil:#E9DFCF;--w-paper:#34352E;--w-blue:#7E9FB5;--w-peach:#CF8E66;--w-cream:#C9B795;--w-brown:#9A7858;--w-ochre:#D0A146;--w-pink:#C08888;--w-leaf:#6F9A74;--w-moss:#89945E;--w-berry:#C0635A;--w-bark:#B08E6C;--w-leg:#CF946A;--w-rain:#7FA5BB;--w-blush:#D98070;}
+.d-scene{display:block;max-width:100%;height:auto;}
+.so-empty .d-scene{margin:-14px auto 8px;}
+.radar-offline .d-scene{margin:-6px auto 4px;}
+.reflect-end .d-scene{margin:8px auto 2px;}
+.fv-none .d-scene{margin:-4px 0;}
+.art-sheet .d-scene{margin:-6px auto 2px;}
+.art-sheet{overflow-y:auto;}
+.art-sheet>*{flex-shrink:0;}
+.art-sheet .sheet-title,.art-sheet .bconfirm-body{margin-left:auto;margin-right:auto;text-align:center;}
+.idea-hd{position:relative;}
+.idea-hd .d-scene{position:absolute;right:8px;bottom:-46px;pointer-events:none;}
+.idea-hd+.idea-box .idea-line:first-child{padding-right:124px;min-height:3.2em;}
+.logged-inner{position:relative;}
+.lm-peek{position:absolute;right:10px;bottom:calc(100% - 1px);width:150px;pointer-events:none;} /* looks over the card's edge */
+.lm-peek svg{display:block;width:100%;height:auto;}
 /* ── DRAWN REFLECTIONS (v133) ── */
-:root{--sun:#E9B872;--h1:#C2DDD0;--h2:#8DC5A8;--h3:#3D7A5C;--bark:#8A6B4C;--dot:#CFC7B9;--sky:#F8E9D3;--edge:rgba(60,45,30,.22);--stamp:#F1E3C8;}
-html[data-look="evening"]{--sun:#D9A765;--h1:#34483C;--h2:#3F6551;--h3:#4E8468;--bark:#A58767;--dot:#4B4F45;--sky:#3A3125;--edge:rgba(255,255,255,.28);--stamp:#D8C9AB;}
+:root{--dot:#CFC7B9;--sky:#F8E9D3;}
+html[data-look="evening"]{--dot:#4B4F45;--sky:#3A3125;}
 .stamp{display:inline-block;align-self:center;position:relative;flex-shrink:0;vertical-align:middle;line-height:0;}
-.stamp>svg,.where-flag .stamp>svg{display:block;width:100%;height:auto;margin:0;}
-.stamp>img{position:absolute;left:13%;top:16.2%;width:74%;height:67.6%;object-fit:cover;}
-#ach-sprig{flex-shrink:0;width:150px;margin:-6px -16px -8px 0;}
+.stamp>svg,.where-flag .stamp>svg,.stamp>img{display:block;width:100%;height:auto;aspect-ratio:160/112;margin:0;}
+#ach-sprig{flex:0 1 150px;min-width:0;margin:-10px 0 -6px;} /* gives way to a long month in larger text */
 #ach-sprig svg{display:block;width:100%;height:auto;}
-.rc-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 4px 16px;}
-.rc-hd h2{font-family:'Lora',serif;font-weight:600;font-size:1.25rem;line-height:1.25;margin:0;color:var(--text);}
-.rc-x{width:44px;height:44px;border:none;background:none;color:var(--text3);font-size:1.25rem;line-height:1;cursor:pointer;}
+#reflect-recap{padding-top:10px;}
+.rc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px 16px;} /* the branch reaches the edge */
+.rc-hd h2{font-family:'Lora',serif;font-weight:600;font-size:2rem;line-height:1.12;margin:0;color:var(--text);flex-shrink:0;}
+.sr-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;outline:none;}
 .rc-row{display:flex;gap:12px;margin:0;padding:2px 16px 14px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain;}
 .rc-row::-webkit-scrollbar{display:none;}
 .rc-card{position:relative;flex:none;width:min(322px,calc(100% - 36px));min-height:300px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;}
@@ -1396,7 +1415,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
     <div class="ob-skip" onclick="obFinish()">Skip</div>
   </div>
   <div class="ob-slide" id="ob2">
-    <div class="ob-art" data-ob-art="sun"></div>
+    <div class="ob-art" data-ob-art="sunrise"></div>
     <div class="ob-title">When do you usually get outside?</div>
     <div class="ob-body">Handy if you'd like a daily reminder later. We won't send anything unless you ask.</div>
     <div class="ob-choices">
@@ -1442,7 +1461,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
   <!-- DISCOVER -->
   <div id="p-discover" class="pane active">
 
-    <div class="app-tagline">Notice more. Worry less.</div><div id="personal-insight" style="font-size:0.8125rem;font-style:italic;color:var(--text3);padding:2px 16px 0;"></div>
+    <div id="personal-insight" style="font-size:0.8125rem;font-style:italic;color:var(--text3);padding:2px 16px 0;"></div>
     <div id="offline-banner">You're offline — radar unavailable. <strong>Your bird list still works.</strong></div>
 
     <!-- 1. BIRD OF THE DAY -->
@@ -1632,7 +1651,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
 
   <!-- REFLECTIONS -->
   <div id="p-achievements" class="pane">
-    <div class="sec-hd"><div><div class="sec-title" id="ach-title" tabindex="-1" style="outline:none">Reflections</div><div id="ach-sub" class="sec-sub"></div></div><div id="ach-sprig" aria-hidden="true"></div></div>
+    <h1 class="sr-title" id="ach-title" tabindex="-1">Reflections</h1>
     <div id="reflect-empty"></div>
     <div id="reflect-recap"></div>
     <div id="reflect-onthisday"></div>
@@ -1702,7 +1721,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
     </div>
 
     <!-- Share an idea (v95) -->
-    <div class="sec-hd" style="margin-top:8px"><label class="sec-title" for="idea-txt">Share an idea</label></div>
+    <div class="sec-hd idea-hd" style="margin-top:8px"><label class="sec-title" for="idea-txt">Share an idea</label><div data-scene="post 118"></div></div>
     <div class="idea-box">
       <div class="idea-line">Something you'd like Birden to do, or do differently? I read every one.</div>
       <textarea id="idea-txt" rows="4" maxlength="1000" oninput="document.getElementById('idea-send').disabled=!this.value.trim()"></textarea>
@@ -1727,8 +1746,9 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
 
 <!-- ACCOUNT INVITATION (v89) — shown once, one reminder at most -->
 <div id="invite-sheet" class="overlay" onclick="if(event.target===this)inviteAnswer(false)">
-  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+  <div class="sheet bconfirm-sheet art-sheet" role="dialog" aria-modal="true" aria-labelledby="invite-title">
     <div class="handle"></div>
+    <div data-scene="nesty 160"></div>
     <div class="sheet-title" id="invite-title">Keep your birds safe</div>
     <div class="bconfirm-body"><span id="invite-lead"></span> A free account keeps it safe if you change phones, and lets you see it on the web too. Username only, no email needed.</div>
     <button class="bconfirm-yes" id="invite-yes" onclick="inviteAnswer(true)">Create a free account</button>
@@ -1738,8 +1758,9 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
 
 <!-- REMINDER PICKER (v91) -->
 <div id="nudge-sheet" class="overlay" onclick="if(event.target===this)nudgeNotNow()">
-  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
+  <div class="sheet bconfirm-sheet art-sheet" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
     <div class="handle"></div>
+    <div data-scene="tea 150"></div>
     <div class="sheet-title" id="nudge-title">Want a gentle daily reminder?</div>
     <div class="bconfirm-body">One quiet note a day, at a time that suits you. Never between 9 pm and 7 am.</div>
     <div class="nudge-opts" role="radiogroup" aria-label="When">
@@ -1944,6 +1965,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
 <!-- LOGGED -->
 <div id="logged-modal">
   <div class="logged-inner">
+    <div class="lm-peek" id="lm-peek" aria-hidden="true"></div>
     <img id="lm-photo" class="logged-photo" style="display:none" alt="">
     <div id="lm-ph" class="logged-ph" style="display:none"></div>
     <div class="logged-check" id="lm-check"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></div>
@@ -2145,7 +2167,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v135"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v136"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -4723,7 +4745,7 @@ function _agoText(ms){const m=Math.round(ms/60000);if(m<2)return "just now";if(m
 function _haveAreaListCached(){try{for(let i=0;i<localStorage.length;i++){if((localStorage.key(i)||"").startsWith("birden_cl_"))return true;}}catch(_){}return false;}
 function _radarOfflineMsg(){
   const extra=(!_haveAreaListCached()&&!(typeof _packHaveAny==="function"&&_packHaveAny()))?` <span class="radar-off-tip">Save this area in Offline packs for fuller ID offline.</span>`:"";
-  return `<div class="radar-offline" id="radar-offline"><strong>You're offline for now.</strong> Recent sightings will be back when you are. You can still log birds, add sightings, and describe a bird to identify it.${extra}</div>`;
+  return `<div class="radar-offline" id="radar-offline">${_scene("rain",180)}<strong>You're offline for now.</strong> Recent sightings will be back when you are. You can still log birds, add sightings, and describe a bird to identify it.${extra}</div>`;
 }
 function _radarFailMsg(){
   return `<div class="radar-offline" id="radar-failed">Nearby sightings aren't loading right now. Your birds and Describe still work. <button type="button" class="quiet-link" onclick="fetchEB()">Try again</button></div>`;
@@ -6217,6 +6239,7 @@ function showLogged(bird,isBotd,awardedXp){
   _loggedBird=bird;
   const xp=awardedXp||bird.xp||20;
   document.getElementById("lm-title").textContent=bird.name;
+  document.getElementById("lm-peek").innerHTML=_svg(200,150,Hand.peek(bird)); // in the saved bird's colours (v136)
   document.getElementById("lm-sub").textContent=isBotd
     ? `Today's bird · added to your list`
     : `Added to your bird list`;
@@ -7648,104 +7671,186 @@ function _mchip(a,label){
   return `<div class="milestone-chip" onclick="_milestoneTap(${a.id})" style="display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:0.8125rem;color:var(--text);cursor:pointer;">
     <span style="color:var(--green);display:flex;">${getAchSVG(a.id)}</span>${label}</div>`;
 }
-// ── DRAWINGS (v133) ── leaves, feathers, stamps and the small bird. All drawn here, so they work offline.
+// ── DRAWN BY HAND (v133, redrawn v136) ── a pencil line that wanders a little and loose paint that misses it slightly,
+// so nothing looks stamped out. Plain SVG, no filters, no downloads. The same seed always gives the same drawing.
 // Nothing is drawn per species: a feather takes its colours from the bird's colours in data/traits.json. It's a nod to
-// the bird, not a likeness. Colours that change in the evening are CSS variables (--h1 and friends).
-const _INK={black:["#3A3631","#2A2723"],grey:["#A3A7AA","#888D92"],white:["#FBF7EE","#ECE5D8"],brown:["#9C6A42","#825433"],red:["#CF5048","#B53E38"],pink:["#E9A3BC","#D988A6"],orange:["#E08A48","#CB7336"],yellow:["#EDC650","#DBB03A"],green:["#5E9E68","#488653"],blue:["#4C84BE","#386DA6"],purple:["#9474B8","#7C5DA1"]};
+// the bird, not a likeness. The paints are CSS variables (--w-leaf and friends), so they change in the evening.
+const Hand=(()=>{
+  const seedOf=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
+  class Pen{
+    constructor(seed){let a=seedOf(seed);this.rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};this.o=[];}
+    u(a,b){return a+(b-a)*this.rnd();}
+    noise(amp,n=5){const a=[...Array(n)].map((_,k)=>[this.u(.4,1)*amp/(k+1)**.7,this.u(0,6.28),k+1]);return t=>a.reduce((s,[m,p,f])=>s+m*Math.sin(6.283*f*t+p),0)/1.7;}
+    static curve(P,closed,step=2.6){
+      const n=P.length,o=[],g=i=>closed?P[(i%n+n)%n]:P[Math.max(0,Math.min(n-1,i))];
+      for(let i=0;i<(closed?n:n-1);i++){const[a,b,c,d]=[g(i-1),g(i),g(i+1),g(i+2)],k=Math.max(3,Math.hypot(c[0]-b[0],c[1]-b[1])/step|0);
+        for(let j=0;j<k;j++){const t=j/k;o.push([0,1].map(q=>n===2?b[q]+(c[q]-b[q])*t:.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t**3)));}}
+      o.push(closed?P[0]:P[n-1]);return o;}
+    wob(Q,amp){const x=this.noise(amp),y=this.noise(amp),m=Q.length-1;return Q.map((p,i)=>[p[0]+x(i/m),p[1]+y(i/m)]);}
+    static d(Q,z=true){let x=Math.round(Q[0][0]*10),y=Math.round(Q[0][1]*10),s=`M${x/10} ${y/10}l`;
+      for(let i=1;i<Q.length;i++){const a=Math.round(Q[i][0]*10),b=Math.round(Q[i][1]*10);s+=(a-x)/10+" "+(b-y)/10+" ";x=a;y=b;}return s+(z?"Z":"");}
+    line(P,w=1.7,{closed=false,col="var(--pencil)",amp=.55,op=.92}={}){
+      let Q=Pen.curve(P,closed);
+      if(closed){const k=this.rnd()*(Q.length-1)|0;Q=[...Q.slice(k,-1),...Q.slice(0,k+4)];} // a hand never closes a loop exactly
+      Q=this.wob(Q,amp);const m=Q.length-1,L=[],R=[],nz=this.noise(.38,7);
+      Q.forEach(([x,y],i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(m,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,t=i/m,h=Math.max(.22,w*.5*Math.min(1,.35+5*Math.min(t,1-t))*(1+nz(t)));L.push([x-dy/l*h,y+dx/l*h]);R.push([x+dy/l*h,y-dx/l*h]);});
+      this.o.push(`<path d="${Pen.d([...L,...R.reverse()])}" fill="${col}" opacity="${op}"/>`);return this;}
+    wash(P,col,{dx=1.4,dy=1.2,op=.5,amp=1.5,layers=2,edge=true}={}){
+      let Q;for(let k=0;k<layers;k++){const a=this.u(-.8,.8)+dx,b=this.u(-.8,.8)+dy;Q=this.wob(Pen.curve(P,true,3.4),amp).map(p=>[p[0]+a,p[1]+b]);this.o.push(`<path d="${Pen.d(Q)}" fill="${col}" opacity="${(k?op*.6:op).toFixed(2)}"/>`);}
+      if(edge)this.o.push(`<path d="${Pen.d(Q)}" fill="none" stroke="${col}" stroke-width="1.1" opacity=".5"/>`);return this;}
+    paper(P){return this.wash(P,"var(--w-paper)",{dx:0,dy:0,op:1,amp:.3,layers:1,edge:false});}
+    dab(x,y,r,col,op=.6,ry=r){return this.wash([...Array(7)].map((_,i)=>[x+r*Math.cos(i*.8976),y+ry*Math.sin(i*.8976)]),col,{dx:0,dy:0,op,amp:r*.12,edge:false});}
+    leaf(x,y,a,l=22,col="var(--w-leaf)"){
+      const c=Math.cos(a*Math.PI/180)*l/22,s=Math.sin(a*Math.PI/180)*l/22,T=P=>P.map(([p,q])=>[x+p*c-q*s,y+p*s+q*c]),k=this.u(-1.4,1.4),P=T([[0,0],[7,-6],[16,-5+k],[22,k],[15,5+k/2],[6,5]]);
+      this.wash(P,col,{dx:.8,dy:.8,op:.62,amp:.7});this.line(P,Math.max(.95,l/17),{closed:true,amp:.4});if(l>10)this.line(T([[1,0],[11,k/3],[17,k*.7]]),l>16?1:.8,{op:.6,amp:.3});return this;}
+    twig(P,w=2.4){this.line(P,w,{col:"var(--w-bark)",amp:.9});return this.line(P.map(p=>[p[0],p[1]+w*.6]),.9,{op:.5,amp:.9});}
+    berry(x,y,r=4.6){this.dab(x,y,r,"var(--w-berry)",.8);return this.line([0,1,2,3,4,5].map(i=>[x+r*Math.cos(i*1.047),y+r*Math.sin(i*1.047)]),1,{closed:true,amp:.35,op:.8});}
+    bloom(x,y){for(let i=0;i<5;i++)this.dab(x+4.2*Math.cos(i*1.257),y+4.2*Math.sin(i*1.257),2.9,"var(--w-pink)",.75);return this.dab(x,y,2,"var(--w-ochre)",.95);}
+    sun(x,y,r){const P=[...Array(9)].map((_,i)=>[x+r*Math.cos(i*.698),y+r*Math.sin(i*.698)]);this.wash(P,"var(--w-ochre)",{op:.65});this.line(P,1.5,{closed:true,amp:.8});for(let i=0;i<9;i++){const a=i*.698+.3;this.line([[x+(r+5)*Math.cos(a),y+(r+5)*Math.sin(a)],[x+(r+5+this.u(4,7))*Math.cos(a),y+(r+5+this.u(4,7))*Math.sin(a)]],1.3,{amp:.3,op:.7});}return this;}
+    gull(x,y,k=1){return this.line([[x-7*k,y-2],[x-3*k,y-5],[x,y],[x+4*k,y-5],[x+8*k,y-3]],1.4,{amp:.4,op:.8});}
+  }
+  const INK={black:"#57504A",grey:"#9AA0A3",white:"var(--w-white)",brown:"#A97B55",red:"#C9574E",pink:"#DF9BB0",orange:"#E0905A",yellow:"#E6C25A",green:"#7FA97C",blue:"#6C9CC2",purple:"#9B82B8"};
+  // Each drawing is worked out once and kept (the last 150), so opening Reflections again costs nothing.
+  const kept=new Map(),keep=(k,f)=>{let v=kept.get(k);if(v===undefined){if(kept.size>149)kept.delete(kept.keys().next().value);kept.set(k,v=f());}return v;};
+  const keeping=f=>(...a)=>keep(f.name+"|"+a.join("|"),()=>f(...a));
+  // A loose feather. Colours as before; the outline has a split or two, like a real one that's been carried about.
+  function feather(b,x,y,a,s=1){
+    const name=String(b?.sci||b?.name||""),body=keep("f|"+name+"|"+_birdInks(b)+"|"+s,()=>barbs(b,name,s));
+    return`<g class="d-feather" transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${body}</g>`;
+  }
+  function barbs(b,name,s){
+    const p=new Pen("f"+name),c=_birdInks(b).slice(0,3).map(k=>INK[k]),c1=c[1]||c[0],c2=c[2]||c1,lw=Math.min(2.2,1/Math.sqrt(s)),bend=p.u(3,6)*(p.rnd()<.5?-1:1);
+    const mid=t=>bend*Math.sin(t*3.1),W=t=>22*Math.sin(Math.PI*Math.min(1,t)**.72)**.62,Y=t=>-74+126*t,side=(q,t,k=1)=>[mid(t)+q*W(t)*k*(q<0?.86:1),Y(t)+(1-k)*-6];
+    const n1=p.u(.5,.68),n2=p.u(.3,.46),edge=(q,n)=>[.06,.16,.28,.4,.5,.6,.72,.84,.94].filter(t=>Math.abs(t-n)>.05).map(t=>side(q,t)).concat([side(q,n-.025),[mid(n)+q*W(n)*.5,Y(n)+7],side(q,n+.035,.96)]).sort((A,B)=>A[1]-B[1]);
+    const l=edge(-1,n1),r=edge(1,n2),V=[[mid(0),-76],...r,[mid(1),53],...l.reverse()];
+    p.paper(V);p.wash(V,c[0],{op:c[0].startsWith("var")?.9:.66});
+    const band=(t0,t1,col,k=.93)=>{const P=[];for(const t of[t0,(t0+t1)/2,t1])P.push(side(1,t,k));for(const t of[t1+.04])P.push([mid(t),Y(t)]);for(const t of[t1,(t0+t1)/2,t0])P.push(side(-1,t,k));if(t0>.02)P.push([mid(t0),Y(t0)+5]);p.wash(P,col,{dx:0,dy:0,op:.78,amp:.9});};
+    const pat=[()=>{band(.38,.45,c1);band(.56,.64,c1);band(.74,.82,c1);band(.02,.2,c2);},()=>{band(.02,.3,c1);band(.74,.9,c2);},()=>{band(.68,.94,c1);band(.02,.2,c2);},()=>{band(.02,.23,c1);band(.32,.37,c2);band(.45,.5,c2);}];
+    if(c.length>1)pat[_dayMix(name)%4]();
+    for(const q of[-1,1])for(let i=0;i<5;i++){const t=.2+.145*i+p.u(-.02,.02),k=p.u(.45,.78);p.line([[mid(t)+q*2,Y(t)+4],[mid(t)+q*W(t)*k,Y(t)-4-5*k]],.9*lw,{op:.34,amp:.3});}
+    p.line(V,1.75*lw,{closed:true,amp:.6});p.line([[mid(.07),Y(.07)],[mid(.4),Y(.4)],[mid(.75),Y(.75)],[mid(1),54],[-bend*.5,68],[-bend*.9,80]],2*lw,{col:"var(--w-bark)",amp:.5});
+    return p.o.join("");
+  }
+  function branch(w,h,n,s,y0=.82,y1=.4){
+    const p=new Pen("b"+n+w),P=[[w*.07,h*y0],[w*.34,h*(y0-.02)],[w*.55,h*.5],[w*.8,h*y1]],at=(t,i)=>(1-t)**3*P[0][i]+3*(1-t)**2*t*P[1][i]+3*(1-t)*t*t*P[2][i]+t**3*P[3][i];
+    s*=n<=9?1:n<=15?.78:n<=22?.6:.48;const pts=[0,.25,.5,.75,1].map(t=>[at(t,0),at(t,1)]);
+    p.o.push("");for(let i=0;i<n;i++){const t=n===1?1:.12+.88*i/(n-1),d=Math.max(0,t-.02),lean=Math.atan2(at(t,1)-at(d,1),at(t,0)-at(d,0))*180/Math.PI;
+      p.leaf(at(t,0),at(t,1),lean+(i===n-1?p.u(-8,8):(i%2?50:-52)+p.u(-13,13)),42*s*p.u(.84,1.14),i%3===1?"var(--w-moss)":"var(--w-leaf)");p.o=[p.o[0]+`<g>${p.o.slice(1).join("")}</g>`];} // one group a leaf
+    p.twig(pts,Math.max(1.7,4*s));return p.o.join("");
+  }
+  function sprig(season){
+    const p=new Pen("s"+season);p.twig([[224,20],[172,27],[122,48],[84,78]],2.6).twig([[168,32],[159,48],[160,66]],1.5).twig([[128,48],[112,42],[104,29]],1.5).twig([[196,24],[193,42],[200,56]],1.5);
+    const L=[[150,39,-118,28],[112,55,98,26],[84,78,142,30],[182,26,74,24]],M=[[160,66,84,23],[104,29,-112,23],[200,56,66,23],[206,21,-98,22],[134,46,108,20]],put=(l,c,k=1)=>l.forEach((q,i)=>p.leaf(q[0],q[1],q[2],q[3]*k,c[i%c.length])),G=["var(--w-leaf)","var(--w-moss)"];
+    ({winter(){put(L,G);[[161,70],[152,65],[104,25],[96,32],[201,60],[209,54]].forEach(q=>p.berry(...q));},spring(){put(L,G.slice().reverse(),.72);[[160,70],[104,27],[200,60],[132,38],[190,16]].forEach(q=>p.bloom(...q));},summer(){put([...L,...M],G);},leaf(){put([...L,...M],G);},autumn(){put([...L,...M],["#D9975F","#C9745C","#E0B75F"]);p.leaf(112,90,14,17,"#D9975F");}})[season]();
+    return p.o.join("");
+  }
+  const d=(seed,f)=>{let o;return()=>{if(!o){const p=new Pen(seed);f(p);o=p.o.join("");}return o;};};
+  const nest=(p,eggs)=>{
+    if(eggs)for(const[x,y]of[[42,35],[70,35],[56,31]]){const E=[[x-3,y-11],[x+3,y-11],[x+8,y-3],[x+8,y+7],[x,y+12],[x-8,y+7],[x-8,y-3]];p.paper(E);p.wash(E,"var(--w-rain)",{op:.6,dx:.8,dy:.6});p.line(E,1.5,{closed:true});p.dab(x+2,y-4,1,"var(--w-bark)",.6);p.dab(x-3,y+1,.9,"var(--w-bark)",.6);}
+    const N=[[17,42],[24,62],[42,72],[70,72],[88,62],[95,42],[74,48],[38,48]];p.paper(N);p.wash(N,"var(--w-brown)",{op:.6});p.line(N,1.5,{closed:true});
+    for(let i=0;i<14;i++){const x=p.u(28,82),y=p.u(50,66);if(y<69-Math.abs(x-56)*.25)p.line([[x-9,y-p.u(-3,3)],[x,y+1.5],[x+9,y-p.u(-3,3)]],1.1,{col:"var(--w-bark)",op:.75,amp:.4});}
+    p.line([[19,43],[10,38]],1.3,{col:"var(--w-bark)"}).line([[93,43],[103,39]],1.3,{col:"var(--w-bark)"});};
+  const MILE={
+    species:()=>feather(LL[0]||{sci:"Alcedo atthis",colors:["blue","orange","white"]},56,40,62,.58),
+    days:()=>keep("days",()=>branch(112,92,7,.48,.74,.3)),
+    places:d("pl",p=>{for(let i=0;i<9;i++){const t=i/8,x=10+t*84,y=64-t*44+Math.sin(t*6.5)*9;if(i%4)p.line([[x-4,y+2],[x+4,y-2]],1.9,{col:"var(--w-bark)",amp:.3});}
+      for(const[x,y,c]of[[14,60,"var(--w-leaf)"],[50,46,"var(--w-ochre)"],[94,26,"var(--w-berry)"]]){const P=[[x,y+5],[x-7,y-6],[x-5,y-14],[x,y-17],[x+5,y-14],[x+7,y-6]];p.paper(P);p.wash(P,c,{op:.7,dx:.8,dy:.6});p.line(P,1.5,{closed:true});p.dab(x,y-9,2,"var(--w-paper)",1);}}),
+    regions:d("re",p=>{p.twig([[56,16],[57,46],[56,74]],4);for(const[P,c]of[[[[34,22],[56,21],[77,22],[87,31],[77,39],[35,39]],"var(--w-ochre)"],[[[78,45],[56,44],[36,45],[26,53],[36,61],[78,61]],"var(--w-leaf)"]]){p.paper(P);p.wash(P,c,{op:.6,amp:.8});for(let i=0;i<6;i++)p.line([P[i],P[(i+1)%6]],1.6,{amp:.4});}p.line([[42,30],[56,31],[70,29]],1.1,{op:.5}).line([[44,53],[58,52],[70,54]],1.1,{op:.5});p.leaf(56,74,-28,17).leaf(56,74,-152,16,"var(--w-moss)");}),
+    countries:d("co",p=>{p.sun(80,24,10);const A=[[-4,58],[22,37],[46,45],[62,54],[90,44],[116,50],[116,84],[-4,84]],B=[[-4,70],[30,58],[62,66],[116,60],[116,84],[-4,84]];p.wash(A,"var(--w-leaf)",{op:.45});p.line(A.slice(0,6),1.6);p.paper(B);p.wash(B,"var(--w-moss)",{op:.6});p.line(B.slice(0,4),1.6);for(const x of[26,34,88])p.line([[x,66],[x+1,60]],1.2,{op:.6});}),
+    oneDay:d("od",p=>p.sun(56,44,16).gull(25,24).gull(88,18,.8).gull(94,36,.7)),
+    returning:d("nt",p=>nest(p,true)),
+    endemics:d("en",p=>{const S=[[6,67],[26,55],[56,50],[86,55],[106,67]],W=[[2,68],[30,64],[84,65],[110,69],[84,77],[28,77]];p.wash(W,"var(--w-rain)",{dx:0,dy:0,op:.6});p.paper(S);p.wash(S,"var(--w-ochre)",{op:.55});p.line(S,1.6);p.line([[20,72],[32,70],[42,72]],1.1,{op:.5}).line([[66,74],[78,72],[90,74]],1.1,{op:.5});p.twig([[55,53],[53,40],[61,22]],3);for(const[a,l]of[[-8,27],[-170,27],[38,24],[-216,24],[-80,20]])p.leaf(61,22,a,l,a>0?"var(--w-moss)":"var(--w-leaf)");}),
+    rarity:d("ra",p=>{const E=[[50,15],[62,15],[73,31],[78,50],[68,68],[56,71],[43,68],[34,50],[39,31]];p.paper(E);p.wash(E,"var(--w-rain)",{op:.5});p.line(E,1.7,{closed:true});for(let i=0;i<13;i++){const a=p.u(0,6.28),r=p.u(3,17);p.dab(56+r*Math.cos(a),46+r*1.15*Math.sin(a),p.u(1,2.7),"var(--w-bark)",.7);}p.line([[65,26],[70,36]],1,{op:.4});}),
+    discoveries:d("di",p=>{p.twig([[32,62],[56,52],[78,22]],2.4).twig([[56,50],[66,50],[76,47]],1.5).twig([[50,55],[45,44],[47,34]],1.5);p.leaf(78,22,-58,20).leaf(64,40,-128,20,"var(--w-moss)").leaf(42,59,120,15);p.berry(80,47,5).berry(47,30,5).berry(39,35,4.6);})};
+  const twig=d("tw",p=>{p.twig([[8,60],[44,56],[78,42],[104,26]],2.8).twig([[50,53],[54,42],[56,30]],1.7);p.leaf(56,31,-78,24);}),emptyNest=d("ne",p=>{nest(p,false);p.leaf(93,42,-38,18).leaf(19,42,-146,16,"var(--w-moss)");});
+  const when=(part,x,y)=>{const night=part==="nights",p=new Pen("when"+night);if(night){const M=[[250,40],[222,50],[212,80],[226,108],[258,114],[236,94],[232,70],[240,52]];p.wash(M,"var(--w-ochre)",{op:.7});p.line(M,2,{closed:true});}else p.sun(x,y,31);
+    const g=part==="mornings"?214:54;p.gull(g,56,1.3).gull(g+30,74,1);const A=[[-8,166],[60,140],[130,160],[200,148],[270,134],[330,148],[330,310],[-8,310]],B=[[-8,186],[70,182],[150,158],[230,178],[330,172],[330,310],[-8,310]];
+    p.paper(A);p.wash(A,"var(--w-leaf)",{op:.5});p.line(A.slice(0,6),2);p.paper(B);p.wash(B,"var(--w-moss)",{op:.6});p.line(B.slice(0,5),2);for(const x of[60,70,212,222,290])p.line([[x,190],[x+1,181]],1.4,{op:.6});p.o.push('<path d="M-8 208C90 198 200 214 330 204V340H-8Z" fill="var(--surface)"/>');return p.o.join("");};
+  const trail=pts=>{const p=new Pen("trail"),Q=Pen.curve([[-10,258],[40,250],[62,232],[110,196],[163,187],[222,160],[243,92],[290,62],[340,52]],false,4);for(let i=0;i<Q.length-4;i+=7)p.line([Q[i],Q[i+2],Q[i+4]],3,{col:"var(--w-bark)",amp:.5,op:.75});
+    pts.forEach(([x,y],i)=>{const P=[[x,y+8],[x-12,y-10],[x-9,y-24],[x,y-29],[x+9,y-24],[x+12,y-10]];p.paper(P);p.wash(P,["var(--w-leaf)","var(--w-ochre)","var(--w-berry)"][i%3],{op:.7});p.line(P,2,{closed:true});p.dab(x,y-15,3.6,"var(--w-paper)",1);});return p.o.join("");};
+  // What a small bird wears. The brightest warm or pale colour goes on the face and the next on the back. A mostly black
+  // or white bird's yellow is its bill, a mostly white one stays white, and with just two colours a bright one is the coat
+  // (a cardinal is red with a dark face, not the other way round).
+  function coat(cols){
+    let c=cols.filter((k,i)=>cols.indexOf(k)===i).slice(0,3);const pale=c[0]==="white";if((pale||c[0]==="black")&&c.includes("yellow"))c=c.filter(k=>k!=="yellow");
+    const front=pale?"white":["orange","red","yellow","pink","purple","white"].find(k=>c.includes(k)),rest=c.filter(k=>k!==front);if(rest[0]==="yellow")rest.reverse();
+    const two=c.length===2&&["red","yellow","orange","pink"].includes(c[0]),back=two||c.length<2?c[0]:pale?"white":rest[0]||c[0];
+    return{back,face:two?c[1]:c.length<2?null:front||rest[1],tuft:(pale?rest[0]:front?rest[1]:rest[2])||back};
+  }
+  const darkFace=f=>!f||["black","brown","blue","purple","green"].includes(f),coatOp=k=>k==="white"?.9:k==="black"?.8:.62;
+  // The profile picture, 100 x 100: a round bird on a branch, looking at you.
+  function portrait(cols){
+    const p=new Pen("me"+cols),{back,face,tuft}=coat(cols),B=[[50,17],[67,22],[78,37],[81,56],[73,74],[50,82],[27,74],[19,56],[22,37],[33,22]];
+    p.twig([[-6,86],[30,83],[66,86],[106,80]],4);
+    for(const T of[[[48,19],[43,11],[44,6]],[[50,18],[50,9],[53,3]],[[52,19],[57,13],[59,9]]])p.line(T,3.2,{col:INK[tuft],amp:.3,op:.9}).line(T,1.3,{amp:.3,op:.7});
+    p.paper(B);p.wash(B,INK[back],{op:coatOp(back)});
+    const Y=[[50,50],[63,53],[68,64],[62,76],[50,80],[38,76],[32,64],[37,53]];p.paper(Y);p.wash(Y,"var(--w-cream)",{dx:0,dy:0,op:.8,amp:.7});
+    for(const m of[-1,1]){const F=[[50,34],[50+m*8,27],[50+m*19,30],[50+m*23,42],[50+m*16,54],[50,58]];p.paper(F);p.wash(F,face?INK[face]:"var(--w-cream)",{dx:0,dy:0,op:.75,amp:.7});}
+    for(const m of[-1,1]){const W=[[50+m*29,47],[50+m*33,60],[50+m*27,74],[50+m*19,70],[50+m*20,57]];p.wash(W,INK[tuft],{dx:0,dy:0,op:.6,amp:.6});p.line(W.slice(0,1).concat(W.slice(3).reverse(),[W[2]]),1.8,{amp:.4,op:.8});}
+    p.line(B,2.7,{closed:true});
+    for(const x of[38.5,61.5]){if(darkFace(face))p.dab(x,42,5.4,"var(--w-white)",.95);p.o.push(`<ellipse cx="${x}" cy="42" rx="2.9" ry="3.4" fill="#3A332C"/><circle cx="${x+.9}" cy="40.800" r=".9" fill="#FFFDF8"/>`);}
+    const K=[[45,46],[55,46],[50,55]];p.paper(K);p.wash(K,"var(--w-ochre)",{dx:.2,dy:.2,op:.95,amp:.3});p.line(K,1.8,{closed:true,amp:.3});
+    p.dab(31,51,4.6,"var(--w-blush)",.5,3).dab(69,51,4.6,"var(--w-blush)",.5,3);
+    for(const x of[43,57])p.line([[x-3,86],[x-2,81],[x,86],[x+2,81],[x+4,86]],1.7,{col:"var(--w-leg)",amp:.3});
+    return p.o.join("");
+  }
+  // The small bird that looks over the card, in the colours of the bird just saved. It wears the same coat as the profile picture.
+  function peek(b){
+    const p=new Pen("p"+(b?.sci||b?.name)),{back,face,tuft}=coat(_birdInks(b)),H=[[60,152],[58,118],[70,92],[100,80],[130,92],[142,118],[140,152]];
+    for(const T of[[[97,82],[90,72],[92,64]],[[100,81],[100,68],[104,60]],[[103,82],[110,74],[113,68]]])p.line(T,3.4,{col:INK[tuft],amp:.4,op:.9}).line(T,1.1,{amp:.5,op:.7});
+    p.paper(H);p.wash(H,INK[back],{op:coatOp(back)});
+    for(const x of[84,116]){const F=[[x-14,128],[x-8,115],[x,111],[x+8,115],[x+14,128],[x+11,152],[x-11,152]];p.paper(F);p.wash(F,face?INK[face]:"var(--w-cream)",{dx:0,dy:0,op:.72,amp:.8});}
+    if(darkFace(face))for(const x of[85,115])p.dab(x,121,6.2,"var(--w-white)",.95);
+    p.line(H,2);for(const x of[85,115])p.o.push(`<ellipse cx="${x}" cy="121" rx="2.9" ry="3.4" fill="var(--eye)"/>`);
+    const K=[[94,126],[106,126],[100,137]];p.paper(K);p.wash(K,"var(--w-ochre)",{dx:.3,dy:.3,op:.95,amp:.3});p.line(K,1.5,{closed:true});p.dab(74,132,5.5,"var(--w-blush)",.5,3.6).dab(126,132,5.5,"var(--w-blush)",.5,3.6);
+    return p.o.join("");
+  }
+  const gather=d("ga",p=>{p.twig([[24,110],[92,103],[170,82],[262,44]],4).twig([[112,95],[127,74],[132,44]],2.6).twig([[186,74],[212,78],[240,70]],2.6);p.leaf(132,44,-58,36);}); // one leaf, before the first bird
+  const globe=d("gl",p=>{const C=[...Array(9)].map((_,i)=>[50+29*Math.cos(i*.698),35+29*Math.sin(i*.698)]),L=[[[30,20],[46,14],[52,24],[42,32],[38,44],[28,36]],[[56,30],[70,26],[76,40],[66,54],[58,46]]];p.paper(C);p.wash(C,"var(--w-rain)",{op:.7});for(const l of L)p.wash(l,"var(--w-leaf)",{dx:0,dy:0,op:.9,amp:.8});p.line(C,2.6,{closed:true});}); // somewhere, but no country
+  return{peek,portrait:keeping(portrait),when,trail,feather,branch:keeping(branch),sprig:keeping(sprig),MILE,twig,emptyNest,gather,globe};
+})();
 let _drawN=0; // clip paths need ids of their own
+const _INKS=["black","grey","white","brown","red","pink","orange","yellow","green","blue","purple"];
 function _birdInks(b){ // its main colours, most telling first
-  const t=_TRAITS&&b?.sci?_TRAITS[b.sci]:null,c=(t?.c?.length?t.c:b?.colors||[]).filter(k=>_INK[k]);
+  const t=_TRAITS&&b?.sci?_TRAITS[b.sci]:null,c=(t?.c?.length?t.c:b?.colors||[]).filter(k=>_INKS.includes(k));
   return c.length?c:["brown","grey"];
 }
-const _stem=(d,w=3)=>`<path d="${d}" fill="none" stroke="var(--bark)" stroke-width="${w}" stroke-linecap="round"/>`;
-const _leaf=(x,y,a,s=1,c="var(--h3)")=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${s})"><path d="M0 0C8 -13 27 -15 40 0C27 13 8 11 0 0Z" fill="${c}"/><path d="M2 0L32 0" stroke="var(--green-lt)" stroke-width="1.3" stroke-linecap="round"/></g>`;
-const _berry=(x,y,r=5.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#C9574E"/><circle cx="${x-1.6}" cy="${y-1.8}" r="1.4" fill="#F3C9C2"/>`;
 const _svg=(w,h,body,attr="")=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" ${attr}>${body}</svg>`;
-// One feather. The first colour is the ground and the next two mark it; the pattern is picked by the bird's name.
-const _FEATHER_D="M0 52C-26 30 -27 -38 2 -74C25 -40 25 30 0 52Z";
-function _feather(b,x,y,a,s=1){
-  const c=_birdInks(b).slice(0,3),p=c.map(k=>_INK[k]),c1=p[1]||p[0],c2=p[2],id="fth"+(++_drawN);
-  const band=(y0,y1)=>`<path d="M-32 ${y0+8}L0 ${y0}L32 ${y0+8}V${y1+8}L0 ${y1}L-32 ${y1+8}Z"/>`;
-  const two=(d,q)=>q?`<g fill="${q[0]}">${d}</g><g fill="${q[1]}" clip-path="url(#${id}r)">${d}</g>`:"";
-  const marks=[()=>two(band(-26,-15)+band(-2,9)+band(22,33),c1)+two(band(-90,-50),c2),()=>two(band(-90,-36),c1)+two(band(20,70),c2),
-    ()=>two(band(14,70),c1)+two(band(-90,-48),c2),()=>two(band(-90,-44),c1)+two(band(-36,-29)+band(-21,-14),c2)][_dayMix(String(b?.sci||b?.name||""))%4]();
-  return `<g class="d-feather" transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><clipPath id="${id}"><path d="${_FEATHER_D}"/></clipPath><clipPath id="${id}r"><path d="M0 -90H40V80H0Z"/></clipPath><g clip-path="url(#${id})">${two('<path d="M-32 -90H32V70H-32Z"/>',p[0])}${marks}</g><path d="${_FEATHER_D}" fill="none" stroke="var(--edge)" stroke-width="1.2"/><path d="M1 -64Q-2 0 0 52" fill="none" stroke="${c[0]==="white"?"#8A6B4C":"#FFF9EE"}" stroke-width="2" stroke-linecap="round"/>${_stem("M0 50L0 78",2.8)}</g>`;
-}
-// A branch with n leaves, smaller leaves as it fills.
-function _branch(w,h,n,s,y0=.82,y1=.4){
-  const P=[[w*.07,h*y0],[w*.34,h*(y0-.02)],[w*.55,h*.5],[w*.8,h*y1]],at=(t,i)=>(1-t)**3*P[0][i]+3*(1-t)**2*t*P[1][i]+3*(1-t)*t*t*P[2][i]+t**3*P[3][i];
-  s=s*(n<=9?1:n<=15?.78:n<=22?.6:.48);
-  let o=_stem(`M${P[0]}C${P[1]} ${P[2]} ${P[3]}`,3.5*Math.max(s,.6));
-  for(let i=0;i<n;i++){
-    const t=n===1?1:.12+.88*i/(n-1),d=Math.max(0,t-.02),lean=Math.atan2(at(t,1)-at(d,1),at(t,0)-at(d,0))*180/Math.PI;
-    o+=_leaf(at(t,0),at(t,1),lean+(i===n-1?0:i%2?50:-52),s,i%3===1?"var(--h2)":"var(--h3)");
-  }
-  return o;
-}
-// The branch beside the title. Seasons follow the half of the world you're in; near the equator it's always in leaf.
+// A little scene from data/scenes.js, w pixels wide. Just decoration: without the file there's simply no picture.
+const _scene=(k,w)=>window._SCENES?.[k]?`<svg class="d-scene" data-art="${k}" viewBox="0 0 200 150" width="${w}" height="${w*.75}" aria-hidden="true"><g transform="scale(.1)">${_SCENES[k]}</g></svg>`:"";
+// The branch beside the month. Seasons follow the half of the world you're in; near the equator it's always in leaf.
 function _season(d=new Date(),lat=null){
   if(lat==null||!isFinite(lat)){const g=LL.map(b=>b.lat).find(v=>v!=null&&isFinite(v));lat=loc?.lat??g??null;}
   if(lat!=null&&Math.abs(lat)<23.5)return "leaf";
   return ["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][(d.getMonth()+(lat<0?6:0))%12];
 }
-function _sprig(season){
-  const twigs=_stem("M224 20C176 26 128 44 84 78")+_stem("M168 34C160 48 158 56 160 66",2)+_stem("M128 51C116 46 108 40 104 30",2)+_stem("M196 25C192 40 194 48 200 56",2);
-  const L=[[150,40,-118,.72],[112,58,98,.7],[84,78,142,.8],[182,29,74,.66]],more=[[160,66,84,.62],[104,30,-112,.62],[200,56,66,.62],[206,23,-98,.6],[134,48,108,.55]];
-  const put=(l,c)=>l.map((q,i)=>_leaf(...q,c[i%c.length])).join(""),G=["var(--h3)","var(--h2)"];
-  const bloom=(x,y)=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-5}" rx="3.700" ry="5" transform="rotate(${a} ${x} ${y})" fill="#F2C4CC"/>`).join("")+`<circle cx="${x}" cy="${y}" r="2.600" fill="#E9B04A"/>`;
-  return twigs+({winter:()=>put(L,G)+_berry(160,70)+_berry(152,64)+_berry(104,26)+_berry(97,33)+_berry(201,60)+_berry(209,54),
-    spring:()=>put(L.map(q=>[q[0],q[1],q[2],.5]),["var(--h2)","var(--h3)"])+bloom(160,70)+bloom(104,28)+bloom(200,60)+bloom(132,40)+bloom(190,17),
-    summer:()=>put([...L,...more],G),leaf:()=>put([...L,...more],G),
-    autumn:()=>put([...L,...more],["#D98A45","#C9654A","#E0B04C"])+_leaf(108,97,14,.5,"#D98A45")}[season])();
-}
-// Flags are postage stamps: the paper is drawn here, the flag is vendor/flags/xx.webp (flag-icons, MIT, colours softened).
-const _STAMP_D=(()=>{const r=3.1,E=[];let d="M2 5";
-  for(let x=8;x<97;x+=12)d+=`H${x-r}A${r} ${r} 0 0 0 ${x+r} 5`;d+="H98";
-  for(let y=17;y<70;y+=12)d+=`V${y-r}A${r} ${r} 0 0 0 98 ${y+r}`;d+="V75";
-  for(let x=92;x>3;x-=12)d+=`H${x+r}A${r} ${r} 0 0 0 ${x-r} 75`;d+="H2";
-  for(let y=65;y>10;y-=12)d+=`V${y+r}A${r} ${r} 0 0 0 2 ${y-r}`;return d+"Z";})();
-const _GLOBE='<path d="M13 15H87V65H13Z" fill="#A9CBD6"/><circle cx="50" cy="40" r="20" fill="#4C84BE"/><path d="M36 28C42 20 54 21 56 27C55 33 47 32 46 38C44 43 36 41 31 38C31 34 33 31 36 28ZM54 40C60 35 69 38 69 43C67 51 61 57 56 58C52 53 50 45 54 40Z" fill="#8DC5A8"/>';
-function _stamp(cc,w=36){ // cc: a country code, or "world"
+// Flags are painted: vendor/flags/xx.webp (flag-icons, MIT, redrawn in pencil and watercolour).
+function _stamp(cc,w=40){ // cc: a country code, or "world"
   const world=cc==="world",code=String(cc||"").toLowerCase();
   if(!world&&!/^[a-z]{2}(-[a-z]{3})?$/.test(code))return "";
-  return `<span class="stamp" style="width:${w}px"><svg viewBox="0 3 100 74" aria-hidden="true"><path d="${_STAMP_D}" fill="var(--stamp)"/>${world?_GLOBE:""}</svg>${world?"":`<img src="vendor/flags/${code}.webp" alt="" loading="lazy" onerror="this.remove()">`}</span>`;
+  return `<span class="stamp" style="width:${w}px">${world?_svg(100,70,Hand.globe()):`<img src="vendor/flags/${code}.webp" alt="" loading="lazy" onerror="this.remove()">`}</span>`;
 }
-// The small drawings on the milestones, 112 x 78.
-const _stops=(pts)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="var(--green)" stroke="var(--surface)" stroke-width="2"/>`).join("");
-const _TRAIL='<path d="M6 66C34 68 30 42 54 42S74 20 106 16" fill="none" stroke="var(--green-md)" stroke-width="8" stroke-linecap="round"/>';
-const _MILE={
-  species:()=>_feather(LL[0],56,40,62,.58),
-  days:()=>_branch(112,92,7,.48,.74,.3),
-  places:()=>_TRAIL+_stops([[22,61],[54,42],[88,20]]),
-  regions:()=>_stem("M56 22V74",4)+'<path d="M34 24H78L87 32L78 40H34Z" fill="var(--h2)"/><path d="M78 45H36L27 52.500L36 60H78Z" fill="var(--h3)"/>'+_leaf(56,74,-28,.5)+_leaf(56,74,-152,.5,"var(--h2)"),
-  countries:()=>'<circle cx="78" cy="26" r="11" fill="var(--sun)"/><path d="M0 56C24 30 44 34 58 50S92 44 112 40V78H0Z" fill="var(--h1)"/><path d="M0 68C30 54 60 62 112 58V78H0Z" fill="var(--h2)"/>',
-  oneDay:()=>'<circle cx="56" cy="44" r="27" fill="var(--sun)" opacity=".25"/><circle cx="56" cy="44" r="15" fill="var(--sun)"/><path d="M20 24q6 -6 11 0q5 -6 11 0M72 18q5 -5 9 0q4 -5 9 0M82 34q4 -4 7.500 0q3.500 -4 7.500 0" fill="none" stroke="var(--text2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  returning:()=>[[42,34,-14],[70,34,14],[56,30,0]].map(([x,y,a])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="12" transform="rotate(${a} ${x} ${y})" fill="#A9CBD6"/>`).join("")+'<path d="M20 40C24 66 40 72 56 72S88 66 92 40C78 47 34 47 20 40Z" fill="#9C7A55"/>'+_stem("M16 42C34 52 78 52 96 42")+_stem("M24 52C42 62 70 62 88 52",2)+_stem("M32 62C46 69 66 69 80 62",2),
-  endemics:()=>'<path d="M10 66C26 48 84 46 102 66Z" fill="var(--sun)"/><path d="M4 66H108V72C90 78 22 78 4 72Z" fill="#A9CBD6"/>'+_stem("M56 54C54 42 56 32 62 24",3)+_leaf(62,24,-8,.62)+_leaf(62,24,-168,.62)+_leaf(62,24,38,.56,"var(--h2)")+_leaf(62,24,-216,.56,"var(--h2)")+_leaf(62,24,-88,.4),
-  rarity:()=>'<path d="M56 16C69 16 78 34 78 48C78 62 69 71 56 71S34 62 34 48C34 34 43 16 56 16Z" fill="#BFD9D0"/>'+[[48,34,2.6],[62,30,2],[66,44,3],[46,50,3.2],[57,42,1.8],[56,60,2.6],[68,57,2],[42,42,1.6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#9C7A55"/>`).join(""),
-  discoveries:()=>'<g transform="translate(14 8) scale(.74)">'+_stem("M26 66C46 62 66 48 82 20",2.6)+_stem("M56 50C66 54 74 54 82 50",2)+_stem("M46 57C42 46 42 40 44 32",2)+_leaf(82,20,-58,.55)+_leaf(66,40,-128,.55,"var(--h2)")+_berry(85,49)+_berry(44,28)+_berry(36,33)+"</g>"};
 // Drawings for the quiet moments (v134): an empty list, a photo that can't come, the first bird, the welcome.
-const _QUIET={endemics:_MILE.endemics,regions:_MILE.regions,
-  twig:()=>_stem("M8 60C36 58 66 48 104 26",3)+_stem("M50 52C54 42 56 36 56 30",2.2)+_leaf(56,30,-78,.6),
-  nest:()=>_MILE.returning().replace(/<ellipse[^>]*>/g,"")+_leaf(92,42,-38,.5)+_leaf(20,42,-150,.42,"var(--h2)")};
+const _QUIET={endemics:Hand.MILE.endemics,regions:Hand.MILE.regions,twig:Hand.twig,nest:Hand.emptyNest};
 const _emptyArt=k=>_svg(112,78,_QUIET[k](),'class="d-empty"');
-const _plume=(b,cls="")=>_svg(100,136,_feather(b,50,68,22,.82),cls?`class="${cls}"`:"");
+const _plume=(b,cls="")=>_svg(100,136,Hand.feather(b,50,68,22,.82),cls?`class="${cls}"`:"");
 // Where a bird's photo would be, when none can arrive.
 const _plumeBox=b=>`<div class="d-plume" aria-hidden="true">${_plume(b)}</div>`;
 // The same as a picture, for the small photos in lists. A picture can't read the page's colours, so they're filled in.
 function _plumeImg(b){
   const css=getComputedStyle(document.documentElement);
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice"><rect width="160" height="160" fill="var(--green-lt)"/>${_feather(b,80,80,22,.82)}</svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice"><rect width="160" height="160" fill="var(--green-lt)"/>${Hand.feather(b,80,80,22,.82)}</svg>`;
   return "data:image/svg+xml,"+encodeURIComponent(svg.replace(/var\((--[\w-]+)\)/g,(_,v)=>css.getPropertyValue(v).trim()||"#8A6B4C"));
 }
 function _drawQuiet(){
   document.querySelectorAll(".empty[data-art]").forEach(e=>{if(!e.querySelector(".d-empty"))e.insertAdjacentHTML("afterbegin",_emptyArt(e.dataset.art));});
-  const art={feather:()=>_svg(100,136,_feather({sci:"Alcedo atthis",colors:["blue","orange","white"]},50,68,22,.82),'width="92" height="125"'),sun:()=>_svg(112,78,_MILE.oneDay(),'width="146" height="102"')};
+  const art={feather:()=>_svg(100,136,Hand.feather({sci:"Alcedo atthis",colors:["blue","orange","white"]},50,68,22,.82),'width="92" height="125"'),sunrise:()=>_scene("sunrise",210)};
   document.querySelectorAll("[data-ob-art]").forEach(e=>{if(!e.firstChild)e.innerHTML=art[e.dataset.obArt]();});
+  document.querySelectorAll("[data-scene]").forEach(e=>{if(!e.firstChild){const[k,w]=e.dataset.scene.split(" ");e.innerHTML=_scene(k,+w);}});
 }
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",_drawQuiet):_drawQuiet();
 function _mileTile(fam,label,attr){
-  return `<button type="button" class="milestone-chip mile" ${attr}>${_svg(112,78,_MILE[fam](),'preserveAspectRatio="xMidYMid slice"')}<span>${label}</span></button>`;
+  return `<button type="button" class="milestone-chip mile" ${attr}>${_svg(112,78,Hand.MILE[fam](),'preserveAspectRatio="xMidYMid meet"')}<span>${label}</span></button>`;
 }
 // ── MONTHLY RECAP (Phase 4) ──
 // Gentle, offline, computed from the life list. No new storage beyond a dismiss flag.
@@ -7823,26 +7928,25 @@ function _recapCards(r){
   const list=(kind,words)=>`<button type="button" class="rc-all" data-all="${kind}:${r.year}-${r.mi}" onclick="openAll(this.dataset.all)">${words}</button>`;
   const open=b=>b?`<button type="button" class="rc-all" data-bird="${esc(_sciOrName(b.sci,b.name))}" onclick="_favOpenBird(_loggedAs(this.dataset.bird))">See the bird</button>`:"";
   const art=(h,body)=>_svg(322,h,body,'class="rc-art"');
-  card("days","--green-lt",art(210,_branch(322,210,r.days,1.12)),r.days===1?"One day outside":`${_numWord(r.days)} days outside`,r.days===1?"A leaf for the day you noticed a bird.":"A leaf for each day you noticed a bird.","",list("days",r.days===1?"See the day":"See each day"));
+  card("days","--green-lt",art(210,Hand.branch(322,210,r.days,1.12)),r.days===1?"One day outside":`${_numWord(r.days)} days outside`,r.days===1?"A leaf for the day you noticed a bird.":"A leaf for each day you noticed a bird.","",list("days",r.days===1?"See the day":"See each day"));
   const nb=r.newBirds;
   if(nb.length){
     const f=nb.slice(0,5),gap=f.length>3?58:83,x0=161-gap*(f.length-1)/2,s=f.length>3?.86:1;
-    card("new","--amber-lt",art(210,f.map((n,i)=>_feather(find(n),x0+gap*i,103+(i%2?-4:2),f.length===1?10:(i-(f.length-1)/2)*(30/(f.length-1)),s)).join("")),
+    card("new","--amber-lt",art(210,f.map((n,i)=>Hand.feather(find(n),x0+gap*i,103+(i%2?-4:2),f.length===1?10:(i-(f.length-1)/2)*(30/(f.length-1)),s)).join("")),
       nb.length===1?"One new bird":`${_numWord(nb.length)} new birds`,esc(nb.length>3?`${nb.slice(0,3).join(", ")} and others`:_andList(nb)),"",
       nb.length===1?open(find(nb[0])):list("new",`See all ${nb.length}`));
   }
-  if(r.companion)card("company","--blue-lt",art(200,_feather(find(r.companion),158,106,64,1.55)),`The ${esc(r.companion)} kept you company most`,`Seen on ${_numWord(m.days.get(r.companion)).toLowerCase()} different days.`,"rc-long",open(find(r.companion)));
+  if(r.companion)card("company","--blue-lt",art(200,Hand.feather(find(r.companion),158,106,64,1.55)),`The ${esc(r.companion)} kept you company most`,`Seen on ${_numWord(m.days.get(r.companion)).toLowerCase()} different days.`,"rc-long",open(find(r.companion)));
   if(m.when){
     const night=m.when.part==="nights",[x,y]={mornings:[92,92],afternoons:[161,70],evenings:[232,112],nights:[226,76]}[m.when.part];
-    card("when",night?"--blue-lt":"--sky",_svg(322,300,(night?`<path d="M${x-8} ${y-32}a32 32 0 1 0 38 44a26 26 0 0 1 -38 -44Z" fill="var(--sun)"/>`:`<circle cx="${x}" cy="${y}" r="54" fill="var(--sun)" opacity=".25"/><circle cx="${x}" cy="${y}" r="32" fill="var(--sun)"/>`)
-      +'<path d="M0 160C80 126 145 166 200 150S290 130 322 146V300H0Z" fill="var(--h1)"/><path d="M0 182C64 190 129 152 212 174S290 186 322 172V300H0Z" fill="var(--h2)"/><path d="M0 202H322V340H0Z" fill="var(--surface)"/>','class="rc-art"'),`Mostly ${m.when.part}`,`Often around ${_hourWords(m.when.hour)}.`);
+    card("when",night?"--blue-lt":"--sky",_svg(322,300,Hand.when(m.when.part,x,y),'class="rc-art"'),`Mostly ${m.when.part}`,`Often around ${_hourWords(m.when.hour)}.`);
   }
   if(m.places.length){
     const n=m.places.length,at=n===1?[1]:n===2?[0,2]:[0,1,2],P=[[62,232],[163,187],[243,92]];
-    out.push(`<li class="rc-card" data-card="places" style="background:var(--surface)"><div class="rc-map">${_svg(322,300,'<path d="M-10 258C60 262 60 196 130 190S250 176 236 118S286 60 340 52" fill="none" stroke="var(--green-md)" stroke-width="15" stroke-linecap="round"/>'+at.map(i=>`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="9" fill="var(--green)" stroke="var(--surface)" stroke-width="3.5"/>`).join(""),'class="rc-art"')}${
+    out.push(`<li class="rc-card" data-card="places" style="background:var(--surface)"><div class="rc-map">${_svg(322,300,Hand.trail(at.map(i=>P[i])),'class="rc-art"')}${
       at.map((i,j)=>`<span class="rc-stop rc-stop${i}${m.places[j].length>14?" rc-far":""}">${esc(m.places[j])}</span>`).join("")}</div><p class="rc-stops">${n===1?"The place you stopped to look.":n>3?`Three of the ${_numWord(n).toLowerCase()} places you stopped to look.`:`${_numWord(n)} places you stopped to look.`}${list("places",n===1?"See the place":"See the places")}</p></li>`);
   }
-  if(m.note)out.push(`<li class="rc-card rc-note" data-card="note" style="background:var(--amber-lt)"><q class="${m.note.text.length>70?"rc-small":""}">${esc(m.note.text)}</q><p>Your note on the ${esc(m.note.bird.name)}${open(m.note.bird)}</p>${_svg(90,130,_feather(m.note.bird,45,65,24,.8),'class="rc-tuck"')}</li>`);
+  if(m.note)out.push(`<li class="rc-card rc-note" data-card="note" style="background:var(--amber-lt)"><q class="${m.note.text.length>70?"rc-small":""}">${esc(m.note.text)}</q><p>Your note on the ${esc(m.note.bird.name)}${open(m.note.bird)}</p>${_svg(90,130,Hand.feather(m.note.bird,45,65,24,.8),'class="rc-tuck"')}</li>`);
   return out;
 }
 function _recapSwipe(el){ // the dots follow the cards, and a tap on a dot goes to its card
@@ -7864,7 +7968,7 @@ const _monthName=(y,mi,o={month:"long"})=>new Date(y,mi,1).toLocaleDateString("e
 function buildPastMonths(){
   const el=document.getElementById("reflect-past");if(!el)return;
   const l=_pastMonths();
-  el.innerHTML=l.length?`<div class="mile-t" id="past-t">Past months</div><ul class="past-row" aria-labelledby="past-t">${l.map(m=>`<li><button type="button" class="mile" onclick="openPastMonth(${m.y},${m.mi})">${_svg(112,78,_branch(112,92,m.days,.48,.74,.3),'preserveAspectRatio="xMidYMid slice"')}<span>${_monthName(m.y,m.mi)}</span></button></li>`).join("")}</ul>`:"";
+  el.innerHTML=l.length?`<div class="mile-t" id="past-t">Past months</div><ul class="past-row" aria-labelledby="past-t">${l.map(m=>`<li><button type="button" class="mile" onclick="openPastMonth(${m.y},${m.mi})">${_svg(112,78,Hand.branch(112,92,m.days,.48,.74,.3),'preserveAspectRatio="xMidYMid meet"')}<span>${_monthName(m.y,m.mi)}</span></button></li>`).join("")}</ul>`:"";
 }
 let _pastFrom=null; // the tile that opened the sheet gets the focus back
 function openPastMonth(y,mi){
@@ -7878,34 +7982,20 @@ function openPastMonth(y,mi){
   document.getElementById("past-title").focus({preventScroll:true});
 }
 function closePastMonth(){document.getElementById("past-modal").classList.remove("open");_pastFrom?.focus?.({preventScroll:true});_pastFrom=null;}
-function dismissRecap(){
-  const el=document.getElementById("reflect-recap");
-  const key=el&&el.dataset?el.dataset.key:"";
-  if(key)localStorage.setItem("birden_recap_dismissed",key);
-  if(el)el.innerHTML="";
-  buildPastMonths(); // it's kept there
-}
-
 function buildReflections(){
   const been=_beenTo(LL.flatMap(_sightingPlaces)),earned=ACH.filter(a=>a.chk(LL,FL,been));
-  // Monthly recap — previous month, shown only during the first 7 days of a new month.
+  // Last month's cards open the page and stay until the next month's take their place (v136).
   const rcEl=document.getElementById("reflect-recap");
   if(rcEl){
     rcEl.innerHTML="";
     const now=new Date();
-    if(now.getDate()<=7){
-      const pm=new Date(now.getFullYear(),now.getMonth()-1,1);
-      const y=pm.getFullYear(),mi=pm.getMonth();
-      const key=`${y}-${String(mi+1).padStart(2,'0')}`;
-      if(localStorage.getItem("birden_recap_dismissed")!==key){
-        const monthName=pm.toLocaleDateString("en-GB",{month:"long"});
-        const r=_monthRecap(y,mi),cards=r.days?_recapCards(r):[]; // empty month: nothing to say
-        if(cards.length){
-          rcEl.dataset.key=key;
-          rcEl.innerHTML=`<section aria-label="Your ${monthName}"><div class="rc-hd"><h2>Your ${monthName}</h2><button type="button" class="rc-x" onclick="dismissRecap()" aria-label="Put away into Past months">×</button></div>${_recapRow(cards,monthName)}</section>`;
-          _recapSwipe(rcEl);
-        }
-      }
+    const pm=new Date(now.getFullYear(),now.getMonth()-1,1),y=pm.getFullYear(),mi=pm.getMonth();
+    const monthName=_monthName(y,mi),r=_monthRecap(y,mi),cards=r.days?_recapCards(r):[]; // empty month: nothing to say
+    localStorage.removeItem("birden_recap_dismissed"); // from before v136, when it could be put away
+    if(cards.length){
+      rcEl.dataset.key=`${y}-${String(mi+1).padStart(2,'0')}`;
+      rcEl.innerHTML=`<section aria-label="Your ${monthName}"><div class="rc-hd"><h2>Your <br>${monthName}</h2><div id="ach-sprig" aria-hidden="true">${_svg(184,104,`<g transform="translate(-40 0)">${Hand.sprig(_season())}</g>`)}</div></div>${_recapRow(cards,monthName)}</section>`;
+      _recapSwipe(rcEl);
     }
   }
   buildPastMonths();
@@ -7913,7 +8003,7 @@ function buildReflections(){
   const od=document.getElementById("reflect-onthisday");
   const o=_onThisDay();
   if(od){
-    od.innerHTML=o?`<div class="otd"><div><h3>On this day</h3>${o.years===1?"A year":`${o.years} years`} ago you noticed ${o.count>1?`${o.count} birds, including the`:"the"} <strong>${escapeHTML(o.bird.name)}</strong>.</div>${_svg(130,98,_feather(o.bird,66,46,58,.74))}</div>`:"";
+    od.innerHTML=o?`<div class="otd"><div><h3>On this day</h3>${o.years===1?"A year":`${o.years} years`} ago you noticed ${o.count>1?`${o.count} birds, including the`:"the"} <strong>${escapeHTML(o.bird.name)}</strong>.</div>${_svg(130,98,Hand.feather(o.bird,66,46,58,.74))}</div>`:"";
   }
   // Your regulars | Your favourites, then Your places | Favourite places (v124)
   const regCount=buildBirdHalves();
@@ -7942,16 +8032,12 @@ function buildReflections(){
     }
     ms.innerHTML=html;
   }
-  // Soft subtitle — no counts (2i)
-  const sub=document.getElementById("ach-sub");
-  if(sub)sub.textContent=(famChips.length||discoveries.length)?"A few things you've noticed":"";
   // Empty state (step 5)
   const emptyEl=document.getElementById("reflect-empty");
   if(emptyEl){
     const hasAny=o||regCount||placeCount||famChips.length||discoveries.length;
-    emptyEl.innerHTML=hasAny?"":`<div class="reflect-none">${_svg(290,120,`<g transform="translate(0 -50)">${_stem("M24 150C92 146 160 120 262 84",4)+_stem("M112 134C126 112 132 98 132 78",2.6)+_stem("M186 112C206 116 222 116 240 110",2.6)+_leaf(132,78,-58,.9)}</g>`)}<h3>Your reflections will gather here</h3><p>As you notice birds, this page fills in.</p></div>`;
-    document.getElementById("ach-sprig").innerHTML=hasAny?_svg(184,104,`<g transform="translate(-40 0)">${_sprig(_season())}</g>`):"";
-    document.getElementById("reflect-end").innerHTML=hasAny?`<div class="reflect-end">That's everything for now.</div>`:"";
+    emptyEl.innerHTML=hasAny?"":`<div class="reflect-none">${_svg(290,120,Hand.gather())}<h3>Your reflections will gather here</h3><p>As you notice birds, this page fills in.</p></div>`;
+    document.getElementById("reflect-end").innerHTML=hasAny?`<div class="reflect-end">${_scene("sleepy",170)}That's everything for now.</div>`:"";
   }
 }
 // ── FAVOURITES (v124) ── a heart on any bird's card, logged or not, and on a place in Places to explore.
@@ -8086,15 +8172,15 @@ const _newest=l=>l.slice().sort((a,b)=>b.t-a.t);
 // A tile: k names it (so focus can find it again), open is what a tap does.
 const _birdTile=(b,line)=>({k:"bird:"+_sciOrName(b.sci,b.name),bird:{sci:b.sci,name:b.name},name:b.name,line,open:()=>_favOpenBird(b)});
 const _placeTile=(k,cc,name,n,open)=>({k,flag:cc?_stamp(cc):_PL_HEART,name,line:n?`${n} species`:"No birds yet",open});
-const _HALVES={
+const _HALVES={ // art: the small scene while a half is empty
   regulars:{t:"Your regulars",none:"Birds you see on 3 or more days show here.",
     // A "regular" = a bird noticed on 3+ occasions. Count distinct sighting
     // days so it stays consistent across devices (cloud dedups per day).
     all:()=>LL.map(b=>({b,n:_timesSeen(b).times})).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n).slice(0,6).map(x=>_birdTile(x.b,`${x.n} times`))},
-  favourites:{t:"Your favourites",heart:true,none:"Tap the heart on any bird's card to keep it here.",
+  favourites:{t:"Your favourites",art:["pair",120],none:"Tap the heart on any bird's card to keep it here.",
     all:pick=>{const l=_newest(_favBirds());return (pick?_favPick(l,"key"):l).map(f=>{const b=_loggedAs(f.key);return _birdTile(b||f,_timesWords(b?_timesSeen(b).times:0));});},size:()=>_favBirds().length},
   places:{t:"Your places",none:"Places you go on 2 or more days show here.",all:()=>_myPlaces()},
-  favplaces:{t:"Favourite places",heart:true,none:"Heart a place on the Places to explore map to keep it here.",
+  favplaces:{t:"Favourite places",art:["holiday",146],none:"Heart a place on the Places to explore map to keep it here.",
     all:pick=>{const l=_newest(_hearts());return (pick?_favPick(l,"id"):l).map(h=>_placeTile("place:"+h.id,_spotCC(h),h.name,_spotSpecies(h),()=>_favOpenPlace(h)));},size:()=>_hearts().length}};
 // What a tap on a month's card lists (v135): "new:2026-2" is the birds new in March 2026, "days:" each day with its birds,
 // "places:" each place with its birds. Oldest first. A tile's g is the heading it goes under.
@@ -8153,7 +8239,7 @@ function _buildHalves(el,names){
   const sides=names.map(n=>{const H=_HALVES[n],l=H.all(true);return {n,H,l:l.slice(0,_HALF),size:H.size?H.size():l.length};}),rows=Math.max(...sides.map(s=>s.l.length));
   if(!rows){el.innerHTML="";el._h="";return 0;}
   _tilesInto(el,`<div class="hv-grid">${sides.map(({n,H,l,size},c)=>`<section aria-label="${H.t}" style="--c:${c+1}"><h3 class="hv-t">${H.t}</h3>${
-    l.length?l.map((x,i)=>_tileHTML(x,` style="--r:${i+2}"`)).join(""):`<div class="fv-none" style="--n:${rows}">${H.heart?`<span class="where-flag" aria-hidden="true">${_PL_HEART}</span>`:""}${H.none}</div>`}${
+    l.length?l.map((x,i)=>_tileHTML(x,` style="--r:${i+2}"`)).join(""):`<div class="fv-none" style="--n:${rows}">${H.art?_scene(...H.art):""}${H.none}</div>`}${
     size>_HALF?`<button type="button" class="fv-all" data-all="${n}" style="--r:${rows+2}" aria-label="See all ${size}: ${H.t}">See all ${size}</button>`:""}</section>`).join("")}</div>`,sides.flatMap(s=>s.l));
   return rows;
 }
@@ -8635,7 +8721,7 @@ function showFirstModal(bird, xp){
   const m=document.getElementById("first-modal");
   document.getElementById("first-bird-name").textContent=bird.name;
   document.getElementById("first-xp").textContent=(_detRarity(bird)||"").replace(/^./,c=>c.toUpperCase());
-  document.getElementById("first-art").innerHTML=_svg(100,136,_feather(bird,50,68,22,.82),'class="d-settle" width="96" height="130"');
+  document.getElementById("first-art").innerHTML=_svg(100,136,Hand.feather(bird,50,68,22,.82),'class="d-settle" width="96" height="130"');
   const isPigeon = bird.sci==="Columba livia"; // only the Rock Pigeon: these words are about that bird
   document.getElementById("first-body").innerHTML = (isPigeon
     ? "The Rock Pigeon has always been there. Today you stopped and looked."
@@ -8977,7 +9063,7 @@ function soSearch(q){
     const st=_idExtrasSt();
     results.innerHTML=st==="loading"?`<div class="so-empty">Still loading the birds for your area…</div>`
       :st==="failed"?`<div class="so-empty">Couldn't load the full list for your area. Check your signal and try again.</div>`
-      :`<div class="so-empty">${_emptyArt("twig")}No birds matching "<strong>${escapeHTML(q)}</strong>"<br><span style="font-size:0.8125rem;color:var(--text3)">Try the scientific name or a partial match</span></div>`;
+      :`<div class="so-empty">${_scene("hiding",200)}No birds matching "<strong>${escapeHTML(q)}</strong>"<br><span style="font-size:0.8125rem;color:var(--text3)">Try the scientific name or a partial match</span></div>`;
     return;
   }
 
@@ -9389,27 +9475,12 @@ function _hashStr(str){
   return h>>>0;
 }
 // ── PROFILE PICTURE (v133) ── a small round bird looking at you, coloured like the bird you see most: your top regular, by the same
-// rule as the feathers. Until there's a regular it has kingfisher colours. The round background comes from the account's
+// colours as the feathers. Until there's a regular it has kingfisher colours. The round background comes from the account's
 // id, so that part never changes. No network, works offline.
 function _topRegular(){return LL.map(b=>({b,n:_timesSeen(b).times})).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n||String(a.b.name).localeCompare(String(b.b.name)))[0]?.b||null;}
-function _smallBird(cols){
-  // The brightest warm or pale colour goes on the face, the next on the back, the next on the wing. A mostly black or
-  // white bird wears its yellow on the bill, and a mostly white one stays white.
-  let c=cols.filter((k,i)=>cols.indexOf(k)===i).slice(0,3);
-  const yellowBill=(c[0]==="black"||c[0]==="white")&&c.includes("yellow"),pale=c[0]==="white";
-  if(yellowBill)c=c.filter(k=>k!=="yellow");
-  const front=pale?"white":["orange","red","yellow","pink","purple","white"].find(k=>c.includes(k)),rest=c.filter(k=>k!==front);
-  if(rest[0]==="yellow")rest.reverse(); // a darker back suits more birds
-  const plain=c.length<2,bk=plain?c[0]:pale?"white":rest[0],br=plain?c[0]:front||rest[1],w=plain?null:pale?rest[0]:front?rest[1]:rest[2];
-  const back=_INK[bk][0],wing=w?_INK[w][0]:_INK[bk][1],breast=_INK[br][0],belly=plain?_INK[br][1]:br==="white"?_INK.white[1]:"#F0E8DA",S='stroke-linecap="round" stroke-linejoin="round"';
-  const bill=yellowBill||br==="black"?"#D9A441":"#3A322A",eye=x=>`${["black","brown","blue","purple","green"].includes(br)?`<circle cx="${x}" cy="37" r="4.1" fill="#F0E8DA"/>`:""}<circle cx="${x}" cy="37" r="3" fill="#1C1A17"/><circle cx="${x+1}" cy="36" r=".95" fill="#fff"/>`;
-  return `<path d="M-4 84C26 79 70 86 104 78" fill="none" stroke="#8A6B4C" stroke-width="4.5" ${S}/><path d="M50 18C69 18 78 34 79 52C80 71 68 82 50 82S20 71 21 52C22 34 31 18 50 18Z" fill="${back}"/>
-    <path d="M50 40C64 40 70 52 69 62C68 75 60 82 50 82S32 75 31 62C30 52 36 40 50 40Z" fill="${belly}"/><path d="M50 27C60 23 70 30 69 41C68 54 59 61 50 61S32 54 31 41C30 30 40 23 50 27Z" fill="${breast}"/>
-    <path d="M22 46C16 58 20 71 30 76C34 66 31 54 22 46ZM78 46C84 58 80 71 70 76C66 66 69 54 78 46Z" fill="${wing}"/><path d="M46 39L54 39L50 46Z" fill="${bill}"/>${eye(39.5)}${eye(60.5)}<path d="M43 82V86M46.5 82V86M53.5 82V86M57 82V86" stroke="#6B4B33" stroke-width="2" ${S}/>`;
-}
 function generateBirdAvatar(id,bird=_topRegular()){
   const guest=!id||id==='guest',bg=guest?"hsl(195,45%,92%)":`hsl(${_hashStr(id)%360},45%,92%)`,cp="av"+(++_drawN);
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-label="${bird?`A small bird, coloured like the ${escapeHTML(bird.name)}`:"A small bird"}" data-like="${escapeHTML(bird?.name||"")}" style="display:block"><clipPath id="${cp}"><circle cx="50" cy="50" r="50"/></clipPath><circle cx="50" cy="50" r="50" fill="${bg}"/><g clip-path="url(#${cp})">${_smallBird(bird?_birdInks(bird):["blue","orange"])}</g></svg>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-label="${bird?`A small bird, coloured like the ${escapeHTML(bird.name)}`:"A small bird"}" data-like="${escapeHTML(bird?.name||"")}" class="d-day" style="display:block"><clipPath id="${cp}"><circle cx="50" cy="50" r="50"/></clipPath><circle cx="50" cy="50" r="50" fill="${bg}"/><g clip-path="url(#${cp})">${Hand.portrait(bird?_birdInks(bird):["blue","orange"])}</g></svg>`;
 }
 function _avatarShow(){ // after a sighting, and once the colours have loaded
   const id=sbUser&&sbProfile?sbProfile.id||sbProfile.username:"guest",el=document.getElementById("prof-av-el"),big=document.getElementById("auth-av-big");
@@ -10115,7 +10186,7 @@ function buildRangeMap(bird){
 
   const tags=displayRegions.map(r=>{
     const [cc,label]=REGION_LABELS[r]||["world",r.replace(/_/g," ")];
-    return `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;background:var(--green-lt);border:1px solid var(--green-md);font-size:0.8125rem;font-weight:600;color:var(--green);font-family:'DM Sans',sans-serif;">${_stamp(cc,26)}${label}</span>`;
+    return `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;background:var(--green-lt);border:1px solid var(--green-md);font-size:0.8125rem;font-weight:600;color:var(--green);font-family:'DM Sans',sans-serif;">${_stamp(cc,30)}${label}</span>`;
   }).join("");
 
   mapEl.style.cssText="width:100%;border-radius:12px;overflow:hidden;padding:2px 0 4px;background:none;height:auto;";
@@ -11342,7 +11413,7 @@ function _renderRegionsModal(){
     // Country header
     const hdr=document.createElement('div');hdr.className='reg-country-hdr';
     hdr.innerHTML=`
-      ${_stamp(cc,40)}
+      ${_stamp(cc,44)}
       <div style="flex:1;min-width:0;">
         <div style="font-size:0.875rem;font-weight:700;color:var(--text);font-family:'DM Sans',sans-serif;">${escapeHTML(countryName)}</div>
         <div style="font-size:0.8125rem;color:var(--text3);margin-top:1px;">${speciesSeen} species</div>

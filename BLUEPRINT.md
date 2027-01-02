@@ -152,6 +152,7 @@ Goal: no half-wired or embarrassing-in-review features.
 - [x] v133: Drawn Reflections with monthly cards, flag stamps, and a small profile bird coloured like your top regular.
 - [x] v134: Past months in Reflections, and quiet drawings for the first bird, missing photos, empty lists and the welcome. No more confetti.
 - [x] v135: Tap a month's card to see its days, new birds, places or bird. With no signal, a remembered photo that can't load shows a feather instead of a blank box.
+- [x] v136: Everything drawn by hand in pencil and paint: little scenes in the quiet places, painted flags, a redrawn profile bird, and a bird that looks over the saved card. Reflections opens with "Your December", and the month stays until the next one.
 - [ ] Later: a yearly look back at the end of December, in the same drawn style.
 - [ ] Before a paid plan: `ALLOW_NC = false`; replace ipwho.is, ipapi.co and Open-Meteo with paid tiers or drop
       them; consider a tile provider instead of OSM's free tiles; plan photo ID's daily total for launch weekend.
@@ -390,9 +391,8 @@ A gentle month-in-review card at the top of Reflections:
   new birds = species whose first-ever sighting falls in that month; companion = bird
   noticed the most distinct days). `_recapText()` phrases it kindly ("a day" for 1,
   drops the clause at 0 new birds, nothing for an empty month — never scolds or ranks).
-- Card uses `--green-lt`, uppercase "Your &lt;Month&gt;", shows the **previous** month only
-  during the first 7 days of a new month, then hides; "×" dismisses (localStorage
-  `birden_recap_dismissed` = "YYYY-MM"). Bird names escaped.
+- Card uses `--green-lt`, uppercase "Your &lt;Month&gt;", shows the **previous** month
+  until the next month's cards replace it (v136; before that, 7 days or until "×"). Bird names escaped.
 - Profile shows a quiet "This month: N days outside".
 - Test: `tests/recap.spec.mjs`.
 

@@ -34,7 +34,7 @@ R.noSideways = await p.evaluate(() => document.documentElement.scrollWidth <= 39
 R.end = await p.locator('#reflect-end').innerText() === "That's everything for now.";
 R.stamps = await p.evaluate(() => { const s = [...document.querySelectorAll('#reflect-places .stamp img')]; return s.length > 0 && s.every(i => /^vendor\/flags\/[a-z]{2}\.webp$/.test(i.getAttribute('src'))); });
 R.likeRegular = await p.locator('#prof-av-el svg').getAttribute('data-like') === 'European Robin';
-await p.click('.rc-x'); R.dismissed = await p.locator('.rc-card').count() === 0 && await p.evaluate(() => localStorage.birden_recap_dismissed) === '2026-12'; await done(p);
+R.nothingToPutAway = await p.locator('.rc-x').count() === 0 && await p.locator('#ach-sprig svg').count() === 1; await done(p); // v136: no × any more
 
 p = await open([bird('Great Tit', 'Parus major', [{ date: '2026-10-01' }, { date: '2026-12-05' }])]); // one day, no hour, no place, not new
 R.onlyWhatIsKnown = await kinds(p) === 'days' && /^One day outside A leaf for the day/.test(await text(p, 'days')) && await p.locator('.rc-dots').count() === 0; if (!R.onlyWhatIsKnown) console.log(await kinds(p));

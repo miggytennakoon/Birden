@@ -183,7 +183,7 @@ R.keywordsNoBrands = kw.length <= 100 && !/ebird|merlin/i.test(kw) && /birdsong|
 // ── 9. The account picture: a small bird (v133) on a background of the account's own colour
 p = await open();
 const av = await p.evaluate(() => {
-  const look = id => { const d = document.createElement('div'); d.innerHTML = generateBirdAvatar(id, null); return { bg: d.querySelector('circle[fill^=hsl]').getAttribute('fill'), blue: d.innerHTML.includes(_INK.blue[0]) && d.innerHTML.includes(_INK.orange[0]) }; };
+  const look = id => { const d = document.createElement('div'); d.innerHTML = generateBirdAvatar(id, null); return { bg: d.querySelector('circle[fill^=hsl]').getAttribute('fill'), blue: d.innerHTML.includes('#6C9CC2') && d.innerHTML.includes('#E0905A') }; };
   const ids = ['u-1', 'u-2', 'u-3', 'u-4', 'u-5', 'u-6'].map(look); updateAuthUI();
   return { ids, again: look('u-1'), shown: !!document.querySelector('#prof-av-el svg[data-like]') };
 });

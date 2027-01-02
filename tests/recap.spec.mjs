@@ -1,8 +1,7 @@
 // Monthly recap test (Phase 4, branch phase4-recap).
 //   - Drawn cards (v133): "Nine days outside", "Three new birds" (days across
 //     entry.date + history; new = species whose first-ever sighting is that month)
-//   - Shown only in the first 7 days of a new month; hidden after day 7.
-//   - Dismiss (×) hides it and remembers the month.
+//   - Shown all month, until the next month's cards take their place (v136). There is no ×, and an old × is forgotten.
 //   - Empty previous month → nothing.
 //   - Profile shows a quiet "This month: N days outside".
 // Needs an HTTP origin:  python3 -m http.server 8777   (or preview "birden")
@@ -59,17 +58,14 @@ const run = async () => {
     results.novExact = txt.includes('Nine days outside') && txt.includes('Three new birds') && txt.includes('The Great Tit kept you company most');
     results.novLabel = txt.includes('Your November');
     results.thisMonth = await page.evaluate(() => document.getElementById('prof-thismonth').textContent.trim());
-    // dismiss
-    await page.evaluate(() => dismissRecap());
-    results.afterDismiss = await recapText(page);
-    results.dismissFlag = await page.evaluate(() => localStorage.getItem('birden_recap_dismissed'));
+    results.noCross = await page.evaluate(() => !document.querySelector('#reflect-recap .rc-x') && !document.getElementById('ach-sub'));
     results.err1 = errors;
     await page.context().close();
   }
 
-  // 2) Dec 8 → past the 7-day window → nothing.
+  // 2) Dec 31 → November is still there.
   {
-    const { page, errors } = await load(browser, '2026-12-08T10:00:00');
+    const { page, errors } = await load(browser, '2026-12-31T10:00:00');
     results.day8 = await recapText(page);
     results.err2 = errors;
     await page.context().close();
@@ -83,10 +79,11 @@ const run = async () => {
     await page.context().close();
   }
 
-  // 4) Dec 3 but November already dismissed → nothing.
+  // 4) Put away with the × before v136 → back again, and the old flag is cleared.
   {
     const { page, errors } = await load(browser, '2026-12-03T10:00:00', { dismissedKey: '2026-11' });
     results.preDismissed = await recapText(page);
+    results.flagGone = await page.evaluate(() => localStorage.getItem('birden_recap_dismissed') === null);
     results.err4 = errors;
     await page.context().close();
   }
@@ -96,8 +93,8 @@ const run = async () => {
   const pass =
     results.novExact && results.novLabel &&
     results.thisMonth === 'This month: 1 day outside' &&
-    results.afterDismiss === '' && results.dismissFlag === '2026-11' &&
-    results.day8 === '' && results.emptyMonth === '' && results.preDismissed === '' &&
+    results.noCross && results.day8.includes('Your November') && results.emptyMonth === '' &&
+    results.preDismissed.includes('Your November') && results.flagGone &&
     [results.err1, results.err2, results.err3, results.err4].every(e => e.length === 0);
 
   console.log(JSON.stringify(results, null, 2));
