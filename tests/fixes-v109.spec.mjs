@@ -20,6 +20,10 @@ const TAXA = {
   'Troglodytes troglodytes': [{ id: 1720028, name: 'Nannus troglodytes', matched_term: 'Troglodytes troglodytes', preferred_common_name: 'Eurasian Wren', default_photo: ph(9, 'cc-by', 'Wren Wendy') },
     { id: 7562, name: 'Troglodytes aedon', matched_term: 'Troglodytes aedon', preferred_common_name: 'Northern House Wren', default_photo: ph(8, 'cc-by', 'Wrong Wren') }],
 };
+// v131: 412480910 is a sketchbook page; 62 says so in its own words, 63 in its tags; 64 is a real photo
+TAXA['Anthracoceros albirostris'] = [{ id: 77, name: 'Anthracoceros albirostris', preferred_common_name: 'Oriental Pied-Hornbill', default_photo: ph(412480910, 'cc-by', 'Sketch Sue') }];
+const OBS_77 = [{ photos: [ph(61, 'cc-by', 'Adult Cy')] }, { photos: [ph(412480910, 'cc-by', 'Sketch Sue')] }, { description: 'Nature journal sketch', photos: [ph(62, 'cc-by', 'Sketch Sid')] },
+  { tags: ['Watercolour'], photos: [ph(63, 'cc-by', 'Sketch Sal')] }, { description: 'Painted Bunting drew my attention', photos: [ph(64, 'cc-by', 'Adult Di')] }];
 const OBS = { 14850: [ph(21, 'cc-by', 'Adult Ann'), ph(22, 'cc-by-sa', 'Adult Bo')], 1: [ph(31, 'cc-by', 'Perched Pat')], 1720028: [ph(41, 'cc-by', 'Adult Wren')] };
 
 async function open({ obsFail = false } = {}) {
@@ -31,7 +35,7 @@ async function open({ obsFail = false } = {}) {
     let m = /api\.inaturalist\.org\/v1\/taxa\?q=([^&]+)/.exec(u); if (m) return J(r, { results: TAXA[m[1]] || [] });
     m = /api\.inaturalist\.org\/v1\/taxa\/(\d+)/.exec(u); if (m) return J(r, { results: [{ id: +m[1], taxon_photos: [{ photo: ph(51, 'cc-by', 'Taxon Tom') }] }] });
     m = /api\.inaturalist\.org\/v1\/observations\?taxon_id=(\d+)/.exec(u);
-    if (m) return obsFail ? r.abort() : J(r, { results: (OBS[m[1]] || []).map(photo => ({ photos: [photo] })) });
+    if (m) return obsFail ? r.abort() : J(r, { results: m[1] === '77' ? OBS_77 : (OBS[m[1]] || []).map(photo => ({ photos: [photo] })) });
     if (/wikipedia\.org.*pageimages/.test(u)) { const t = /titles=([^&]+)/.exec(u)[1].split('|');
       const pages = {}; t.forEach((title, i) => { if (/Sturnus vulgaris|Troglodytes/.test(title)) pages[i + 1] = { title, pageimage: title.replace(/ /g, '_') + '.jpg', thumbnail: { source: `https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/${title.replace(/ /g, '_')}.jpg/500px-x.jpg` } }; else pages[-(i + 1)] = { title, missing: '' }; });
       return J(r, { query: { pages } }); }
@@ -67,6 +71,17 @@ R.galleryFallsBackToInat = mg.length === 1 && mg[0].c === '© Perched Pat, CC BY
 const wg = await gallery(p, { sci: 'Troglodytes troglodytes', name: 'Eurasian Wren' });
 R.wrenFindsNannus = wg.some(s => s.c === '© Adult Wren, CC BY') && p.asked.some(u => /observations\?taxon_id=1720028/.test(u)) && !p.asked.some(u => /observations\?taxon_id=7562/.test(u));
 R.matchByOtherName = await p.evaluate(async () => (await _inatTaxon('Troglodytes troglodytes', 'Eurasian Wren'))?.name === 'Nannus troglodytes');
+// v131: drawings stay out of the photos, in the gallery, the thumbnail and a remembered thumbnail
+const PIED = { sci: 'Anthracoceros albirostris', name: 'Oriental Pied-Hornbill' };
+const pt = await thumb(p, PIED), pg = (await gallery(p, PIED)).map(s => (/photos\/(\d+)/.exec(s.x) || [])[1]);
+R.sketchNeverAThumbnail = !!pt.u && !/412480910/.test(pt.u);
+R.drawingsNotInGallery = pg.length > 0 && !pg.some(n => ['412480910', '62', '63'].includes(n));
+R.realPhotosKept = pg.includes('61') && pg.includes('64');
+R.rememberedSketchDropped = await p.evaluate(sci => { const set = n => localStorage.setItem('bth4:' + sci, JSON.stringify({ u: `https://inaturalist-open-data.s3.amazonaws.com/photos/${n}/medium.jpg`, c: '© A, CC BY' }));
+  set(412480910); const bad = _thumbCacheGet(sci); set(61); return bad === null && /photos\/61\//.test(_thumbCacheGet(sci)); }, PIED.sci);
+R.offlinePackSkipsSketch = await p.evaluate(() => !_isGoodPhoto(_packPhotoUrl({ medium_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/412480910/medium.jpg' })));
+R.drawnWords = await p.evaluate(() => ['From my sketchbook', 'colored pencil', 'Drawing of a hornbill', 'illustration'].every(d => _isDrawnObs({ description: d }))
+  && !['Painted Stork', 'It drew my attention', 'Seen withdrawing into the reeds', null].some(d => _isDrawnObs({ description: d })));
 await p.context().close();
 
 // 4. Observations fail (CORS or time-out): the taxon's own photos

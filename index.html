@@ -2060,7 +2060,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v130"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v131"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -3052,10 +3052,11 @@ async function _inatTaxon(sci,name,timeout=7000){
 async function _inatAdultPhotos(taxonId,max=7,timeout=7000){
   try{
     const lic=[..._PHOTO_OK].join(",");
-    const r=await fetch(`${API.inat}/observations?taxon_id=${taxonId}&quality_grade=research&photo_license=${lic}&term_id=1&term_value_id=2&order_by=votes&per_page=12`,{signal:AbortSignal.timeout(timeout)});
+    const r=await fetch(`${API.inat}/observations?taxon_id=${taxonId}&quality_grade=research&photo_license=${lic}&term_id=1&term_value_id=2&order_by=votes&per_page=20`,{signal:AbortSignal.timeout(timeout)});
     if(!r.ok) return null;
     const out=[];
     for(const o of ((await r.json())?.results||[])){
+      if(_isDrawnObs(o)) continue;
       const ph=(o.photos||[])[0]; if(!ph||!_inatPhotoOk(ph)) continue;
       const u=String(ph.medium_url||ph.url||"").replace(/\/(square|small|thumb|large|original)\.(jpe?g|png)/i,"/medium.$2");
       if(u&&_isGoodPhoto(u)&&!out.includes(u)) out.push(_keepPhoto(u,_inatPhotoCredit(ph)));
@@ -3077,7 +3078,7 @@ async function _inatTaxonPhotos(tx,max=7,timeout=6000){
 
 // Thumbnails remembered between launches, with their credit (v108: a new key, so the old unchecked ones
 // are never shown again; they're cleared once at start-up).
-function _thumbCacheGet(sci){ try{ const v=sci&&JSON.parse(localStorage.getItem('bth4:'+sci)||"null"); return v&&v.u&&v.c?_keepPhoto(v.u,v.c):null; }catch{ return null; } }
+function _thumbCacheGet(sci){ try{ const v=sci&&JSON.parse(localStorage.getItem('bth4:'+sci)||"null"); return v&&v.u&&v.c&&_isGoodPhoto(v.u)?_keepPhoto(v.u,v.c):null; }catch{ return null; } }
 function _thumbCacheSet(sci,url){ try{ const c=_creditOf(url); if(sci&&url&&c) localStorage.setItem('bth4:'+sci,JSON.stringify({u:url,c})); }catch{} }
 (function _dropUncheckedPhotos(){ try{
   // v109: thumbnails now come from Wikipedia first (bth3:), so the older choices are cleared once too
@@ -4007,7 +4008,11 @@ function _prefetchSpeciesCodes() {
 }
 
 // ── Internal: reject non-adult-bird photos by filename/url keyword ──
-function _isGoodPhoto(url){ return url && !BAD_IMG.test(url.toLowerCase()); }
+const _NOT_PHOTOS=new Set(["412480910"]); // iNaturalist photo ids that are drawings: add more here
+function _isGoodPhoto(url){ return url && !BAD_IMG.test(url.toLowerCase()) && !_NOT_PHOTOS.has((/\/photos\/(\d+)\//.exec(url)||[])[1]); }
+// An observation whose own words say it's a drawing. Not "painted", "paint" or "drew": Painted Stork, "drew my attention".
+const _DRAWN_RX=/\b(sketch(es|ed|ing|book)?|(nature|field)[ -]?journal(s|l?ing)?|watercolou?rs?|illustrations?|(my|a|pencil|ink|digital|quick|field) drawing|drawings? (of|from|by)|drawn (from|by|in)|colou?red pencils?)\b/i;
+function _isDrawnObs(o){ return _DRAWN_RX.test([o?.description,...(o?.tags||[])].map(x=>String(x||"")).join(" | ")); }
 
 // ── Internal: do the real fetch and populate cache ──
 // Gated entry point — waits for a free slot, then runs the real loader.
@@ -8593,10 +8598,23 @@ function _birdTraitDesc(b){
   return "";
 }
 
+// One spelling for searching: no case, accents, apostrophes or hyphens; gray = grey, colored = coloured.
+function _searchKey(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['\u2018\u2019\u02bc`]/g,"")
+    .replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\bgray/g,"grey").replace(/colored\b/g,"coloured");
+}
+// 0 starts with, 1 contains, 2 has every word in any order, -1 no match
+function _nameRank(text,key){
+  const t=_searchKey(text); if(!key||!t) return -1;
+  if(t.startsWith(key)) return 0;
+  if(t.includes(key)) return 1;
+  const k=key.replace(/ /g,""); if(k.length>=5&&t.replace(/ /g,"").includes(k)) return 1; // "seaeagle"
+  const ws=key.split(" "); return ws.length>1&&ws.every(w=>t.includes(w))?2:-1;
+}
 function soSearch(q){
   const results=document.getElementById("so-results");
   const hint=document.getElementById("so-hint");
-  q=q.trim().toLowerCase();
+  q=q.trim(); const key=_searchKey(q); if(!key) q="";
 
   // Build COMPLETE master list: ALL POOL birds + ALL eBird-returned birds
   // This ensures any bird in our dataset is always findable, regardless of region filter
@@ -8650,12 +8668,10 @@ function soSearch(q){
     matches=[...nearby,...rest].slice(0,50);
     hint.textContent="Birds near you · " + (nearby.length>0?`${nearby.length} recently spotted`:"Search any bird");
   } else {
-    // Fuzzy: name starts-with > name contains > sci contains
-    const startsWith=deduped.filter(b=>(b.name||"").toLowerCase().startsWith(q));
-    const contains=deduped.filter(b=>!(b.name||"").toLowerCase().startsWith(q)&&(b.name||"").toLowerCase().includes(q));
-    const sci=deduped.filter(b=>!(b.name||"").toLowerCase().includes(q)&&(b.sci||"").toLowerCase().includes(q));
+    // Name starts with > contains > every word in any order > scientific name (v131: however it's typed)
+    const rank=new Map(deduped.map(b=>{const n=_nameRank(b.name,key);return [b,n>=0?n:_nameRank(b.sci,key)>=0?3:-1];}));
+    const ranked=deduped.filter(b=>rank.get(b)>=0).sort((a,b)=>rank.get(a)-rank.get(b));
     // Nearby birds first, then cut to 35 (v110: before cutting, so a long list can't push them out)
-    const ranked=[...startsWith,...contains,...sci];
     matches=[...ranked.filter(b=>b._nearby),...ranked.filter(b=>!b._nearby)].slice(0,35);
     const st=_idExtrasSt();
     hint.textContent=matches.length?`${matches.length} birds found`
@@ -10142,8 +10158,8 @@ function _llPlaceText(){
   return m;
 }
 function filterLL(q){
-  const lq=(q||"").toLowerCase().trim(),places=lq?_llPlaceText():new Map();
-  const hit=nm=>!lq||nm.includes(lq)||(places.get(nm)||"").includes(lq);
+  const lq=(q||"").toLowerCase().trim(),key=_searchKey(q),places=key?_llPlaceText():new Map();
+  const hit=nm=>!key||_nameRank(nm,key)>=0||(places.get(nm)||"").includes(lq);
   document.querySelectorAll("#ll-cards .bcard").forEach(card=>{
     const nm=(card.querySelector(".bcard-name")?.textContent||"").toLowerCase();
     card.style.display=hit(nm)?"":"none";

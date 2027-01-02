@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | Live website | **v93**, from `main` |
-| Newest version | **v130**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
+| Newest version | **v131**, on branch `v94-photo-id`, pull request #19 (open, not merged). Also in Xcode |
 | On the owner's iPhone | **v126**, run from Xcode (seen in the owner's Xcode log, 29 Dec 2026: all seven reminders set in one request, which is new in v126). Confirmed on v122 the same day: place search while typing, and Oriental Pied-Hornbill at the beach in Describe. On v120 the owner said "all works really well and fast" (28 Dec 2026). Confirmed on the phone 24 Dec 2026, on v114: a removed sighting stays gone after closing Birden at once, search finds local birds in Airplane Mode, and changing place shows only the new place's birds in Describe. Confirmed 18 Dec 2026, on v99: photo ID from "Take a photo", the community numbers, and (on v96) the vibration |
 | Contact address | `birden.app@gmail.com` |
 | App Store | Not started: needs the paid Apple Developer Program |
@@ -216,6 +216,14 @@ live website. Branch commits and the pull request title end in `[skip netlify]`.
   - A bird opened from a place says "Common" only if it was seen there on two or more days (`_spotRare`).
   - The `ebird` function has three new routes, **deployed 28 Dec 2026** and checked with real Penang data.
   - "Where to look" on a bird's page now opens Google Maps too. Checked in `tests/places-explore.spec.mjs`.
+- **v131 (search ignores hyphens, no drawings in photos, 2 Jan 2027)**
+  - **Search:** Discover and My Birds compare names through `_searchKey()` and `_nameRank()`: no case, accents, apostrophes or hyphens,
+    grey = gray, words in any order. "pied hornbill" finds Oriental Pied-Hornbill. Names are shown as before. Use these two for any new
+    bird-name search.
+  - **Photos:** `_NOT_PHOTOS`, next to `_isGoodPhoto()`, lists iNaturalist photo ids that are drawings. Add an id there when one turns up:
+    it covers the card, lists and new offline downloads. `_isDrawnObs()` skips observations whose description or tags say drawing
+    ("sketch", "watercolour"). Don't add "painted", "paint" or "drew", and don't judge by colour: pale sky and water look like paper.
+  - Tests: `tests/search-names.spec.mjs`, `tests/fixes-v109.spec.mjs`.
 - **v130 (softer evening colours, 30 Dec 2026)**
   - Evening only; the cream look is unchanged. Filled buttons, chosen chips and switches use the new `--green-fill`, a deeper green with
     white words. The pale green stays for words, icons and outlines.
