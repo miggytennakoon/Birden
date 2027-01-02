@@ -16,7 +16,7 @@ const run = async () => {
   const results = {
     noScripts: noScripts(priv) && noScripts(sup) && noScripts(ms),
     noRemoteResources: noRemoteResources(priv) && noRemoteResources(sup) && noRemoteResources(ms),
-    lastUpdated: /Last updated 29 December 2026/.test(priv) && /favourite birds and places/.test(priv) && !/aren't sent to your account/.test(priv) && /This goes through our server, so eBird doesn't see your IP address/.test(priv),
+    lastUpdated: /Last updated 2 January 2027/.test(priv) && /If you report a bird photo, we store[^<]*We don't store who sent it\./.test(priv) && /Jika anda melaporkan foto burung/.test(ms) && /favourite birds and places/.test(priv) && !/aren't sent to your account/.test(priv) && /This goes through our server, so eBird doesn't see your IP address/.test(priv),
     contactReal: !/SUPPORT_EMAIL|hotmail/i.test(priv + sup) && /href="mailto:[^"@]+@[^"]+"/.test(priv) && /href="mailto:[^"@]+@[^"]+"/.test(sup),
     noTodos: !/TODO/.test(priv) && !/TODO/.test(sup),
     noFeedOfOthers: /There is no feed of other people's sightings/.test(priv) && /never name anyone/.test(priv) && /Wikimedia Commons<\/strong> — recorded bird calls/.test(priv),

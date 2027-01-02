@@ -14,7 +14,7 @@ no personalisation, nothing sold).
 | Location → **Precise Location** | Yes | Where each sighting happened, and the positions of favourite places, saved to the account if you sign up. Only you can read them. |
 | Location → **Coarse Location** | No | A place rounded to about 1 km, sent to find birds nearby. Not stored. |
 | User Content → **Photos or Videos** | No | A photo chosen for photo ID, sent once, never stored. |
-| User Content → **Other User Content** | Yes | Sightings, favourite birds and places, and private notes (if signed in), and ideas sent from Profile. |
+| User Content → **Other User Content** | Yes | Sightings, favourite birds and places, and private notes (if signed in), and ideas sent from Profile. Photo reports are not linked to the account. |
 
 Not collected: health, financial, contacts, browsing or search history, purchases, usage data, diagnostics.
 Crash reports, if turned on, are Apple's own and don't need declaring by us.

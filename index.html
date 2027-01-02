@@ -1095,7 +1095,9 @@ body:has(#places.open) .radar-section *,body:has(#places.open) .radar-section *:
 .prof-footer a{color:var(--text3);text-decoration:none;}
 .prof-footer a:active{color:var(--green);}
 .prof-delete-btn{background:none;border:none;color:var(--text3);font-family:"DM Sans",sans-serif;font-size:0.8125rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 12px;}
-#bconfirm{z-index:620;}
+#bconfirm,#photo-sheet{z-index:620;}
+#photo-sheet .ghost-btn{min-height:48px;color:var(--text);}
+#photo-sheet .photo-sheet-no{background:none;color:var(--text2);}
 .bconfirm-sheet .sheet-title,.bconfirm-sheet .handle{margin-left:0;margin-right:auto;padding-left:0;padding-right:0;}
 .bconfirm-sheet .handle{margin:10px auto 14px;}
 .bconfirm-sheet{padding:0 20px calc(20px + env(safe-area-inset-bottom));}
@@ -1699,6 +1701,18 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
   </div>
 </div>
 
+<div id="photo-sheet" class="overlay" onclick="if(event.target===this)closePhotoReport()">
+  <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="photo-sheet-title">
+    <div class="handle"></div>
+    <div class="sheet-title" id="photo-sheet-title">What's wrong with this photo?</div>
+    <button class="ghost-btn" type="button" onclick="reportPhoto('wrong bird')">It's the wrong bird</button>
+    <button class="ghost-btn" type="button" onclick="reportPhoto('hard to see')">The bird is hard to see</button>
+    <button class="ghost-btn" type="button" onclick="reportPhoto('not a photo')">It's a drawing, not a photo</button>
+    <button class="ghost-btn" type="button" onclick="reportPhoto('upsetting')">It's upsetting</button>
+    <button class="ghost-btn photo-sheet-no" type="button" onclick="closePhotoReport()">Nothing, go back</button>
+  </div>
+</div>
+
 <div id="bconfirm" class="overlay" onclick="if(event.target===this)_bconfirmDone(false)">
   <div class="sheet bconfirm-sheet" role="dialog" aria-modal="true" aria-labelledby="bconfirm-title">
     <div class="handle"></div>
@@ -1742,6 +1756,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
   <div class="sheet">
     <div class="handle"></div>
     <div class="dp-btns">
+      <button type="button" id="dp-more" class="dp-btn" aria-label="Report this photo" aria-haspopup="dialog" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
       <button type="button" id="dp-expand" class="dp-btn" aria-label="View photo larger" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
       <button type="button" id="dp-close" class="dp-btn" aria-label="Close" onclick="closeDet()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -2060,7 +2075,7 @@ html[data-look="evening"] .birden-popup a.leaflet-popup-close-button{color:var(-
    -- Only the server may write here (supabase/migrations/20261221_lock_down.sql).
    ────────────────────────────────────────────── */
 
-const BUILD="v131"; // this version, sent with an idea. Change it with every new birden_vNN.html.
+const BUILD="v132"; // this version, sent with an idea. Change it with every new birden_vNN.html.
 const APP_VER="78";
 // ── SILHOUETTES ──
 const SIL={
@@ -4008,8 +4023,14 @@ function _prefetchSpeciesCodes() {
 }
 
 // ── Internal: reject non-adult-bird photos by filename/url keyword ──
-const _NOT_PHOTOS=new Set(["412480910"]); // iNaturalist photo ids that are drawings: add more here
-function _isGoodPhoto(url){ return url && !BAD_IMG.test(url.toLowerCase()) && !_NOT_PHOTOS.has((/\/photos\/(\d+)\//.exec(url)||[])[1]); }
+// Photos never to show: an iNaturalist photo id, or a Wikipedia file name ("Some_bird.jpg"). Reported photos give the same id.
+const _NOT_PHOTOS=new Set(["412480910"]);
+function _photoId(url){
+  let m=/inaturalist[^?]*\/photos\/(\d+)\//.exec(url||""); if(m) return m[1];
+  m=/\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/[^/]+\/(?:thumb\/)?\w\/\w\w\/([^/?#]+)/.exec(url||""); if(!m) return "";
+  try{ return decodeURIComponent(m[1]); }catch(_){ return m[1]; }
+}
+function _isGoodPhoto(url){ return url && !BAD_IMG.test(url.toLowerCase()) && !_NOT_PHOTOS.has(_photoId(url)); }
 // An observation whose own words say it's a drawing. Not "painted", "paint" or "drew": Painted Stork, "drew my attention".
 const _DRAWN_RX=/\b(sketch(es|ed|ing|book)?|(nature|field)[ -]?journal(s|l?ing)?|watercolou?rs?|illustrations?|(my|a|pencil|ink|digital|quick|field) drawing|drawings? (of|from|by)|drawn (from|by|in)|colou?red pencils?)\b/i;
 function _isDrawnObs(o){ return _DRAWN_RX.test([o?.description,...(o?.tags||[])].map(x=>String(x||"")).join(" | ")); }
@@ -5532,6 +5553,7 @@ async function openDet(bird){
   const dpGallery=document.getElementById("dp-gallery");
   if(dpGallery){dpGallery.style.display="none";dpGallery.innerHTML="";}
   const dpExp=document.getElementById("dp-expand");if(dpExp){dpExp.hidden=true;dpExp.onclick=null;}
+  const dpMore=document.getElementById("dp-more");dpMore.hidden=true;dpMore.onclick=null;
   const dpScroll=document.getElementById("dp-scroll");if(dpScroll)dpScroll.innerHTML="";
   const dpRar=document.getElementById("dp-rar");
   if(dpRar){
@@ -5681,6 +5703,10 @@ function buildGallery(bird,photos){
   // Expand sits beside ✕ at the top of the card (v106), only when there's a photo
   const expBtn=document.getElementById("dp-expand");
   if(expBtn){expBtn.onclick=()=>openFS(bird,slideItems);expBtn.hidden=false;}
+  // ⋯ reports the photo showing (v132); hidden for one with no id, such as a photo saved with an offline region
+  const moreBtn=document.getElementById("dp-more");
+  const showMore=i=>{const src=slideItems[i];moreBtn.hidden=!_photoId(src);moreBtn.onclick=()=>openPhotoReport(bird,src);};
+  showMore(0);
 
   // Swipe logic with lazy loading of off-screen slides
   let currentSlide=0;
@@ -5690,7 +5716,7 @@ function buildGallery(bird,photos){
     currentSlide=Math.max(0,Math.min(idx,slideItems.length-1));
     wrapper.classList.remove("peek"); // a swipe or arrow beats the peek
     wrapper.style.transform=`translateX(-${currentSlide*100}%)`;
-    showCredit(currentSlide);
+    showCredit(currentSlide);showMore(currentSlide);
     const allDots=dots.querySelectorAll(".dp-dot");
     allDots.forEach((d,j)=>d.classList.toggle("on",j===currentSlide));
     // Update count badge
@@ -6503,6 +6529,42 @@ function _profFold(name,open){
 renderPhotoIdRow();
 ["settings","offline"].forEach(n=>{if(localStorage.getItem(`birden_prof_${n}_open`)==="1")_profFold(n,true);});
 
+// One row in the suggestions table, which the app can only add to. True once it's saved.
+async function _addSuggestion(body,user_id){
+  let ok=false,t;
+  if(supa&&navigator.onLine)try{
+    const r=await Promise.race([
+      supa.from("suggestions").insert({body,user_id,app_version:BUILD,platform:window.BirdenNative?.on?"ios":"web"}),
+      new Promise((_,no)=>{t=setTimeout(()=>no(new Error("timeout")),15000);})]);
+    ok=!r.error;
+  }catch(_){}
+  clearTimeout(t);
+  return ok;
+}
+
+// ── REPORT A PHOTO (v132) ── ⋯ on a bird's card. Saved beside the ideas as "[photo] reason | sci | name | id | url",
+// never with the account. Nothing is hidden by itself: the owner goes through them and adds ids to _NOT_PHOTOS.
+const PHOTO_REPORTS_A_DAY=20;
+let _reportShot=null;
+function _photoReports(){ try{const v=JSON.parse(localStorage.getItem("birden_photo_reports")||"null");if(v&&Array.isArray(v.ids))return v;}catch(_){} return {day:"",n:0,ids:[]}; }
+function openPhotoReport(bird,url){
+  const id=_photoId(url),sent=_photoReports(); if(!id)return;
+  if(sent.ids.includes(id)){toast("You've already told me about this one. Thank you.");return;}
+  if(sent.day===_localDay()&&sent.n>=PHOTO_REPORTS_A_DAY){toast("That's plenty for today. Thank you.");return;}
+  _reportShot={id,url,sci:bird.sci||"",name:bird.name||""};
+  document.getElementById("photo-sheet").classList.add("open");
+}
+function closePhotoReport(){ _reportShot=null; document.getElementById("photo-sheet").classList.remove("open"); }
+async function reportPhoto(why){
+  const x=_reportShot; if(!x)return; // a second tap does nothing
+  closePhotoReport();
+  const ok=await _addSuggestion(`[photo] ${why} | ${x.sci} | ${x.name} | ${x.id} | ${x.url}`.slice(0,1000),null);
+  if(!ok){toast("Couldn't send just now. Try again when you're online.");return;}
+  const day=_localDay(),v=_photoReports();
+  try{localStorage.setItem("birden_photo_reports",JSON.stringify({day,n:(v.day===day?v.n:0)+1,ids:[...v.ids,x.id].slice(-300)}));}catch(_){}
+  toast("Thank you. I'll take a look.");
+}
+
 const IDEAS_A_DAY=3;
 async function sendIdea(){
   const box=document.getElementById("idea-txt"),btn=document.getElementById("idea-send"),msg=document.getElementById("idea-msg"),body=box.value.trim();
@@ -6511,14 +6573,7 @@ async function sendIdea(){
   const day=_localDay(),n=sent.day===day?sent.n:0;
   if(n>=IDEAS_A_DAY){msg.textContent="That's three for today. Keep this one for tomorrow.";return;}
   btn.disabled=true;msg.textContent="";
-  let ok=false,t;
-  if(supa&&navigator.onLine)try{
-    const r=await Promise.race([
-      supa.from("suggestions").insert({body,user_id:sbUser?.id||null,app_version:BUILD,platform:window.BirdenNative?.on?"ios":"web"}),
-      new Promise((_,no)=>{t=setTimeout(()=>no(new Error("timeout")),15000);})]);
-    ok=!r.error;
-  }catch(_){}
-  clearTimeout(t);
+  const ok=await _addSuggestion(body,sbUser?.id||null);
   if(!ok){btn.disabled=false;msg.textContent="Couldn't send just now. Try again when you're online.";return;}
   try{localStorage.setItem("birden_ideas",JSON.stringify({day,n:n+1}));}catch(_){}
   box.value="";msg.textContent="Thank you, it's on its way.";

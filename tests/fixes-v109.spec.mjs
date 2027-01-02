@@ -82,6 +82,8 @@ R.rememberedSketchDropped = await p.evaluate(sci => { const set = n => localStor
 R.offlinePackSkipsSketch = await p.evaluate(() => !_isGoodPhoto(_packPhotoUrl({ medium_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/412480910/medium.jpg' })));
 R.drawnWords = await p.evaluate(() => ['From my sketchbook', 'colored pencil', 'Drawing of a hornbill', 'illustration'].every(d => _isDrawnObs({ description: d }))
   && !['Painted Stork', 'It drew my attention', 'Seen withdrawing into the reeds', null].some(d => _isDrawnObs({ description: d })));
+R.skipListTakesWikipediaFiles = await p.evaluate(() => { const u = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/R%C3%BCppell_bird.jpg/960px-R%C3%BCppell_bird.jpg';
+  const before = !!_isGoodPhoto(u); _NOT_PHOTOS.add(_photoId(u)); const after = _isGoodPhoto(u.replace('960px', '500px').replace('//upload', '//thumb') + '?utm_source=x'); _NOT_PHOTOS.delete('Rüppell_bird.jpg'); return before && !after && !!_isGoodPhoto(u); });
 await p.context().close();
 
 // 4. Observations fail (CORS or time-out): the taxon's own photos
